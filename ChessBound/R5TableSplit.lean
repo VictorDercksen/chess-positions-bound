@@ -170,6 +170,8 @@ theorem exL_sd (c : Color) (z : List (Of × Piece)) : exL c z = ex1 (sd c z) := 
     simp [and_assoc]
   unfold exL ex1
   rw [hk, hk, hk, hb, hb]
+  have e : ∀ x : Bool, (x == true) = x ∧ (x == false) = !x := by decide
+  simp only [(e _).1, (e _).2]
 
 theorem ex1_perm {z z' : List (Of × Kind)} (h : z.Perm z') : ex1 z = ex1 z' := by
   unfold ex1; simp only [h.countP_eq]
