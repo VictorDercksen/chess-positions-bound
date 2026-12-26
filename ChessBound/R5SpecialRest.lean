@@ -1,6 +1,8 @@
-import ChessBound.R5SpecialSum
+import ChessBound.R5SpecialNum3
 /-!
 # Castling, and en passant with castling rights: kernel evaluation
+
+This module imports `R5SpecialNum3` only so that the large evaluations are built one after the other.
 -/
 
 namespace Chess.Count

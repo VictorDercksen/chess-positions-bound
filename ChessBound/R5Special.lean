@@ -1,4 +1,3 @@
-import ChessBound.R5SpecialNum3
 import ChessBound.R5SpecialRest
 import ChessBound.Invariant
 /-!
@@ -88,30 +87,41 @@ def epValsB : List (Nat × Nat × Nat × Nat) := [
     188664232735593401544291076444624547088173725343547392,
     189228703880124008294738890259004801245929468885204992)]
 
+/-- The four checks of one rank; `v` is the entry of the list. -/
+theorem ep_row {c : Color} {r : Nat} {cc : Nat → Nat → Nat → Nat → Nat}
+    {L : List (Nat × Nat × Nat × Nat)} {v0 v1 v2 v3 : Nat} (hv : L.getD r (0, 0, 0, 0) = (v0, v1, v2, v3))
+    (h0 : epOK c r [0] cc v0 = true) (h1 : epOK c r [1] cc v1 = true)
+    (h2 : epOK c r [2] cc v2 = true) (h3 : epOK c r [3] cc v3 = true) :
+    epOK c r [0] cc (L.getD r (0, 0, 0, 0)).1 = true ∧
+    epOK c r [1] cc (L.getD r (0, 0, 0, 0)).2.1 = true ∧
+    epOK c r [2] cc (L.getD r (0, 0, 0, 0)).2.2.1 = true ∧
+    epOK c r [3] cc (L.getD r (0, 0, 0, 0)).2.2.2 = true := by
+  rw [hv]; exact ⟨h0, h1, h2, h3⟩
+
 theorem epVals_white : EpVals .white epValsW := by
   intro r hr
   match r, hr with
-  | 0, _ => exact ⟨ep0a_white, ep0b_white, ep0c_white, ep0d_white⟩
-  | 1, _ => exact ⟨ep1a_white, ep1b_white, ep1c_white, ep1d_white⟩
-  | 2, _ => exact ⟨ep2a_white, ep2b_white, ep2c_white, ep2d_white⟩
-  | 3, _ => exact ⟨ep3a_white, ep3b_white, ep3c_white, ep3d_white⟩
-  | 4, _ => exact ⟨ep4a_white, ep4b_white, ep4c_white, ep4d_white⟩
-  | 5, _ => exact ⟨ep5a_white, ep5b_white, ep5c_white, ep5d_white⟩
-  | 6, _ => exact ⟨ep6a_white, ep6b_white, ep6c_white, ep6d_white⟩
-  | 7, _ => exact ⟨ep7a_white, ep7b_white, ep7c_white, ep7d_white⟩
+  | 0, _ => exact ep_row rfl ep0a_white ep0b_white ep0c_white ep0d_white
+  | 1, _ => exact ep_row rfl ep1a_white ep1b_white ep1c_white ep1d_white
+  | 2, _ => exact ep_row rfl ep2a_white ep2b_white ep2c_white ep2d_white
+  | 3, _ => exact ep_row rfl ep3a_white ep3b_white ep3c_white ep3d_white
+  | 4, _ => exact ep_row rfl ep4a_white ep4b_white ep4c_white ep4d_white
+  | 5, _ => exact ep_row rfl ep5a_white ep5b_white ep5c_white ep5d_white
+  | 6, _ => exact ep_row rfl ep6a_white ep6b_white ep6c_white ep6d_white
+  | 7, _ => exact ep_row rfl ep7a_white ep7b_white ep7c_white ep7d_white
   | n + 8, h => exact absurd h (by omega)
 
 theorem epVals_black : EpVals .black epValsB := by
   intro r hr
   match r, hr with
-  | 0, _ => exact ⟨ep0a_black, ep0b_black, ep0c_black, ep0d_black⟩
-  | 1, _ => exact ⟨ep1a_black, ep1b_black, ep1c_black, ep1d_black⟩
-  | 2, _ => exact ⟨ep2a_black, ep2b_black, ep2c_black, ep2d_black⟩
-  | 3, _ => exact ⟨ep3a_black, ep3b_black, ep3c_black, ep3d_black⟩
-  | 4, _ => exact ⟨ep4a_black, ep4b_black, ep4c_black, ep4d_black⟩
-  | 5, _ => exact ⟨ep5a_black, ep5b_black, ep5c_black, ep5d_black⟩
-  | 6, _ => exact ⟨ep6a_black, ep6b_black, ep6c_black, ep6d_black⟩
-  | 7, _ => exact ⟨ep7a_black, ep7b_black, ep7c_black, ep7d_black⟩
+  | 0, _ => exact ep_row rfl ep0a_black ep0b_black ep0c_black ep0d_black
+  | 1, _ => exact ep_row rfl ep1a_black ep1b_black ep1c_black ep1d_black
+  | 2, _ => exact ep_row rfl ep2a_black ep2b_black ep2c_black ep2d_black
+  | 3, _ => exact ep_row rfl ep3a_black ep3b_black ep3c_black ep3d_black
+  | 4, _ => exact ep_row rfl ep4a_black ep4b_black ep4c_black ep4d_black
+  | 5, _ => exact ep_row rfl ep5a_black ep5b_black ep5c_black ep5d_black
+  | 6, _ => exact ep_row rfl ep6a_black ep6b_black ep6c_black ep6d_black
+  | 7, _ => exact ep_row rfl ep7a_black ep7b_black ep7c_black ep7d_black
   | n + 8, h => exact absurd h (by omega)
 
 /-- Positions after a double step of one color, without castling rights. -/
@@ -122,12 +132,17 @@ theorem epPos_le (c : Color) : CardLE (EpPos c) epSpecialN := by
   · exact (epPos_card _ _ epVals_white).mono (fun _ h => h) (by decide +kernel)
   · exact (epPos_card _ _ epVals_black).mono (fun _ h => h) (by decide +kernel)
 
+theorem restN_eq : restN = 17747833994330093266352241980838747282373662 +
+    (224424781247801500730165376068455479444234 + 224421959509127241044391214728266964017396) := by
+  unfold restN classes
+  rw [S_append, S_append]
+  exact congr (congrArg _ rest0) (congr (congrArg _ rest1) rest2)
+
 theorem special_card : CardLE (fun p => Inv p ∧ Special p)
     33666715424013145530827453382133260889527616 := by
   refine (rest_card.or ((epPos_le .white).or (epPos_le .black))).mono
     (fun p h => special_split h.1 h.2) ?_
-  unfold restN classes
-  rw [S_append, S_append, rest0, rest1, rest2]
+  rw [restN_eq]
   decide +kernel
 
 theorem plain_split {p : Position} (h : Inv p) (hs : ¬ Special p) :
