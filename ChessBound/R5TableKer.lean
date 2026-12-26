@@ -26,6 +26,18 @@ noncomputable def dot (a : List Nat) : List Nat → Nat :=
 
 noncomputable def cnd1 (c : Bool) (x : Nat) : Nat := Bool.rec 0 x c
 
+/-- Sum over the members with `p`. -/
+noncomputable def SrIf {α : Type} (l : List α) (p : α → Bool) (f : α → Nat) : Nat :=
+  List.rec 0 (fun a _ ih => Bool.rec ih (Nat.add (f a) ih) (p a)) l
+
+theorem SrIf_eq {α : Type} (l : List α) (p : α → Bool) (f : α → Nat) : SrIf l p f = S l fun a => if p a = true then f a else 0 := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    rw [S_cons, ← ih]
+    show (Bool.rec (SrIf l p f) (f a + SrIf l p f) (p a) : Nat) = _
+    cases p a <;> simp
+
 @[simp] theorem nth_nil {α : Type} (d : α) (i : Nat) : nth [] d i = d := rfl
 @[simp] theorem nth_zero {α : Type} (a : α) (l : List α) (d : α) : nth (a :: l) d 0 = a := rfl
 @[simp] theorem nth_succ {α : Type} (a : α) (l : List α) (d : α) (i : Nat) : nth (a :: l) d (i + 1) = nth l d i := rfl
@@ -227,7 +239,7 @@ def vsl (u : Nat) : List Nat := (List.range 225).filter fun v => Nat.beq (sz v) 
 
 /-- Vectors with `u` classes, `r` of the men go to `M`, `F` men of `D` without a class. -/
 noncomputable def PD (u r F : Nat) : Nat := Sr (vsl u) fun v =>
-  Nat.mul (Nat.mul (lamD v) (B ^ v)) (Sr (ent (tri v)) fun y => cnd1 (Nat.beq y.2.2 r) (Nat.mul y.1 (wdB F (ix y.2.1))))
+  Nat.mul (Nat.mul (lamD v) (B ^ v)) (SrIf (ent (tri v)) (fun y => Nat.beq y.2.2 r) fun y => Nat.mul y.1 (wdB F (ix y.2.1)))
 
 /-- Specification of the table of auxiliary numbers. -/
 def PDok (T : List (List (List Nat))) : Prop := ∀ g u r, g < 32 → u < 17 → r < 17 →
@@ -245,11 +257,11 @@ theorem PD_eq (u r F : Nat) : PD u r F = S (vsl u) fun v => S (ent (tri v)) fun 
   unfold PD
   rw [Sr_eq]
   apply S_congr; intro v _
-  rw [Sr_eq]
+  rw [SrIf_eq]
   show lamD v * B ^ v * _ = _
   rw [← S_mul_left]
   apply S_congr; intro y _
-  rw [cnd1_eq _ _ (beq_iff y.2.2 r)]
+  simp only [beq_iff]
   split
   · show _ * (y.1 * _) = _; ac_rfl
   · rfl
