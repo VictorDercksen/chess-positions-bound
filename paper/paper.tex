@@ -7,8 +7,9 @@
 \usepackage[capitalise,noabbrev]{cleveref}
 
 % DRAFT. Every number below is either checked by check_numbers.py or listed there with its source.
-\newcommand{\bound}{5276337222093968215195061095136956576829200724}
-\newcommand{\boundapprox}{5.28\times 10^{45}}
+\newcommand{\bound}{1460868971982229059776892288107090760808024762}
+\newcommand{\boundapprox}{1.46\times 10^{45}}
+\newcommand{\boundA}{5276337222093968215195061095136956576829200724}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -63,7 +64,7 @@ Lean~4 \cite{lean}, and the formal proof starts from the rules of chess.
 he also mentions an older value of about $7.73\times10^{45}$, which he describes as not yet
 verifiable \cite{playground}. Tromp and \"Osterlund estimate the true number at
 $(4.82\pm0.03)\times10^{44}$, with 95\% confidence, by testing random samples for legality
-\cite{tromp}, and \"Osterlund later refines this to $(4.824\pm0.004)\times10^{44}$ \cite{texel}. \Cref{thm:main} is therefore still about eleven times larger than the likely truth.
+\cite{tromp}, and \"Osterlund later refines this to $(4.824\pm0.004)\times10^{44}$ \cite{texel}. \Cref{thm:main} is therefore still about three times larger than the likely truth.
 Without promotion the numbers are much smaller: Steinerberger \cite{steinerberger} proves a bound of
 $2\times10^{40}$ placements, and Gourion \cite{gourion} improves it to $4\times10^{37}$.
 
@@ -77,7 +78,7 @@ Year & Source & Bound & Counts\\
 1996 & Chinchalkar \cite{chinchalkar} & $1.78\times10^{46}$ & positions\\
 2006 & Entriken \cite{entriken,playground} & $2.39\times10^{49}$ & placements\\
 2021 & Tromp \cite{tromp} & $8.73\times10^{45}$ & positions\\
-2026 & \cref{thm:main} & $5.28\times10^{45}$ & positions\\
+2026 & \cref{thm:main} & $\boundapprox$ & positions\\
 \bottomrule
 \end{tabular}
 \caption{Upper bounds that allow promotion.}\label{tab:history}
@@ -86,13 +87,15 @@ Year & Source & Bound & Counts\\
 \subsection*{What is new}
 Most of the ideas are not. A capture frees only a few pawns to promote, and the pawns that are not
 freed still face an enemy pawn on their file. Chinchalkar's program already uses both facts, and Tromp
-refines them. We contribute three things.
+refines them. We contribute four things.
 
 \begin{enumerate}
 \item We count bishops by the colour of their squares. A side whose bishops all stand on squares of
 one colour has promoted one pawn more than their number suggests. Tromp \cite{tromp} and Mazur
-\cite{mazur} use this fact to reject sampled positions. We build it into the count, where it accounts
-for nearly all of the improvement (\cref{sec:total}).
+\cite{mazur} use this fact to reject sampled positions. We build it into the count (\cref{sec:bishops,sec:total}).
+\item We build into the count that the side which has just moved is not in check. This condition is also
+used in \cite{tromp,mazur} to reject samples. We bound its effect by a product of weights that can be
+summed file by file (\cref{sec:safe}).
 \item We state the constraints as one inequality (\cref{prop:inv}) that every legal move preserves,
 which makes a formal proof practical.
 \item We give a formal proof of the complete statement, including the step from the rules of chess to
@@ -134,23 +137,24 @@ position $\fac=8$.
 
 \begin{proposition}\label{prop:inv}
 In every reachable position,
-\begin{enumerate}
+\begin{enumerate}\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
 \item each side has exactly one king, and no pawn stands on the first or last rank;
 \item $\pw+\ew\le 8$ and $\pb+\eb\le 8$;
-\item $\men+\pw+\ew+\pb+\eb\le 40+\fac$.
+\item $\men+\pw+\ew+\pb+\eb\le 40+\fac$;
+\item the king of the side that is not to move is not attacked.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-All three statements hold initially; in (3) both sides equal 48. Suppose that they hold before a legal
-move. A king is never captured, because the side that has just moved is not in check. This and the
-rules for pawns give~(1).
+All four statements hold initially; in (iii) both sides equal 48. A legal move may not leave the king of
+the side that makes it attacked, which gives (iv). Suppose that (i), (ii) and (iii) hold before a legal move. A king is never captured, because the side that has just moved is not in check. This and the
+rules for pawns give~(i).
 
 Bishops stay on squares of one colour, so a move without capture or promotion changes no term of
 \eqref{eq:excess}. A promotion lowers the number of pawns by one and raises the excess by at most one.
-A capture never raises the excess of the side that loses a man. This gives~(2).
+A capture never raises the excess of the side that loses a man. This gives~(ii).
 
-For (3), let $\Phi=\men+\pw+\ew+\pb+\eb-\fac$. We show that no move increases $\Phi$. Removing a pawn
+For (iii), let $\Phi=\men+\pw+\ew+\pb+\eb-\fac$. We show that no move increases $\Phi$. Removing a pawn
 lowers $\fac$ by at most one, and adding a pawn never lowers it.
 
 \emph{Moves without capture.} If no pawn moves, then $\Phi$ is unchanged. A pawn that advances passes
@@ -187,9 +191,9 @@ position gives equality.
 
 \section{Counting}\label{sec:counting}
 
-By \cref{prop:inv} it suffices to count the positions that satisfy (1), (2) and (3) and whose castling
-rights and en passant target agree with the placement. We fix the pawns first and then place the other
-men.
+By \cref{prop:inv} it suffices to count the positions that satisfy (i) to (iv) and whose castling
+rights and en passant target agree with the placement. This section uses only (i), (ii) and (iii), and
+\cref{sec:safe} adds (iv). We fix the pawns first and then place the other men.
 
 \subsection{Pawns}\label{sec:pawns}
 Let $T(a,b,m)$ be the number of ways to place $a$ white and $b$ black pawns on ranks 2 to 7 with
@@ -218,7 +222,7 @@ $\binom xB+\binom yB$ by $\binom x{B-1}-\binom{y-1}{B-1}\le0$. Repeating this st
 $\{d,n-d\}$ to $\{\lfloor n/2\rfloor,\lceil n/2\rceil\}$.
 \end{proof}
 
-Sets of a single colour leave less room in (2) and (3) than the other sets of the same size. An upper
+Sets of a single colour leave less room in (ii) and (iii) than the other sets of the same size. An upper
 bound for the number of placements therefore remains valid if we replace the number of such sets by the
 smaller number $\mono(n,B)$ and count all other sets as having both colours. For $B\le1$ we put
 $\mono(n,B)=0$.
@@ -241,7 +245,7 @@ placements of the remaining men on $n$ squares are possible, where the sum is re
   a+e\le8,\qquad b+f\le8,\qquad x+k+l+2(a+b)+e+f\le40+m .
 \]
 
-\subsection{The total}\label{sec:total}
+\subsection{A first total}\label{sec:total}
 Consider first positions without castling rights and without an en passant target. The kings can stand
 on any two different squares without pawns. With $n=64-a-b$, and a factor 2 for the side to move, the
 number of such positions is at most
@@ -261,7 +265,9 @@ only enlarges the bound. The positions with some castling right and no target co
 and those with a target contribute
 \[37888743302220787219882449921023110759887822.\]
 The two colours contribute slightly different amounts to the last number, because \eqref{eq:M}
-places White's men first. The three numbers add up to $N$, which proves \cref{thm:main}.
+places White's men first. Together with \eqref{eq:plain} they give the bound
+\[\boundA,\]
+which does not use (iv).
 
 The value \eqref{eq:plain} can be compared with Tromp's count of the same positions, which is
 $8.634\times10^{45}$. Counting the pairs of facing pawns exactly, with bishops not split by colour, gives
@@ -269,22 +275,73 @@ $8.543\times10^{45}$. Splitting the bishops gives $5.182\times10^{45}$. An exact
 $5.162\times10^{45}$, so \cref{lem:balanced} costs only 0.4\%. The second and the last of these numbers
 come from a separate C++ program and are not part of the formal proof.
 
+\section{The king of the side not to move}\label{sec:safe}
+
+We now improve the bound \eqref{eq:plain} with condition (iv). In Tromp's sample of one million positions, 76.8\%
+violate this condition or have adjacent kings \cite{tromp}.
+
+\subsection{Shapes}
+Fix the side that is not to move and the square of its king. The \emph{shape} of a placement records for
+each square whether it is empty or holds a white pawn, a black pawn, one of the two kings, or another
+man, without saying which man. The shape determines $a$, $b$, $m$ and the number $K$ of other men. By
+(iv) the enemy king is not adjacent and no enemy pawn attacks the king; both conditions depend only on the
+shape. The shape also shows which man is the first on each of the eight lines through the king. Condition
+(iv) then restricts the other men as follows.
+\begin{itemize}
+\item The first man on a rank or file is not an enemy queen or rook.
+\item The first man on a diagonal is not an enemy queen or bishop.
+\item A man a knight's move away is not an enemy knight.
+\end{itemize}
+Let $o$, $g$ and $h$ be the numbers of men, other than pawns and kings, to which the first, second and third
+restriction applies. Let $L(K,o,g,h;a,b,m)$ be the bound for the number of ways to choose the kinds and
+colours of the $K$ men that results from these restrictions, from (ii) and (iii), and from
+\cref{lem:balanced}.
+
+\subsection{Product weights}
+There are far too many shapes to list, and $L$ is not a product over squares. We therefore use integers
+$c(K,a,b,m)$ such that
+\begin{equation}\label{eq:weights}
+ L(K,o,g,h;a,b,m)\le \Bigl(\frac34\Bigr)^{o+g}\Bigl(\frac78\Bigr)^{h} c(K,a,b,m)
+\end{equation}
+whenever $o\le4$, $g\le4$, $h\le8$ and $o+g+h\le K$.
+The kernel checks all these inequalities. The weights $\frac34$ and $\frac78$ are not forced; any table for
+which \eqref{eq:weights} holds gives a valid bound. The number of positions for the chosen king square is
+then at most
+\begin{equation}\label{eq:shapes}
+ \sum_{\text{shapes}}\Bigl(\frac34\Bigr)^{o+g}\Bigl(\frac78\Bigr)^{h} c(K,a,b,m).
+\end{equation}
+
+\subsection{Summation by files}
+The weight in \eqref{eq:shapes} is a product over squares once we know which lines from the king are
+still open. We start at the king's file and move outwards on each side. On one side only three lines matter: the
+rank and two diagonals. Each meets a file in at most one square, so the state is the set of lines on
+which no man has been met. This gives at most eight states. For each state we keep a polynomial that
+counts white pawns, black pawns, facing pairs, men and enemy kings. Terms that violate the limits on
+material are removed after each step. By symmetry, king squares on files e to h give the same sums as
+those on files a to d.
+
+For each side to move the result is
+\[683320135709438038203997064919146327235773971.\]
+Twice this number replaces \eqref{eq:plain}. We do not use (iv) for positions with a castling right or an en
+passant target, so their two contributions from \cref{sec:total} remain. The sum is $N$, which proves
+\cref{thm:main}.
+
 \section{The formal proof}\label{sec:formal}
 
 The formal statement is
 \begin{lstlisting}
-theorem reachable_card : ∃ f : {p : Position // Reachable p} →
-    Fin 5276337222093968215195061095136956576829200724, Function.Injective f
+theorem reachable_card_safe : ∃ f : {p : Position // Reachable p} →
+    Fin 1460868971982229059776892288107090760808024762, Function.Injective f
 \end{lstlisting}
 A reader who wants to trust \cref{thm:main} has to check that \lean{Position} and \lean{Reachable} mean
 what \cref{sec:positions} says. Both are defined in the file \lean{Rules.lean}, which has 231 lines. The
-rest of the development, about 4900 lines, is checked by Lean. It uses neither Mathlib nor any other
+rest of the development, about 10\,500 lines, is checked by Lean. It uses neither Mathlib nor any other
 library, and depends only on Lean's standard axioms \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. In particular it does not use \lean{native\_decide}, which would add the Lean compiler
 to the trusted code.
 
 \Cref{tab:names} relates this text to the formal proof. The two follow the same route but are not
-identical: \cref{sec:invariant,sec:counting} are a summary written for readers, and only the Lean proof
+identical: \cref{sec:invariant,sec:counting,sec:safe} are a summary written for readers, and only the Lean proof
 has been checked by machine. The main difference is that Lean defines $\fac$ by scanning each file once
 from rank 1 upward and matching each black pawn with an earlier unmatched white pawn. The scan finds a
 largest set of disjoint pairs, but the formal proof works with the scan and does not need this fact.
@@ -295,14 +352,20 @@ largest set of disjoint pairs, but the formal proof works with the scan and does
 \toprule
 This paper & Lean\\
 \midrule
-\cref{thm:main} & \lean{reachable\_card}\\
-\cref{prop:inv} & \lean{reachable\_inv}, \lean{BoardInv}\\
+\cref{thm:main} & \lean{reachable\_card\_safe}\\
+bound without (iv) & \lean{reachable\_card}\\
+\cref{prop:inv} & \lean{reachable\_inv}, \lean{Inv}, \lean{BoardInv}\\
 effect of moves on $\fac$ & \lean{facing\_push}, \lean{facing\_mv}\\
 \cref{lem:balanced} & \lean{Count.bal\_le}\\
 use of \cref{lem:balanced} in \cref{sec:others} & \lean{Count.S\_subs\_bishops}, \lean{Count.side\_free}\\
 $A_n(k,e)$ and $M(a,b,m;x,n)$ & \lean{Count.A}, \lean{Count.matSum}\\
 the 480 cases & \lean{Count.inv\_case}, \lean{Count.pat\_card}\\
-sum of all cases & \lean{Count.inv\_card1}\\
+sum in \cref{sec:total} & \lean{Count.inv\_card1}\\
+consequences of (iv) & \lean{Count.unatt\_of\_safe}\\
+$L(K,o,g,h;a,b,m)$ & \lean{Count.LV}, \lean{Count.asg\_G2}\\
+\eqref{eq:weights} & \lean{Count.LetterBound}, \lean{Count.let\_all}\\
+\eqref{eq:shapes} and its sum by files & \lean{Count.safe\_card}, \lean{Count.geoSum}\\
+sum in \cref{sec:safe} & \lean{Count.inv\_card2}\\
 \bottomrule
 \end{tabular}
 \caption{Statements and their formal counterparts, all in the namespace \lean{Chess}.}\label{tab:names}
@@ -312,8 +375,10 @@ sum of all cases & \lean{Count.inv\_card1}\\
 The Lean kernel evaluates arithmetic on natural numbers with a fast library for large integers. We use
 Kronecker substitution \cite{harvey}: a polynomial with small coefficients is packed into one integer, so
 that a product such as \eqref{eq:pawns} becomes a few integer multiplications. The tables for $A_n$ and
-$T$ are stored as literals and verified by the kernel. The complete build takes about four minutes on a
-machine with two cores.
+$T$, and the table $c$ of \cref{sec:safe}, are stored as literals and verified by the kernel. In
+\cref{sec:safe} the polynomials have coefficients of 160 bits, and terms that violate the limits on material
+are removed with a bit mask. The complete build takes about 17 minutes on a machine with two cores and
+needs about 5\,GB of memory. The evaluations for \cref{sec:safe} account for most of this.
 
 \section{Checks outside the proof}\label{sec:checks}
 
@@ -325,20 +390,22 @@ A formal proof cannot show that the definitions describe chess. We tested them i
 \item They agree with a separate C++ move generator on 19\,949 positions with 589\,683 legal moves,
 including the resulting positions.
 \item We tested \cref{prop:inv} on 400\,000\,037 positions from random games biased towards captures and
-promotions, and found no violation. Equality in (3) occurred with every number of men from 25 to 32.
-\item A Python program computes $N$ from the formulas of \cref{sec:counting} without using the Lean code.
-It returns the same integer.
+promotions, and found no violation. Equality in (iii) occurred with every number of men from 25 to 32.
+\item A Python program computes the bound of \cref{sec:total} from the formulas of \cref{sec:counting},
+without using the Lean code, and returns the same integer. This covers every part of $N$ except the one
+from \cref{sec:safe}. For that part, a C++ program with floating point arithmetic gives $1.36664\times10^{45}$,
+in agreement with the exact value.
 \item The type checker nanoda \cite{nanoda}, which is written in Rust and is independent of Lean's own kernel,
 accepts the exported proof of \cref{thm:main}.
 \end{itemize}
 
 \section{What remains}\label{sec:remains}
 
-\Cref{prop:inv} ignores checks, although the formal proof also shows that the side not to move is never
-in check. In Tromp's sample of one million positions, 76.8\% violate this condition or have
-adjacent kings \cite{tromp}. \Cref{tab:king} shows what the condition would give. The numbers are exact
-integers rounded for display. They come from the C++ program mentioned in \cref{sec:total} and are not part of the formal proof. They
-count only placements and the side to move, without castling rights and en passant targets.
+\Cref{tab:king} shows how much each part of condition (iv) contributes. The numbers are exact integers
+rounded for display. They come from the C++ program mentioned in \cref{sec:total} and are not part of the
+formal proof. They count placements and the side to move, without castling rights and en passant targets.
+The corresponding part of our bound is $1.367\times10^{45}$, which is 14\% above the last line. The loss
+comes from \eqref{eq:weights} and from \cref{lem:balanced}.
 
 \begin{table}[ht]
 \centering
@@ -354,17 +421,21 @@ also not attacked by a distant queen, rook or bishop & $1.269\times10^{45}$\\
 also not attacked by a pawn, hence not in check & $1.198\times10^{45}$\\
 \bottomrule
 \end{tabular}
-\caption{Placements with side to move that satisfy \cref{prop:inv} and a cumulative condition on
+\caption{Placements with side to move that satisfy (i), (ii), (iii) and a cumulative condition on
 checks.}\label{tab:king}
 \end{table}
 
-\begin{question}
-Can the last line of \cref{tab:king} be turned into a formal proof that is evaluated by the kernel?
-\end{question}
+All positions that satisfy \cref{prop:inv} together number about $1.20\times10^{45}$, so a bound that uses
+only this proposition cannot come much closer to the estimated $4.8\times10^{44}$ legal positions.
+Tromp's samples, with the analysis by \"Osterlund \cite{tromp,texel}, show where the difference lies. We estimate
+from them that about $4.0\times10^{44}$ of these positions are illegal because two or more men check the king
+of the side to move in a way that no move can produce. The remaining $3.3\times10^{44}$ illegal ones fail
+subtler tests: no sequence of captures leads to them, or no last move is possible.
 
-A bound near $1.2\times10^{45}$ would still be about 2.5 times the estimated number of legal
-positions. Part of the difference comes from the side to move being in check in an impossible way, for
-example from three men at once.
+\begin{question}
+Can the possible checks on the side to move be included in a bound that the kernel can evaluate? The
+difficulty is that the lines through the two kings cross.
+\end{question}
 
 \section*{Data availability}
 The Lean development, the recomputation in Python and the instructions for checking them are at
