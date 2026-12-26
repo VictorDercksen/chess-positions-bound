@@ -185,12 +185,25 @@ theorem spreadS_eq (s : Nat) : spreadS s = spread s := by
   simp only [shiftLeft_pow, shiftRight_pow, ← Bk_eq]
   rfl
 
+/-- `k * x + a` without superfluous arithmetic. -/
+def adw (k x a : Nat) : Nat := if k = 0 then a else if k = 1 then x + a else k * x + a
+
+theorem adw_eq (k x a : Nat) : adw k x a = k * x + a := by
+  unfold adw
+  split
+  · rename_i h; simp [h]
+  · split
+    · rename_i h; simp [h]
+    · rfl
+
 /-- `goV` with shifts. -/
 def goVS (ew eb em ek : Nat) (w : Sh → Nat) : Nat × Nat → List (Nat × Nat) → List (Nat × Nat)
   | p, a :: b :: L =>
     let c0 := w .e + w .o
-    (c0 * a.1 + w .m * (a.1 <<< ek) + w .w * (b.1 <<< ew) + w .b * (p.1 <<< eb),
-     c0 * a.2 + w .m * (a.2 <<< ek) + w .w * (b.2 <<< ew) + w .b * (p.2 <<< eb) + w .x * a.1) ::
+    (adw (w .b) (p.1 <<< eb) (adw (w .w) (b.1 <<< ew) (adw (w .m) (a.1 <<< ek)
+        (if c0 = 1 then a.1 else c0 * a.1))),
+     adw (w .b) (p.2 <<< eb) (adw (w .w) (b.2 <<< ew) (adw (w .m) (a.2 <<< ek)
+        (adw (w .x) a.1 (if c0 = 1 then a.2 else c0 * a.2))))) ::
       goVS ew eb em ek w (a.1 <<< em, a.2 <<< em) (b :: L)
   | _, _ => []
 
@@ -202,11 +215,15 @@ theorem goVS_eq (ew eb em ek : Nat) (w : Sh → Nat) (p : Nat × Nat) (L : List 
     cases L with
     | nil => rfl
     | cons b L =>
-      simp only [goVS, goV, ih, Nat.shiftLeft_eq, Nat.add_mul]
+      have h1 : ∀ c x : Nat, (if c = 1 then x else c * x) = c * x := by
+        intro c x; split
+        · rename_i h; simp [h]
+        · rfl
+      simp only [goVS, goV, ih, adw_eq, h1, Nat.shiftLeft_eq]
       congr 1
       · congr 1
-        · simp only [Nat.mul_comm, Nat.mul_left_comm]
-        · simp only [Nat.mul_comm, Nat.mul_left_comm]
+        · simp only [Nat.add_mul, Nat.mul_assoc, Nat.mul_comm (2 ^ _)]; omega
+        · simp only [Nat.add_mul, Nat.mul_assoc, Nat.mul_comm (2 ^ _)]; omega
       · simp only [Nat.mul_comm]
 
 def vecS (ew eb em ek : Nat) : List (Sh → Nat) → Nat → List (Nat × Nat)

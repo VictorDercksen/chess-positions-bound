@@ -114,6 +114,21 @@ theorem MM_eq : MM = maskS 160 63180 keep := by
 theorem ev_congr {P : FP} {φ ψ : Stat → Nat} (h : ∀ t ∈ P, φ t.1 = ψ t.1) : ev P φ = ev P ψ :=
   S_congr fun t ht => congrArg (t.2 * ·) (h t ht)
 
+/-- `MM` computed with few large intermediate results. -/
+def MF : Nat :=
+  S (List.range 9) fun w => (S (List.range 9) fun b => (S (List.range 9) fun m =>
+    (2 ^ 4960 - 1) <<< (6240 * m)) <<< (74880 * b)) <<< (1123200 * w)
+
+theorem MF_eq : MF = MM := by
+  unfold MF MM
+  simp only [Nat.shiftLeft_eq, ← S_mul_right]
+  apply S_congr; intro w _; apply S_congr; intro b _; apply S_congr; intro m _
+  have h1 : BW ^ 31 = 2 ^ 4960 := by unfold BW; rw [← Nat.pow_mul]
+  have h2 : BW ^ (((w * 15 + b) * 12 + m) * 39) =
+      2 ^ (6240 * m) * 2 ^ (74880 * b) * 2 ^ (1123200 * w) := by
+    unfold BW; rw [← Nat.pow_mul, ← Nat.pow_add, ← Nat.pow_add]; congr 1; omega
+  rw [h1, h2]; ac_rfl
+
 /-! ## Packed representations -/
 
 /-- Packed parts without and with the enemy king, and a bound for the total weight. -/
@@ -211,10 +226,13 @@ theorem RepC.sum {α : Type} (l : List α) (P : α → FP) (f : α → P3) (h : 
 def mul3 (c p : P3) : P3 :=
   ⟨c.t0 * p.t0, c.t0 * p.t1 + c.t1 * p.t0, (c.t + 1) * p.t⟩
 
+/-- `mul3`, skipping vanishing factors. -/
+def mulZ (c p : P3) : P3 := if p.t = 0 then .zero else mul3 c p
+
 /-- Truncate, and read the new total weight modulo `BW - 1`. -/
 def fin3 (p : P3) : P3 :=
   if p.t < BW - 1 then
-    ⟨p.t0 &&& MM, p.t1 &&& MM, (p.t0 &&& MM) % (BW - 1) + (p.t1 &&& MM) % (BW - 1)⟩
+    ⟨p.t0 &&& MF, p.t1 &&& MF, (p.t0 &&& MF) % (BW - 1) + (p.t1 &&& MF) % (BW - 1)⟩
   else ⟨0, 0, BW⟩
 
 /-- Untruncated representation. -/
@@ -338,6 +356,31 @@ theorem mul_repU {C P : FP} {c p : P3} (hC : RepC C c) (hP : Rep P p) :
     refine Nat.le_trans (Nat.le_of_eq ((ev_congr fun s _ => ev_cut P _).trans h1)) ?_
     exact Nat.mul_le_mul (Nat.le_succ_of_le hC.tot) a3
 
+theorem mulZ_repU {C P : FP} {c p : P3} (hC : RepC C c) (hP : Rep P p) :
+    RepU (mulF C (cut P)) (mulZ c p) := by
+  unfold mulZ
+  by_cases h : p.t = 0
+  · rw [ite_eq_left h]
+    obtain ⟨a1, a2, a3⟩ := hP (by rw [h]; decide)
+    rw [h] at a3
+    have h0 : ∀ x, x ≤ 1 → px x P = 0 := by
+      intro x hx
+      unfold px ev
+      apply S_eq_zero; intro t ht
+      have h1 : t.2 * (if okT t.1 = true ∧ t.1.x ≤ 1 then 1 else 0) ≤ tx P :=
+        S_le_of_mem ht (fun t => t.2 * if okT t.1 = true ∧ t.1.x ≤ 1 then 1 else 0)
+      by_cases h2 : okT t.1 = true ∧ t.1.x = x
+      · rw [ite_eq_left ⟨h2.1, by omega⟩] at h1
+        have : t.2 = 0 := by omega
+        rw [this, Nat.zero_mul]
+      · simp [h2]
+    have e : mul3 c p = .zero := by
+      unfold mul3 P3.zero
+      rw [a1, a2, h0 0 (by omega), h0 1 (by omega), h]
+      simp
+    rw [← e]; exact mul_repU hC hP
+  · rw [ite_eq_right h]; exact mul_repU hC hP
+
 theorem okT_add {s t : Stat} (h : okT (s.add t) = true) : okT t = true := by
   unfold okT at h ⊢
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq,
@@ -383,6 +426,7 @@ theorem tx_eq_cut {α : Type} (l : List α) (C P : α → FP) :
 theorem fin_rep {Q : FP} {p : P3} (hQ : RepU Q p) : 
     (fin3 p).t < BW - 1 → (fin3 p).t0 = px 0 Q ∧ (fin3 p).t1 = px 1 Q ∧ tx Q ≤ (fin3 p).t := by
   unfold fin3
+  rw [MF_eq]
   by_cases h : p.t < BW - 1
   · rw [ite_eq_left h]
     intro _
@@ -438,9 +482,9 @@ theorem fin_rep {Q : FP} {p : P3} (hQ : RepU Q p) :
 /-- One step of the dynamic programme. -/
 theorem step_rep {α : Type} (l : List α) (C P : α → FP) (c p : α → P3)
     (hC : ∀ a ∈ l, RepC (C a) (c a)) (hP : ∀ a ∈ l, Rep (P a) (p a)) :
-    Rep (l.flatMap fun a => mulF (C a) (P a)) (fin3 (sumP l fun a => mul3 (c a) (p a))) := by
+    Rep (l.flatMap fun a => mulF (C a) (P a)) (fin3 (sumP l fun a => mulZ (c a) (p a))) := by
   intro h
   rw [px_eq_cut l C P 0 (by omega), px_eq_cut l C P 1 (by omega), tx_eq_cut l C P]
-  exact fin_rep (RepU.sum l _ _ fun a ha => mul_repU (hC a ha) (hP a ha)) h
+  exact fin_rep (RepU.sum l _ _ fun a ha => mulZ_repU (hC a ha) (hP a ha)) h
 
 end Chess.Count

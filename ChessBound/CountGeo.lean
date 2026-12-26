@@ -254,7 +254,7 @@ theorem colG_eq (c : Color) (r : Nat) {n : Nat} (hn : n < 7) (s s' : St)
 
 /-- One step of the forward pass. -/
 def fwStep (tb : List (List (List P3))) (r n : Nat) (a : List P3) : List P3 :=
-  sts.map fun s' => fin3 (sumP (prev r (n + 1) s') fun s => mul3 (colG tb n s s') (at' a s))
+  sts.map fun s' => fin3 (sumP (prev r (n + 1) s') fun s => mulZ (colG tb n s s') (at' a s))
 
 /-- Forward pass: polynomials of the first `n` files by state. -/
 def fwd (tb : List (List (List P3))) (r : Nat) : Nat → List P3
@@ -341,7 +341,7 @@ theorem kingN_rep (r : Nat) : RepC (kingF r) (kingN r) := by
 
 def kfT (fw : List (List P3)) (r : Nat) : List P3 :=
   let k := kingN r
-  (List.range 8).map fun n => fin3 (sumP [()] fun _ => mul3 k (sideN fw r (7 - n)))
+  (List.range 8).map fun n => fin3 (sumP [()] fun _ => mulZ k (sideN fw r (7 - n)))
 
 theorem kfT_rep (c : Color) (r n : Nat) (hn : n ≤ 7) :
     Rep (Kf c r n) ((kfT (fwT (colT3 c r) r) r).getD n .zero) := by
@@ -356,7 +356,7 @@ theorem kfT_rep (c : Color) (r n : Nat) (hn : n ≤ 7) :
 /-- Entry of the backward pass. -/
 def yEnt (tb : List (List (List P3))) (kf : List P3) (r n : Nat) (b : List P3) (s : St) : P3 :=
   ((kf.getD n .zero).scale (endW r n s)).add
-    (fin3 (sumP (succs r n s) fun s' => mul3 (colG tb n s s') (at' b s')))
+    (fin3 (sumP (succs r n s) fun s' => mulZ (colG tb n s s') (at' b s')))
 
 /-- Backward pass; the entries belong to `7 - j` files already read. -/
 def bwd (tb : List (List (List P3))) (kf : List P3) (r : Nat) : Nat → List P3
