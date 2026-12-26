@@ -43,8 +43,8 @@ the rules of chess to the final numeral, and all of its arithmetic is evaluated 
 
 \section{Introduction}\label{sec:intro}
 
-How many positions can occur in a game of chess? The exact number is out of reach, but it can be
-bounded and estimated. We prove the following.
+How many positions can occur in a game of chess? No method is known that would give the exact number,
+but it can be bounded and estimated. We prove the following.
 
 \begin{theorem}\label{thm:main}
 At most
@@ -63,7 +63,7 @@ Lean~4 \cite{lean}, and the formal proof starts from the rules of chess.
 he also mentions an older value of about $7.73\times10^{45}$, which he describes as not yet
 verifiable \cite{playground}. Tromp and \"Osterlund estimate the true number at
 $(4.82\pm0.03)\times10^{44}$, with 95\% confidence, by testing random samples for legality
-\cite{tromp}. \Cref{thm:main} is therefore still about eleven times larger than the likely truth.
+\cite{tromp}, and \"Osterlund later refines this to $(4.824\pm0.004)\times10^{44}$ \cite{texel}. \Cref{thm:main} is therefore still about eleven times larger than the likely truth.
 Without promotion the numbers are much smaller: Steinerberger \cite{steinerberger} proves a bound of
 $2\times10^{40}$ placements, and Gourion \cite{gourion} improves it to $4\times10^{37}$.
 
@@ -403,5 +403,7 @@ running as several agents, at the request of the author. The proof was checked b
 \bibitem{tromp} J.~Tromp, \emph{ChessPositionRanking}, software, 2021, with legality analysis by P.~\"Osterlund,
  \url{https://github.com/tromp/ChessPositionRanking}.
 \bibitem{playground} J.~Tromp, \emph{John's chess playground}, \url{https://tromp.github.io/chess/chess.html}.
+\bibitem{texel} P.~\"Osterlund, Estimating the number of legal chess positions, documentation of
+ \emph{Texel}, 2026, \url{https://github.com/peterosterlund2/texel/blob/master/doc/numlegal.md}.
 \end{thebibliography}
 \end{document}
