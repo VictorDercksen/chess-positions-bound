@@ -553,7 +553,7 @@ theorem pair_bad (hN : PlainOK) (F R df dr : Nat) :
   · rw [ite_eq_right he]; exact Nat.zero_le _
 
 /-- The kings do not stand next to each other. -/
-theorem not_adj {b : Board} (h : Nrm b) {F R df dr : Nat} (hk : Kg b F R df dr) : ¬(absd F df ≤ 1 ∧ absd R dr ≤ 1) := by
+theorem not_beside {b : Board} (h : Nrm b) {F R df dr : Nat} (hk : Kg b F R df dr) : ¬(absd F df ≤ 1 ∧ absd R dr ≤ 1) := by
   rintro ⟨h1, h2⟩
   by_cases he : F = df ∧ R = dr
   · have := hk.wk; rw [he.1, he.2, hk.bk] at this; cases this

@@ -296,7 +296,7 @@ theorem bad_half (hN : PlainOK) (h : chkH = true) (v : Nat → Nat → Nat) (hv 
   constructor
   · simp only [List.mem_flatMap, List.mem_map, List.mem_range]
     exact ⟨df, h4, dr, hk.hdr, rfl⟩
-  · have := not_adj hn hk
+  · have := not_beside hn hk
     simp only [Bool.not_eq_true', Bool.and_eq_false_iff]
     by_cases h5 : absd F df ≤ 1
     · right
