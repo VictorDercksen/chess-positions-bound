@@ -8,7 +8,7 @@ note describes how the number of positions satisfying it is bounded, and what is
 | `Chess.inv_card` (`Count.lean`) | material, bishop colours, pawn files, castling, en passant | 5276337222093968215195061095136956576829200724 |
 | `Chess.inv_card_safe` (`CountMain.lean`) | the same, and king safety for plain positions | 1460868971982229059776892288107090760808024762 |
 
-Both are checked by the Lean kernel alone; `native_decide` is not used. "Plain" means: no castling
+A third bound is described below. All are checked by the Lean kernel alone; `native_decide` is not used. "Plain" means: no castling
 right and no en passant target.
 
 Contributions to the second bound:
@@ -67,6 +67,38 @@ about 14 percent too large. The loss comes from the weights in step 3 (estimated
 from a sample) and from the bishop colour bound when few squares are available. Castling and en
 passant positions do not use king safety, and make up 6.4 percent of the bound.
 
+## Castling and en passant positions (third bound)
+
+`Chess.inv_card_special` (`R5Special.lean`) replaces the bound 9.423e43 for the positions with a
+castling right or an en passant target by 33666715424013145530827453382133260889527616 (3.367e43). With
+the bound for plain positions from above this gives
+
+1400306986842889221938821583220425915361075558 (about 1.400e45)
+
+for all positions satisfying `Inv`, hence for all reachable positions (`Chess.reachable_card_special`).
+`Chess.Count.card_of_plain` adds the 3.367e43 to any other bound for the plain positions.
+
+| Part | Before | Now |
+|---|---|---|
+| castling right for one side only, no target | 5.616e43 | 1.757e43 |
+| castling rights for both sides, no target | 1.8e41 | 1.8e41 |
+| en passant target, no castling right | 3.744e43 | 1.547e43 |
+| en passant target and a castling right | 4.5e41 | 4.5e41 |
+
+1. Castling for one side (`R5SpecialMat`, `Pat`, `Eval`, `Tab`, `Castle`). The first bound counts the
+   prescribed rook as a man but ignores it in the promotion excess. Here one prescribed rook is added to
+   the rooks placed as letters. If both rooks are prescribed, still only one is counted in the excess.
+   King safety is not used.
+2. En passant (`R5SpecialLocal`, `Mask`, `Ep`, `Pack`, `Sum`, `Num0` to `Num3`). The king of the side
+   that made the double step is not attacked. Rays are followed on the king's file only; beside it, only
+   the squares next to the king and a knight's move away restrict a man (weights 3/4 and 7/8, letter
+   table as before). The weight of a shape is then a product over the files, and the prescribed squares
+   are cell weights equal to zero. For a fixed king one pass over the files a to h sums over all 14
+   patterns; the king on files e to h follows by reflection.
+
+A program (not proved) gives 1.55e43 for part 2, equal to the proved value in the printed digits, and
+about 1.1e43 if all rays are followed.
+
 ## Checks
 
 A C++ prototype with floating point arithmetic gives 1.36664e45 for the plain positions, equal to
@@ -78,4 +110,5 @@ is below the bound, as it must be.
 
 The modules `CountRank0..7` and `CountLet0..3` contain the large kernel evaluations. They form an
 import chain so that they are built one after the other. Peak memory is about 5 GB; these modules
-take about 13 minutes on one core, and `CountRung1` takes about 3 minutes.
+take about 13 minutes on one core, and `CountRung1` takes about 3 minutes. The modules `R5SpecialNum0..3` add
+about 15 minutes, with a peak of about 2.8 GB.
