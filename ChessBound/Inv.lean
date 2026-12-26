@@ -5,6 +5,10 @@ import ChessBound.Rules
 `Inv p` is a decidable necessary condition for reachability. `Reachable p → Inv p` is
 proved in `Invariant.lean`; the number of positions satisfying (a weakening of) `Inv` is
 bounded in `Count`.
+
+The conditions are not new. The limit on promotions per capture and its link to opposed pawns
+(`facing`, `budget`) go back at least to Chinchalkar (1996) and were refined by Tromp (2021).
+See "Prior work and credits" in the README.
 -/
 
 namespace Chess

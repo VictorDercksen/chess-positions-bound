@@ -1,0 +1,102 @@
+# chess-positions-bound
+
+A Lean 4 proof that at most
+
+    5276337222093968215195061095136956576829200724   (about 5.28 * 10^45)
+
+chess positions are reachable from the initial position by legal moves.
+
+For comparison, John Tromp's [ChessPositionRanking](https://github.com/tromp/ChessPositionRanking)
+gives the upper bound 8726713169886222032347729969256422370854716254 (about 8.73 * 10^45),
+and estimates the true number at (4.82 +- 0.03) * 10^44. Most of the ideas used here are not new:
+see [Prior work and credits](#prior-work-and-credits).
+
+## The theorem
+
+`Chess.reachable_card` in `ChessBound/Main.lean`: there is an injective function from reachable
+positions into `Fin 5276337222093968215195061095136956576829200724`.
+
+A position is a placement, the side to move, castling rights and an en passant target. The target
+is recorded only if an enemy pawn stands beside the pawn that has just advanced two squares, even
+if the capture would be illegal because of a pin. Game-ending rules (repetition, move counters,
+dead positions) are ignored, which can only make the set of reachable positions larger.
+
+## Structure
+
+| File | Content |
+|---|---|
+| `ChessBound/Rules.lean` | Rules of chess and reachability. This is the part to read and trust. |
+| `Perft.lean` | Checks the executable rules against published perft counts |
+| `ChessBound/Inv.lean` | A necessary condition `Inv` for reachability |
+| `ChessBound/Invariant*.lean` | Proof that every reachable position satisfies `Inv` |
+| `ChessBound/Count*.lean` | Proof that few positions satisfy `Inv` (see `docs/counting.md`) |
+| `ChessBound/Main.lean` | The final theorem |
+
+## Check it
+
+    lake build            # a few minutes; needs elan, no other dependencies
+    lake exe perft        # rule tests
+
+The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+There is no `sorry` and no `native_decide`. It has not been peer reviewed.
+
+## Prior work and credits
+
+### Ideas taken from others
+
+| Idea used here | Source |
+|---|---|
+| Counting positions by material and placement, with pawns and promoted men limited to 8 per side | Chinchalkar [1], Entriken [2], Tromp [3] |
+| Each capture frees only a limited number of pawns to promote (the `budget` clause of `Inv`) | Chinchalkar's 1996 program (copy in [2]), Entriken [2], Tromp [3] |
+| Requiring a minimum number of files that still hold opposed pawns, depending on captures and promotions, and counting pawn structures by such files | Chinchalkar's 1996 program (copy in [2]), refined by Tromp [3]. The `facing` and `budget` definitions restate this condition |
+| Counting castling rights and en passant targets | Chinchalkar's program [2]. The split into cases with fixed men is Tromp's [3] |
+| Recording an en passant target only if an enemy pawn stands ready to capture | Tromp [3] |
+| The distinction between a diagram and a position | Labelle [4] |
+| A second bishop on the same square colour must be a promoted pawn | Used as a legality test by Tromp [3] and ChessCounter [5]. Steinerberger [6] and Gourion [7] use bishop colours for positions without promotion |
+| The side not to move cannot be in check (proved in `Inv`, not yet used in the bound) | A rule of chess, used as a legality test in [3] and [5]. Excluding such positions from the count was suggested to Tromp in a 2021 forum thread [8] |
+| Packing a polynomial into one large integer to multiply it quickly | Kronecker substitution, a standard technique; see for example Harvey [9] |
+| The perft test positions and counts | Chess Programming Wiki [10]; "Kiwipete" is by Peter McKenzie |
+
+### Related formal proofs
+
+- Aaron Liftig [11] proved in Lean, earlier on the same day as the first version of this result,
+  that exactly 23937533792747905898433845980097921846050276105440 (about 2.39 * 10^49) arrangements
+  satisfy his material rules. This is the number Entriken found in 2006. That legal positions satisfy
+  those rules is argued in his text and not in Lean.
+- The rules of chess have been formalized in Lean before, for example in
+  [chess-lean](https://github.com/Arthur742Ramos/chess-lean),
+  [chesslib](https://github.com/s-geffroy/chesslib),
+  [solve-chess](https://github.com/ElodinLaarz/solve-chess) and
+  [chess-knight-raids](https://github.com/ValentinStrach/chess-knight-raids).
+  The rules in this repository were written separately. No code was taken from these projects.
+
+### What this repository adds
+
+As far as we know, these parts are new: the bound itself, and a machine-checked proof that goes all
+the way from the rules of chess to a bound on reachable positions. A literature search on
+26 December 2026 found no lower upper bound, but it was not exhaustive. In particular, the text of [1]
+was not available, and its ideas are credited from the program in [2]. Corrections are welcome.
+
+### References
+
+1. S. Chinchalkar, An upper bound for the number of reachable positions, ICCA Journal 19(3), 1996,
+   181-183. Bound: about 1.78 * 10^46.
+2. W. Entriken, [chess-upper-bound-armies](https://github.com/fulldecent/chess-upper-bound-armies),
+   which includes a copy of Chinchalkar's 1996 program (`1996 Chinchalkar/npos ORIG.c`).
+3. J. Tromp, [ChessPositionRanking](https://github.com/tromp/ChessPositionRanking), 2021, with
+   P. Österlund for the legality analysis. Also
+   [John's Chess Playground](https://tromp.github.io/chess/chess.html), which lists an older bound of
+   about 7.73 * 10^45 that Tromp describes as not yet verifiable.
+4. F. Labelle, [Statistics on chess positions](https://wismuth.com/chess/statistics-positions.html).
+5. L. Mazur, [ChessCounter](https://github.com/lechmazur/ChessCounter), 2021. A Monte Carlo estimate.
+6. S. Steinerberger, On the number of positions in chess without promotion, International Journal of
+   Game Theory 44, 2015, 761-767. [doi:10.1007/s00182-014-0453-7](https://doi.org/10.1007/s00182-014-0453-7)
+7. D. Gourion, An upper bound for the number of chess diagrams without promotion, ICGA Journal.
+   [arXiv:2112.09386](https://arxiv.org/abs/2112.09386)
+8. [On the number of chess positions](https://www.chess.com/forum/view/general/on-the-number-of-chess-positions),
+   chess.com forum, July 2021, comments by user tygxc and replies by J. Tromp.
+9. D. Harvey, Faster polynomial multiplication via multipoint Kronecker substitution.
+   [arXiv:0712.4046](https://arxiv.org/abs/0712.4046)
+10. [Perft Results](https://www.chessprogramming.org/Perft_Results), Chess Programming Wiki.
+11. A. Liftig, [ChessUpperBound](https://github.com/AaronLiftig/ChessUpperBound) and
+    [math-research](https://github.com/AaronLiftig/math-research), 2026.
