@@ -163,16 +163,78 @@ def spread (s : Nat) : Nat :=
   S (List.range 7) fun a => BW ^ (7020 * a) * S (List.range (7 - a)) fun b => BW ^ (468 * b) *
     S (List.range 4) fun m => BW ^ (39 * m) * (s / Bk ^ ((a * 7 + b) * 4 + m) % Bk)
 
+theorem shiftLeft_pow (x k n : Nat) : x <<< (n * k) = (2 ^ n) ^ k * x := by
+  rw [Nat.shiftLeft_eq, ← Nat.pow_mul, Nat.mul_comm]
+
+theorem shiftRight_pow (x k n : Nat) : x >>> (n * k) = x / (2 ^ n) ^ k := by
+  rw [Nat.shiftRight_eq_div_pow, ← Nat.pow_mul]
+
+/-- `spread` with shifts and masks. -/
+def spreadS (s : Nat) : Nat :=
+  S (List.range 7) fun a => (S (List.range (7 - a)) fun b =>
+    (S (List.range 4) fun m =>
+      ((s >>> (1440 * ((a * 7 + b) * 4 + m))) &&& (2 ^ 1440 - 1)) <<< (160 * (39 * m)))
+        <<< (160 * (468 * b))) <<< (160 * (7020 * a))
+
+theorem Bk_eq : Bk = 2 ^ 1440 := by
+  unfold Bk BW; rw [← Nat.pow_mul]
+
+theorem spreadS_eq (s : Nat) : spreadS s = spread s := by
+  unfold spreadS spread
+  simp only [Nat.and_two_pow_sub_one_eq_mod]
+  simp only [shiftLeft_pow, shiftRight_pow, ← Bk_eq]
+  rfl
+
+/-- `goV` with shifts. -/
+def goVS (ew eb em ek : Nat) (w : Sh → Nat) : Nat × Nat → List (Nat × Nat) → List (Nat × Nat)
+  | p, a :: b :: L =>
+    let c0 := w .e + w .o
+    (c0 * a.1 + w .m * (a.1 <<< ek) + w .w * (b.1 <<< ew) + w .b * (p.1 <<< eb),
+     c0 * a.2 + w .m * (a.2 <<< ek) + w .w * (b.2 <<< ew) + w .b * (p.2 <<< eb) + w .x * a.1) ::
+      goVS ew eb em ek w (a.1 <<< em, a.2 <<< em) (b :: L)
+  | _, _ => []
+
+theorem goVS_eq (ew eb em ek : Nat) (w : Sh → Nat) (p : Nat × Nat) (L : List (Nat × Nat)) :
+    goVS ew eb em ek w p L = goV (2 ^ ew) (2 ^ eb) (2 ^ em) (2 ^ ek) w p L := by
+  induction L generalizing p with
+  | nil => rfl
+  | cons a L ih =>
+    cases L with
+    | nil => rfl
+    | cons b L =>
+      simp only [goVS, goV, ih, Nat.shiftLeft_eq, Nat.add_mul]
+      congr 1
+      · congr 1
+        · simp only [Nat.mul_comm, Nat.mul_left_comm]
+        · simp only [Nat.mul_comm, Nat.mul_left_comm]
+      · simp only [Nat.mul_comm]
+
+def vecS (ew eb em ek : Nat) : List (Sh → Nat) → Nat → List (Nat × Nat)
+  | [], n => (List.range n).map fun _ => (1, 0)
+  | w :: ws, n =>
+    let L := vecS ew eb em ek ws (n + 1)
+    goVS ew eb em ek w (L.headD (0, 0)) L
+
+theorem vecS_eq (ew eb em ek : Nat) (ws : List (Sh → Nat)) (n : Nat) :
+    vecS ew eb em ek ws n = vec (2 ^ ew) (2 ^ eb) (2 ^ em) (2 ^ ek) ws n := by
+  induction ws generalizing n with
+  | nil => rfl
+  | cons w ws ih => simp only [vecS, vec, ih, goVS_eq]
+
 /-- Total weight of all fillings. -/
 def totW : List (Sh → Nat) → Nat
   | [] => 1
   | w :: ws => S allSh w * totW ws
 
 /-- Packed polynomial of a file. -/
-def mk3 (r : Nat × Nat) (t : Nat) : P3 := ⟨spread r.1, spread r.2, t⟩
+def mk3 (r : Nat × Nat) (t : Nat) : P3 := ⟨spreadS r.1, spreadS r.2, t⟩
 
 def colN (ws : List (Sh → Nat)) : P3 :=
-  mk3 ((vec (Bk ^ 28) (Bk ^ 4) Bk BW ws 1).headD (0, 0)) (totW ws)
+  mk3 ((vecS (1440 * 28) (1440 * 4) 1440 160 ws 1).headD (0, 0)) (totW ws)
+
+theorem vecS_Bk (ws : List (Sh → Nat)) (n : Nat) :
+    vecS (1440 * 28) (1440 * 4) 1440 160 ws n = vec (Bk ^ 28) (Bk ^ 4) Bk BW ws n := by
+  rw [vecS_eq, Nat.pow_mul, Nat.pow_mul, ← Bk_eq]; rfl
 
 theorem vec_head (Xw Xb Xm Xk : Nat) (ws : List (Sh → Nat)) :
     (vec Xw Xb Xm Xk ws 1).headD (0, 0) = (Fn Xw Xb Xm Xk ws 0 0, Fn Xw Xb Xm Xk ws 1 0) := by
@@ -307,8 +369,8 @@ theorem spread_eq (ws : List (Sh → Nat)) (h : Cells ws) (x : Nat) :
     · left; exact (hmem _ _ _).2 ⟨by omega, by omega, by omega⟩
 
 theorem colN_rep (ws : List (Sh → Nat)) (h : Cells ws) : RepC (colF ws) (colN ws) := by
-  unfold colN
-  rw [vec_head]
+  unfold colN mk3
+  rw [vecS_Bk, vec_head, spreadS_eq, spreadS_eq]
   refine ⟨?_, spread_eq ws h 0, spread_eq ws h 1, ?_⟩
   · intro t ht
     obtain ⟨col, hc, rfl⟩ := List.mem_map.1 ht

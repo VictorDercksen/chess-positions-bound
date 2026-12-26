@@ -240,22 +240,52 @@ def at' (l : List P3) (s : St) : P3 := l.getD (sidx s) .zero
 
 /-- All file polynomials for one rank: distance, state before, state after. -/
 def colT3 (c : Color) (r : Nat) : List (List (List P3)) :=
-  (List.range 7).map fun i => sts.map fun s => sts.map fun s' => colN (wsS c r (i + 1) s s')
+  (List.range 7).map fun i => sts.map fun s => sts.map fun s' =>
+    if s'.sub s && s'.valid r (i + 2) then colN (wsS c r (i + 1) s s') else .zero
 
 def colG (tb : List (List (List P3))) (n : Nat) (s s' : St) : P3 :=
   at' ((tb.getD n []).getD (sidx s) []) s'
 
-theorem colG_eq (c : Color) (r : Nat) {n : Nat} (hn : n < 7) (s s' : St) :
+theorem colG_eq (c : Color) (r : Nat) {n : Nat} (hn : n < 7) (s s' : St)
+    (h : (s'.sub s && s'.valid r (n + 2)) = true) :
     colG (colT3 c r) n s s' = colN (wsS c r (n + 1) s s') := by
   unfold colG colT3 at'
-  rw [getD_map_range _ _ 0 hn, getD_sts, getD_sts]
+  rw [getD_map_range _ _ 0 hn, getD_sts, getD_sts, ite_eq_left h]
+
+/-- One step of the forward pass. -/
+def fwStep (tb : List (List (List P3))) (r n : Nat) (a : List P3) : List P3 :=
+  sts.map fun s' => fin3 (sumP (prev r (n + 1) s') fun s => mul3 (colG tb n s s') (at' a s))
 
 /-- Forward pass: polynomials of the first `n` files by state. -/
 def fwd (tb : List (List (List P3))) (r : Nat) : Nat → List P3
   | 0 => sts.map fun s => if s = start r then ⟨1, 0, 1⟩ else .zero
+  | n + 1 => fwStep tb r n (fwd tb r n)
+
+/-- All stages of the forward pass, last stage first. -/
+def fwAll (tb : List (List (List P3))) (r : Nat) : Nat → List (List P3)
+  | 0 => [sts.map fun s => if s = start r then ⟨1, 0, 1⟩ else .zero]
   | n + 1 =>
-    let a := fwd tb r n
-    sts.map fun s' => fin3 (sumP (prev r (n + 1) s') fun s => mul3 (colG tb n s s') (at' a s))
+    let l := fwAll tb r n
+    fwStep tb r n (l.headD []) :: l
+
+theorem fwAll_eq (tb : List (List (List P3))) (r n : Nat) :
+    fwAll tb r n = (List.range (n + 1)).map fun i => fwd tb r (n - i) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [fwAll]
+    rw [range_succ_map (n + 1), List.map_cons, List.map_map, ih, range_succ_map n]
+    simp only [List.map_cons, List.headD_cons, Nat.sub_zero, fwd]
+    congr 1
+    have e : fwd tb r n :: List.map (fun i => fwd tb r (n - i)) (List.map (· + 1) (List.range n)) =
+        List.map (fun i => fwd tb r (n - i)) (List.range (n + 1)) := by
+      rw [range_succ_map n, List.map_cons]; rfl
+    rw [e]
+    show _ = List.map ((fun i => fwd tb r (n + 1 - i)) ∘ fun x => x + 1)
+      (0 :: List.map (· + 1) (List.range n))
+    rw [← range_succ_map n]
+    apply List.map_congr_left; intro i _
+    simp only [Function.comp]; congr 1; omega
 
 theorem Rep.one : Rep [(Stat.zero, 1)] ⟨1, 0, 1⟩ := by
   intro _
@@ -272,19 +302,18 @@ theorem fwd_rep (c : Color) (r : Nat) (n : Nat) (hn : n ≤ 7) (s : St) :
     · exact Rep.one
     · exact Rep.nil
   | succ n ih =>
-    unfold at' fwd
-    simp only
+    unfold at' fwd fwStep
     rw [getD_sts]
     apply step_rep
-    · intro s' _; rw [colG_eq c r (by omega)]; exact colN_rep _ (cells_S c r _ _ _)
+    · intro s' hs'; rw [colG_eq c r (by omega) _ _ (List.mem_filter.1 hs').2]
+      exact colN_rep _ (cells_S c r _ _ _)
     · intro s' _; exact ih (by omega) s'
 
 /-- Packed polynomial of a side with `n` files. -/
 def sideN (fw : List (List P3)) (r n : Nat) : P3 :=
-  sumP sts fun s => (at' (fw.getD n []) s).scale (endW r n s)
+  sumP sts fun s => (at' (fw.getD (7 - n) []) s).scale (endW r n s)
 
-def fwT (tb : List (List (List P3))) (r : Nat) : List (List P3) :=
-  (List.range 8).map fun n => fwd tb r n
+def fwT (tb : List (List (List P3))) (r : Nat) : List (List P3) := fwAll tb r 7
 
 theorem endW_pos (r n : Nat) (s : St) : 1 ≤ endW r n s := by
   unfold endW; split
@@ -295,9 +324,10 @@ theorem endW_pos (r n : Nat) (s : St) : 1 ≤ endW r n s := by
 theorem sideN_rep (c : Color) (r n : Nat) (hn : n ≤ 7) :
     Rep (sideF c r n) (sideN (fwT (colT3 c r) r) r n) := by
   unfold sideF sideN fwT
+  rw [fwAll_eq]
   apply Rep.sum
   intro s _
-  rw [getD_map_range _ _ 0 (by omega)]
+  rw [getD_map_range _ _ 0 (by omega), show 7 - (7 - n) = n by omega]
   exact (fwd_rep c r n hn s).scale _ (endW_pos r n s)
 
 /-- Packed polynomial of the king's file. -/
@@ -342,7 +372,8 @@ theorem yEnt_rep (c : Color) (r j n : Nat) (hn : n < 7) (b : List P3)
   apply Rep.append
   · exact (kfT_rep c r n (by omega)).scale _ (endW_pos r n s)
   · apply step_rep
-    · intro s' _; rw [colG_eq c r hn]; exact colN_rep _ (cells_S c r _ _ _)
+    · intro s' hs'; rw [colG_eq c r hn _ _ (List.mem_filter.1 hs').2]
+      exact colN_rep _ (cells_S c r _ _ _)
     · intro s' _; exact hb s'
 
 theorem bwd_rep (c : Color) (r j : Nat) (hj : j ≤ 6) (s : St) :
@@ -472,12 +503,12 @@ theorem valN_eq (P : FP) (cc : Nat → Nat → Nat → Nat → Nat) (hP : tx P <
 /-- Faster reading of the digits, block by block. -/
 def valF (T : Nat) (cc : Nat → Nat → Nat → Nat → Nat) : Nat :=
   S (List.range 9) fun w =>
-    let tw := T / BW ^ (7020 * w) % BW ^ 7020
+    let tw := (T >>> (160 * (7020 * w))) &&& (2 ^ (160 * 7020) - 1)
     S (List.range 9) fun b =>
-      let tb := tw / BW ^ (468 * b) % BW ^ 468
+      let tb := (tw >>> (160 * (468 * b))) &&& (2 ^ (160 * 468) - 1)
       S (List.range 9) fun m =>
-        let tm := tb / BW ^ (39 * m) % BW ^ 39
-        S (List.range 31) fun k => tm / BW ^ k % BW * cc k w b m
+        let tm := (tb >>> (160 * (39 * m))) &&& (2 ^ (160 * 39) - 1)
+        S (List.range 31) fun k => ((tm >>> (160 * k)) &&& (2 ^ 160 - 1)) * cc k w b m
 
 theorem block_mod (B T i j L : Nat) (h : j < L) :
     T / B ^ i % B ^ L / B ^ j % B = T / B ^ (i + j) % B := by
@@ -498,6 +529,11 @@ theorem valF_eq (T : Nat) (cc : Nat → Nat → Nat → Nat → Nat) : valF T cc
   apply S_congr; intro m hm
   apply S_congr; intro k hk
   rw [List.mem_range] at hb hm hk
+  simp only [Nat.and_two_pow_sub_one_eq_mod]
+  simp only [shiftRight_pow]
+  rw [Nat.pow_mul 2 160 7020, Nat.pow_mul 2 160 468, Nat.pow_mul 2 160 39]
+  change T / BW ^ (7020 * w) % BW ^ 7020 / BW ^ (468 * b) % BW ^ 468 / BW ^ (39 * m) % BW ^ 39 /
+    BW ^ k % BW * _ = _
   rw [block_mod _ _ _ _ _ (by omega), block_mod2 _ _ _ _ _ _ (by omega),
     block_mod _ _ _ _ _ (by omega)]
   rw [show 7020 * w + 468 * b + (39 * m + k) = ((w * 15 + b) * 12 + m) * 39 + k by omega]
