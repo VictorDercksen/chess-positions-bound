@@ -195,12 +195,19 @@ theorem back_eq (c : Color) (r : Nat) (φ : Stat → Nat) (j n : Nat) :
     · exact ev_swap3 _ _ _ _
     · rfl
 
+/-- Both sides can be exchanged. -/
+theorem term_swap (c : Color) (r n : Nat) (hn : n ≤ 7) (φ : Stat → Nat) :
+    ev (mulF (sideF c r n) (Kf c r n)) φ = ev (mulF (sideF c r (7 - n)) (Kf c r (7 - n))) φ := by
+  unfold Kf
+  rw [show 7 - (7 - n) = n by omega, ev_swap3, ev_mul_comm]
+
+/-- By symmetry only distances up to three files on one side are needed. -/
 theorem geo_rank (c : Color) (r : Nat) (φ : Stat → Nat) :
-    S (List.finRange 8) (fun f => ev (totF c r f.val) φ) = ev (Yf c r 7 0 (start r)) φ := by
-  have h := back_eq c r φ 7 0
-  have h1 : S sts (fun s => ev (mulF (dpA c r 0 s) (Yf c r 7 0 s)) φ) = ev (Yf c r 7 0 (start r)) φ := by
-    have : ∀ s ∈ sts, ev (mulF (dpA c r 0 s) (Yf c r 7 0 s)) φ =
-        if start r = s then ev (Yf c r 7 0 s) φ else 0 := by
+    S (List.finRange 8) (fun f => ev (totF c r f.val) φ) = 2 * ev (Yf c r 3 0 (start r)) φ := by
+  have h := back_eq c r φ 3 0
+  have h1 : S sts (fun s => ev (mulF (dpA c r 0 s) (Yf c r 3 0 s)) φ) = ev (Yf c r 3 0 (start r)) φ := by
+    have : ∀ s ∈ sts, ev (mulF (dpA c r 0 s) (Yf c r 3 0 s)) φ =
+        if start r = s then ev (Yf c r 3 0 s) φ else 0 := by
       intro s _
       by_cases hs : start r = s
       · subst hs
@@ -223,9 +230,16 @@ theorem geo_rank (c : Color) (r : Nat) (φ : Stat → Nat) :
       S ((List.finRange 8).map fun f => 7 - f.val) fun n =>
         ev (mulF (sideF c r n) (Kf c r n)) φ := by
     rw [S_map]; exact S_congr fun f _ => h2 f
-  have h5 : ((List.finRange 8).map fun f : Fin 8 => 7 - f.val).Perm (List.range (7 + 1)) := by decide
-  rw [h4, S_perm h5]
-  apply S_congr; intro i _; rw [Nat.zero_add]
+  have h5 : ((List.finRange 8).map fun f : Fin 8 => 7 - f.val).Perm
+      (List.range (3 + 1) ++ (List.range (3 + 1)).map fun i => 7 - i) := by decide
+  let T : Nat → Nat := fun n => ev (mulF (sideF c r n) (Kf c r n)) φ
+  have e1 : S (List.range (3 + 1)) T =
+      S (List.range (3 + 1)) fun i => ev (mulF (sideF c r (0 + i)) (Kf c r (0 + i))) φ :=
+    S_congr fun i _ => by rw [Nat.zero_add]
+  have e2 : S (List.range (3 + 1)) (fun i => T (7 - i)) = S (List.range (3 + 1)) T :=
+    S_congr fun i hi => (term_swap c r i (by rw [List.mem_range] at hi; omega) φ).symm
+  rw [h4, S_perm h5, S_append, S_map, Nat.two_mul, ← e1]
+  exact congrArg (S (List.range (3 + 1)) T + ·) e2
 
 /-! ## Packed evaluation -/
 
@@ -358,12 +372,12 @@ def yEnt (tb : List (List (List P3))) (kf : List P3) (r n : Nat) (b : List P3) (
   ((kf.getD n .zero).scale (endW r n s)).add
     (fin3 (sumP (succs r n s) fun s' => mulZ (colG tb n s s') (at' b s')))
 
-/-- Backward pass; the entries belong to `7 - j` files already read. -/
+/-- Backward pass; the entries belong to `3 - j` files already read. -/
 def bwd (tb : List (List (List P3))) (kf : List P3) (r : Nat) : Nat → List P3
-  | 0 => sts.map fun s => (kf.getD 7 .zero).scale (endW r 7 s)
+  | 0 => sts.map fun s => (kf.getD 3 .zero).scale (endW r 3 s)
   | j + 1 =>
     let b := bwd tb kf r j
-    sts.map fun s => yEnt tb kf r (6 - j) b s
+    sts.map fun s => yEnt tb kf r (2 - j) b s
 
 theorem yEnt_rep (c : Color) (r j n : Nat) (hn : n < 7) (b : List P3)
     (hb : ∀ s, Rep (Yf c r j (n + 1) s) (at' b s)) (s : St) :
@@ -376,31 +390,31 @@ theorem yEnt_rep (c : Color) (r j n : Nat) (hn : n < 7) (b : List P3)
       exact colN_rep _ (cells_S c r _ _ _)
     · intro s' _; exact hb s'
 
-theorem bwd_rep (c : Color) (r j : Nat) (hj : j ≤ 6) (s : St) :
-    Rep (Yf c r j (7 - j) s) (at' (bwd (colT3 c r) (kfT (fwT (colT3 c r) r) r) r j) s) := by
+theorem bwd_rep (c : Color) (r j : Nat) (hj : j ≤ 2) (s : St) :
+    Rep (Yf c r j (3 - j) s) (at' (bwd (colT3 c r) (kfT (fwT (colT3 c r) r) r) r j) s) := by
   induction j generalizing s with
   | zero =>
     unfold at' bwd
     rw [getD_sts]
-    exact (kfT_rep c r 7 (by omega)).scale _ (endW_pos r 7 s)
+    exact (kfT_rep c r 3 (by omega)).scale _ (endW_pos r 3 s)
   | succ j ih =>
     unfold at' bwd
     simp only
-    rw [getD_sts, show 7 - (j + 1) = 6 - j by omega]
-    apply yEnt_rep c r j (6 - j) (by omega)
+    rw [getD_sts, show 3 - (j + 1) = 2 - j by omega]
+    apply yEnt_rep c r j (2 - j) (by omega)
     intro s'
     have := ih (by omega) s'
-    rwa [show 7 - j = 6 - j + 1 by omega] at this
+    rwa [show 3 - j = 2 - j + 1 by omega] at this
 
-/-- Packed polynomial for all boards with the king on rank `r`. -/
+/-- Packed polynomial for the boards with the king on rank `r`, file a to d. -/
 def rankN (c : Color) (r : Nat) : P3 :=
   let tb := colT3 c r
   let kf := kfT (fwT tb r) r
-  yEnt tb kf r 0 (bwd tb kf r 6) (start r)
+  yEnt tb kf r 0 (bwd tb kf r 2) (start r)
 
-theorem rankN_rep (c : Color) (r : Nat) : Rep (Yf c r 7 0 (start r)) (rankN c r) := by
+theorem rankN_rep (c : Color) (r : Nat) : Rep (Yf c r 3 0 (start r)) (rankN c r) := by
   unfold rankN
-  exact yEnt_rep c r 6 0 (by omega) _ (fun s => bwd_rep c r 6 (by omega) s) (start r)
+  exact yEnt_rep c r 2 0 (by omega) _ (fun s => bwd_rep c r 2 (by omega) s) (start r)
 
 /-! ## Reading the result -/
 
@@ -541,7 +555,7 @@ theorem valF_eq (T : Nat) (cc : Nat → Nat → Nat → Nat → Nat) : valF T cc
 /-- Check of the contribution of one rank. -/
 def rankOK (c : Color) (r : Nat) (cc : Nat → Nat → Nat → Nat → Nat) (N : Nat) : Bool :=
   let p := rankN c r
-  Nat.blt p.t (BW - 1) && Nat.ble (valF p.t1 cc) N
+  Nat.blt p.t (BW - 1) && Nat.ble (2 * valF p.t1 cc) N
 
 theorem rank_le (c : Color) (r : Nat) (cc : Nat → Nat → Nat → Nat → Nat) (N : Nat)
     (h0 : ∀ k w b m, 30 < k ∨ 8 < w ∨ 8 < b ∨ 8 < m → cc k w b m = 0)
