@@ -1,0 +1,15 @@
+# F R DK step dbl mode base KS SL
+./jtest 4 3 1 3 0 0 5 10 12
+./jtest 3 4 1 4 0 0 5 11 13
+./jtest 3 4 3 5 1 0 5 12 14
+./jtest 2 5 2 3 1 0 5 11 12
+./jtest 5 2 4 3 1 0 5 13 13
+./jtest 2 6 7 6 1 0 5 12 12
+./jtest 6 2 7 6 1 0 5 14 12
+./jtest 4 3 1 3 0 2 5 12 14
+./jtest 3 4 7 3 1 2 5 12 14
+./jtest 2 5 1 3 0 1 5 12 12
+./jtest 2 6 2 4 1 1 5 11 12
+./jtest 3 5 1 5 0 1 3 12 14
+./jtest 3 5 7 5 1 0 3 12 14
+./jtest 3 6 1 9 0 0 3 11 14

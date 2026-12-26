@@ -1,0 +1,4 @@
+// how many class vectors (pc,v',v) are not covered by the colour-free table when c = cfree/ratio, and how many different (pc,v') rows
+#include "table.hpp"
+int main(int c,char**v){double w[5];for(int i=0;i<5;i++)w[i]=atof(v[1+i]);Tab T;int n,a,b,cap;double P;while(cin>>n>>a>>b>>cap>>P){vector<double> r(101250);double m=0;for(int pc=0;pc<2;pc++){T.build(n,pc);vector<double> N;T.get(a,b,cap,N);for(int j=0;j<50625;j++){auto x=T.ogh[j/225],y=T.ogh[j%225];double z=N[j]/(pow(w[2],x[0]+x[1])*pow(w[3],x[2])*pow(w[0],y[0]+y[1])*pow(w[1],y[2])*(pc?w[4]:1));r[pc*50625+j]=z;m=max(m,z);}}
+ printf("%d %d %d %d:",n,a,b,cap);for(double q:{1.02,1.04,1.05,1.06,1.07,1.08,1.09}){int k=0;set<int> R;map<int,int> pp;for(int i=0;i<101250;i++)if(r[i]>m/q){k++;R.insert(i/225);}printf("  %.2f:%d/%zu",q,k,R.size());}printf("\n");}}

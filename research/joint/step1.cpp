@@ -1,0 +1,3 @@
+#include "pst.h"
+int main(){for(int cap:{0,4,5}){PS p(max(cap,1)+(cap==0),cap>0);printf("cap %d word groups %zu\n",cap,p.wg.size());for(int d=0;d<=8;d++){size_t rows=0,tri=0,rect=0;map<array<int,3>,int>c;for(auto&s:p.st[d]){rows+=s.mm+1;rect+=(s.mm+1)*(s.dm+1);for(int m=0;m<=s.mm;m++)tri+=max(0,min(s.dm,s.sm-m)+1);c[{s.a,s.b,s.f}]++;}int mxc=0;for(auto&x:c)mxc=max(mxc,x.second);size_t deg=0;if(d<8)for(auto&t:p.tr[d])for(int x:t)deg+=x>=0;
+ printf(" depth %d raw %zu merged %zu triples(a,b,f) %zu states/triple mean %.2f max %d  rows16 %zu cells rect %zu triangular %zu  live transitions %zu\n",d,p.raw[d],p.st[d].size(),c.size(),double(p.st[d].size())/c.size(),mxc,rows,rect,tri,deg);}}}

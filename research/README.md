@@ -1,0 +1,37 @@
+# Research notes (work in progress)
+
+Notes and programs for lowering the bound below the one proved in `ChessBound/MainSafe.lean`. They are working
+material, written by Claude (Anthropic) at the request of Victor Dercksen, and have not been peer reviewed.
+
+**What is proved.** Only statements in `ChessBound/` are checked by Lean. On this branch these are, in addition to the main
+theorem: `reachable_kinv`, `reachable_near`, `reachable_two` and `reachable_double`. They are conditions that every reachable
+position satisfies. The lower bounds in these notes (for example 8.87e44) are computed by programs and are NOT proved.
+The files in `proto/` are timing prototypes without correctness proofs.
+
+| Path | Content |
+|---|---|
+| `LEDGER.md` | verified facts, computed values, dead ends |
+| `kernel/` | condition K: minimum number of captures forced by the pawn columns |
+| `lastmove/` | possible checks on the king of the side to move |
+| `joint/` | both conditions counted together |
+| `table/` | constants for the joint count, valid for all shapes; exact integer bound 9.6722e44 (computed, not proved in Lean) |
+| `exact/` | tests of a route to an exact count on small boards |
+| `LEAN_R3.md`, `LEAN_R4.md` | reports on the Lean proofs and on kernel times |
+
+## Ideas and data taken from others
+
+- **Proof kernels.** The idea of deciding reachability from pawn columns, material and captures alone is due to Peter
+  Osterlund: [Texel, doc/proofgame.md](https://github.com/peterosterlund2/texel/blob/master/doc/proofgame.md). Condition K is a
+  weaker condition of this kind that can be counted.
+- **Last moves.** Rejecting positions without a possible last move is standard in retrograde analysis and is one of the tests in
+  Texel. Limits on double and triple checks are used as legality tests by John Tromp in
+  [ChessPositionRanking](https://github.com/tromp/ChessPositionRanking).
+- **Samples.** The scores use Tromp's random samples in the same repository, with the legality analysis by Osterlund. The samples
+  are not included here. `build.py` and `score.py` contain paths of the machine they were written on.
+- **Estimate of the true number**, 4.82e44: Tromp and Osterlund;
+  [Texel, doc/numlegal.md](https://github.com/peterosterlund2/texel/blob/master/doc/numlegal.md).
+- **Border states** (transfer matrices): used for the exact count of Go positions by Tromp and Farneback,
+  [Combinatorics of Go](https://tromp.github.io/go/gostate.pdf).
+- Further references are listed in `exact/REPORT.md`, section 7, and in the main README.
+
+No code from Texel or ChessPositionRanking is included.

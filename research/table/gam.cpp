@@ -1,0 +1,2 @@
+#include "sidex.hpp"
+int main(){SideX S;auto sz=[](int v){return v/45+v/9%5+v%9;};for(int k=2;k<20;k++){printf("k %2d:",k);auto f=[&](auto&C,int t){double m=1e9;for(int v=0;v<225;v++)if(sz(v)<=k)for(int e=max(0,k-7);e<=max(0,k-7)+t&&e<17;e++)if(C[k][v][e]>0)m=min(m,C[k+1][v][e+1]/C[k][v][e]);return m;};for(int t:{0,1,2,4})printf("  t%d D %.3f M %.3f M1 %.3f",t,f(S.CD,t),f(S.CM[0],t),f(S.CM[1],t));printf("  free:");for(int t:{0,1,2})printf(" %.3f",S.CD[k+1][0][max(0,k-7)+t+1]/S.CD[k][0][max(0,k-7)+t]);printf("\n");}}
