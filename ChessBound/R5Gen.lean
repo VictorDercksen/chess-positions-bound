@@ -308,7 +308,7 @@ partial def addTab (d : Nat) : CommandElabM Unit := do
     let lam := fun (e : Expr) => Expr.lam `F (curT a) (.lam `s natT (.lam `V (pT natT n') e .default) .default) .default
     -- the subtree with `k` levels left
     let rec go (k o st : Nat) (x p : Expr) : CommandElabM Expr := do
-      if cnt / st ≤ 300 || k == 0 then
+      if cnt / st ≤ 80 || k == 0 then
         let t := s!"{nam}_eq_{st}_{o}"
         let rhs := mkAppN (c0 ``P.map) #[c0 ``Row, natT, f, lit k, p]
         addT (nm t) (all (mkApp3 (mkConst ``Eq [1]) (pT natT k) x rhs))
