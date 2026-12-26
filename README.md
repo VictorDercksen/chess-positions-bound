@@ -43,7 +43,8 @@ There is no `sorry` and no `native_decide`. It has not been peer reviewed.
 ## Licence
 
 Copyright 2026 Victor Dercksen. The code in this repository is licensed under the
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). The paper in `paper/` (text, LaTeX source and PDF) is
+licensed under [CC BY 4.0](paper/LICENSE); the Python scripts there are code.
 
 ## Prior work and credits
 
