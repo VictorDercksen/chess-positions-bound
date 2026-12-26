@@ -2,7 +2,7 @@ import ChessBound.R5Digit
 /-!
 # One cell of a file: packed operation and its effect on the digits
 
-The value vector of a pawn state is one number in base `2 ^ 152`. Digit `8 n + s` belongs to `n` officers
+The value vector of a pawn state is one number in base `2 ^ 176`. Digit `8 n + s` belongs to `n` officers
 and the set `s` of open lines of the king `M` (three bits). A file is read cell by cell, from rank 8 down
 to rank 1. `a` is the value with the same number of pawns below the cell, `b` the value with one more,
 `x` the value if the cell holds a white pawn.
@@ -12,11 +12,11 @@ namespace Chess.R5
 open Count
 
 /-- Width of a digit. -/
-@[irreducible] def W : Nat := 152
+@[irreducible] def W : Nat := 176
 /-- Width of a row of eight digits. -/
-@[irreducible] def Rw : Nat := 1216
+@[irreducible] def Rw : Nat := 1408
 /-- The same without the three bits of the usual weight 8. -/
-@[irreducible] def Rm : Nat := 1213
+@[irreducible] def Rm : Nat := 1405
 theorem Rw_eq : Rw = W * 8 := by unfold Rw W; rfl
 theorem Rm_eq : Rw = Rm + 3 := by unfold Rw Rm; rfl
 /-- Number of digits covered by the masks. -/

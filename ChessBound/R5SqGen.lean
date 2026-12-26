@@ -40,7 +40,7 @@ def allRows : IO (Array (Array Row)) := do
 /-- One step with numbers. -/
 def stepN (rows : Array Row) (x : FD) (V : Array Nat) : Array Nat :=
   let g := fun (l : List (Nat × Nat)) => l.foldl (fun s y => s + (if y.1 == 1 then V[y.2]! else y.1 * V[y.2]!)) 0
-  let hi := repN 320 * (2 ^ (152 - x.s) - 1)
+  let hi := repN 320 * (2 ^ (176 - x.s) - 1)
   let rp := (Array.range 40).map fun r => repN (8 * r) * (2 ^ x.s - 1)
   rows.map fun r =>
     let l := r.N ++ if x.sp then (posX x.J x.u).map fun y => (r.X.getD y.1 []).getD y.2 [] else []
@@ -49,8 +49,8 @@ def stepN (rows : Array Row) (x : FD) (V : Array Nat) : Array Nat :=
 def eT (e : Expr) : Expr := mkApp3 (mkConst ``Eq [1]) natT e e
 def eqE (α a b : Expr) : Expr := mkApp3 (mkConst ``Eq [1]) α a b
 def rfE (α a : Expr) : Expr := mkApp2 (mkConst ``Eq.refl [1]) α a
-def HV : Expr := mkApp (c0 ``Hv) (c0 ``hh)
-def HVd : Expr := mkApp (c0 ``Hv_dead) (c0 ``hh)
+def HV : Expr := mkApp (c0 ``Hv) (c0 ``hX)
+def HVd : Expr := mkApp (c0 ``Hv_dead) (c0 ``hX)
 def fcT : Expr := mkApp2 (mkConst ``Prod [0, 0]) (c0 ``Bool) (lT (c0 ``Cell))
 def flE (F R df dr : Nat) : Expr := mkAppN (c0 ``fileAt) #[lit F, lit R, lit df, lit dr]
 
@@ -123,7 +123,7 @@ def vecT (n d : Nat) (V fl : Expr) (k : Nat) (e : Expr) : Expr :=
   mkAppN (c0 ``VecOK) #[lit n, nmE s!"Tb{d}", nmE s!"Rr{d}", V, mkApp3 (c0 ``VF) HV fl (lit k), e]
 
 /-- Sum of the first eight digits. -/
-def dsN (x : Nat) : Nat := (List.range 8).foldl (fun s i => s + (x >>> (152 * i)) % 2 ^ 152) 0
+def dsN (x : Nat) : Nat := (List.range 8).foldl (fun s i => s + (x >>> (176 * i)) % 2 ^ 176) 0
 
 /-- Files `7, ..., 3` without `D`'s king; the vectors are stored. Returns vectors and factors, index = file. -/
 partial def addM (F R lo : Nat) : CommandElabM (Array (Array Nat × Nat)) := do
@@ -167,8 +167,8 @@ partial def addM (F R lo : Nat) : CommandElabM (Array (Array Nat × Nat)) := do
     logT s!"square {F}{R}, file {d}, checked" t0
   return out
 
-/-- One pair; returns the bound. `bad` is added to the value (test). -/
-def addPair (F R df dr : Nat) (Vs : Array (Array Nat × Nat)) (bad : Nat := 0) : CommandElabM Nat := do
+/-- One pair; returns the bound. Tests: `bad = 1` lowers the value by 1, `bad = 2` lowers the bound by 1; the kernel must refuse. -/
+def addPair (F R df dr : Nat) (Vs : Array (Array Nat × Nat)) (bad : Nat := 0) (val : Option Nat := none) : CommandElabM Nat := do
   let m ← mach
   let rows ← allRows
   let t0 ← IO.monoMsNow
@@ -184,15 +184,15 @@ def addPair (F R df dr : Nat) (Vs : Array (Array Nat × Nat)) (bad : Nat := 0) :
     nmE s!"Vm{F}{R}_{b}_ok", rflB]
   for j in List.range b do
     let d := b - 1 - j
-    let st ← addFn s!"Fd{F}{R}_{df}{dr}_{d}" F R df dr d
+    let st ← addFn s!"Fd{F}{R}_{df}{dr}{if bad == 0 then "" else s!"b{bad}"}_{d}" F R df dr d
     let (V', h', e') := stepE fl st (8 - b + j) Vx h ex
-    V := stepN rows[d]! st.x V
+    if val.isNone then V := stepN rows[d]! st.x V
     ev := ev * 2 ^ st.x.s
     Vx := V'; h := h'; ex := e'
-  let v := dsN V[0]! + bad
-  let c := (ev * v + Ew F R df dr - 1) / Ew F R df dr
-  logT s!"pair {F}{R} {df}{dr}, numbers" t0
-  let nam := s!"pr{F}{R}_{df}{dr}"
+  let v := val.getD (dsN V[0]!) - (if bad == 1 then 1 else 0)
+  let c := (ev * v + 2 ^ 24 * Ew F R df dr - 1) / (2 ^ 24 * Ew F R df dr) - (if bad == 2 then 1 else 0)
+  logT s!"pair {F}{R} {df}{dr}, numbers, value {v}, bound {c}" t0
+  let nam := s!"pr{F}{R}_{df}{dr}{if bad == 0 then "" else s!"b{bad}"}"
   addT (nm (nam ++ "_v")) (isTrue (mkApp2 (c0 ``Nat.beq) (mkApp (c0 ``dsum) Vx) (lit v))) rflB
   logT s!"pair {F}{R} {df}{dr}, value checked" t0
   addT (nm nam) (mkAppN (c0 ``PairLE) #[lit F, lit R, lit df, lit dr, lit c])
@@ -201,13 +201,14 @@ def addPair (F R df dr : Nat) (Vs : Array (Array Nat × Nat)) (bad : Nat := 0) :
   logT s!"pair {F}{R} {df}{dr}, checked" t0
   return c
 
-def addSquare (F R : Nat) : CommandElabM Unit := do
+/-- `vals`: the values of the 32 pairs (0 for kings beside each other), computed by a program outside of Lean. -/
+def addSquare (F R : Nat) (vals : Array Nat) : CommandElabM Unit := do
   let Vs ← addM F R 3
   let mut cs : Array Nat := #[]
   for df in List.range 4 do
     for dr in List.range 8 do
       if adjK F R df dr then cs := cs.push 0
-      else cs := cs.push (← addPair F R df dr Vs)
+      else cs := cs.push (← addPair F R df dr Vs 0 vals[8 * df + dr]?)
   let csE := listE natT (cs.map lit).toList
   addE (nm s!"cs{F}{R}") (lT natT) csE
   let adj := fun (df dr : Nat) => isTrue (mkApp4 (c0 ``adjK) (lit F) (lit R) (lit df) (lit dr))
@@ -219,7 +220,7 @@ def addSquare (F R : Nat) : CommandElabM Unit := do
   addT (nm s!"sq{F}{R}") (mkApp3 (c0 ``SqLE) (lit F) (lit R) (nmE s!"cs{F}{R}"))
     (mkAppN (c0 ``SqLE.of) (#[lit F, lit R, nmE s!"cs{F}{R}"] ++ prs))
 
-elab "r5_square " f:num r:num : command => addSquare f.getNat r.getNat
+elab "r5_square " f:num r:num v:num* : command => addSquare f.getNat r.getNat (v.map (·.getNat))
 /-- Test: files 7 to 3 and one pair. -/
 elab "r5_pair " f:num r:num df:num dr:num bad:num : command => do
   let Vs ← addM f.getNat r.getNat (df.getNat + 3)

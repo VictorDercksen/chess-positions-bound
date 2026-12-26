@@ -124,7 +124,7 @@ def leafV (M : Nat → Nat) (k : Bool) (cs : List Cell) (s : Nat) {n : Nat} (V :
   rnd s (repT R.r) (genF M k cs (R.N.map (sm V)) (R.X.map fun l => l.map (sm V)))
 
 /-- Number of bits by which the digits are bounded. -/
-@[irreducible] def Pb : Nat := 90
+@[irreducible] def Pb : Nat := 114
 
 theorem leafV_ok {M : Nat → Nat} (hM : MaskOK M) {k : Bool} {cs : List Cell} {J u s : Nat}
     (hc : fileOK k cs J u = true) (hs : fileGr k cs + 1 ≤ 2 ^ s) (hs' : s ≤ 60) {n : Nat} {V : P Nat n}

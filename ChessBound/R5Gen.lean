@@ -1,6 +1,7 @@
 import Lean
 import ChessBound.R5Eval
 import ChessBound.R5Quick
+import ChessBound.R5Scale
 /-!
 # Programs that write the tables and the evaluation theorems
 
@@ -34,9 +35,9 @@ def groups : List Gp := (GN.map fun l => l.map (·.2)).flatten
 def packTop (π : PS) : Nat := Id.run do
   let mut s := 0
   for n in List.range 31 do
-    let v := Hv hh π (8 * n)
+    let v := Hv hX π (8 * n)
     if v != 0 then
-      for j in List.range 8 do s := s + v <<< (152 * (8 * n + j))
+      for j in List.range 8 do s := s + v <<< (176 * (8 * n + j))
   return s
 
 def build : Mach := Id.run do
@@ -68,7 +69,7 @@ def build : Mach := Id.run do
     | none => ht := ht.insert v top.size; nn := nn.push top.size; top := top.push v; reps := reps.modify 8 (·.push π)
   num := num.set! 8 nn
   let mut rr : Array (Array Nat) := Array.replicate 9 #[]
-  rr := rr.set! 8 (top.map fun v => if v == 0 then 0 else Nat.log2 v / 1216 + 1)
+  rr := rr.set! 8 (top.map fun v => if v == 0 then 0 else Nat.log2 v / 1408 + 1)
   for k in List.range 8 do
     let d := 7 - k
     let nx := num[d + 1]!
@@ -154,15 +155,15 @@ def shl (a b : Expr) := mkApp2 (c0 ``Nat.shiftLeft) a b
 def land (a b : Expr) := mkApp2 (c0 ``Nat.land) a b
 
 def dig8 (n : Nat) (q : Nat → Bool) (v : Nat) : Nat :=
-  (List.range n).foldl (fun s i => if q i then s + v <<< (152 * i) else s) 0
+  (List.range n).foldl (fun s i => if q i then s + v <<< (176 * i) else s) 0
 def mask (t : Nat) : Nat :=
-  dig8 320 (fun i => if t < 3 then cl t i else i % 8 == 0) (2 ^ 152 - 1)
+  dig8 320 (fun i => if t < 3 then cl t i else i % 8 == 0) (2 ^ 176 - 1)
 def repN (n : Nat) : Nat := dig8 n (fun _ => true) 1
 
 /-- `pOp` with evaluated constants, for expressions. -/
 def opE (M : Nat → Expr) (c : Cell) (a b x : Expr) : Expr :=
-  let R := 1216
-  let h := fun (i : Nat) => 152 * 2 ^ i
+  let R := 1408
+  let h := fun (i : Nat) => 176 * 2 ^ i
   let me := fun (e : Nat) (y : Expr) => if e == 1 then y else mul (lit e) y
   let rO := fun t e o w => R5.Gen.add (me e a) (shr (mul (land a (M t)) (lit (o + w * 2 ^ (h t)))) (lit R))
   let rP := fun t e y => mul (land y (M t)) (lit (e * (1 + 2 ^ (h t))))
@@ -171,7 +172,7 @@ def opE (M : Nat → Expr) (c : Cell) (a b x : Expr) : Expr :=
   let lP := fun t y => R5.Gen.add (land y (M t)) (land (shr y (lit (h t))) (M t))
   match c with
   | .fr e o pw =>
-    let y := if e == 1 && o == 8 then R5.Gen.add a (shr a (lit 1213)) else shr (mul a (lit (e * 2 ^ R + o))) (lit R)
+    let y := if e == 1 && o == 8 then R5.Gen.add a (shr a (lit 1405)) else shr (mul a (lit (e * 2 ^ R + o))) (lit R)
     if pw then R5.Gen.add y (me e b) else y
   | .rr t e o w pw => if pw then R5.Gen.add (rO t e o w) (rP t e b) else rO t e o w
   | .rs t e o w => R5.Gen.add (rO t e o w) (rP t e x)
@@ -180,12 +181,12 @@ def opE (M : Nat → Expr) (c : Cell) (a b x : Expr) : Expr :=
   | .dk => a
   | .dr t => rP t 1 a
   | .dl t => lP t a
-  | .mk => shl (land (shr a (lit 152)) (M 3)) (lit 152)
+  | .mk => shl (land (shr a (lit 176)) (M 3)) (lit 176)
 
 def inE (M : Nat → Expr) (a : Expr) : Expr :=
-  mul (land (shr a (lit 1064)) (M 3)) (lit (1 + 2 ^ 152))
+  mul (land (shr a (lit 1232)) (M 3)) (lit (1 + 2 ^ 176))
 def outE (M : Nat → Expr) (a : Expr) : Expr :=
-  shl (R5.Gen.add (land a (M 3)) (land (shr a (lit 152)) (M 3))) (lit 1064)
+  shl (R5.Gen.add (land a (M 3)) (land (shr a (lit 176)) (M 3))) (lit 1232)
 
 /-- Values for all numbers of pawns below; `X j` for the special cell. -/
 def runC {α : Type} [Inhabited α] (op : Cell → α → α → α → α) (X : Nat → Array α) : List Cell → Array α → Array α
@@ -232,7 +233,7 @@ def stE (m : Mach) (d : Nat) (rows : Array Row) (sp : Bool) (J u : Nat) : Expr :
   let tm := fun (y : Nat × Nat) => if y.1 == 1 then g[y.2]! else mul (lit y.1) g[y.2]!
   let sm := fun (l : List (Nat × Nat)) => match l with | [] => lit 0 | y :: l => l.foldl (fun s y => R5.Gen.add s (tm y)) (tm y)
   let p2 := mkApp2 (c0 ``Nat.sub) (mkApp2 (c0 ``Nat.pow) (lit 2) s) (lit 1)
-  let hi := mul (lit (repN 320)) (mkApp2 (c0 ``Nat.sub) (mkApp2 (c0 ``Nat.pow) (lit 2) (mkApp2 (c0 ``Nat.sub) (lit 152) s)) (lit 1))
+  let hi := mul (lit (repN 320)) (mkApp2 (c0 ``Nat.sub) (mkApp2 (c0 ``Nat.pow) (lit 2) (mkApp2 (c0 ``Nat.sub) (lit 176) s)) (lit 1))
   let rp := (Array.range 40).map fun r => mul (lit (repN (8 * r))) p2
   let leaf := fun (i : Nat) =>
     let r := rows[i]!
@@ -338,11 +339,11 @@ def addTop : CommandElabM Unit := do
   addE (nm "V8") (pT natT n) (treeE natT (fun i => lit m.top[i]!) (lit m.top[0]!) cnt n 0 1)
   let len := 64
   let p := natLam `q (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 9))
-    (natLam `f (mkAppN (c0 ``chkTop) #[lit n, c0 ``hh, T, rr, V, .bvar 1, .bvar 0])))
+    (natLam `f (mkAppN (c0 ``chkTop) #[lit n, c0 ``hX, T, rr, V, .bvar 1, .bvar 0])))
   let h ← belowE "topC" p len 1
   logT "top" t0
-  addT (nm "V8_ok") (mkAppN (c0 ``VecOK) #[lit n, T, rr, V, mkApp (c0 ``Hv) (c0 ``hh), lit 1])
-    (mkAppN (c0 ``VecOK.top') #[lit n, c0 ``hh, T, rr, V, h])
+  addT (nm "V8_ok") (mkAppN (c0 ``VecOK) #[lit n, T, rr, V, mkApp (c0 ``Hv) (c0 ``hX), lit 1])
+    (mkAppN (c0 ``VecOK.top') #[lit n, c0 ``hX, T, rr, V, h])
 
 elab "r5_num " d:num : command => addNum d.getNat
 elab "r5_tab " d:num : command => addTab d.getNat

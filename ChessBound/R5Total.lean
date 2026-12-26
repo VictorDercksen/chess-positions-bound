@@ -1,5 +1,5 @@
 import ChessBound.R5SymK
-import ChessBound.R5Eval
+import ChessBound.R5Scale
 import ChessBound.Invariant
 import ChessBound.CheckNear
 import ChessBound.KInvariant
@@ -19,10 +19,12 @@ def PairLE (F R df dr c : Nat) : Prop :=
   S (List.range 8) (fun s => VF (Hv hh) (fileAt F R df dr) 8 ⟨0, 0, 0, 0⟩ s) ≤ c * Ew F R df dr
 
 theorem PairLE.of {T : Tab} {rr V : P Nat 0} {F R df dr e v c : Nat}
-    (h : VecOK T rr V (VF (Hv hh) (fileAt F R df dr) 8) e) (hT : Nat.beq (look T ⟨0, 0, 0, 0⟩) 1 = true)
-    (hv : Nat.beq (dsum V) v = true) (hc : Nat.ble (e * v) (c * Ew F R df dr) = true) : PairLE F R df dr c := by
+    (h : VecOK T rr V (VF (Hv hX) (fileAt F R df dr) 8) e) (hT : Nat.beq (look T ⟨0, 0, 0, 0⟩) 1 = true)
+    (hv : Nat.beq (dsum V) v = true) (hc : Nat.ble (e * v) (2 ^ 24 * (c * Ew F R df dr)) = true) : PairLE F R df dr c := by
   have hI : Ix T ⟨0, 0, 0, 0⟩ 0 := ⟨by decide, by decide, by decide, by decide, Nat.eq_of_beq_eq_true hT⟩
-  exact Nat.le_trans (h.fin hI hv) (Nat.le_of_ble_eq_true hc)
+  have h1 := Nat.le_trans (h.fin hI hv) (Nat.le_of_ble_eq_true hc)
+  rw [VF_hX] at h1
+  exact Nat.le_of_mul_le_mul_left h1 (Nat.two_pow_pos 24)
 
 /-- The step from the value function to the number of positions of one pair. This is what the table of constants must
 give. It is a hypothesis here. (`pair_card` proves it from `TableOK hh Sc`, but that statement is false: it includes
