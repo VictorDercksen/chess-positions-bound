@@ -159,13 +159,6 @@ def classes : List (Nat × Par) :=
 theorem classes_perm : (cases.map Case.par).Perm
     (classes.flatMap fun x => List.replicate x.1 x.2) := by decide +kernel
 
-theorem S_perm {α : Type u} {l l' : List α} (h : l.Perm l') (f : α → Nat) : S l f = S l' f := by
-  induction h with
-  | nil => rfl
-  | cons _ _ ih => simp [ih]
-  | swap _ _ _ => simp only [S_cons]; omega
-  | trans _ _ h1 h2 => exact h1.trans h2
-
 theorem S_cases : S cases (fun k => parN k.par) = S classes (fun x => x.1 * parN x.2) := by
   rw [← S_map, S_perm classes_perm, S_flatMap]
   apply S_congr; intro x _

@@ -103,11 +103,11 @@ theorem mono_le (n b : Nat) : mono n b ≤ ch n b := by
     rwa [show n / 2 + (n - n / 2) = n by omega] at h2
 
 /-- A crude bound on the number of placements, independent of `N ≤ 63`. -/
-def crude : Nat :=
-  S (List.range 11) (fun b => 2 * ch 63 b) * (S (List.range 10) (ch 63) *
-    (S (List.range 11) (ch 63) * S (List.range 11) (ch 63)))
+def crude (n : Nat) : Nat :=
+  S (List.range 11) (fun b => 2 * ch n b) * (S (List.range 10) (ch n) *
+    (S (List.range 11) (ch n) * S (List.range 11) (ch n)))
 
-theorem sum_w_lt {N : Nat} (h : N < 64) (hc : crude < B1) :
+theorem sum_w_lt {N : Nat} (h : N < 64) (hc : crude 63 < B1) :
     S kapL (fun x => x.wF N) < B1 := by
   refine Nat.lt_of_le_of_lt ?_ hc
   have hm : ∀ {n} k, n ≤ N → ch n k ≤ ch 63 k := fun k h' => ch_mono k (by omega)
@@ -153,7 +153,7 @@ theorem chkW_getD : ∀ (l : List Nat) (N : Nat), chkW N l = true → ∀ i < l.
       rw [List.getD_cons_succ, this]; congr 1; omega
 
 theorem tabOK_of_chk {tab : List Nat} (h : chkW 0 tab = true) (hl : tab.length ≤ 64)
-    (hc : crude < B1) : tabOK tab := by
+    (hc : crude 63 < B1) : tabOK tab := by
   intro N hN
   refine ⟨by omega, ?_, sum_w_lt (by omega) hc⟩
   have := chkW_getD tab 0 h N hN

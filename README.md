@@ -2,7 +2,7 @@
 
 A Lean 4 proof that at most
 
-    5276337222093968215195061095136956576829200724   (about 5.28 * 10^45)
+    1460868971982229059776892288107090760808024762   (about 1.46 * 10^45)
 
 chess positions are reachable from the initial position by legal moves.
 
@@ -13,8 +13,12 @@ see [Prior work and credits](#prior-work-and-credits).
 
 ## The theorem
 
-`Chess.reachable_card` in `ChessBound/Main.lean`: there is an injective function from reachable
-positions into `Fin 5276337222093968215195061095136956576829200724`.
+`Chess.reachable_card_safe` in `ChessBound/MainSafe.lean`: there is an injective function from
+reachable positions into `Fin 1460868971982229059776892288107090760808024762`.
+
+An earlier and simpler version, `Chess.reachable_card` in `ChessBound/Main.lean`, gives
+5276337222093968215195061095136956576829200724 (about 5.28 * 10^45). It does not use the rule that
+the side not to move cannot be in check.
 
 A position is a placement, the side to move, castling rights and an en passant target. The target
 is recorded only if an enemy pawn stands beside the pawn that has just advanced two squares, even
@@ -30,11 +34,12 @@ dead positions) are ignored, which can only make the set of reachable positions 
 | `ChessBound/Inv.lean` | A necessary condition `Inv` for reachability |
 | `ChessBound/Invariant*.lean` | Proof that every reachable position satisfies `Inv` |
 | `ChessBound/Count*.lean` | Proof that few positions satisfy `Inv` (see `docs/counting.md`) |
-| `ChessBound/Main.lean` | The final theorem |
+| `ChessBound/Main.lean` | The simpler bound, without king safety |
+| `ChessBound/MainSafe.lean` | The final theorem |
 
 ## Check it
 
-    lake build            # a few minutes; needs elan, no other dependencies
+    lake build            # about 17 minutes on 2 cores, about 5 GB of memory; needs elan, no other dependencies
     lake exe perft        # rule tests
 
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
@@ -59,7 +64,7 @@ licensed under [CC BY 4.0](paper/LICENSE); the Python scripts there are code.
 | Recording an en passant target only if an enemy pawn stands ready to capture | Tromp [3] |
 | The distinction between a diagram and a position | Labelle [4] |
 | A second bishop on the same square colour must be a promoted pawn | Used as a legality test by Tromp [3] and ChessCounter [5]. Steinerberger [6] and Gourion [7] use bishop colours for positions without promotion |
-| The side not to move cannot be in check (proved in `Inv`, not yet used in the bound) | A rule of chess, used as a legality test in [3] and [5]. Excluding such positions from the count was suggested to Tromp in a 2021 forum thread [8] |
+| The side not to move cannot be in check | A rule of chess, used as a legality test in [3] and [5]. Excluding such positions from the count was suggested to Tromp in a 2021 forum thread [8] |
 | Packing a polynomial into one large integer to multiply it quickly | Kronecker substitution, a standard technique; see for example Harvey [9] |
 | The perft test positions and counts | Chess Programming Wiki [10]; "Kiwipete" is by Peter McKenzie |
 
