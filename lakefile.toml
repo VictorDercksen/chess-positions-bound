@@ -1,0 +1,9 @@
+name = "chess-positions-bound"
+defaultTargets = ["ChessBound"]
+
+[[lean_lib]]
+name = "ChessBound"
+
+[[lean_exe]]
+name = "perft"
+root = "Perft"
