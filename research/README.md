@@ -14,7 +14,7 @@ The files in `proto/` are timing prototypes without correctness proofs.
 | `kernel/` | condition K: minimum number of captures forced by the pawn columns |
 | `lastmove/` | possible checks on the king of the side to move |
 | `joint/` | both conditions counted together |
-| `table/` | a rigorous table of constants for the joint count (unfinished) |
+| `table/` | constants for the joint count, valid for all shapes; exact integer bound 9.6722e44 (computed, not proved in Lean) |
 | `exact/` | tests of a route to an exact count on small boards |
 | `LEAN_R3.md`, `LEAN_R4.md` | reports on the Lean proofs and on kernel times |
 

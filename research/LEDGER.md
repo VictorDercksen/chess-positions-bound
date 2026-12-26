@@ -58,3 +58,10 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - J2 COMPUTED, floating point: K + L1, two weight terms, K and L1 also used for castling and en passant: ALL positions 8.874e44 (tracks/joint/REPORT.md).
 - J3 Lean candidate (e): uncoloured officers, one weight point, projected 0.6 to 2.6 h of kernel time. Plain value about 8.66e44 but NOT rigorous: its table c is only sampled.
 - J4 Projected kernel time of the coloured variants: 6 h to 9 days. Not practical.
+
+## Track table (tracks/table/REPORT.md)
+- T1 Table A: rigorous constants for the uncoloured count (paper proofs of 4 short lemmas, table by full enumeration in exact integers).
+- T2 COMPUTED in exact integers: Inv + K + L1, all positions: 967215017282990106235298582325976676788398144 (9.6722e44).
+  Plain part 949787824777617963914785054775125970672695083. Castling and en passant 17427192505372142320513527550850706115703061 (Inv with king safety).
+- T3 With the castling and en passant bound now in Lean (9.4229e43) the total would be 1.044e45, so king safety there is needed for a bound below 1e45.
+- T4 The earlier value 8.66e44 of variant (e) was too low (sampled table).
