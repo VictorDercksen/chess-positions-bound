@@ -3,6 +3,7 @@ import ChessBound.Inv
 import ChessBound.Invariant
 import ChessBound.KInvariant
 import ChessBound.KAuto
+import ChessBound.CheckSpec
 import ChessBound.Count
 import ChessBound.CountRung1
 import ChessBound.Main
