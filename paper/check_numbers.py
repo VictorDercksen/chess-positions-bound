@@ -1,0 +1,23 @@
+"""Check the numbers and Lean names in paper.tex against their sources.
+
+Integers of 40 or more digits must occur in the Lean sources or be a sum of numbers that do.
+Every Lean name in the correspondence table must be declared. Run recompute.py as well.
+"""
+import re, os, glob
+here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, '..')
+tex = open(os.path.join(here, 'paper.tex')).read()
+src = ''.join(open(f).read() for f in glob.glob(os.path.join(root, 'ChessBound', '*.lean')) if 'Tab' not in f)
+val = lambda n: eval(re.search(rf'def {n} : Nat := ([\d +]+)', src).group(1))
+plain, castle, ep, N = 2 * val('plainN'), val('castleN'), val('epN'), int(re.search(r'def N1 : Nat := (\d+)', src).group(1))
+assert plain + castle + ep == N
+ok = {plain, castle, ep, N}
+big = {int(x) for x in re.findall(r'(?<!\d)\d{40,}(?!\d)', tex)}
+print('long integers:', 'ok' if big == ok else f'CHECK {big ^ ok}')
+table = tex[tex.index('This paper & Lean'):tex.index('\\caption{Statements')]
+for name in re.findall(r'\\lean\{([^}]*)\}', table):
+    n = name.replace('\\_', '_').split('.')[-1]
+    print(f'{n:20}', 'ok' if re.search(rf'^(theorem|def|structure) {n}\b', src, re.M) else 'MISSING')
+rounded = {'5.182': plain, '5.28': N}
+for k, v in rounded.items():
+    d = len(k) - 2
+    print(k, 'ok' if f'{v / 10**45:.{d}f}' == k else 'WRONG')

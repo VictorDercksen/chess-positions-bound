@@ -1,0 +1,405 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,booktabs,tikz,listings,caption}
+\usepackage[a4paper,margin=2.9cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% DRAFT. Every number below is either checked by check_numbers.py or listed there with its source.
+\newcommand{\bound}{5276337222093968215195061095136956576829200724}
+\newcommand{\boundapprox}{5.28\times 10^{45}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem*{question}{Question}
+
+\newcommand{\men}{\mathrm{men}}
+\newcommand{\pw}{p_{\mathrm w}}\newcommand{\pb}{p_{\mathrm b}}
+\newcommand{\ew}{e_{\mathrm w}}\newcommand{\eb}{e_{\mathrm b}}
+\newcommand{\fac}{\varphi}
+\newcommand{\mono}{\mu}
+\newcommand{\lean}[1]{\texttt{#1}}
+\captionsetup{skip=8pt}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  literate={∃}{{$\exists$}}1 {→}{{$\to$}}1}
+
+\title[A machine-checked bound on chess positions]
+  {At most $\boundapprox$ chess positions are reachable:\\ a machine-checked bound}
+\author{Victor Dercksen}
+\date{Draft of 26 December 2026}
+
+\begin{document}
+\begin{abstract}
+We prove that at most $\bound$ (about $\boundapprox$) chess positions can be reached from the initial
+position by legal moves. The smallest upper bound we found in the literature is about
+$8.73\times10^{45}$, due to Tromp. The proof is formalized in Lean~4, from an executable definition of
+the rules of chess to the final numeral, and all of its arithmetic is evaluated by the Lean kernel.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+How many positions can occur in a game of chess? The exact number is out of reach, but it can be
+bounded and estimated. We prove the following.
+
+\begin{theorem}\label{thm:main}
+At most
+\[
+  N=\bound
+\]
+positions are reachable from the initial position of chess by a sequence of legal moves.
+\end{theorem}
+
+Here a position consists of the placement of the men, the side to move, the castling rights and a
+possible en passant target; \cref{sec:positions} gives the details. The theorem is formalized in
+Lean~4 \cite{lean}, and the formal proof starts from the rules of chess.
+
+\Cref{tab:history} lists earlier upper bounds for the same problem. Chinchalkar's bound
+\cite{chinchalkar} appeared in a journal. Tromp's bound \cite{tromp} is computed by a public program;
+he also mentions an older value of about $7.73\times10^{45}$, which he describes as not yet
+verifiable \cite{playground}. Tromp and \"Osterlund estimate the true number at
+$(4.82\pm0.03)\times10^{44}$, with 95\% confidence, by testing random samples for legality
+\cite{tromp}. \Cref{thm:main} is therefore still about eleven times larger than the likely truth.
+Without promotion the numbers are much smaller: Steinerberger \cite{steinerberger} proves a bound of
+$2\times10^{40}$ placements, and Gourion \cite{gourion} improves it to $4\times10^{37}$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llll}
+\toprule
+Year & Source & Bound & Counts\\
+\midrule
+1994 & Allis \cite{allis} & $5\times10^{52}$ & positions\\
+1996 & Chinchalkar \cite{chinchalkar} & $1.78\times10^{46}$ & positions\\
+2006 & Entriken \cite{entriken,playground} & $2.39\times10^{49}$ & placements\\
+2021 & Tromp \cite{tromp} & $8.73\times10^{45}$ & positions\\
+2026 & \cref{thm:main} & $5.28\times10^{45}$ & positions\\
+\bottomrule
+\end{tabular}
+\caption{Upper bounds that allow promotion.}\label{tab:history}
+\end{table}
+
+\subsection*{What is new}
+Most of the ideas are not. A capture frees only a few pawns to promote, and the pawns that are not
+freed still face an enemy pawn on their file. Chinchalkar's program already uses both facts, and Tromp
+refines them. We contribute three things.
+
+\begin{enumerate}
+\item We count bishops by the colour of their squares. A side whose bishops all stand on squares of
+one colour has promoted one pawn more than their number suggests. Tromp \cite{tromp} and Mazur
+\cite{mazur} use this fact to reject sampled positions. We build it into the count, where it accounts
+for nearly all of the improvement (\cref{sec:total}).
+\item We state the constraints as one inequality (\cref{prop:inv}) that every legal move preserves,
+which makes a formal proof practical.
+\item We give a formal proof of the complete statement, including the step from the rules of chess to
+the counting problem.
+\end{enumerate}
+
+On the day of our first version, Liftig \cite{liftig} published a Lean proof that Entriken's number is
+the exact count of placements satisfying certain material rules. That legal positions satisfy those
+rules is argued there in prose. Several other projects formalize the rules of chess in Lean, among
+them \cite{chesslean,chesslib}; we found no bound on the number of positions in them.
+
+\section{Positions and moves}\label{sec:positions}
+
+A \emph{placement} assigns to each of the 64 squares either nothing or a man, that is, a colour and one
+of the six kinds. A \emph{position} is a placement together with the side to move, the four castling
+rights, and optionally an en passant target square. The target is recorded when a pawn has just
+advanced two squares and an enemy pawn stands beside it, even if a pin makes the capture illegal. The
+Laws of Chess compare positions by the moves that are actually possible, so our convention can only
+split positions and never merge them.
+
+A position is \emph{reachable} if some sequence of legal moves leads to it from the initial position. We
+ignore repetition, move counters and dead positions. These rules end games early, so ignoring them can
+only add reachable positions. \Cref{thm:main} therefore also bounds the number of positions under
+the full Laws.
+
+\section{An inequality preserved by every move}\label{sec:invariant}
+
+Fix a placement. Let $\men$ be the number of men, and let $\pw$ and $\pb$ be the numbers of white and
+black pawns. The \emph{excess} of a side with $q$ queens, $r$ rooks, $n$ knights, $d$ bishops on dark
+squares and $\ell$ bishops on light squares is
+\begin{equation}\label{eq:excess}
+  (q-1)^+ + (r-2)^+ + (n-2)^+ + (d-1)^+ + (\ell-1)^+,\qquad x^+=\max(x,0).
+\end{equation}
+We write $\ew$ and $\eb$ for the two excesses. A side has promoted at least as often as its excess.
+
+A white pawn and a black pawn \emph{face} each other if they stand on the same file and the black pawn
+is on the higher rank. Let $\fac$ be the largest number of disjoint facing pairs. In the initial
+position $\fac=8$.
+
+\begin{proposition}\label{prop:inv}
+In every reachable position,
+\begin{enumerate}
+\item each side has exactly one king, and no pawn stands on the first or last rank;
+\item $\pw+\ew\le 8$ and $\pb+\eb\le 8$;
+\item $\men+\pw+\ew+\pb+\eb\le 40+\fac$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All three statements hold initially; in (3) both sides equal 48. Suppose that they hold before a legal
+move. A king is never captured, because the side that has just moved is not in check. This and the
+rules for pawns give~(1).
+
+Bishops stay on squares of one colour, so a move without capture or promotion changes no term of
+\eqref{eq:excess}. A promotion lowers the number of pawns by one and raises the excess by at most one.
+A capture never raises the excess of the side that loses a man. This gives~(2).
+
+For (3), let $\Phi=\men+\pw+\ew+\pb+\eb-\fac$. We show that no move increases $\Phi$. Removing a pawn
+lowers $\fac$ by at most one, and adding a pawn never lowers it.
+
+\emph{Moves without capture.} If no pawn moves, then $\Phi$ is unchanged. A pawn that advances passes
+no other man, so the order of the pawns on its file, and hence $\fac$, stays the same. If the pawn
+promotes, it leaves the seventh rank from its own point of view. No enemy pawn stands beyond it, so it
+faces none and $\fac$ is again unchanged, while $\pw+\ew$ or $\pb+\eb$ does not increase.
+
+\emph{Captures.} The term $\men$ drops by one. If neither man is a pawn, no other term of $\Phi$
+increases. If exactly one of them is a pawn, then $\fac$ drops by at most one. If both are pawns, then
+$\fac$ drops by at most two, but the number of pawns also drops by one. In each case $\Phi$ does not
+increase. This includes captures en passant and captures with promotion.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.5,
+  wp/.style={circle,draw,fill=white,inner sep=0pt,minimum size=8pt},
+  bp/.style={circle,draw,fill=black,inner sep=0pt,minimum size=8pt}]
+ \foreach \o/\t in {0/before,5/after}{
+  \draw[gray] (\o,0) grid (\o+2,8);
+  \node at (\o+.5,-.5) {\small a}; \node at (\o+1.5,-.5) {\small b};
+  \node at (\o+1,8.6) {\small \t};}
+ \node[wp] at (.5,4.5){}; \node[bp] at (.5,6.5){}; \node[wp] at (1.5,1.5){}; \node[bp] at (1.5,5.5){};
+ \draw[->,thick] (.75,4.75)--(1.3,5.25);
+ \draw[->] (2.7,4)--(4.3,4);
+ \node[bp] at (5.5,6.5){}; \node[wp] at (6.5,1.5){}; \node[wp] at (6.5,5.5){};
+\end{tikzpicture}
+\caption{One capture of a pawn by a pawn removes two facing pairs and leaves three pawns free to
+promote.}\label{fig:capture}
+\end{figure}
+
+\Cref{fig:capture} shows the extreme case. The constant 40 cannot be lowered, since the initial
+position gives equality.
+
+\section{Counting}\label{sec:counting}
+
+By \cref{prop:inv} it suffices to count the positions that satisfy (1), (2) and (3) and whose castling
+rights and en passant target agree with the placement. We fix the pawns first and then place the other
+men.
+
+\subsection{Pawns}\label{sec:pawns}
+Let $T(a,b,m)$ be the number of ways to place $a$ white and $b$ black pawns on ranks 2 to 7 with
+$\fac=m$. The files are independent. If $f(a,b,m)$ counts the ways to fill the six squares of one file,
+then
+\begin{equation}\label{eq:pawns}
+ \sum_{a,b,m}T(a,b,m)\,x^ay^bz^m=\Bigl(\sum_{a,b,m} f(a,b,m)\,x^ay^bz^m\Bigr)^{8}.
+\end{equation}
+
+\subsection{Bishops}\label{sec:bishops}
+Suppose that a side has $B\ge2$ bishops. If they occupy both colours, they contribute $B-2$ to the
+excess; if they occupy only one, they contribute $B-1$. The number of free squares of each colour
+depends on the men already placed, and the next lemma avoids tracking it.
+
+\begin{lemma}\label{lem:balanced}
+Let $n$ squares be given, of which $d$ are dark, and let $B\ge 2$. The number of sets of $B$ of these
+squares that have a single colour is at least
+\[
+  \mono(n,B)=\binom{\lfloor n/2\rfloor}{B}+\binom{\lceil n/2\rceil}{B}.
+\]
+\end{lemma}
+
+\begin{proof}
+The number is $\binom dB+\binom{n-d}B$. If $x+2\le y$, then replacing $(x,y)$ by $(x+1,y-1)$ changes
+$\binom xB+\binom yB$ by $\binom x{B-1}-\binom{y-1}{B-1}\le0$. Repeating this step leads from
+$\{d,n-d\}$ to $\{\lfloor n/2\rfloor,\lceil n/2\rceil\}$.
+\end{proof}
+
+Sets of a single colour leave less room in (2) and (3) than the other sets of the same size. An upper
+bound for the number of placements therefore remains valid if we replace the number of such sets by the
+smaller number $\mono(n,B)$ and count all other sets as having both colours. For $B\le1$ we put
+$\mono(n,B)=0$.
+
+\subsection{The other men}\label{sec:others}
+Let $A_n(k,e)$ be the resulting bound for the ways to place $k$ men of one side, other than its king
+and pawns, with excess $e$ on $n$ squares:
+\[
+ A_n(k,e)=\sum \beta_s(n,B)\binom{n-B}{q}\binom{n-B-q}{r}\binom{n-B-q-r}{t}.
+\]
+Here $\beta_0(n,B)=\binom nB-\mono(n,B)$ and $\beta_1(n,B)=\mono(n,B)$, and the sum runs over $B,q,r,t\ge0$ and $s\in\{0,1\}$ with $B+q+r+t=k$ and
+\[(q-1)^++(r-2)^++(t-2)^++(B-2)^++s=e.\]
+Place White's men first and then Black's. If $x$ men other than pawns are already on the board, then
+at most
+\begin{equation}\label{eq:M}
+ M(a,b,m;x,n)=\sum_{k,e}\;\sum_{l,f} A_n(k,e)\,A_{n-k}(l,f)
+\end{equation}
+placements of the remaining men on $n$ squares are possible, where the sum is restricted to
+\[
+  a+e\le8,\qquad b+f\le8,\qquad x+k+l+2(a+b)+e+f\le40+m .
+\]
+
+\subsection{The total}\label{sec:total}
+Consider first positions without castling rights and without an en passant target. The kings can stand
+on any two different squares without pawns. With $n=64-a-b$, and a factor 2 for the side to move, the
+number of such positions is at most
+\begin{equation}\label{eq:plain}
+\begin{aligned}
+ &2\sum_{a,b,m}T(a,b,m)\,n(n-1)\,M(a,b,m;2,n-2)\\
+ &\qquad=5182108521530615231826162936868158470492723904.
+\end{aligned}
+\end{equation}
+
+A castling right prescribes the squares of a king and a rook, and an en passant target prescribes two
+pawns and two empty squares. We treat each combination of side to move, castling rights and pawn pair
+as a separate case, 480 in all. In each case we remove the prescribed squares and use the same formula
+with the corresponding pawn table and value of $x$. Prescribed rooks are not counted in the excess, which
+only enlarges the bound. The positions with some castling right and no target contribute
+\[56339957261132196149015708347774995576588998,\]
+and those with a target contribute
+\[37888743302220787219882449921023110759887822.\]
+The two colours contribute slightly different amounts to the last number, because \eqref{eq:M}
+places White's men first. The three numbers add up to $N$, which proves \cref{thm:main}.
+
+The value \eqref{eq:plain} can be compared with Tromp's count of the same positions, which is
+$8.634\times10^{45}$. Counting the pairs of facing pawns exactly, with bishops not split by colour, gives
+$8.543\times10^{45}$. Splitting the bishops gives $5.182\times10^{45}$. An exact count of the split version is
+$5.162\times10^{45}$, so \cref{lem:balanced} costs only 0.4\%. The second and the last of these numbers
+come from a separate C++ program and are not part of the formal proof.
+
+\section{The formal proof}\label{sec:formal}
+
+The formal statement is
+\begin{lstlisting}
+theorem reachable_card : ∃ f : {p : Position // Reachable p} →
+    Fin 5276337222093968215195061095136956576829200724, Function.Injective f
+\end{lstlisting}
+A reader who wants to trust \cref{thm:main} has to check that \lean{Position} and \lean{Reachable} mean
+what \cref{sec:positions} says. Both are defined in the file \lean{Rules.lean}, which has 231 lines. The
+rest of the development, about 4900 lines, is checked by Lean. It uses neither Mathlib nor any other
+library, and depends only on Lean's standard axioms \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. In particular it does not use \lean{native\_decide}, which would add the Lean compiler
+to the trusted code.
+
+\Cref{tab:names} relates this text to the formal proof. The two follow the same route but are not
+identical: \cref{sec:invariant,sec:counting} are a summary written for readers, and only the Lean proof
+has been checked by machine. The main difference is that Lean defines $\fac$ by scanning each file once
+from rank 1 upward and matching each black pawn with an earlier unmatched white pawn. The scan finds a
+largest set of disjoint pairs, but the formal proof works with the scan and does not need this fact.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ll}
+\toprule
+This paper & Lean\\
+\midrule
+\cref{thm:main} & \lean{reachable\_card}\\
+\cref{prop:inv} & \lean{reachable\_inv}, \lean{BoardInv}\\
+effect of moves on $\fac$ & \lean{facing\_push}, \lean{facing\_mv}\\
+\cref{lem:balanced} & \lean{Count.bal\_le}\\
+use of \cref{lem:balanced} in \cref{sec:others} & \lean{Count.S\_subs\_bishops}, \lean{Count.side\_free}\\
+$A_n(k,e)$ and $M(a,b,m;x,n)$ & \lean{Count.A}, \lean{Count.matSum}\\
+the 480 cases & \lean{Count.inv\_case}, \lean{Count.pat\_card}\\
+sum of all cases & \lean{Count.inv\_card1}\\
+\bottomrule
+\end{tabular}
+\caption{Statements and their formal counterparts, all in the namespace \lean{Chess}.}\label{tab:names}
+\end{table}
+
+\subsection*{Evaluation}
+The Lean kernel evaluates arithmetic on natural numbers with a fast library for large integers. We use
+Kronecker substitution \cite{harvey}: a polynomial with small coefficients is packed into one integer, so
+that a product such as \eqref{eq:pawns} becomes a few integer multiplications. The tables for $A_n$ and
+$T$ are stored as literals and verified by the kernel. The complete build takes about four minutes on a
+machine with two cores.
+
+\section{Checks outside the proof}\label{sec:checks}
+
+A formal proof cannot show that the definitions describe chess. We tested them in several ways.
+
+\begin{itemize}
+\item The Lean rules give the published numbers of move sequences for five standard positions
+\cite{perft}, 17 values in total.
+\item They agree with a separate C++ move generator on 19\,949 positions with 589\,683 legal moves,
+including the resulting positions.
+\item We tested \cref{prop:inv} on 400\,000\,037 positions from random games biased towards captures and
+promotions, and found no violation. Equality in (3) occurred with every number of men from 25 to 32.
+\item A Python program computes $N$ from the formulas of \cref{sec:counting} without using the Lean code.
+It returns the same integer.
+\item The type checker nanoda \cite{nanoda}, which is written in Rust and is independent of Lean's own kernel,
+accepts the exported proof of \cref{thm:main}.
+\end{itemize}
+
+\section{What remains}\label{sec:remains}
+
+\Cref{prop:inv} ignores checks, although the formal proof also shows that the side not to move is never
+in check. In Tromp's sample of one million positions, 76.8\% violate this condition or have
+adjacent kings \cite{tromp}. \Cref{tab:king} shows what the condition would give. The numbers are exact
+integers rounded for display. They come from the C++ program mentioned in \cref{sec:total} and are not part of the formal proof. They
+count only placements and the side to move, without castling rights and en passant targets.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lc}
+\toprule
+Condition on the king of the side not to move & Count\\
+\midrule
+none & $5.162\times10^{45}$\\
+not adjacent to the other king & $4.631\times10^{45}$\\
+also not attacked by an adjacent queen, rook or bishop & $2.620\times10^{45}$\\
+also not attacked by a knight & $2.094\times10^{45}$\\
+also not attacked by a distant queen, rook or bishop & $1.269\times10^{45}$\\
+also not attacked by a pawn, hence not in check & $1.198\times10^{45}$\\
+\bottomrule
+\end{tabular}
+\caption{Placements with side to move that satisfy \cref{prop:inv} and a cumulative condition on
+checks.}\label{tab:king}
+\end{table}
+
+\begin{question}
+Can the last line of \cref{tab:king} be turned into a formal proof that is evaluated by the kernel?
+\end{question}
+
+A bound near $1.2\times10^{45}$ would still be about 2.5 times the estimated number of legal
+positions. Part of the difference comes from the side to move being in check in an impossible way, for
+example from three men at once.
+
+\section*{Data availability}
+The Lean development, the recomputation in Python and the instructions for checking them are at
+\url{https://github.com/VictorDercksen/chess-positions-bound}.
+
+\section*{Use of AI}
+The Lean proofs, the programs and the text of this draft were written by Claude Opus 5.6 (Anthropic),
+running as several agents, at the request of the author. The proof was checked by the programs named in
+\cref{sec:formal,sec:checks}. The paper has not been peer reviewed.
+
+\begin{thebibliography}{99}
+\bibitem{allis} L.~V. Allis, \emph{Searching for solutions in games and artificial intelligence}, Ph.D.
+ thesis, University of Limburg, 1994.
+\bibitem{chinchalkar} S.~Chinchalkar, An upper bound for the number of reachable positions, \emph{ICCA
+ Journal} \textbf{19} (1996), no.~3, 181--183.
+\bibitem{perft} Chess Programming Wiki, \emph{Perft results},
+ \url{https://www.chessprogramming.org/Perft_Results}.
+\bibitem{entriken} W.~Entriken, \emph{chess-upper-bound-armies}, software; includes a copy of Chinchalkar's
+ 1996 program, \url{https://github.com/fulldecent/chess-upper-bound-armies}.
+\bibitem{chesslib} S.~Geffroy, \emph{chesslib}, Lean~4 development, \url{https://github.com/s-geffroy/chesslib}.
+\bibitem{gourion} D.~Gourion, An upper bound for the number of chess diagrams without promotion, accepted for
+ \emph{ICGA Journal}, \href{https://arxiv.org/abs/2112.09386}{arXiv:2112.09386}.
+\bibitem{harvey} D.~Harvey, Faster polynomial multiplication via multipoint Kronecker substitution,
+ \href{https://arxiv.org/abs/0712.4046}{arXiv:0712.4046}.
+\bibitem{liftig} A.~Liftig, \emph{ChessUpperBound} and \emph{math-research}, 2026,
+ \url{https://github.com/AaronLiftig/ChessUpperBound}, \url{https://github.com/AaronLiftig/math-research}.
+\bibitem{mazur} L.~Mazur, \emph{ChessCounter}, software, 2021, \url{https://github.com/lechmazur/ChessCounter}.
+\bibitem{lean} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in
+ \emph{Automated Deduction, CADE 28}, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+\bibitem{nanoda} \emph{nanoda\_lib}, a type checker for Lean~4, \url{https://github.com/ammkrn/nanoda_lib}.
+\bibitem{chesslean} A.~F.~Ramos, \emph{chess-lean}, Lean~4 development, \url{https://github.com/Arthur742Ramos/chess-lean}.
+\bibitem{steinerberger} S.~Steinerberger, On the number of positions in chess without promotion,
+ \emph{International Journal of Game Theory} \textbf{44} (2015), 761--767.
+\bibitem{tromp} J.~Tromp, \emph{ChessPositionRanking}, software, 2021, with legality analysis by P.~\"Osterlund,
+ \url{https://github.com/tromp/ChessPositionRanking}.
+\bibitem{playground} J.~Tromp, \emph{John's chess playground}, \url{https://tromp.github.io/chess/chess.html}.
+\end{thebibliography}
+\end{document}
