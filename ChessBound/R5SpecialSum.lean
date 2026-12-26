@@ -19,12 +19,17 @@ theorem letters (c : Color) : LetterBound c (ccOf ccT c) :=
 /-- Files a to d; the others follow by reflection. -/
 def fsL : List (Fin 8) := [0, 1, 2, 3]
 
-/-- `L` lists valid bounds for the ranks, king on files a and b, then c and d. -/
-def EpValsC (c : Color) (cc : Nat → Nat → Nat → Nat → Nat) (L : List (Nat × Nat)) : Prop :=
-  ∀ r < 8, epOK c r [0, 1] cc (L.getD r (0, 0)).1 = true ∧
-    epOK c r [2, 3] cc (L.getD r (0, 0)).2 = true
+/-- `L` lists valid bounds for the ranks, one number for each of the files a to d. -/
+def EpValsC (c : Color) (cc : Nat → Nat → Nat → Nat → Nat) (L : List (Nat × Nat × Nat × Nat)) : Prop :=
+  ∀ r < 8, epOK c r [0] cc (L.getD r (0, 0, 0, 0)).1 = true ∧
+    epOK c r [1] cc (L.getD r (0, 0, 0, 0)).2.1 = true ∧
+    epOK c r [2] cc (L.getD r (0, 0, 0, 0)).2.2.1 = true ∧
+    epOK c r [3] cc (L.getD r (0, 0, 0, 0)).2.2.2 = true
 
-def EpVals (c : Color) (L : List (Nat × Nat)) : Prop := EpValsC c (ccOf ccT c) L
+/-- Sum of the four numbers. -/
+def sum4 (v : Nat × Nat × Nat × Nat) : Nat := v.1 + (v.2.1 + (v.2.2.1 + v.2.2.2))
+
+def EpVals (c : Color) (L : List (Nat × Nat × Nat × Nat)) : Prop := EpValsC c (ccOf ccT c) L
 
 /-- Boards with an en passant pattern after a move by `c`. -/
 def EpB (c : Color) (x : Fin 8 × Bool) (b : Board) : Prop :=
@@ -56,9 +61,9 @@ theorem S_mul_comm3 {α β γ : Type} (X : List α) (R : List β) (F : List γ) 
 /-- All patterns and all squares of the king. -/
 theorem epB_cardC (c : Color) (cc : Nat → Nat → Nat → Nat → Nat) (hcc : LetterBound c cc)
     (hz : ∀ k w b m, 30 < k ∨ 8 < w ∨ 8 < b ∨ 8 < m → cc k w b m = 0)
-    (L : List (Nat × Nat)) (hL : EpValsC c cc L) :
+    (L : List (Nat × Nat × Nat × Nat)) (hL : EpValsC c cc L) :
     ∃ N : Fin 8 × Bool → Nat, (∀ x, CardLE (EpB c x) (N x)) ∧
-      2 ^ 40 * S epCases N ≤ S (List.range 8) fun r => 2 * ((L.getD r (0, 0)).1 + (L.getD r (0, 0)).2) := by
+      2 ^ 40 * S epCases N ≤ S (List.range 8) fun r => 2 * sum4 (L.getD r (0, 0, 0, 0)) := by
   have h0 := fun (x : Fin 8 × Bool) f r => king_cardM c cc hcc f r (fun g => epAl c (epTy x g))
   have h1 : ∃ N : Fin 8 × Bool → Fin 8 → Fin 8 → Nat, ∀ x f r,
       2 ^ 40 * N x f r ≤ endL r.val (7 - f.val) * endL r.val f.val *
@@ -75,20 +80,21 @@ theorem epB_cardC (c : Color) (cc : Nat → Nat → Nat → Nat → Nat) (hcc : 
     obtain ⟨r, f, hk⟩ := king_somewhere hI hs
     exact ⟨r, by simp, f, by simp, hk, hm⟩
   · rw [S_mul_comm3, ← S_mul_left]
-    have e : S (List.range 8) (fun r => 2 * ((L.getD r (0, 0)).1 + (L.getD r (0, 0)).2)) =
-        S (List.finRange 8) (fun r => 2 * ((L.getD r.val (0, 0)).1 + (L.getD r.val (0, 0)).2)) := by
+    have e : S (List.range 8) (fun r => 2 * sum4 (L.getD r (0, 0, 0, 0))) =
+        S (List.finRange 8) (fun r => 2 * sum4 (L.getD r.val (0, 0, 0, 0))) := by
       have : List.range 8 = (List.finRange 8).map Fin.val := by decide
       rw [this, S_map]
     rw [e]
     apply S_mono; intro r _
-    have h1 : ev (epF c r.val fsL) (cS cc) ≤
-        (L.getD r.val (0, 0)).1 + (L.getD r.val (0, 0)).2 := by
-      have e0 : epF c r.val fsL = epF c r.val [0, 1] ++ epF c r.val [2, 3] := by
+    have h1 : ev (epF c r.val fsL) (cS cc) ≤ sum4 (L.getD r.val (0, 0, 0, 0)) := by
+      have e0 : epF c r.val fsL = epF c r.val [0] ++ (epF c r.val [1] ++
+          (epF c r.val [2] ++ epF c r.val [3])) := by
         unfold epF
-        rw [← List.flatMap_append]; rfl
-      rw [e0, ev_append]
-      exact Nat.add_le_add (ep_le c r.val [0, 1] _ _ hz (hL r.val r.isLt).1)
-        (ep_le c r.val [2, 3] _ _ hz (hL r.val r.isLt).2)
+        rw [← List.flatMap_append, ← List.flatMap_append, ← List.flatMap_append]; rfl
+      obtain ⟨h1, h2, h3, h4⟩ := hL r.val r.isLt
+      rw [e0, ev_append, ev_append, ev_append]
+      exact Nat.add_le_add (ep_le c r.val [0] _ _ hz h1) (Nat.add_le_add (ep_le c r.val [1] _ _ hz h2)
+        (Nat.add_le_add (ep_le c r.val [2] _ _ hz h3) (ep_le c r.val [3] _ _ hz h4)))
     refine Nat.le_trans ?_ (Nat.mul_le_mul_left 2 h1)
     have hr : ev (epF c r.val (fsL.map Fin.rev)) (cS cc) = ev (epF c r.val fsL) (cS cc) := by
       unfold epF
@@ -119,9 +125,9 @@ theorem epB_cardC (c : Color) (cc : Nat → Nat → Nat → Nat → Nat) (hcc : 
     apply S_mono; intro x _
     exact (h x f r).1
 
-theorem epB_card (c : Color) (L : List (Nat × Nat)) (hL : EpVals c L) :
+theorem epB_card (c : Color) (L : List (Nat × Nat × Nat × Nat)) (hL : EpVals c L) :
     ∃ N : Fin 8 × Bool → Nat, (∀ x, CardLE (EpB c x) (N x)) ∧
-      2 ^ 40 * S epCases N ≤ S (List.range 8) fun r => 2 * ((L.getD r (0, 0)).1 + (L.getD r (0, 0)).2) :=
+      2 ^ 40 * S epCases N ≤ S (List.range 8) fun r => 2 * sum4 (L.getD r (0, 0, 0, 0)) :=
   epB_cardC c (ccOf ccT c) (letters c) (ccOf_zero (t := ccT) (by decide +kernel) c) L hL
 
 def noCas : Castling := ⟨false, false, false, false⟩
@@ -130,9 +136,9 @@ def noCas : Castling := ⟨false, false, false, false⟩
 def EpPos (c : Color) (p : Position) : Prop :=
   p.turn = c.opp ∧ p.castling = noCas ∧ ∃ x ∈ epCases, p.ep = some (epTarget c x.1) ∧ EpB c x p.board
 
-theorem epPos_card (c : Color) (L : List (Nat × Nat)) (hL : EpVals c L) :
+theorem epPos_card (c : Color) (L : List (Nat × Nat × Nat × Nat)) (hL : EpVals c L) :
     CardLE (EpPos c)
-      ((S (List.range 8) fun r => 2 * ((L.getD r (0, 0)).1 + (L.getD r (0, 0)).2)) / 2 ^ 40) := by
+      ((S (List.range 8) fun r => 2 * sum4 (L.getD r (0, 0, 0, 0))) / 2 ^ 40) := by
   obtain ⟨N, h1, h2⟩ := epB_card c L hL
   have h3 := CardLE.exists_mem (P := fun x (p : Position) => p.turn = c.opp ∧ p.castling = noCas ∧
     p.ep = some (epTarget c x.1) ∧ EpB c x p.board) epCases N (by
