@@ -89,19 +89,11 @@ theorem Hv_row (h : Nat → Nat → Nat → Nat → Nat) (π : PS) (i : Nat) : H
   unfold Hv; rw [Nat.mul_div_cancel_left _ (by decide)]
 
 theorem VecOK.top {n : Nat} {h : Nat → Nat → Nat → Nat → Nat} {T : Tab} {rr V : P Nat n}
-    (hc : ∀ q < T.length, ∀ f < 9, chkTop h T rr V q f = true) : VecOK T rr V (Hv h) 1 := by
+    (hc : ∀ q < 64, ∀ f < 9, chkTop h T rr V q f = true) : VecOK T rr V (Hv h) 1 := by
   have key : ∀ π t, Ix T π t → V.get t = packH h π ∧ rr.get t ≤ 39 ∧
       ∀ i, Hv h π i ≤ (if i / 8 < rr.get t then 2 ^ Pb else 0) := by
     intro π t ht
-    obtain ⟨h1, h2, h3, h4⟩ := ht
-    have hq : π.q < T.length := by
-      apply Nat.lt_of_not_le; intro hq
-      unfold look at h4
-      rw [getD_ge T π.q 0 hq] at h4
-      have : Nat.mod (Nat.shiftRight 0 (Nat.mul 13 (Nat.add π.a (Nat.mul 9 (Nat.add π.b (Nat.mul 9 π.f)))))) 8192 = 0 := by
-        show (0 >>> _) % 8192 = 0
-        rw [Nat.zero_shiftRight]
-      omega
+    obtain ⟨h1, h2, h3, hq, h4⟩ := ht
     have h5 := List.all_eq_true.1 (hc π.q hq π.f (by omega)) (π.a + 9 * π.b) (List.mem_range.2 (by omega))
     have e : (⟨(π.a + 9 * π.b) % 9, (π.a + 9 * π.b) / 9, π.f, π.q⟩ : PS) = π := by
       cases π; simp only [PS.mk.injEq, and_true] at *; omega
@@ -163,5 +155,28 @@ theorem MaskOK.of {m0 m1 m2 m3 : Nat}
     refine Dg.of_sum _ (fun i => ?_) (fun i hi => ?_)
     · split <;> omega
     · rw [ite_eq_right]; simp; omega
+
+/-! ## Checks in portions -/
+
+def allR (p : Nat → Bool) (a len : Nat) : Bool := (List.range len).all fun i => p (a + i)
+
+theorem below_zero (p : Nat → Bool) : ∀ t < 0, p t = true := fun _ h => (Nat.not_lt_zero _ h).elim
+
+theorem below_add {p : Nat → Bool} {a len : Nat} (h : ∀ t < a, p t = true) (h1 : allR p a len = true) :
+    ∀ t < a + len, p t = true := by
+  intro t ht
+  by_cases h2 : t < a
+  · exact h t h2
+  · have := List.all_eq_true.1 h1 (t - a) (List.mem_range.2 (by omega))
+    rwa [show a + (t - a) = t by omega] at this
+
+theorem TabOK.of {n n' d m : Nat} {T T' : Tab} {rows : P Row n} {rr : P Nat n} {rr' : P Nat n'}
+    (h1 : ∀ q < 64, (List.range 9).all (fun f => chkQ d m T T' rows q f) = true)
+    (h2 : ∀ t < m, szR rr' (rr.get t) (rows.get t) = true) : TabOK d m T T' rows rr rr' :=
+  ⟨fun q hq f hf => List.all_eq_true.1 (h1 q hq) f (List.mem_range.2 hf), h2⟩
+
+theorem VecOK.top' {n : Nat} {h : Nat → Nat → Nat → Nat → Nat} {T : Tab} {rr V : P Nat n}
+    (hc : ∀ q < 64, (List.range 9).all (fun f => chkTop h T rr V q f) = true) : VecOK T rr V (Hv h) 1 :=
+  VecOK.top fun q hq f hf => List.all_eq_true.1 (hc q hq) f (List.mem_range.2 hf)
 
 end Chess.R5

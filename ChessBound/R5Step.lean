@@ -121,7 +121,7 @@ theorem map_getD {α β : Type} (f : α → β) (l : List α) (t : Nat) (a : α)
 
 /-- Entry before the file. -/
 def leafV (M : Nat → Nat) (k : Bool) (cs : List Cell) (s : Nat) {n : Nat} (V : P Nat n) (R : Row) : Nat :=
-  rnd s (rep (8 * R.r)) (genF M k cs (R.N.map (sm V)) (R.X.map fun l => l.map (sm V)))
+  rnd s (repT R.r) (genF M k cs (R.N.map (sm V)) (R.X.map fun l => l.map (sm V)))
 
 /-- Number of bits by which the digits are bounded. -/
 @[irreducible] def Pb : Nat := 90
@@ -174,7 +174,7 @@ theorem leafV_ok {M : Nat → Nat} (hM : MaskOK M) {k : Bool} {cs : List Cell} {
       omega
     have h1 := uF_bd hM hz.r cs hc1 _ _ _ _ _ hNb hXb hg.2.2
     obtain ⟨g', h2, h3⟩ := rnd_bd (s := s) (p := 2 ^ Pb) (by unfold W; omega) h1 hg.1 hg.2.1
-    refine ⟨g', by simpa only [leafV, genF, Bool.false_eq_true, ite_false] using h2, fun i => ?_⟩
+    refine ⟨g', by simpa only [leafV, genF, Bool.false_eq_true, ite_false, repT_eq R.r hz.r] using h2, fun i => ?_⟩
     have h4 := vc_le Φ cs u J 6 hc2 Wd Wd_ext Wx Wx_ext (smul e (R.N.map (smG G)))
       ((R.X.map fun l => l.map (smG G)).map (smul e)) (fun t ht i => by
         rw [smul_getD, map_getD _ _ _ [] _ smG0]; exact hu.N t ht i)
@@ -208,7 +208,7 @@ theorem leafV_ok {M : Nat → Nat} (hM : MaskOK M) {k : Bool} {cs : List Cell} {
     have h1 := pOut_bd hM (uF_bd hM hz.r cs hc1 _ [] _ [] _ hNb' (fun j t => by
       simpa using Bd.zero hz.r _) (by omega)) hg.2.2
     obtain ⟨g', h2, h3⟩ := rnd_bd (s := s) (p := 2 ^ Pb) (by unfold W; omega) h1 hg.1 hg.2.1
-    refine ⟨g', by simpa only [leafV, genF, ite_true] using h2, fun i => ?_⟩
+    refine ⟨g', by simpa only [leafV, genF, ite_true, repT_eq R.r hz.r] using h2, fun i => ?_⟩
     have h4 := fun i => vc_le_plain (fun w => dIn (Φ w)) cs hpl Wd Wd_ext
       (smul e ((R.N.map (smG G)).map dIn)) (([] : List (List (Nat → Nat))).map (smul e)) 6 (by
         have : ∀ (l : List Cell) (J n : Nat), plain l = true → fits u l J n = true → l.countP pawnCell ≤ n := by

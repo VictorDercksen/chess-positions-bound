@@ -147,27 +147,30 @@ theorem S_Wx (j t : Nat) (h : j + t ≤ 5) (F : Gp → Nat) :
 
 /-! ## Numbering -/
 
-/-- A numbering of states: for every automaton state one number with 13-bit digits, at position `a + 9 (b + 9 f)`;
+/-- A numbering of states: for each of the 64 automaton states one number with 13-bit digits, at position `a + 9 (b + 9 f)`;
 digit 0 means that the state does not occur, digit `t + 1` that it has number `t`. -/
-abbrev Tab := List Nat
+abbrev Tab := P Nat 6
 
 def look (T : Tab) (π : PS) : Nat :=
-  Nat.mod (Nat.shiftRight (T.getD π.q 0) (Nat.mul 13 (Nat.add π.a (Nat.mul 9 (Nat.add π.b (Nat.mul 9 π.f)))))) 8192
+  Nat.mod (Nat.shiftRight (T.get π.q) (Nat.mul 13 (Nat.add π.a (Nat.mul 9 (Nat.add π.b (Nat.mul 9 π.f)))))) 8192
 
 /-- `π` has number `t`. -/
-def Ix (T : Tab) (π : PS) (t : Nat) : Prop := π.a ≤ 8 ∧ π.b ≤ 8 ∧ π.f ≤ 8 ∧ look T π = t + 1
+def Ix (T : Tab) (π : PS) (t : Nat) : Prop := π.a ≤ 8 ∧ π.b ≤ 8 ∧ π.f ≤ 8 ∧ π.q < 64 ∧ look T π = t + 1
+
+theorem actG_q (d : Nat) (π : PS) (g : Gp) : (actG d π g).q < 64 := by
+  unfold actG KAut.step; exact Nat.mod_lt _ (by decide)
 
 /-- Compare the targets of a list of groups with a row. -/
 def chkL (d : Nat) (T : Tab) (π : PS) : List (Nat × Gp) → List (Nat × Nat) → Bool
   | [], [] => true
   | [], _ :: _ => false
-  | y :: gs, N =>
-    let ρ := actG d π y.2
-    match Nat.ble ρ.a 8 && Nat.ble ρ.b 8 with
+  | (m, g) :: gs, N =>
+    match Nat.ble (actG d π g).a 8 && Nat.ble (actG d π g).b 8 with
     | false => chkL d T π gs N
     | true => match N with
       | [] => false
-      | z :: N' => Nat.ble ρ.f 8 && (Nat.beq y.1 z.1 && (Nat.beq (look T ρ) (z.2 + 1) && chkL d T π gs N'))
+      | (m', t) :: N' => Nat.ble (actG d π g).f 8 &&
+        (Nat.beq m m' && (Nat.beq (look T (actG d π g)) (Nat.succ t) && chkL d T π gs N'))
 
 theorem chkL_ok {d : Nat} {T : Tab} {π : PS} {gs : List (Nat × Gp)} {N : List (Nat × Nat)}
     (h : chkL d T π gs N = true) (φ : PS → Nat) (ψ : Nat → Nat) (hd : ∀ ρ : PS, ρ.dead → φ ρ = 0)
@@ -176,11 +179,12 @@ theorem chkL_ok {d : Nat} {T : Tab} {π : PS} {gs : List (Nat × Gp)} {N : List 
   induction gs generalizing N with
   | nil => simp
   | cons y gs ih =>
+    obtain ⟨m, g⟩ := y
     rw [S_cons]
     simp only [chkL] at h
     split at h
     · rename_i h1
-      have : (actG d π y.2).dead := by
+      have : (actG d π g).dead := by
         simp only [Bool.and_eq_false_iff] at h1
         unfold PS.dead
         rcases h1 with h1 | h1
@@ -192,11 +196,12 @@ theorem chkL_ok {d : Nat} {T : Tab} {π : PS} {gs : List (Nat × Gp)} {N : List 
       cases N with
       | nil => cases h
       | cons z N =>
+        obtain ⟨m', t⟩ := z
         simp only [Bool.and_eq_true] at h h1
         obtain ⟨h2, h3, h4, h5⟩ := h
         rw [S_cons, Nat.eq_of_beq_eq_true h3]
         refine Nat.add_le_add (Nat.mul_le_mul_left _ (hφ _ _ ⟨Nat.le_of_ble_eq_true h1.1,
-          Nat.le_of_ble_eq_true h1.2, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h4⟩)) (ih h5)
+          Nat.le_of_ble_eq_true h1.2, Nat.le_of_ble_eq_true h2, actG_q d π g, Nat.eq_of_beq_eq_true h4⟩)) (ih h5)
 
 theorem chkL_mem {d : Nat} {T : Tab} {π : PS} {gs : List (Nat × Gp)} {N : List (Nat × Nat)}
     (h : chkL d T π gs N = true) (z : Nat × Nat) (hz : z ∈ N) : ∃ ρ, Ix T ρ z.2 := by
@@ -205,6 +210,7 @@ theorem chkL_mem {d : Nat} {T : Tab} {π : PS} {gs : List (Nat × Gp)} {N : List
     | nil => cases hz
     | cons _ _ => cases h
   | cons y gs ih =>
+    obtain ⟨m, g⟩ := y
     simp only [chkL] at h
     split at h
     · exact ih h hz
@@ -212,11 +218,12 @@ theorem chkL_mem {d : Nat} {T : Tab} {π : PS} {gs : List (Nat × Gp)} {N : List
       cases N with
       | nil => cases h
       | cons z' N =>
+        obtain ⟨m', t⟩ := z'
         simp only [Bool.and_eq_true] at h h1
         obtain ⟨h2, h3, h4, h5⟩ := h
         cases hz with
         | head => exact ⟨_, Nat.le_of_ble_eq_true h1.1,
-            Nat.le_of_ble_eq_true h1.2, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h4⟩
+            Nat.le_of_ble_eq_true h1.2, Nat.le_of_ble_eq_true h2, actG_q d π g, Nat.eq_of_beq_eq_true h4⟩
         | tail _ hz => exact ih h5 hz
 
 /-- All rows of a state fit. -/
@@ -245,7 +252,7 @@ def szR {n : Nat} (rr : P Nat n) (r : Nat) (R : Row) : Bool :=
 
 /-- A complete table of targets for file `d` with `m` states before the file. -/
 structure TabOK {n n' : Nat} (d m : Nat) (T T' : Tab) (rows : P Row n) (rr : P Nat n) (rr' : P Nat n') : Prop where
-  fit : ∀ q < T.length, ∀ f < 9, chkQ d m T T' rows q f = true
+  fit : ∀ q < 64, ∀ f < 9, chkQ d m T T' rows q f = true
   sz : ∀ t < m, szR rr' (rr.get t) (rows.get t) = true
 
 /-- `V` bounds the function `F` of pawn state and digit, up to the factor `e`; `rr` gives the rows used. -/
@@ -259,15 +266,7 @@ theorem getD_ge {α : Type} (l : List α) (t : Nat) (a : α) (h : l.length ≤ t
 theorem TabOK.row {n n' : Nat} {d m : Nat} {T T' : Tab} {rows : P Row n} {rr : P Nat n} {rr' : P Nat n'}
     (h : TabOK d m T T' rows rr rr') {π : PS} {t : Nat} (ht : Ix T π t) :
     t < m ∧ chkR d T' π (rows.get t) = true := by
-  obtain ⟨h1, h2, h3, h4⟩ := ht
-  have hq : π.q < T.length := by
-    apply Nat.lt_of_not_le; intro hq
-    unfold look at h4
-    rw [getD_ge T π.q 0 hq] at h4
-    have : Nat.mod (Nat.shiftRight 0 (Nat.mul 13 (Nat.add π.a (Nat.mul 9 (Nat.add π.b (Nat.mul 9 π.f)))))) 8192 = 0 := by
-      show (0 >>> _) % 8192 = 0
-      rw [Nat.zero_shiftRight]
-    omega
+  obtain ⟨h1, h2, h3, hq, h4⟩ := ht
   have h5 := List.all_eq_true.1 (h.fit π.q hq π.f (by omega)) (π.a + 9 * π.b) (List.mem_range.2 (by omega))
   have e : (⟨(π.a + 9 * π.b) % 9, (π.a + 9 * π.b) / 9, π.f, π.q⟩ : PS) = π := by
     cases π; simp only [PS.mk.injEq, and_true] at *; omega

@@ -124,7 +124,7 @@ def genL (M : Nat → Nat) (sp kg : Bool) (cs : List Cell) (J u : Nat) (l : List
 
 /-- Entry of a pawn state in the fast form. -/
 def leafF (a : Nat) (F : Cur a) (s : Nat) (sp : Bool) (J u : Nat) {n : Nat} (V : P Nat n) (R : Row) : Nat :=
-  rnd s (rep (8 * R.r)) (app a F (args sp J u V R))
+  rnd s (repT R.r) (app a F (args sp J u V R))
 
 theorem range_getD (n k : Nat) (f : Nat → Nat) (h : k < n) : ((List.range n).map f).getD k 0 = f k := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range h]; rfl
