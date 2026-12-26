@@ -272,7 +272,7 @@ def addNum (d : Nat) : CommandElabM Unit := do
 def curT (a : Nat) : Expr := mkApp (c0 ``Cur) (lit a)
 
 /-- The table of file `d`. `Tb d`, `Rr d`, `Tb (d + 1)`, `Rr (d + 1)` must exist. -/
-def addTab (d : Nat) : CommandElabM Unit := do
+partial def addTab (d : Nat) : CommandElabM Unit := do
   let m ← mach
   let t0 ← IO.monoMsNow
   let cnt := m.cnt[d]!
@@ -284,7 +284,7 @@ def addTab (d : Nat) : CommandElabM Unit := do
   let len := 64
   let p1 := natLam `q (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 9))
     (natLam `f (mkAppN (c0 ``chkQ) #[lit n, lit d, lit cnt, T, T', R, .bvar 1, .bvar 0])))
-  let h1 ← belowE s!"tabF{d}" p1 len 4
+  let h1 ← belowE s!"tabF{d}" p1 len 1
   logT s!"table {d}, targets" t0
   let g := fun (α V i : Expr) (k : Nat) => mkAppN (c0 ``P.get) #[α, lit k, V, i]
   let p2 := natLam `t (mkApp4 (c0 ``szR) (lit n') rr' (g natT rr (.bvar 0) n) (g (c0 ``Row) R (.bvar 0) n))
@@ -303,13 +303,24 @@ def addTab (d : Nat) : CommandElabM Unit := do
     logT s!"{nam} defined" t0
     let St := nmE nam
     let F := Expr.bvar 2; let s := Expr.bvar 1; let V := Expr.bvar 0
-    let lhs := mkApp3 St F s V
-    let rhs := mkAppN (c0 ``P.map) #[c0 ``Row, natT, mkAppN (c0 ``leafF) #[lit a, F, s, boolE sp, lit J, lit u, lit n', V], lit n, R]
-    let eT := mkForall `F .default (curT a) (mkForall `s .default natT (mkForall `V .default (pT natT n')
-      (mkApp3 (mkConst ``Eq [1]) (pT natT n) lhs rhs)))
-    let eP := Expr.lam `F (curT a) (.lam `s natT (.lam `V (pT natT n') (mkApp2 (mkConst ``Eq.refl [1]) (pT natT n) rhs)
-      .default) .default) .default
-    addT (nm (nam ++ "_eq")) eT eP
+    let f := mkAppN (c0 ``leafF) #[lit a, F, s, boolE sp, lit J, lit u, lit n', V]
+    let all := fun (e : Expr) => mkForall `F .default (curT a) (mkForall `s .default natT (mkForall `V .default (pT natT n') e))
+    let lam := fun (e : Expr) => Expr.lam `F (curT a) (.lam `s natT (.lam `V (pT natT n') e .default) .default) .default
+    -- the subtree with `k` levels left
+    let rec go (k o st : Nat) (x p : Expr) : CommandElabM Expr := do
+      if cnt / st ≤ 300 || k == 0 then
+        let t := s!"{nam}_eq_{st}_{o}"
+        let rhs := mkAppN (c0 ``P.map) #[c0 ``Row, natT, f, lit k, p]
+        addT (nm t) (all (mkApp3 (mkConst ``Eq [1]) (pT natT k) x rhs))
+          (lam (mkApp2 (mkConst ``Eq.refl [1]) (pT natT k) rhs))
+        return mkApp3 (nmE t) F s V
+      else
+        let h1 ← go (k - 1) o (2 * st) (.proj ``Prod 0 x) (.proj ``Prod 0 p)
+        let h2 ← go (k - 1) (o + st) (2 * st) (.proj ``Prod 1 x) (.proj ``Prod 1 p)
+        return mkAppN (c0 ``P.map_join) #[c0 ``Row, natT, f, lit (k - 1), x, p, h1, h2]
+    let pf ← go n 0 1 (mkApp3 St F s V) R
+    addT (nm (nam ++ "_eq")) (all (mkApp3 (mkConst ``Eq [1]) (pT natT n) (mkApp3 St F s V)
+      (mkAppN (c0 ``P.map) #[c0 ``Row, natT, f, lit n, R]))) (lam pf)
     logT s!"{nam} equality" t0
     let sty := mkAppN (c0 ``StepT) #[lit n, lit n', lit d, lit a, boolE sp, lit J, lit u, T, T', rr, rr', St]
     addT (nm (nam ++ "_ok")) sty (mkAppN (c0 ``StepT.of) #[lit n, lit n', lit d, lit a, boolE sp, lit J, lit u, lit cnt,
@@ -325,7 +336,7 @@ def addTop : CommandElabM Unit := do
   let len := 64
   let p := natLam `q (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 9))
     (natLam `f (mkAppN (c0 ``chkTop) #[lit n, c0 ``hh, T, rr, V, .bvar 1, .bvar 0])))
-  let h ← belowE "topC" p len 4
+  let h ← belowE "topC" p len 1
   logT "top" t0
   addT (nm "V8_ok") (mkAppN (c0 ``VecOK) #[lit n, T, rr, V, mkApp (c0 ``Hv) (c0 ``hh), lit 1])
     (mkAppN (c0 ``VecOK.top') #[lit n, c0 ``hh, T, rr, V, h])

@@ -72,11 +72,16 @@ theorem eqP_4 {n : Nat} {p q : P Nat (n + 2)} (h0 : eqP p.1.1 q.1.1 = true) (h1 
     (h2 : eqP p.2.1 q.2.1 = true) (h3 : eqP p.2.2 q.2.2 = true) : p = q :=
   Prod.ext (Prod.ext (eqP_eq h0) (eqP_eq h1)) (Prod.ext (eqP_eq h2) (eqP_eq h3))
 
+theorem P.map_join {α β : Type} (f : α → β) {n : Nat} {x : P β (n + 1)} {p : P α (n + 1)}
+    (h1 : x.1 = P.map f p.1) (h2 : x.2 = P.map f p.2) : x = P.map f p := Prod.ext h1 h2
+
+theorem eqP_join {n : Nat} {p q : P Nat (n + 1)} (h1 : p.1 = q.1) (h2 : p.2 = q.2) : p = q := Prod.ext h1 h2
+
 /-! ## The vector at the end -/
 
 /-- Packed values of a final state. -/
 def packH (h : Nat → Nat → Nat → Nat → Nat) (π : PS) : Nat :=
-  S (List.range 312) fun i => Hv h π i * (2 ^ W) ^ i
+  S (List.range 39) fun n => Nat.mul (Nat.mul (Hv h π (Nat.mul 8 n)) (rep 8)) (2 ^ (Nat.mul Rw n))
 
 def chkTop {n : Nat} (h : Nat → Nat → Nat → Nat → Nat) (T : Tab) (rr V : P Nat n) (q f : Nat) : Bool :=
   (List.range 81).all fun x =>
@@ -85,8 +90,35 @@ def chkTop {n : Nat} (h : Nat → Nat → Nat → Nat → Nat) (T : Tab) (rr V :
     | t + 1 => Nat.beq (V.get t) (packH h ⟨x % 9, x / 9, f, q⟩) && Nat.ble (rr.get t) 39 &&
       (List.range 39).all fun k => Nat.ble (Hv h ⟨x % 9, x / 9, f, q⟩ (8 * k)) (if k < rr.get t then 2 ^ Pb else 0)
 
+theorem S_blocks (m : Nat) (f : Nat → Nat) :
+    S (List.range (8 * m)) f = S (List.range m) fun n => S (List.range 8) fun j => f (8 * n + j) := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [S_range_succ, ← ih]
+    have : ∀ k, S (List.range (8 * m + k)) f = S (List.range (8 * m)) f + S (List.range k) fun j => f (8 * m + j) := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih => rw [← Nat.add_assoc, S_range_succ, S_range_succ, ih, Nat.add_assoc]
+    exact this 8
+
 theorem Hv_row (h : Nat → Nat → Nat → Nat → Nat) (π : PS) (i : Nat) : Hv h π i = Hv h π (8 * (i / 8)) := by
   unfold Hv; rw [Nat.mul_div_cancel_left _ (by decide)]
+
+theorem packH_eq (h : Nat → Nat → Nat → Nat → Nat) (π : PS) :
+    packH h π = S (List.range 312) fun i => Hv h π i * (2 ^ W) ^ i := by
+  rw [show 312 = 8 * 39 from rfl, S_blocks]
+  unfold packH
+  apply S_congr; intro n _
+  show Hv h π (8 * n) * rep 8 * 2 ^ (Rw * n) = _
+  unfold rep
+  rw [← S_mul_left, ← S_mul_right]
+  apply S_congr; intro j hj
+  have hj := List.mem_range.1 hj
+  rw [Hv_row h π (8 * n + j), show (8 * n + j) / 8 = n by omega, Rw_eq, Nat.pow_add, ← Nat.pow_mul,
+    ← Nat.pow_mul, ← Nat.mul_assoc W 8 n, Nat.one_mul]
+  ac_rfl
 
 theorem VecOK.top {n : Nat} {h : Nat → Nat → Nat → Nat → Nat} {T : Tab} {rr V : P Nat n}
     (hc : ∀ q < 64, ∀ f < 9, chkTop h T rr V q f = true) : VecOK T rr V (Hv h) 1 := by
@@ -110,7 +142,7 @@ theorem VecOK.top {n : Nat} {h : Nat → Nat → Nat → Nat → Nat} {T : Tab} 
   all_goals
     obtain ⟨h1, h2, h3⟩ := key π t ht
     have hd : Dg W (V.get t) (Hv h π) := by
-      rw [h1]
+      rw [h1, packH_eq]
       refine Dg.of_sum _ (fun i => Nat.lt_of_le_of_lt (h3 i) ?_) (fun i hi => ?_)
       · split
         · exact hPW
