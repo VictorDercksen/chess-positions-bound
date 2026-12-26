@@ -432,10 +432,20 @@ from them that about $4.0\times10^{44}$ of these positions are illegal because t
 of the side to move in a way that no move can produce. The remaining $3.3\times10^{44}$ illegal ones fail
 subtler tests: no sequence of captures leads to them, or no last move is possible.
 
-\begin{question}
-Can the possible checks on the side to move be included in a bound that the kernel can evaluate? The
-difficulty is that the lines through the two kings cross.
-\end{question}
+Two further conditions address these cases. We have proved in Lean that every reachable position satisfies
+them, but not yet the count that follows.
+\begin{itemize}
+\item \emph{Captures.} The pawns on the eight files determine a minimum number $c$ of captures, since a pawn
+changes its file only by capturing on a neighbouring file. Hence $\men+c\le32$. This is a weak form of
+\"Osterlund's proof kernels \cite{texelkernel}, chosen so that $c$ can be computed file by file.
+\item \emph{Checks.} At most one man checks the king of the side to move from a neighbouring square or from a
+knight's move away. A stronger statement lists the possible forms of a double check.
+\end{itemize}
+A computation in exact integers, outside Lean, gives at most
+\[967215017282990106235298582325976676788398144\approx9.67\times10^{44}\]
+positions that satisfy \cref{prop:inv}, the first condition and the first part of the second. The argument for this
+number exists on paper only, in the branch \texttt{r3} of the repository, and we do not claim it as a theorem.
+
 
 \section*{Data availability}
 The Lean development, the recomputation in Python and the instructions for checking them are at
@@ -476,5 +486,7 @@ running as several agents, at the request of the author. The proof was checked b
 \bibitem{playground} J.~Tromp, \emph{John's chess playground}, \url{https://tromp.github.io/chess/chess.html}.
 \bibitem{texel} P.~\"Osterlund, Estimating the number of legal chess positions, documentation of
  \emph{Texel}, 2026, \url{https://github.com/peterosterlund2/texel/blob/master/doc/numlegal.md}.
+\bibitem{texelkernel} P.~\"Osterlund, Proof games, documentation of \emph{Texel},
+ \url{https://github.com/peterosterlund2/texel/blob/master/doc/proofgame.md}.
 \end{thebibliography}
 \end{document}

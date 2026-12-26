@@ -47,7 +47,7 @@ Work in progress. Milestones are pushed as they are reached.
 | R1 | 5.28 * 10^45 | proved in Lean |
 | R2 | 1.46 * 10^45 | proved in Lean (this branch) |
 | R3, R4 | stronger conditions that every reachable position satisfies | proved in Lean, branch [`r3`](https://github.com/VictorDercksen/chess-positions-bound/tree/r3) |
-| R5 | a bound below 10^45 from these conditions | computed (8.87 * 10^44, floating point), **not proved** |
+| R5 | 967215017282990106235298582325976676788398144 (about 9.67 * 10^44) from these conditions | computed in exact integers, **not yet proved in Lean** |
 | E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` on the same branch |
 
 ## Check it
