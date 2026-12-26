@@ -48,6 +48,25 @@ theorem not_adj {b : Board} (h : Nrm b) {F R df dr : Nat} (hk : Kg b F R df dr) 
 def SqLE (F R : Nat) (cs : List Nat) : Prop :=
   ∀ df < 4, ∀ dr < 8, adjK F R df dr = true ∨ PairLE F R df dr (cs.getD (8 * df + dr) 0)
 
+/-- One entry of `SqLE`. -/
+def SqE (F R : Nat) (cs : List Nat) (df dr : Nat) : Prop :=
+  adjK F R df dr = true ∨ PairLE F R df dr (cs.getD (8 * df + dr) 0)
+
+theorem SqLE.of {F R : Nat} {cs : List Nat}
+    (h0 : SqE F R cs 0 0) (h1 : SqE F R cs 0 1) (h2 : SqE F R cs 0 2) (h3 : SqE F R cs 0 3)
+    (h4 : SqE F R cs 0 4) (h5 : SqE F R cs 0 5) (h6 : SqE F R cs 0 6) (h7 : SqE F R cs 0 7)
+    (h8 : SqE F R cs 1 0) (h9 : SqE F R cs 1 1) (h10 : SqE F R cs 1 2) (h11 : SqE F R cs 1 3)
+    (h12 : SqE F R cs 1 4) (h13 : SqE F R cs 1 5) (h14 : SqE F R cs 1 6) (h15 : SqE F R cs 1 7)
+    (h16 : SqE F R cs 2 0) (h17 : SqE F R cs 2 1) (h18 : SqE F R cs 2 2) (h19 : SqE F R cs 2 3)
+    (h20 : SqE F R cs 2 4) (h21 : SqE F R cs 2 5) (h22 : SqE F R cs 2 6) (h23 : SqE F R cs 2 7)
+    (h24 : SqE F R cs 3 0) (h25 : SqE F R cs 3 1) (h26 : SqE F R cs 3 2) (h27 : SqE F R cs 3 3)
+    (h28 : SqE F R cs 3 4) (h29 : SqE F R cs 3 5) (h30 : SqE F R cs 3 6) (h31 : SqE F R cs 3 7) : SqLE F R cs := by
+  intro df hdf dr hdr
+  show SqE F R cs df dr
+  rcases (by omega : df = 0 ∨ df = 1 ∨ df = 2 ∨ df = 3) with rfl | rfl | rfl | rfl <;>
+  rcases (by omega : dr = 0 ∨ dr = 1 ∨ dr = 2 ∨ dr = 3 ∨ dr = 4 ∨ dr = 5 ∨ dr = 6 ∨ dr = 7) with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
+
 /-- Boards with a bad shape. -/
 def BadB (b : Board) : Prop :=
   Half b ∧ ∃ F R df dr, df < 4 ∧ Kg b F R df dr ∧ good (ofl (ub b) F R df dr) = false
