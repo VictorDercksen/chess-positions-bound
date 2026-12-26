@@ -40,4 +40,29 @@ elab "mkPD" : command => do
 
 mkPD
 
+/-- Entries of a literal list. -/
+partial def entries (e : Expr) (a : Array Expr := #[]) : Array Expr :=
+  match e with
+  | .app (.app (.app _ _) x) l => entries l (a.push x)
+  | _ => a
+
+def natOf (e : Expr) : Nat := match e with | .lit (.natVal n) => n | _ => 0
+
+/-- `mkX m` declares the table `XLm` of the packed columns for `m` officers; see `XOk`. -/
+elab "mkX " k:num : command => do
+  let m := k.getNat
+  let some (.defnInfo d) := (← getEnv).find? `Chess.R5.T.PDt | throwError "no table"
+  let T := (entries d.value).map fun a => (entries a).map fun b => (entries b).map natOf
+  let e := listE (listT natT) ((List.range 17).map fun s => listE natT ((List.range 16).map fun F => Id.run do
+    let mut x := 0
+    if F ≤ s + m && s + m - F < 32 then
+      let g := s + m - F
+      for u in [0:min m 16 + 1] do
+        for r in [0:min u F + 1] do
+          if F - r ≤ m - u then x := x + Count.chF (m - u) (F - r) * T[g]![u]![r]!
+    return mkRawNatLit x))
+  let v := ShareCommon.shareCommon' e
+  let nm := Name.str `Chess.R5.T s!"XL{m}"
+  liftCoreM do addDecl (.defnDecl { name := nm, levelParams := [], type := listT (listT natT), value := v, hints := .abbrev, safety := .safe })
+
 end Chess.R5.T

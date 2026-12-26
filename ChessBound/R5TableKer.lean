@@ -428,14 +428,29 @@ theorem Xt_eq (hT : PDok T) (hTl : T.length ≤ 32) (hl : wdP.length = 16) {m F 
       · rw [PD_big (by omega), Nat.mul_zero]
     · rfl
 
+/-- The table `X` contains the packed columns for `m` officers. -/
+def XOk (X : List (List Nat)) (m : Nat) : Prop := ∀ s < 17, ∀ F < 16, nth (nth X [] s) 0 F = Xn wf m F s
+
+variable (T) in
+noncomputable def chkX (X : List (List Nat)) (m s : Nat) : Bool :=
+  (List.range 16).all fun F => Nat.beq (nth (nth X [] s) 0 F) (Xt T m F s)
+
+theorem XOk_of (hT : PDok T) (hTl : T.length ≤ 32) (hl : wdP.length = 16) {X : List (List Nat)} {m : Nat} (hm : m ≤ 30)
+    (h : ∀ s < 17, chkX T X m s = true) : XOk X m := by
+  intro s hs F hF
+  have := List.all_eq_true.1 (h s hs) F (List.mem_range.2 hF)
+  rw [beq_iff] at this
+  rw [this, Xt_eq hT hTl hl hm hF]
+
+end
+
 /-! ## The check -/
 
-variable (T)
-
-noncomputable def Xl (m p : Nat) : List (List Nat) := (List.range (p + 1)).map fun s => (List.range 16).map fun F => Xt T m F s
+section
+variable (X : List (List Nat))
 
 /-- Row of the vector `v` for `E`, all `e`. -/
-noncomputable def Uv (m p v E : Nat) : Nat := Sr (List.range (p + 1)) fun s => dot (PMl v s E) (nth (Xl T m p) [] s)
+noncomputable def Uv (p v E : Nat) : Nat := Sr (List.range (p + 1)) fun s => dot (PMl v s E) (nth X [] s)
 
 def CC1 : Nat := CC - 1
 
@@ -448,8 +463,8 @@ theorem blk_eq (x e : Nat) : blk x e = x / CC ^ e % CC := by
   unfold CC1
   rw [h1, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.pow_mul]
 
-noncomputable def Ud (m p v : Nat) : List (List Nat) :=
-  (List.range 9).map fun E => (List.range 9).map fun e => blk (Uv T m p v E) e
+noncomputable def Ud (p v : Nat) : List (List Nat) :=
+  (List.range 9).map fun E => (List.range 9).map fun e => blk (Uv X p v E) e
 
 noncomputable def mn (a b : Nat) : Nat := Bool.rec b a (Nat.ble a b)
 
@@ -468,10 +483,10 @@ noncomputable def chkT (U : List (List Nat)) (n v a b f : Nat) : Bool :=
 
 /-- Check for the vector `v` with `p` classes and `m` other officers. -/
 noncomputable def chkV (m p v : Nat) : Bool :=
-  let U := Ud T m p v
+  let U := Ud X p v
   (List.range 9).all fun a => (List.range 9).all fun b => (List.range (mn a b + 1)).all fun f => chkT U (m + p) v a b f
 
-variable {T}
+variable {X}
 
 theorem mn_eq (a b : Nat) : mn a b = min a b := by
   unfold mn
@@ -481,8 +496,8 @@ theorem mn_eq (a b : Nat) : mn a b = min a b := by
     have : ¬ a ≤ b := fun h2 => by rw [Nat.ble_eq_true_of_le h2] at h; cases h
     show b = _; omega
 
-theorem Uv_eq (hT : PDok T) (hTl : T.length ≤ 32) (hl : wdP.length = 16) (hc : chkCm = true) {m v E : Nat} (hm : m ≤ 30) (hv : v < 225)
-    (hE : E < 9) : Uv T m (sz v) v E =
+theorem Uv_eq {m : Nat} (hX : XOk X m) (hc : chkCm = true) {v E : Nat} (hv : v < 225)
+    (hE : E < 9) : Uv X (sz v) v E =
       S (List.range 9) fun e => (S (List.range 225) fun j => uval cf wf m v E e j * B ^ j) * CC ^ e := by
   rw [← U_eq cf wf cf_16]
   unfold Uv
@@ -493,8 +508,7 @@ theorem Uv_eq (hT : PDok T) (hTl : T.length ≤ 32) (hl : wdP.length = 16) (hc :
   apply S_congr; intro F hF
   rw [List.mem_range] at hF
   rw [PMl_ok hc hv hE hF]
-  unfold Xl
-  rw [nth_map _ _ hs, nth_map _ _ hF, Xt_eq hT hTl hl hm hF]
+  rw [hX s (by have := sz_le v hv; omega) F hF]
 
 theorem TT_C (cm wd : (Fl → Nat) → Nat → Nat) (A M C : Nat) (h : A + M ≤ C) (l : List (Fl × Fl)) :
     TT cm wd A M (C + 1) l = TT cm wd A M C l := by
@@ -504,8 +518,8 @@ theorem TT_C (cm wd : (Fl → Nat) → Nat → Nat) (A M C : Nat) (h : A + M ≤
   rw [List.mem_range] at he
   rw [show min A (C + 1 - e) = min A (C - e) by omega]
 
-theorem chkV_ok (hT : PDok T) (hTl : T.length ≤ 32) (hl : wdP.length = 16) (hc : chkCm = true) {m v : Nat} (hv : v < 225)
-    (hm : m + sz v ≤ 30) (h : chkV T m (sz v) v = true) {a b : Nat} (ha : a ≤ 8) (hb : b ≤ 8) (f : Nat) (hfa : f ≤ a) (hfb : f ≤ b)
+theorem chkV_ok {m : Nat} (hX : XOk X m) (hc : chkCm = true) {v : Nat} (hv : v < 225)
+    (hm : m + sz v ≤ 30) (h : chkV X m (sz v) v = true) {a b : Nat} (ha : a ≤ 8) (hb : b ≤ 8) (f : Nat) (hfa : f ≤ a) (hfb : f ≤ b)
     (h1 : m + sz v + a + b ≤ 30) (h2 : 2 * a + 2 * b + (m + sz v) ≤ 38 + f) {j : Nat} (hj : j < 225) (hjm : sz j ≤ m) :
     lamD j * TT (liftK cf) (liftK wf) (8 - a) (min (8 - b) (38 + f - (2 * a + 2 * b + (m + sz v)))) (38 + f - (2 * a + 2 * b + (m + sz v)))
       (canon (tri v) (tri j) (m - sz j)) ≤ lim v (ctab (m + sz v) a b f) := by
@@ -536,7 +550,7 @@ where
     · rw [h.2]; exact ih h.1
     · generalize 38 + f - (2 * a + 2 * b + (m + sz v)) = C at *
       rw [mn_eq] at h
-      have hr : rowr (Ud T m (sz v) v) (8 - a) (min (8 - b) C) C =
+      have hr : rowr (Ud X (sz v) v) (8 - a) (min (8 - b) C) C =
           S (List.range 225) fun j => (if sz j ≤ m then lamD j *
             TT (liftK cf) (liftK wf) (8 - a) (min (8 - b) C) C (canon (tri v) (tri j) (m - sz j)) else 0) * B ^ j := by
         rw [← row_sum]
@@ -548,7 +562,7 @@ where
         rw [mn_eq]
         show nth (nth _ [] (min (8 - a) (C - e))) 0 e = _
         rw [nth_map _ _ (by omega), nth_map _ _ (by omega)]
-        rw [blk_eq, Uv_eq hT hTl hl hc (by omega) hv (by omega),
+        rw [blk_eq, Uv_eq hX hc hv (by omega),
           row_digit cf wf (cf_lt hc) wf_lt hm _ (by omega)]
       rw [hr] at h
       have hr2 : (S (List.range 225) fun j => (if sz j ≤ m then lamD j *
