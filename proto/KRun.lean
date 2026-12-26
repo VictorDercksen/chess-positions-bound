@@ -41,7 +41,8 @@ def main (args : List String) : IO Unit := do
   let mut tot0 := 0; let mut totK := 0
   for f in fs do
     let l := square A rs f cc RP 112 144
-    let l0 := square A rs f ((List.range (A.cap + 2)).map fun _ => cc.headD []) RP 112 144
+    let l0 := if args.getD 3 "" == "nok" then
+      square A rs f ((List.range (A.cap + 2)).map fun _ => cc.headD []) RP 112 144 else []
     IO.println s!"r {rs} f {f} K {l.foldl (·+·) 0} noK {l0.foldl (·+·) 0} t {(← IO.monoMsNow) - t0} ms"
     tot0 := tot0 + l0.foldl (·+·) 0; totK := totK + l.foldl (·+·) 0
   IO.println s!"rank {rs} noK {2*tot0} expected {rankB.getD rs 0} equal {2*tot0 == rankB.getD rs 0} K {2*totK}"
