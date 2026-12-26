@@ -206,11 +206,11 @@ theorem hL_ok (h : chkH = true) (n : Nat) : (S Pw fun P => Gk n (S P ky)) = if n
 
 /-! ## Pairs of kings -/
 
-/-- Squares of the kings with `M`'s king on file `F`, `D`'s king on files a to d, not next to each other. -/
-def prs (F : Nat) : List (Nat × Nat × Nat) := ((List.range 8).flatMap fun R => (List.range 4).flatMap fun df => (List.range 8).map fun dr =>
-  (R, df, dr)).filter fun p => !(Nat.ble (absd F p.2.1) 1 && Nat.ble (absd p.1 p.2.2) 1)
+/-- Squares of `D`'s king on files a to d, not next to `M`'s king on `(F, R)`. -/
+def prs (F R : Nat) : List (Nat × Nat) := ((List.range 4).flatMap fun df => (List.range 8).map fun dr =>
+  (df, dr)).filter fun p => !(Nat.ble (absd F p.1) 1 && Nat.ble (absd R p.2) 1)
 
-noncomputable def WFk (F : Nat) : Nat := Sr (prs F) fun p => pairW F p.1 p.2.1 p.2.2
+noncomputable def WFk (F R : Nat) : Nat := Sr (prs F R) fun p => pairW F R p.1 p.2
 
 /-- Sum of the digits with their values. -/
 noncomputable def valW (x : Nat) : Nat := Sr (List.range 31) fun n => Nat.mul (nth hL 0 n) (Sr (List.range Zz) fun e =>
@@ -220,9 +220,9 @@ theorem dig_land (x k : Nat) : Nat.land (Nat.shiftRight x (Nat.mul 80 k)) (XX - 
   have h : Nat.land (Nat.shiftRight x (Nat.mul 80 k)) (XX - 1) = (x >>> (80 * k)) &&& (2 ^ 80 - 1) := rfl
   rw [h, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.pow_mul]; rfl
 
-theorem valW_ok (h : chkH = true) (F : Nat) :
-    (S (prs F) fun p => S (Ow (ce F p.1 p.2.1 p.2.2) F p.1) fun o => S Pw fun P => Psi (eO (ce F p.1 p.2.1 p.2.2) F p.1 o) (S P ky)) =
-      valW (WFk F) := by
+theorem valW_ok (h : chkH = true) (F R : Nat) :
+    (S (prs F R) fun p => S (Ow (ce F R p.1 p.2) F R) fun o => S Pw fun P => Psi (eO (ce F R p.1 p.2) F R o) (S P ky)) =
+      valW (WFk F R) := by
   let ψ : Nat → Nat := fun j => if j / Zz < j % Zz then (if j / Zz < 31 then nth hL 0 (j / Zz) else 0) else 0
   have e1 : ∀ j, (S Pw fun P => Psi j (S P ky)) = ψ j := by
     intro j
@@ -231,10 +231,10 @@ theorem valW_ok (h : chkH = true) (F : Nat) :
     · simp only [ite_eq_left hj, ψ]; exact hL_ok h _
     · simp only [ite_eq_right hj, ψ, S_zero]
   simp only [e1]
-  let L : List Nat := (prs F).flatMap fun p => (Ow (ce F p.1 p.2.1 p.2.2) F p.1).map fun o => eO (ce F p.1 p.2.1 p.2.2) F p.1 o
-  have e2 : (S (prs F) fun p => S (Ow (ce F p.1 p.2.1 p.2.2) F p.1) fun o => ψ (eO (ce F p.1 p.2.1 p.2.2) F p.1 o)) = S L fun j => 1 * ψ j := by
+  let L : List Nat := (prs F R).flatMap fun p => (Ow (ce F R p.1 p.2) F R).map fun o => eO (ce F R p.1 p.2) F R o
+  have e2 : (S (prs F R) fun p => S (Ow (ce F R p.1 p.2) F R) fun o => ψ (eO (ce F R p.1 p.2) F R o)) = S L fun j => 1 * ψ j := by
     simp only [L, Nat.one_mul]; rw [S_flatMap]; apply S_congr; intro p _; rw [S_map]
-  have e3 : WFk F = S L fun j => 1 * XX ^ j := by
+  have e3 : WFk F R = S L fun j => 1 * XX ^ j := by
     unfold WFk
     rw [Sr_eq]
     simp only [L, Nat.one_mul]; rw [S_flatMap]; apply S_congr; intro p _; rw [S_map, pairW_eq]
@@ -242,7 +242,7 @@ theorem valW_ok (h : chkH = true) (F : Nat) :
     simp only [L]
     rw [S_flatMap]
     refine Nat.lt_of_le_of_lt (S_le_const _ _ (2 ^ 64) fun p _ => by rw [S_map]; exact Ow_card _ _ _) ?_
-    have : (prs F).length ≤ 256 := by
+    have : (prs F R).length ≤ 32 := by
       unfold prs
       refine Nat.le_trans (List.length_filter_le _ _) ?_
       rw [List.length_flatMap]; simp; decide
@@ -264,7 +264,7 @@ theorem valW_ok (h : chkH = true) (F : Nat) :
     rw [cnd1_eq (n < e) _ (by rw [Nat.blt_eq]), dig_land]
     by_cases hb : n < e
     · rw [ite_eq_left hb, ite_eq_left hb, Nat.mul_comm]
-      have h5 : WFk F / XX ^ Nat.add (Nat.mul Zz n) e % XX = S L fun j => if j = Nat.add (Nat.mul Zz n) e then 1 else 0 := by
+      have h5 : WFk F R / XX ^ Nat.add (Nat.mul Zz n) e % XX = S L fun j => if j = Nat.add (Nat.mul Zz n) e then 1 else 0 := by
         rw [e3, S_digit L (fun _ => 1) (fun j => j) XX _ e4]
       rw [h5]; rfl
     · rw [ite_eq_right hb, ite_eq_right hb, Nat.mul_zero, Nat.mul_zero]
@@ -281,21 +281,21 @@ theorem valW_ok (h : chkH = true) (F : Nat) :
 /-- Boards in normal form with `D`'s king on files a to d and a bad shape. -/
 def BadHalf (b : Board) : Prop := Nrm b ∧ ∃ F R df dr, df < 4 ∧ Kg b F R df dr ∧ good (ofl (ub b) F R df dr) = false
 
-theorem bad_half (hN : PlainOK) (h : chkH = true) (v : Nat → Nat) (hv : ∀ F < 8, valW (WFk F) ≤ v F) :
-    CardLE BadHalf (S (List.range 8) v) := by
-  have h1 : ∀ F ∈ List.range 8, CardLE (fun b => ∃ p ∈ prs F, BadP F p.1 p.2.1 p.2.2 b) (v F) := by
-    intro F hF
-    refine (CardLE.exists_mem (P := fun (p : Nat × Nat × Nat) b => BadP F p.1 p.2.1 p.2.2 b) (prs F) _ fun p _ =>
-      pair_bad hN F p.1 p.2.1 p.2.2).mono (fun _ h => h) ?_
-    rw [valW_ok h F]; exact hv F (List.mem_range.1 hF)
-  refine (CardLE.exists_mem (List.range 8) v h1).mono ?_ (Nat.le_refl _)
+theorem bad_half (hN : PlainOK) (h : chkH = true) (v : Nat → Nat → Nat) (hv : ∀ F < 8, ∀ R < 8, valW (WFk F R) ≤ v F R) :
+    CardLE BadHalf (S (List.range 8) fun F => S (List.range 8) (v F)) := by
+  have h1 : ∀ F ∈ List.range 8, ∀ R ∈ List.range 8, CardLE (fun b => ∃ p ∈ prs F R, BadP F R p.1 p.2 b) (v F R) := by
+    intro F hF R hR
+    refine (CardLE.exists_mem (P := fun (p : Nat × Nat) b => BadP F R p.1 p.2 b) (prs F R) _ fun p _ =>
+      pair_bad hN F R p.1 p.2).mono (fun _ h => h) ?_
+    rw [valW_ok h F R]; exact hv F (List.mem_range.1 hF) R (List.mem_range.1 hR)
+  refine (CardLE.exists_mem (List.range 8) _ fun F hF => CardLE.exists_mem (List.range 8) (v F) (h1 F hF)).mono ?_ (Nat.le_refl _)
   rintro b ⟨hn, F, R, df, dr, h4, hk, hg⟩
-  refine ⟨F, List.mem_range.2 hk.hF, (R, df, dr), ?_, hn, hk, hg⟩
+  refine ⟨F, List.mem_range.2 hk.hF, R, List.mem_range.2 hk.hR, (df, dr), ?_, hn, hk, hg⟩
   unfold prs
   rw [List.mem_filter]
   constructor
   · simp only [List.mem_flatMap, List.mem_map, List.mem_range]
-    exact ⟨R, hk.hR, df, h4, dr, hk.hdr, rfl⟩
+    exact ⟨df, h4, dr, hk.hdr, rfl⟩
   · have := not_adj hn hk
     simp only [Bool.not_eq_true', Bool.and_eq_false_iff]
     by_cases h5 : absd F df ≤ 1
