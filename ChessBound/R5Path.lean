@@ -233,9 +233,15 @@ theorem bp_ge (H : PS → Nat → Nat) (fl : Nat → Bool × List Cell) (co : Na
   induction k with
   | zero => simp [bp]
   | succ k ih =>
-    rw [List.range_succ, List.reverse_append, List.map_append, List.prod_append, List.reverse_singleton,
-      List.singleton_append, List.map_cons]
-    simp only [bp]
+    have e1 : (List.range (k + 1)).reverse.map (fun j => co (7 - j)) =
+        co (7 - k) :: (List.range k).reverse.map fun j => co (7 - j) := by
+      rw [List.range_succ, List.reverse_append]; rfl
+    have e2 : ((List.range (k + 1)).map fun j => g (7 - j)).prod =
+        ((List.range k).map fun j => g (7 - j)).prod * g (7 - k) := by
+      rw [List.range_succ, List.map_append, List.prod_append]; simp
+    rw [e1, e2]
+    show _ ≤ fp (fl (7 - k)).1 (fl (7 - k)).2 (co (7 - k)) (fun w => bp H fl k
+      ((List.range k).reverse.map fun j => co (7 - j)) (act (7 - k) (π (8 - (k + 1))) w)) (B (8 - (k + 1)))
     have h1 := (hp (7 - k) (by omega)).ge fun w => bp H fl k ((List.range k).reverse.map fun j => co (7 - j))
       (act (7 - k) (π (7 - k)) w)
     rw [show 8 - (k + 1) = 7 - k by omega]
