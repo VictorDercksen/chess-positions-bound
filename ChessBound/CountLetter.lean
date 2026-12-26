@@ -152,7 +152,8 @@ theorem bin_full (n : Nat) (φ ψ : Nat → Nat) (h : ∀ i ≤ n, φ i ≤ ψ i
   exact S_mono fun i hi => Nat.mul_le_mul_left _ (h i (by rw [List.mem_range] at hi; omega))
 
 /-- Own men fill the remaining `N` positions. -/
-def ownS (N : Nat) (ω : Nat → Nat) : Nat := S (List.range 9) fun e => A N (16 * e + N) * ω e
+def ownS (N : Nat) (ω : Nat → Nat) : Nat :=
+  if N < 16 then S (List.range 9) fun e => A N (16 * e + N) * ω e else 0
 
 theorem own_bound (c : Color) (ps : List (Cls × Sq)) (F : (Tag → Nat) → Nat) (ω : Nat → Nat)
     (hω : ∀ e, ω (e + 1) ≤ ω e) (hω0 : ∀ e, 8 < e → ω e = 0)
@@ -224,10 +225,11 @@ theorem own_bound (c : Color) (ps : List (Cls × Sq)) (F : (Tag → Nat) → Nat
     intro a k e he; simp only [Θ]; rw [hω0 e he]; simp) ps.length) ?_)
   rw [show 144 = 16 * 9 from rfl, S_range_mul]
   unfold ownS
-  apply S_mono; intro e he
-  rw [List.mem_range] at he
   by_cases hn : ps.length < 16
-  · have h3 : S (List.range 16) (fun k => A ps.length (16 * e + k) *
+  · rw [ite_eq_left hn]
+    apply S_mono; intro e he
+    rw [List.mem_range] at he
+    have h3 : S (List.range 16) (fun k => A ps.length (16 * e + k) *
         Θ (ps.length - (16 * e + k) % 16) ((16 * e + k) % 16) ((16 * e + k) / 16)) =
         S (List.range 16) (fun k => if ps.length = k then A ps.length (16 * e + k) * ω e else 0) := by
       apply S_congr; intro k hk
@@ -239,9 +241,12 @@ theorem own_bound (c : Color) (ps : List (Cls × Sq)) (F : (Tag → Nat) → Nat
       · rw [ite_eq_right h, ite_eq_right (by omega), Nat.mul_zero]
     rw [h3, S_ite_eq _ List.nodup_range]
     split <;> simp
-  · rw [S_eq_zero]
+  · rw [ite_eq_right hn, S_eq_zero]
     · exact Nat.zero_le _
-    · intro k hk
+    · intro e he
+      rw [List.mem_range] at he
+      apply S_eq_zero
+      intro k hk
       rw [List.mem_range] at hk
       simp only [Θ]
       rw [ite_eq_right (by omega), Nat.mul_zero]
@@ -260,6 +265,8 @@ def ownV (c : Color) (a b m K k e : Nat) : Nat :=
 
 theorem ownV_zero (c : Color) (a b m K k e : Nat) (h : 8 < e) : ownV c a b m K k e = 0 := by
   unfold ownV ownS
+  split
+  case isFalse => rfl
   apply S_eq_zero; intro eo _
   have : cnd c a b m K e eo = false := by
     unfold cnd
@@ -270,6 +277,8 @@ theorem ownV_zero (c : Color) (a b m K k e : Nat) (h : 8 < e) : ownV c a b m K k
 theorem ownV_mono (c : Color) (a b m K k e : Nat) :
     ownV c a b m K k (e + 1) ≤ ownV c a b m K k e := by
   unfold ownV ownS
+  split
+  case isFalse => exact Nat.le_refl _
   apply S_mono; intro eo _
   apply Nat.mul_le_mul_left
   apply ite_le_ite

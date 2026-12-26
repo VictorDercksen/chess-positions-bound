@@ -392,7 +392,7 @@ theorem isJ_split (ps : List (Cls × Sq)) : ps.countP isJ = cO ps + cG ps := by
 
 /-- `cc k a b m` bounds the weighted number of letterings of `k` men. -/
 def LetterBound (c : Color) (cc : Nat → Nat → Nat → Nat → Nat) : Prop :=
-  ∀ (ps : List (Cls × Sq)) (a b m : Nat), cO ps ≤ 4 → cG ps ≤ 4 → cH ps ≤ 8 →
+  ∀ (ps : List (Cls × Sq)) (a b m : Nat), m ≤ a → m ≤ b → cO ps ≤ 4 → cG ps ≤ 4 → cH ps ≤ 8 →
     asg (G2 c) ps (matF a b m 2 0 0) * (4 ^ (cO ps + cG ps) * 8 ^ cH ps) ≤
       cc ps.length a b m * (3 ^ (cO ps + cG ps) * 7 ^ cH ps)
 
@@ -417,6 +417,36 @@ theorem posS_length (c : Color) (r f : Nat) (δ : Bool) (R : List (List Sh)) :
 theorem posAll_length (c : Color) (r f : Nat) (g : Fin 8) (col : List Sh) (R L : List (List Sh)) :
     (posAll c r f g col R L).length = (stK col R L).k := by
   simp only [posAll, posK, List.length_append, posAt_length, posS_length, stK, Stat.add]
+
+theorem foldH_le (u : List Sh) (st : Nat × Nat) :
+    (u.foldl stepH st).1 + (u.foldl stepH st).2 ≤ st.1 + st.2 + u.countP (· = .w) ∧
+    (u.foldl stepH st).2 ≤ st.2 + u.countP (· = .b) := by
+  induction u generalizing st with
+  | nil => simp
+  | cons y u ih =>
+    simp only [List.foldl_cons, List.countP_cons]
+    have h := ih (stepH st y)
+    refine ⟨Nat.le_trans h.1 ?_, Nat.le_trans h.2 ?_⟩ <;> obtain ⟨w, m⟩ := st <;>
+      cases w <;> cases y <;> simp [stepH] <;> omega
+
+theorem cstat_m_le (col : List Sh) : (cstat col).m ≤ (cstat col).w ∧ (cstat col).m ≤ (cstat col).b := by
+  have := foldH_le col (0, 0)
+  simp only [cstat] at this ⊢
+  omega
+
+theorem statS_m_le (R : List (List Sh)) : (statS R).m ≤ (statS R).w ∧ (statS R).m ≤ (statS R).b := by
+  induction R with
+  | nil => simp [statS, Stat.zero]
+  | cons col R ih =>
+    have := cstat_m_le col
+    simp only [statS, Stat.add]; omega
+
+theorem stK_m_le (col : List Sh) (R L : List (List Sh)) :
+    (stK col R L).m ≤ (stK col R L).w ∧ (stK col R L).m ≤ (stK col R L).b := by
+  have h1 := cstat_m_le col
+  have h2 := statS_m_le R
+  have h3 := statS_m_le L
+  simp only [stK, Stat.add]; omega
 
 /-- Boards with an unattacked king of color `c` on a given square. -/
 theorem king_card (c : Color) (cc : Nat → Nat → Nat → Nat → Nat) (hcc : LetterBound c cc)
@@ -450,7 +480,7 @@ theorem king_card (c : Color) (cc : Nat → Nat → Nat → Nat → Nat) (hcc : 
       have hk1 := knT_le r.val R.length r.isLt (by omega)
       have hk2 := knT_le r.val L.length r.isLt (by omega)
       have hlb := hcc (posAll c r.val f.val f col R L) (stK col R L).w (stK col R L).b
-        (stK col R L).m
+        (stK col R L).m (stK_m_le col R L).1 (stK_m_le col R L).2
         (by simp only [cO, posAll, List.countP_append]; omega)
         (by simp only [cG, posAll, List.countP_append]; omega)
         (by simp only [cH, posAll, List.countP_append]; omega)
