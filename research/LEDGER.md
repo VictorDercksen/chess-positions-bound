@@ -1,0 +1,60 @@
+# Ledger (only verified facts; maintained by the lead)
+
+## Proved in Lean
+- L1 `reachable_inv`: every reachable position satisfies `Inv` (ChessBound/Inv.lean).
+- L2 `inv_card_safe`, `reachable_card_safe`: at most 1460868971982229059776892288107090760808024762 (1.461e45) positions. Merged to main (92a32ba). Accepted by the Lean kernel and by nanoda (6263 declarations, only the three standard axioms).
+
+## Computed, not proved
+- C1 The set `Inv` has at most 1.21842e45 elements (exact plain part 1.19767e45). No bound based on `Inv` alone can go lower.
+- C2 Legal positions: (4.824 +- 0.004)e44 (Osterlund, texel doc/numlegal.md).
+- C3 Of Tromp's samples that pass his simple tests (8.1e44 worth), Texel rejects 1.81e44 worth for having no proof kernel
+  and 1.10e44 worth for having no possible last move; 0.34e44 worth for other reasons.
+- C4 17 of 100000 positions passing ALL automatic Texel tests are illegal, each for its own reason (texel doc/17_illegal.txt),
+  mostly bishops, rooks or kings that are trapped at a critical moment.
+
+## Facts about symmetry
+- S1 Reachability is not invariant under colour flip or left-right mirror (example: initial placement with Black to move).
+
+## Dead ends
+- D1 Burnside or symmetry reduction: gives at most a factor 4 and needs the total as an input.
+
+## Where the gap is (computed on bench/public.txt, estimates in units of 1e44, sampling error about 0.08 on the total)
+Survivors of `Inv` = 12.02. By number of pieces checking the king of the side to move (0, 1, 2, 3 or more):
+- rejected by Tromp's simple tests: 0.0009, 0.0017, 2.418, 1.535 (total 3.96)
+- pass the simple tests, rejected by Texel: 0.983, 1.928, 0.377, 0 (total 3.29)
+- legal: 2.041, 2.577, 0.157, 0 (total 4.78)
+So multiple checks alone explain 3.95 of the 7.24 that separate `Inv` from the legal positions.
+
+## From track "exact" (tracks/exact/REPORT.md; paper proofs, not Lean)
+- E1 "Reachable macrostate implies all its positions reachable" is FALSE: exact on some small boards, but large errors on others, mostly with bishops.
+- E2 Home cage lemma (T6): white pawns on b2 and d2 mean the original c1 bishop never moved. Same for e2,g2/f1 and Black. Gain not measured.
+- E3 On 8x8 with 32 men and all pawns at home, 25452174 positions are reachable; the board fixes the side to move.
+- E4 About 5.6e20 macrostates satisfy the material rules (without rights and en passant). Deciding them one at a time is not feasible.
+- E5 One-step last-move tests capture nearly everything that deeper ones do, on all small boards tried.
+
+## Scores on the hidden set (0 of 106447 legal positions rejected by every rule; units 1e44, error about 0.07; estimates, not bounds)
+Inv 12.04 | K 9.56 | T 9.06 | TB 8.81 | L1 at most 2 checkers 10.50 | L2 double-check geometry 7.84 | L3 any un-move 7.50 | L4 un-move to BoardInv 6.98
+K+L2 6.17 | K+L3 5.91 | TB+L2 5.67 | TB+L4 5.07 | truth 4.82
+
+## Track R3 finished (tracks/kernel/REPORT.md)
+- K1 Condition K (min captures from pawn columns): paper proof, local lemmas checked in 188712 cases. COMPUTED bound for Inv + K, all positions:
+  1038317618575837935503409956604202313962230971 (1.0384e45). Expected in Lean with one weight point: 1.151e45, with king safety for castling/ep 1.074e45.
+- K2 PROVED IN LEAN (branch r3, not merged): `Chess.reachable_kinv`, with `KInv.accepts5`, `KInv.accepts4`; standard axioms only (checked by the lead).
+
+## Track R4 (tracks/lastmove/REPORT.md)
+- M1 L1: at most one attacker of the king to move on its 8 neighbours and 8 knight squares. Short paper proof. Set 9.57e44.
+- M2 C: at most one checker, or a double check of a possible form. Paper proof. Set 8.07e44.
+- M3 COMPUTED in floating point, all positions: L1 1.226e45 (one weight term), 1.155e45 (two); C 1.081e45 (one term).
+- M4 "At most one checker" is FALSE (1849 legal counterexamples in the public data).
+- M5 COMPUTED in floating point: C with two weight terms 1.012e45, castling and en passant included.
+
+## Countable combinations, hidden set, 0 legal rejected (e44)
+K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
+- K3 MEASURED (LEAN_R3.md): kernel time for the count with K and the present letter table: about 39 min + 13 min of tables, 7 GB of build files.
+  Value with K: 1.1657e45 for all positions (not proved). A tighter letter table would give about 1.151e45.
+- M6 PROVED IN LEAN (branch r3, c07b795, not merged): `Chess.reachable_near` (condition L1), standard axioms only (checked by the lead).
+- M7 PROVED IN LEAN (branch r3, 41268e3, not merged): `reachable_two` (at most two checkers) and `reachable_double DK` (condition C for every DK), standard axioms only (checked by the lead). LEAN_R4.md.
+- J1 COMPUTED, floating point: K (cap 5) + L1, two weight terms per side: plain 8.7476e44, ALL positions 8.922e44 (tracks/joint). Checked against brute force on 14 small boards and against the earlier L1 run with K off.
+- J2 COMPUTED, floating point: K + L1, two weight terms, K and L1 also used for castling and en passant: ALL positions 8.874e44 (tracks/joint/REPORT.md).
+- J3 Lean candidate (e): uncoloured officers, one weight point, projected 0.6 to 2.6 h of kernel time. Plain value about 8.66e44 but NOT rigorous: its table c is only sampled.
+- J4 Projected kernel time of the coloured variants: 6 h to 9 days. Not practical.
