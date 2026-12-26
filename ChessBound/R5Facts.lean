@@ -269,7 +269,9 @@ theorem king_sum {b : Board} (h : BoardInv b) (y : Sh) (hy : y = .o ∨ y = .x) 
     refine Eq.trans ?_ (h1 c)
     rw [num_sum]
     apply S_congr; intro f _; apply S_congr; intro r _
-    simp only [hv, ub]
+    by_cases hh : ub b f r = y
+    · rw [ite_eq_left hh, ite_eq_left ((hv _).2 hh)]
+    · rw [ite_eq_right hh, ite_eq_right fun h => hh ((hv _).1 h)]
   rcases hy with rfl | rfl
   · exact h2 .white .o fun v => ⟨fun h => by rw [h]; rfl, shOf_o⟩
   · exact h2 .black .x fun v => ⟨fun h => by rw [h]; rfl, shOf_x⟩
