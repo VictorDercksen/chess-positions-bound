@@ -82,14 +82,22 @@ def Cell.gr : Cell → Nat
 
 /-! ## Packed operations -/
 
+/-- Product without the factor 1. -/
+def mulE (e x : Nat) : Nat := if e = 1 then x else Nat.mul e x
+
+theorem mulE_eq (e x : Nat) : mulE e x = Nat.mul e x := by
+  unfold mulE; split
+  · rename_i h; subst h; exact (Nat.one_mul x).symm
+  · rfl
+
 section
 variable (m h : Nat)
 
 def lO (e o w a : Nat) : Nat :=
-  Nat.add (Nat.mul e a) (Nat.shiftRight (Nat.add (Nat.mul (Nat.land a m) o)
+  Nat.add (mulE e a) (Nat.shiftRight (Nat.add (Nat.mul (Nat.land a m) o)
     (Nat.mul (Nat.land (Nat.shiftRight a h) m) w)) Rw)
 def lP (b : Nat) : Nat := Nat.add (Nat.land b m) (Nat.land (Nat.shiftRight b h) m)
-def rO (e c a : Nat) : Nat := Nat.add (Nat.mul e a) (Nat.shiftRight (Nat.mul (Nat.land a m) c) Rw)
+def rO (e c a : Nat) : Nat := Nat.add (mulE e a) (Nat.shiftRight (Nat.mul (Nat.land a m) c) Rw)
 end
 
 /-- Packed operation; `M t` are the masks of the closed lines, `M 3` the mask of the digits `8 n`. -/
@@ -98,16 +106,16 @@ def pOp (M : Nat → Nat) (c : Cell) (a b x : Nat) : Nat :=
   | .fr e o pw =>
     let y := if e = 1 ∧ o = 8 then Nat.add a (Nat.shiftRight a Rm)
       else Nat.shiftRight (Nat.mul a (e * 2 ^ Rw + o)) Rw
-    if pw then Nat.add y (Nat.mul e b) else y
+    if pw then Nat.add y (mulE e b) else y
   | .rr t e o w pw =>
     if pw then Nat.add (rO (M t) e (o + w * 2 ^ (W * 2 ^ t)) a) (Nat.mul (Nat.land b (M t)) (e * (1 + 2 ^ (W * 2 ^ t))))
     else rO (M t) e (o + w * 2 ^ (W * 2 ^ t)) a
   | .rs t e o w =>
     Nat.add (rO (M t) e (o + w * 2 ^ (W * 2 ^ t)) a) (Nat.mul (Nat.land x (M t)) (e * (1 + 2 ^ (W * 2 ^ t))))
   | .ll t e o w pw =>
-    if pw then Nat.add (lO (M t) (W * 2 ^ t) e o w a) (Nat.mul e (lP (M t) (W * 2 ^ t) b))
+    if pw then Nat.add (lO (M t) (W * 2 ^ t) e o w a) (mulE e (lP (M t) (W * 2 ^ t) b))
     else lO (M t) (W * 2 ^ t) e o w a
-  | .ls t e o w => Nat.add (lO (M t) (W * 2 ^ t) e o w a) (Nat.mul e (lP (M t) (W * 2 ^ t) x))
+  | .ls t e o w => Nat.add (lO (M t) (W * 2 ^ t) e o w a) (mulE e (lP (M t) (W * 2 ^ t) x))
   | .dk => a
   | .dr t => Nat.mul (Nat.land a (M t)) (1 + 2 ^ (W * 2 ^ t))
   | .dl t => lP (M t) (W * 2 ^ t) a
@@ -282,6 +290,7 @@ theorem Bd.rO {t : Nat} (ht : t < 3) {a A : Nat} {f : Nat → Nat} (ha : Bd r a 
     Bd r (rO (M t) e (o + w * 2 ^ (W * 2 ^ t)) a)
       (fun i => if cl t i then e * f i + o * f (i + 8) else e * f i + w * f (i - 2 ^ t + 8))
       ((e + max o w) * A) := by
+  unfold R5.rO; rw [mulE_eq]
   rw [Nat.add_mul] at h ⊢
   have h1 := ha.mul e (by omega)
   have h2 := (Bd.dup hM ht ha o w (by omega)).row
@@ -304,6 +313,7 @@ theorem Bd.lO {t : Nat} (ht : t < 3) {a A : Nat} {f : Nat → Nat} (ha : Bd r a 
     Bd r (lO (M t) (W * 2 ^ t) e o w a)
       (fun i => if cl t i then e * f i + (o * f (i + 8) + w * f (i + 8 + 2 ^ t)) else e * f i)
       ((e + (o + w)) * A) := by
+  unfold R5.lO; rw [mulE_eq]
   simp only [Nat.add_mul] at h ⊢
   have h1 := ha.mul e (by omega)
   have h2 := (Bd.lo hM ht ha).mulr o (by omega)
@@ -356,7 +366,7 @@ theorem pOp_bd (c : Cell) (hc : c.line < 3) {a b x m : Nat} {A B X : Nat → Nat
         have := Nat.mul_left_comm e 2 m; simp only [Nat.add_mul, Nat.mul_assoc]; omega
       rw [h1] at h ⊢
       have := (key _ rfl (by omega)).add ((hb rfl).mul e (by omega)) h
-      simp only [pOp, ite_true]
+      simp only [pOp, mulE_eq, ite_true]
       exact this.digits fun i => by simp only [dOp, ite_true]
     | false =>
       simp only [Cell.gr, Bool.false_eq_true, ite_false] at h ⊢
@@ -413,12 +423,12 @@ theorem pOp_bd (c : Cell) (hc : c.line < 3) {a b x m : Nat} {A B X : Nat → Nat
           omega
       rcases h0 with h0 | h0
       · have := (Bd.lO hM ht ha e o w (by omega)).add ((Bd.lP hM ht (hb rfl) h0).mul e (by omega)) h
-        simp only [pOp, ite_true]
+        simp only [pOp, mulE_eq, ite_true]
         refine this.digits fun i => ?_
         simp only [dOp, ite_true]; split <;> simp
       · subst h0
         have := (Bd.lO hM ht ha 0 o w (by omega)).add (Bd.zero ha.hr 0) (by omega)
-        simp only [pOp, ite_true]
+        simp only [pOp, mulE_eq, ite_true]
         rw [show Nat.mul 0 (R5.lP (M t) (W * 2 ^ t) b) = 0 from Nat.zero_mul _]
         refine (this.mono (by omega)).digits fun i => ?_
         simp only [dOp, ite_true]; split <;> simp
@@ -442,12 +452,12 @@ theorem pOp_bd (c : Cell) (hc : c.line < 3) {a b x m : Nat} {A B X : Nat → Nat
         omega
     rcases h0 with h0 | h0
     · have := (Bd.lO hM ht ha e o w (by omega)).add ((Bd.lP hM ht (hx rfl) h0).mul e (by omega)) h
-      simp only [pOp]
+      simp only [pOp, mulE_eq]
       refine this.digits fun i => ?_
       simp only [dOp]; split <;> simp
     · subst h0
       have := (Bd.lO hM ht ha 0 o w (by omega)).add (Bd.zero ha.hr 0) (by omega)
-      simp only [pOp]
+      simp only [pOp, mulE_eq]
       rw [show Nat.mul 0 (R5.lP (M t) (W * 2 ^ t) x) = 0 from Nat.zero_mul _]
       refine (this.mono (by omega)).digits fun i => ?_
       simp only [dOp]; split <;> simp
