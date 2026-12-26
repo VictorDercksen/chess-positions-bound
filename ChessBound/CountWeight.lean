@@ -85,9 +85,6 @@ def qT (r i : Nat) (s s' : St) (y : Nat) : Nat :=
   else if s.d && y + i == r then (!s'.d).toNat
   else 0
 
-def St.valid (r i : Nat) (s : St) : Bool := (!s.u || decide (r + i ≤ 7)) && (!s.d || decide (i ≤ r))
-def St.sub (s' s : St) : Bool := (!s'.u || s.u) && (!s'.h || s.h) && (!s'.d || s.d)
-
 theorem qT_sum (r i : Nat) (hr : r < 8) (h1 : 1 ≤ i) (h7 : i ≤ 7) (s s' : St)
     (hv : s.valid r i = true) (hs : s'.sub s = true) :
     S (List.range 8) (qT r i s s') + opn s' = opn s := by
@@ -103,20 +100,6 @@ theorem qT_sum (r i : Nat) (hr : r < 8) (h1 : 1 ≤ i) (h7 : i ≤ 7) (s s' : St
 theorem emptyAt_eq {col : List Sh} {y : Nat} {a : Sh} (h : col[y]? = some a) :
     emptyAt col y = decide (a = .e) := by
   unfold emptyAt; rw [List.getD_eq_getElem?_getD, h]; rfl
-
-theorem next_sub (r i : Nat) (s : St) (col : List Sh) : (next r i s col).sub s = true := by
-  obtain ⟨u, h, d⟩ := s
-  cases u <;> cases h <;> cases d <;> simp [St.sub, next]
-
-theorem next_valid (r i : Nat) (s : St) (col : List Sh) : (next r i s col).valid r (i + 1) = true := by
-  simp only [St.valid, next, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq]
-  constructor
-  · by_cases h : r + i + 1 ≤ 7
-    · right; omega
-    · left; simp [h]
-  · by_cases h : i + 1 ≤ r
-    · right; omega
-    · left; simp [h]
 
 theorem col_rel (c : Color) (r i : Nat) (g : Fin 8) (hr : r < 8) (h1 : 1 ≤ i) (h7 : i ≤ 7)
     (s : St) (hv : s.valid r i = true) (col : List Sh) (hl : col.length = 8)

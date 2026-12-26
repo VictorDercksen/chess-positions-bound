@@ -107,12 +107,38 @@ theorem mem_sts (s : St) : s ∈ sts := by
 
 def start (r : Nat) : St := ⟨decide (r + 1 ≤ 7), true, decide (1 ≤ r)⟩
 
+/-- States that make sense at distance `i`: off-board rays are closed. -/
+def St.valid (r i : Nat) (s : St) : Bool := (!s.u || decide (r + i ≤ 7)) && (!s.d || decide (i ≤ r))
+/-- Rays never reopen. -/
+def St.sub (s' s : St) : Bool := (!s'.u || s.u) && (!s'.h || s.h) && (!s'.d || s.d)
+/-- States that may precede `s'`. -/
+def prev (r i : Nat) (s' : St) : List St := sts.filter fun s => s'.sub s && s'.valid r (i + 1)
+
 def emptyAt (col : List Sh) (y : Nat) : Bool := decide (col.getD y .o = .e)
 
 /-- State after reading the file at distance `i`. -/
 def next (r i : Nat) (s : St) (col : List Sh) : St :=
   ⟨s.u && decide (r + i + 1 ≤ 7) && emptyAt col (r + i), s.h && emptyAt col r,
    s.d && decide (i + 1 ≤ r) && emptyAt col (r - i)⟩
+
+theorem next_sub (r i : Nat) (s : St) (col : List Sh) : (next r i s col).sub s = true := by
+  obtain ⟨u, h, d⟩ := s
+  cases u <;> cases h <;> cases d <;> simp [St.sub, next]
+
+theorem next_valid (r i : Nat) (s : St) (col : List Sh) : (next r i s col).valid r (i + 1) = true := by
+  simp only [St.valid, next, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq]
+  constructor
+  · by_cases h : r + i + 1 ≤ 7
+    · right; omega
+    · left; simp [h]
+  · by_cases h : i + 1 ≤ r
+    · right; omega
+    · left; simp [h]
+
+theorem mem_prev (r i : Nat) (s : St) (col : List Sh) : s ∈ prev r i (next r i s col) := by
+  unfold prev
+  rw [List.mem_filter]
+  exact ⟨mem_sts s, by rw [next_sub, next_valid]; rfl⟩
 
 /-- A knight's move from the king. -/
 def kn (r i y : Nat) : Bool :=
@@ -183,7 +209,7 @@ def endW (r n : Nat) (s : St) : Nat :=
 /-- Generating function of the first `n` files of a side, by final state. -/
 def dpA (c : Color) (r : Nat) : Nat → St → FP
   | 0, s => if s = start r then [(.zero, 1)] else []
-  | n + 1, s' => sts.flatMap fun s => mulF (colF (wsS c r (n + 1) s s')) (dpA c r n s)
+  | n + 1, s' => (prev r (n + 1) s').flatMap fun s => mulF (colF (wsS c r (n + 1) s s')) (dpA c r n s)
 
 def sideF (c : Color) (r n : Nat) : FP := sts.flatMap fun s => scale (endW r n s) (dpA c r n s)
 
@@ -206,7 +232,7 @@ theorem dpA_ge (c : Color) (r n : Nat) (s' : St) (φ : Stat → Nat) :
     · simp [h]
   | succ n ih =>
     simp only [Side, List.replicate_succ, S_pi_cons, dpA, ev_flatMap, ev_mul, ev_colF]
-    rw [S_comm sts Cols]
+    rw [S_comm (prev r (n + 1) s') Cols]
     apply S_mono; intro col _
     have h1 : ∀ s, wprod (wsS c r (n + 1) s s') col *
         S (Side n) (fun R => if (run c r R).1 = s then (run c r R).2 *
@@ -215,14 +241,15 @@ theorem dpA_ge (c : Color) (r n : Nat) (s' : St) (φ : Stat → Nat) :
       fun s => Nat.mul_le_mul_left _ (ih s fun t => φ ((cstat col).add t))
     refine Nat.le_trans ?_ (S_mono fun s _ => h1 s)
     simp only [← S_mul_left]
-    rw [S_comm sts (Side n)]
+    rw [S_comm (prev r (n + 1) s') (Side n)]
     apply S_mono; intro R hR
     have hl : R.length = n := by
       have := length_of_mem_pi hR; simpa using this
     simp only [run, hl]
     split
     · rename_i h
-      refine Nat.le_trans (Nat.le_of_eq ?_) (S_le_of_mem (mem_sts (run c r R).1) _)
+      have hm : (run c r R).1 ∈ prev r (n + 1) s' := h ▸ mem_prev r (n + 1) (run c r R).1 col
+      refine Nat.le_trans (Nat.le_of_eq ?_) (S_le_of_mem hm _)
       simp only [ite_true, h, statS]; ac_rfl
     · exact Nat.zero_le _
 

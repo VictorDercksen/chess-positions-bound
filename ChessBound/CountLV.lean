@@ -94,41 +94,48 @@ theorem LV_lin (K o g h : Nat) :
 /-! ## Packing over men and excess -/
 
 /-- Base for packing; every sum of weights is below it. -/
-def B3 : Nat := 2 ^ 160
+def B3 : Nat := 2 ^ 136
 
 theorem S_le_const {α : Type u} (l : List α) (f : α → Nat) (c : Nat) (h : ∀ a ∈ l, f a ≤ c) :
     S l f ≤ l.length * c := by rw [← S_const]; exact S_mono h
 
+theorem S_ch_le (M n : Nat) : S (List.range M) (ch n) ≤ 2 ^ n := by
+  have h1 : S (List.range M) (ch n) ≤ S (List.range (n + 1)) (ch n) :=
+    S_range_le (n + 1) fun k hk => ch_eq_zero (by omega)
+  have h2 : ∀ n, bin n (fun _ => 1) = 2 ^ n := by
+    intro n
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [bin, ih, Nat.pow_succ]; omega
+  have h3 := bin_eq n (fun _ => 1)
+  simp only [Nat.mul_one] at h3
+  rw [h2] at h3
+  rw [h3]; exact h1
+
+theorem S_mul_le {α : Type u} (l : List α) (w f : α → Nat) (M c : Nat) (hw : S l w ≤ M)
+    (h : ∀ a, f a ≤ c) : S l (fun a => w a * f a) ≤ M * c := by
+  refine Nat.le_trans (S_mono fun a _ => Nat.mul_le_mul_left _ (h a)) ?_
+  rw [S_mul_right]; exact Nat.mul_le_mul_right _ hw
+
 theorem LV_one_lt (K o g h : Nat) (hK : K ≤ 30) (ho : o ≤ 4) (hg : g ≤ 4) :
     LV K o g h (fun _ _ => 1) < B3 := by
-  have p30 : ∀ n k, n ≤ 30 → ch n k ≤ 2 ^ 30 := fun n k hn =>
-    Nat.le_trans (ch_le_pow n k) (Nat.pow_le_pow_right (by decide) hn)
-  have p4 : ∀ n k, n ≤ 4 → ch n k ≤ 2 ^ 4 := fun n k hn =>
-    Nat.le_trans (ch_le_pow n k) (Nat.pow_le_pow_right (by decide) hn)
-  have hB : ∀ n, n ≤ 30 → Bsum n (fun _ _ => 1) ≤ 11 * (2 * 2 ^ 30) := by
+  have p : ∀ n m M, n ≤ m → S (List.range M) (ch n) ≤ 2 ^ m := fun n m M hn =>
+    Nat.le_trans (S_ch_le M n) (Nat.pow_le_pow_right (by decide) hn)
+  have hB : ∀ n, n ≤ 30 → Bsum n (fun _ _ => 1) ≤ 2 ^ 30 := by
     intro n hn
     unfold Bsum
-    refine Nat.le_trans (S_le_const _ _ (2 * 2 ^ 30) ?_) (by rw [List.length_range]; exact Nat.le_refl _)
-    intro b _
-    refine Nat.le_trans (S_le_const _ _ (2 ^ 30) ?_) (Nat.le_refl _)
-    intro s _
-    rw [Nat.mul_one]
-    exact Nat.le_trans (bw_le_pow n b s) (Nat.pow_le_pow_right (by decide) hn)
-  have key : LV K o g h (fun _ _ => 1) ≤ 5 * (2 ^ 4 * (5 * (2 ^ 4 * (11 * (2 ^ 30 *
-      (10 * (2 ^ 30 * (5 * (2 ^ 4 * (11 * (2 ^ 30 * (11 * (2 * 2 ^ 30))))))))))))) := by
+    refine Nat.le_trans (S_mono (g := ch n) fun b _ => ?_) (p n 30 11 hn)
+    have := bw_le_pow.mono_le' n b
+    simp [bw]; omega
+  have key : LV K o g h (fun _ _ => 1) ≤
+      2 ^ 4 * (2 ^ 4 * (2 ^ 30 * (2 ^ 30 * (2 ^ 4 * (2 ^ 30 * 2 ^ 30))))) := by
     unfold LV
-    refine Nat.le_trans (S_le_const _ _ _ fun x _ => Nat.mul_le_mul (p4 _ _ ho) ?_)
-      (Nat.mul_le_mul_right _ (by rw [List.length_range]; omega))
-    refine Nat.le_trans (S_le_const _ _ _ fun y _ => Nat.mul_le_mul (p4 _ _ hg) ?_)
-      (Nat.mul_le_mul_right _ (by rw [List.length_range]; omega))
-    refine Nat.le_trans (S_le_const _ _ _ fun w _ => Nat.mul_le_mul (p30 _ _ (by omega)) ?_)
-      (Nat.mul_le_mul_right _ (by rw [List.length_range]; omega))
-    refine Nat.le_trans (S_le_const _ _ _ fun q _ => Nat.mul_le_mul (p30 _ _ (by omega)) ?_)
-      (Nat.mul_le_mul_right _ (by rw [List.length_range]; omega))
-    refine Nat.le_trans (S_le_const _ _ _ fun z _ => Nat.mul_le_mul (p4 _ _ (by omega)) ?_)
-      (Nat.mul_le_mul_right _ (by rw [List.length_range]; omega))
-    refine Nat.le_trans (S_le_const _ _ _ fun v _ => Nat.mul_le_mul (p30 _ _ (by omega)) ?_)
-      (Nat.mul_le_mul_right _ (by rw [List.length_range]; omega))
+    refine S_mul_le _ _ _ _ _ (p _ _ _ ho) fun x => ?_
+    refine S_mul_le _ _ _ _ _ (p _ _ _ hg) fun y => ?_
+    refine S_mul_le _ _ _ _ _ (p _ _ _ (by omega)) fun w => ?_
+    refine S_mul_le _ _ _ _ _ (p _ _ _ (by omega)) fun q => ?_
+    refine S_mul_le _ _ _ _ _ (p _ _ _ (by omega)) fun z => ?_
+    refine S_mul_le _ _ _ _ _ (p _ _ _ (by omega)) fun v => ?_
     exact hB _ (by omega)
   refine Nat.lt_of_le_of_lt key ?_
   decide +kernel
@@ -240,7 +247,7 @@ theorem ownV_eq (c : Color) (a b m K k e : Nat) :
   · simp only [h, ite_false, Nat.zero_mul, S_zero]
 
 theorem XJ_eq (E : Nat → Nat) (K C : Nat) (c : Color) (a b m : Nat) (hK : K ≤ 30)
-    (hE : ∀ j < 225, E j = LVp K (oOf j) (gOf j) (hOf j)) :
+    (hE : ∀ j < 225, ∀ y < 144, E j / B3 ^ y % B3 = LVp K (oOf j) (gOf j) (hOf j) / B3 ^ y % B3) :
     XJ (UJ (EJ E K C) K) c a b m K = S (List.range 225) fun j =>
       lam K j * LV K (oOf j) (gOf j) (hOf j) (ownV c a b m K) * C ^ j := by
   have h1 : ∀ j ∈ List.range 225,
@@ -251,13 +258,15 @@ theorem XJ_eq (E : Nat → Nat) (K C : Nat) (c : Color) (a b m : Nat) (hK : K �
     intro j hj
     rw [List.mem_range] at hj
     rw [LV_digits K _ _ _ hK (by unfold oOf; omega) (by unfold gOf; omega) _
-      (fun k e he => ownV_zero c a b m K k e he), ← hE j hj, show 144 = 16 * 9 from rfl,
+      (fun k e he => ownV_zero c a b m K k e he), show 144 = 16 * 9 from rfl,
       S_range_mul, ← S_mul_left, ← S_mul_right]
-    apply S_congr; intro e _
+    apply S_congr; intro e he
+    rw [List.mem_range] at he
     rw [S_comm (List.range 9) (List.range 16), ← S_mul_left, ← S_mul_right]
     apply S_congr; intro k hk
     rw [List.mem_range] at hk
-    rw [show (16 * e + k) % 16 = k by omega, show (16 * e + k) / 16 = e by omega, ownV_eq,
+    rw [← hE j hj _ (show 16 * e + k < 144 by omega),
+      show (16 * e + k) % 16 = k by omega, show (16 * e + k) / 16 = e by omega, ownV_eq,
       ← S_mul_left, ← S_mul_left, ← S_mul_right]
     apply S_congr; intro eo _
     split
@@ -285,7 +294,7 @@ theorem pow_split (b : Nat) {n m : Nat} (h : m ≤ n) : b ^ n = b ^ m * b ^ (n -
 
 /-- The bound on letterings follows from a comparison of digits. -/
 theorem letter_of_digits (E : Nat → Nat) (K C : Nat) (c : Color) (a b m cc : Nat) (hK : K ≤ 30)
-    (hE : ∀ j < 225, E j = LVp K (oOf j) (gOf j) (hOf j))
+    (hE : ∀ j < 225, ∀ y < 144, E j / B3 ^ y % B3 = LVp K (oOf j) (gOf j) (hOf j) / B3 ^ y % B3)
     (hC : XJ (UJ (EJ E K 1) K) c a b m K < C)
     (hd : ∀ j < 225, XJ (UJ (EJ E K C) K) c a b m K / C ^ j % C ≤ cc * (3 ^ 8 * 7 ^ 8))
     (o g h : Nat) (ho : o ≤ 4) (hg : g ≤ 4) (hh : h ≤ 8) (hs : o + g + h ≤ K) :
