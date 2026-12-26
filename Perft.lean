@@ -1,5 +1,6 @@
 import ChessBound.Rules
-/-! Checks the executable rules against published perft counts. -/
+/-! Checks the executable rules against published perft counts. Positions and counts are from
+https://www.chessprogramming.org/Perft_Results -/
 open Chess
 
 def freeze (p : Position) : Position :=
