@@ -1,5 +1,8 @@
 import ChessBound.R5SymK
 import ChessBound.R5Eval
+import ChessBound.Invariant
+import ChessBound.CheckNear
+import ChessBound.KInvariant
 /-!
 # From the evaluated pairs of kings to the number of plain positions
 -/
@@ -131,5 +134,20 @@ theorem plain_card (hT : TableOK hh Sc) {cs : Nat → Nat → List Nat} (h : ∀
   cases ht : p.turn with
   | white => exact .inl ⟨rfl, hp⟩
   | black => exact .inr ⟨rfl, hp⟩
+
+/-- The number of reachable positions, from the evaluated squares, the table, the bad shapes and the positions with a
+castling right or an en passant target. -/
+theorem reachable_card_of (hT : TableOK hh Sc) {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqLE F R (cs F R))
+    {Nb Ns N : Nat} (hb : CardLE BadB Nb)
+    (hs : CardLE (fun p => Inv p ∧ (p.castling ≠ ⟨false, false, false, false⟩ ∨ p.ep ≠ none)) Ns)
+    (hN : 4 * (total cs + Nb) + Ns ≤ N) : ∃ f : {p : Position // Reachable p} → Fin N, Function.Injective f := by
+  refine CardLE.fin (((plain_card hT h hb).or hs).mono (fun p hp => ?_) hN)
+  by_cases h1 : Plain p
+  · exact .inl ⟨h1, reachable_inv hp, reachable_near hp, reachable_kinv hp⟩
+  · refine .inr ⟨reachable_inv hp, ?_⟩
+    unfold Plain at h1
+    by_cases h2 : p.castling = ⟨false, false, false, false⟩
+    · exact .inr fun h3 => h1 ⟨h2, h3⟩
+    · exact .inl h2
 
 end Chess.R5
