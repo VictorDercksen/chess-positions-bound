@@ -36,6 +36,19 @@ dead positions) are ignored, which can only make the set of reachable positions 
 | `ChessBound/Count*.lean` | Proof that few positions satisfy `Inv` (see `docs/counting.md`) |
 | `ChessBound/Main.lean` | The simpler bound, without king safety |
 | `ChessBound/MainSafe.lean` | The final theorem |
+| `paper/` | Draft paper (LaTeX, PDF) and scripts that check its numbers |
+
+## Status
+
+Work in progress. Milestones are pushed as they are reached.
+
+| Step | Result | Status |
+|---|---|---|
+| R1 | 5.28 * 10^45 | proved in Lean |
+| R2 | 1.46 * 10^45 | proved in Lean (this branch) |
+| R3, R4 | stronger conditions that every reachable position satisfies | proved in Lean, branch [`r3`](https://github.com/VictorDercksen/chess-positions-bound/tree/r3) |
+| R5 | a bound below 10^45 from these conditions | computed (8.87 * 10^44, floating point), **not proved** |
+| E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` on the same branch |
 
 ## Check it
 

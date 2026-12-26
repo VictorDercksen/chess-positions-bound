@@ -1,3 +1,9 @@
 .lake/
 build/
 *.o
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+__pycache__/
