@@ -1,0 +1,5 @@
+#define main main_
+#include "nodes.cpp"
+#undef main
+int main(int c,char**v){load("gc6b.txt");mt19937 rng(7);for(int s=0;s<64;s++){if(s%8<7)doms.push_back({s,s+1});if(s<56)doms.push_back({s,s+8});}int a=atoi(v[1]),a2=atoi(v[2]),b=atoi(v[3]);map<string,int> H;for(auto&t:randT(a,b,a2,b,25,rng)){Node NN[2];bool g=true;for(int w=0;w<2;w++){int k=w?a2:a;Node&N=NN[w];N=nodeEval(k,b,tm_(t),2);string s=w?"M":"N";if(!N.ok){H[s+" notok"]++;g=false;continue;}for(auto&f:N.flag)if(f.second!=2||!(pocket(k,f.first)||pocket(b,f.first)))H[s+" flag "+to_string(f.first)+" "+to_string(f.second)]++;for(auto&f:N.flag)N.S&=~(1ull<<f.first);int men=28-pc(nbr(k)|nbr(b)|1ull<<k|1ull<<b);for(int c=0;c<64;c++){if(nbr(k)>>c&1&&!isSealed(k,c)&&!(exch(k,b,c,tm_(t),N)&&exch2(k,b,c,N,men)))H[s+" exa "+to_string(c)]++;if(nbr(b)>>c&1&&!isSealed(b,c)&&!(exch(b,k,c,tm_(t),N)&&exch2(b,k,c,N,men)))H[s+" exb "+to_string(c)]++;}}
+   if(g){if(!stepOK(a,a2,b,t,NN[0],NN[1]))H["step"]++;}}for(auto&h:H)printf("%s %d\n",h.first.c_str(),h.second);}

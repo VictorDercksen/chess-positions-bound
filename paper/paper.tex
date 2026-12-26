@@ -7,8 +7,8 @@
 \usepackage[capitalise,noabbrev]{cleveref}
 
 % DRAFT. Every number below is either checked by check_numbers.py or listed there with its source.
-\newcommand{\bound}{1460868971982229059776892288107090760808024762}
-\newcommand{\boundapprox}{1.46\times 10^{45}}
+\newcommand{\bound}{1400306986842889221938821583220425915361075558}
+\newcommand{\boundapprox}{1.40\times 10^{45}}
 \newcommand{\boundA}{5276337222093968215195061095136956576829200724}
 
 \newtheorem{theorem}{Theorem}
@@ -31,7 +31,7 @@
 \title[A machine-checked bound on chess positions]
   {At most $\boundapprox$ chess positions are reachable:\\ a machine-checked bound}
 \author{Victor Dercksen}
-\date{Draft of 26 December 2026. Not peer reviewed.}
+\date{Draft of 27 December 2026. Not peer reviewed.}
 
 \begin{document}
 \begin{abstract}
@@ -322,20 +322,37 @@ those on files a to d.
 
 For each side to move the result is
 \[683320135709438038203997064919146327235773971.\]
-Twice this number replaces \eqref{eq:plain}. We do not use (iv) for positions with a castling right or an en
-passant target, so their two contributions from \cref{sec:total} remain. The sum is $N$, which proves
-\cref{thm:main}.
+Twice this number,
+\begin{equation}\label{eq:safeplain}
+ 1366640271418876076407994129838292654471547942,
+\end{equation}
+replaces \eqref{eq:plain}.
+
+\subsection{Castling rights and en passant targets}\label{sec:special}
+The contribution of these positions in \cref{sec:total} is $9.42\times10^{43}$. Two changes reduce it.
+
+If exactly one side has castling rights, one of its rooks stands on a corner. \Cref{sec:total} does not count
+this rook in the excess of its side, so it allows two further rooks for free. Counting it lowers the
+contribution of these positions from $5.62\times10^{43}$ to $1.76\times10^{43}$. This does not use (iv).
+
+If there is an en passant target and no castling right, we use (iv) for the side that has just moved. The method is
+the one above with the prescribed squares fixed, except that lines are followed only on the king's own file;
+elsewhere only men next to the king or a knight's move away are restricted. This lowers the contribution from
+$3.74\times10^{43}$ to $1.55\times10^{43}$. The few remaining cases, $0.06\times10^{43}$, are treated as in
+\cref{sec:total}. In total, the positions with a castling right or an en passant target number at most
+\[33666715424013145530827453382133260889527616.\]
+Together with \eqref{eq:safeplain} this gives $N$ and proves \cref{thm:main}.
 
 \section{The formal proof}\label{sec:formal}
 
 The formal statement is
 \begin{lstlisting}
-theorem reachable_card_safe : ∃ f : {p : Position // Reachable p} →
-    Fin 1460868971982229059776892288107090760808024762, Function.Injective f
+theorem reachable_card_special : ∃ f : {p : Position // Reachable p} →
+    Fin 1400306986842889221938821583220425915361075558, Function.Injective f
 \end{lstlisting}
 A reader who wants to trust \cref{thm:main} has to check that \lean{Position} and \lean{Reachable} mean
 what \cref{sec:positions} says. Both are defined in the file \lean{Rules.lean}, which has 231 lines. The
-rest of the development, about 10\,500 lines, is checked by Lean. It uses neither Mathlib nor any other
+rest of the proof, about 13\,300 lines, is checked by Lean. It uses neither Mathlib nor any other
 library, and depends only on Lean's standard axioms \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. In particular it does not use \lean{native\_decide}, which would add the Lean compiler
 to the trusted code.
@@ -352,7 +369,7 @@ largest set of disjoint pairs, but the formal proof works with the scan and does
 \toprule
 This paper & Lean\\
 \midrule
-\cref{thm:main} & \lean{reachable\_card\_safe}\\
+\cref{thm:main} & \lean{reachable\_card\_special}\\
 bound without (iv) & \lean{reachable\_card}\\
 \cref{prop:inv} & \lean{reachable\_inv}, \lean{Inv}, \lean{BoardInv}\\
 effect of moves on $\fac$ & \lean{facing\_push}, \lean{facing\_mv}\\
@@ -365,7 +382,8 @@ consequences of (iv) & \lean{Count.unatt\_of\_safe}\\
 $L(K,o,g,h;a,b,m)$ & \lean{Count.LV}, \lean{Count.asg\_G2}\\
 \eqref{eq:weights} & \lean{Count.LetterBound}, \lean{Count.let\_all}\\
 \eqref{eq:shapes} and its sum by files & \lean{Count.safe\_card}, \lean{Count.geoSum}\\
-sum in \cref{sec:safe} & \lean{Count.inv\_card2}\\
+\eqref{eq:safeplain} & \lean{Count.plain\_card}, \lean{Count.safeN}\\
+\cref{sec:special} & \lean{Count.special\_card}\\
 \bottomrule
 \end{tabular}
 \caption{Statements and their formal counterparts, all in the namespace \lean{Chess}.}\label{tab:names}
@@ -377,7 +395,7 @@ Kronecker substitution \cite{harvey}: a polynomial with small coefficients is pa
 that a product such as \eqref{eq:pawns} becomes a few integer multiplications. The tables for $A_n$ and
 $T$, and the table $c$ of \cref{sec:safe}, are stored as literals and verified by the kernel. In
 \cref{sec:safe} the polynomials have coefficients of 160 bits, and terms that violate the limits on material
-are removed with a bit mask. The complete build takes about 17 minutes on a machine with two cores and
+are removed with a bit mask. The complete build takes about 35 minutes on a machine with two cores and
 needs about 5\,GB of memory. The evaluations for \cref{sec:safe} account for most of this.
 
 \section{Checks outside the proof}\label{sec:checks}
@@ -392,11 +410,11 @@ including the resulting positions.
 \item We tested \cref{prop:inv} on 400\,000\,037 positions from random games biased towards captures and
 promotions, and found no violation. Equality in (iii) occurred with every number of men from 25 to 32.
 \item A Python program computes the bound of \cref{sec:total} from the formulas of \cref{sec:counting},
-without using the Lean code, and returns the same integer. This covers every part of $N$ except the one
-from \cref{sec:safe}. For that part, a C++ program with floating point arithmetic gives $1.36664\times10^{45}$,
-in agreement with the exact value.
+without using the Lean code, and returns the same integer. It does not cover \cref{sec:safe}. There, a C++
+program with floating point arithmetic gives $1.36664\times10^{45}$ for \eqref{eq:safeplain}, in agreement with
+the exact value.
 \item The type checker nanoda \cite{nanoda}, which is written in Rust and is independent of Lean's own kernel,
-accepts the exported proof of \cref{thm:main}, 6263 declarations in all.
+accepts the exported proof of \cref{thm:main}, 6836 declarations in all.
 \end{itemize}
 
 \section{What remains}\label{sec:remains}
@@ -444,7 +462,7 @@ knight's move away. A stronger statement lists the possible forms of a double ch
 A computation in exact integers, outside Lean, gives at most
 \[967215017282990106235298582325976676788398144\approx9.67\times10^{44}\]
 positions that satisfy \cref{prop:inv}, the first condition and the first part of the second. The argument for this
-number exists on paper only, in the branch \texttt{r3} of the repository, and we do not claim it as a theorem.
+number exists on paper only, in the directory \texttt{research} of the repository, and we do not claim it as a theorem.
 
 
 \section*{Data availability}

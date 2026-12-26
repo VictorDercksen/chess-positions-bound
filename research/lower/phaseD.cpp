@@ -1,0 +1,34 @@
+// Several configurations per class of king pairs.  Tempo only by line pieces next to / sliding towards the king; every filling kind Q,R,N must work.
+// Output classD.txt: for each configuration the region, limits, windows and the table of good coarse ray states.
+#include "phase.hpp"
+static const double qe=.58,own=.21,en=.21;static double binle(int n,int k,double p){double s=0;for(int i=0;i<=k&&i<=n;i++)s+=exp(lgamma(n+1)-lgamma(i+1)-lgamma(n-i+1)+i*log(p)+(n-i)*log(1-p));return s;}
+static void wins(const RLres&r,vector<int>&bw){vector<int> c;for(int i=0;i<60;i++)if(!(WN[i].mask&~r.R)&&startWin(r,WN[i].mask))c.push_back(i);bw.clear();function<void(size_t,u64,vector<int>&)> f=[&](size_t k,u64 u,vector<int>&v){if(v.size()>bw.size())bw=v;if(bw.size()>=3||v.size()>=3)return;for(size_t i=k;i<c.size();i++)if(!(WN[c[i]].mask&u)){v.push_back(c[i]);f(i+1,u|WN[c[i]].mask,v);v.pop_back();if(bw.size()>=3)return;}};vector<int> v;f(0,0,v);}
+static unordered_map<u64,RLres> RC;static RLres&rlc(u64 R){auto it=RC.find(R);if(it!=RC.end())return it->second;if(RC.size()>4000)RC.clear();return RC[R]=RL(R,min(20,pc(R)-8),false);}
+struct Fine{vector<signed char> code;/* per ray: 0 adjacent, 1 adjacent tempo man, 10+j slides in from j, 20+j frozen man at j, 30 empty line */double p;};
+struct Row{string st;int g,u,u1,acc;u64 X;double v;};
+struct Cfg{vector<int> L;RLres r;vector<int> W;vector<float> v[2];vector<Row> rows[2];double sp=0,mass=0;};
+struct Side{King K;vector<Fine> f;};
+static void fine(Side&s){int n=s.K.r.size();Fine c;c.code.assign(n,0);function<void(int,double)> rec=[&](int k,double p){if(k==n){c.p=p;s.f.push_back(c);return;}int len=s.K.r[k].sq.size();double gg=len>=2?own/2*qe:0;c.code[k]=0;rec(k+1,p*(own+en/2-gg));if(len>=2){c.code[k]=1;rec(k+1,p*gg);}for(int j=2;j<=len;j++){double b=p*pow(qe,j-1);c.code[k]=10+j;rec(k+1,b*own/2);c.code[k]=20+j;rec(k+1,b*(own/2+en/2));}c.code[k]=30;rec(k+1,p*pow(qe,len));};rec(0,1);}
+static bool evalCfg(Side S[2],u64 base,Cfg&c,bool store){int k=0;for(int i=0;i<2;i++)for(auto&r:S[i].K.r)r.L=c.L[k++];u64 A=limited(S[0].K),B=limited(S[1].K);if(A&B)return false;u64 R0=base&~(A|B);
+  double bg=0;for(int q=0;q<=3;q++){u64 R=coreq(R0,q);if(!R)continue;RLres&r=rlc(R);if(!r.ok||r.amax<6)continue;vector<int> w;wins(r,w);if(w.empty())continue;double g=binle(pc(r.R),r.amax,.42)*(1-pow(1-binle(12,5,.42),(double)w.size()));if(g>bg){bg=g;c.r=r;c.W=w;}}
+  if(bg==0)return false;c.sp=1-pow(1-binle(12,5,.42),(double)c.W.size());int n0=pc(c.r.R);u64 C0=c.r.R;static double pf[4][7];for(int k=1;k<=3;k++)for(int u=0;u<7;u++)pf[k][u]=u?1-binle(n0,u-1,.21*.25*k):1;auto val=[&](const Fill&f){return pf[3][min(f.u,6)]*(f.u1?pf[__builtin_popcount(f.acc1)][min(f.u1,6)]:1)*binle(n0,c.r.amax-pc(f.X),.42);};
+  for(int i=0;i<2;i++){King&Q=S[i].K;int n=Q.r.size();u64 stat=1ull<<S[0].K.k|1ull<<S[1].K.k;if(i==0)stat|=B;else{stat|=S[0].K.nb;for(auto&r:S[0].K.r)if(r.L>=2)stat|=1ull<<r.sq[1];}
+    unordered_map<string,pair<float,int>> memo;c.v[i].assign(S[i].f.size(),0);if(store)c.rows[i].clear();bool any=false;string key(n+1,' ');vector<int> st(n);
+    for(size_t s=0;s<S[i].f.size();s++){auto&F=S[i].f[s];int g=-1;bool ok=true;for(int j=0;j<n&&ok;j++){int cd=F.code[j],L=Q.r[j].L,len=Q.r[j].sq.size();if(cd==0)st[j]=0;else if(cd==1){st[j]=0;if(L>=2&&g<0)g=j;}else if(cd==30){if(L<len)ok=false;st[j]=8;}else{int d=cd%10;if(d>L)ok=false;if(cd<20){st[j]=0;if(g<0)g=j;}else st[j]=d;}key[j]='0'+(ok?st[j]:0);}
+      if(!ok||g<0)continue;key[n]='A'+g;auto it=memo.find(key);if(it==memo.end()){int u=0;for(int j=0;j<n;j++)if(st[j]&&!(st[j]==8&&sealed(Q,Q.r[j])))u++;Fill f=fill(Q,st,stat|1ull<<Q.r[g].sq[1],C0,S[0].K.z|S[1].K.z,S[1-i].K.z,6,val);float v=0;if(f.ok)v=val(f);if(v<1e-6)v=0;it=memo.emplace(key,make_pair(v,0)).first;if(store&&v>0)c.rows[i].push_back({key.substr(0,n),g,f.u,f.u1,f.acc1,f.X,v});}
+      c.v[i][s]=it->second.first;if(it->second.first>0)any=true;}
+    if(!any)return false;}
+  return true;}
+static double incr(Side S[2],const vector<Cfg>&old,const Cfg&c){int m=old.size();double tot=0;for(int T=0;T<(1<<m);T++){double pr=1;for(int i=0;i<2;i++){double s=0;for(size_t k=0;k<S[i].f.size();k++){float v=c.v[i][k];if(v<=0)continue;bool in=true;for(int j=0;j<m;j++)if(T>>j&1&&old[j].v[i][k]<=0)in=false;if(in)s+=S[i].f[k].p*v;}pr*=s;}tot+=(__builtin_popcount(T)&1?-1:1)*pr;}return tot*c.sp;}
+int main(int argc,char**argv){load("gc6b.txt");int lo=atoi(argv[1]),hi=atoi(argv[2]);double tl=atof(argv[3]);int nc=atoi(argv[4]);FILE*out=fopen(argv[5],"a");int id=0;double tot=0;
+ for(int a=0;a<64;a++)for(int b=0;b<64;b++)if(edge(a)&&edge(b)&&cheb(a,b)>=3&&canon(a,b)){id++;if(id<lo||id>hi)continue;RC.clear();Side S[2];S[0].K=mkKing(a);S[1].K=mkKing(b);fine(S[0]);fine(S[1]);u64 base=~(S[0].K.nb|S[1].K.nb|S[0].K.z|S[1].K.z|1ull<<a|1ull<<b);vector<int> hard;
+   for(int i=0;i<2;i++){u64 oth=S[1-i].K.nb|1ull<<S[1-i].K.k;for(auto&r:S[i].K.r){int L=0;while(L<(int)r.sq.size()&&!(oth>>r.sq[L]&1))L++;hard.push_back(L);}}
+   int orb=orbit(a,b),n=hard.size();vector<Cfg> cfg;mt19937 rng(id);printf("%d %c%d %c%d orb %d:",id,'a'+a%8,a/8+1,'a'+b%8,b/8+1,orb);
+   for(int round=0;round<nc;round++){clock_t t0=clock();map<vector<int>,double> seen;Cfg bc;bc.mass=0;auto ev=[&](const vector<int>&L)->double{auto it=seen.find(L);if(it!=seen.end())return it->second;Cfg c;c.L=L;double m=0;if(evalCfg(S,base,c,false))m=incr(S,cfg,c);seen[L]=m;return m;};
+     int st=0;while((clock()-t0)/1e6<tl){vector<int> L(n);for(int i=0;i<n;i++)L[i]=st<3?min(hard[i],2+st):1+rng()%hard[i];st++;double cur=ev(L);bool ch=true;while(ch&&(clock()-t0)/1e6<tl){ch=false;vector<int> o(n);iota(o.begin(),o.end(),0);shuffle(o.begin(),o.end(),rng);for(int i:o){int bl=L[i];for(int l=1;l<=hard[i];l++)if(l!=bl){auto L2=L;L2[i]=l;double e=ev(L2);if(e>cur*1.0001){cur=e;L=L2;ch=true;}}}
+          if(!ch)for(int t=0;t<15&&!ch;t++){auto L2=L;int i=rng()%n,j=rng()%n;L2[i]=1+rng()%hard[i];L2[j]=1+rng()%hard[j];double e=ev(L2);if(e>cur*1.0001){cur=e;L=L2;ch=true;}}}
+        if(cur>bc.mass){bc.mass=cur;bc.L=L;}}
+     if(bc.mass*orb<2e-4)break;Cfg c;c.L=bc.L;evalCfg(S,base,c,true);c.mass=bc.mass;cfg.push_back(c);tot+=c.mass*orb;printf(" %.4f(C0 %d A %d W %zu rows %zu %zu)",c.mass*orb,pc(c.r.R),c.r.amax,c.W.size(),c.rows[0].size(),c.rows[1].size());fflush(stdout);
+     fprintf(out,"CLASS %d %d %d %llu %d\nL",a,b,orb,(unsigned long long)c.r.R,c.r.amax);for(int l:c.L)fprintf(out," %d",l);fprintf(out,"\nW");for(int w:c.W)fprintf(out," %llu",(unsigned long long)WN[w].mask);fprintf(out,"\nORD");for(int s:c.r.ord)fprintf(out," %d",s);fprintf(out,"\n");for(int i=0;i<2;i++){fprintf(out,"T %zu\n",c.rows[i].size());for(auto&r:c.rows[i])fprintf(out,"%s %d %d %d %d %llu\n",r.st.c_str(),r.g,r.u,r.u1,r.acc,(unsigned long long)r.X);}fflush(out);}
+   printf("\n");fflush(stdout);}
+ printf("total %.4f\n",tot);}

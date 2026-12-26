@@ -3,7 +3,7 @@
 Notes and programs for lowering the bound below the one proved in `ChessBound/MainSafe.lean`. They are working
 material, written by Claude (Anthropic) at the request of Victor Dercksen, and have not been peer reviewed.
 
-**What is proved.** Only statements in `ChessBound/` are checked by Lean. On this branch these are, in addition to the main
+**What is proved.** Only statements in `ChessBound/` are checked by Lean. These include, in addition to the main
 theorem: `reachable_kinv`, `reachable_near`, `reachable_two` and `reachable_double`. They are conditions that every reachable
 position satisfies. The lower bounds in these notes (for example 8.87e44) are computed by programs and are NOT proved.
 The files in `proto/` are timing prototypes without correctness proofs.
@@ -15,6 +15,8 @@ The files in `proto/` are timing prototypes without correctness proofs.
 | `lastmove/` | possible checks on the king of the side to move |
 | `joint/` | both conditions counted together |
 | `table/` | constants for the joint count, valid for all shapes; exact integer bound 9.6722e44 (computed, not proved in Lean) |
+| `lower/` | first lower bound, 1.53e36 (paper proof with computer checks, not independently checked) |
+| `special/` | castling and en passant positions (used in the proved bound 1.4003e45) |
 | `exact/` | tests of a route to an exact count on small boards |
 | `LEAN_R3.md`, `LEAN_R4.md` | reports on the Lean proofs and on kernel times |
 

@@ -1,0 +1,5 @@
+s=open('v.cpp').read()
+s=s.replace('const P&p=s[0][1]; if(p.empty())return 0; D v=0;','const P&p=s[0][1]; if(p.empty())return 0; D v=0; static bool sh=getenv("DIST"); D bm[9]={0};')
+s=s.replace('int mm=max(0,m-shift); v+=','int mm=max(0,m-shift); bm[m]+=p[I(w,b,m,k)]*(c==1?cc[k][w][b][mm]:cc[k][b][w][mm]); v+=')
+s=s.replace('  return v;}\nint main','  if(sh){for(int i=0;i<9;i++)printf("m%d %.3g ",i,bm[i]);puts("");}\n  return v;}\nint main')
+open('v.cpp','w').write(s)

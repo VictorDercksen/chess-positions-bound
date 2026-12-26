@@ -1,0 +1,2 @@
+#include "geo.hpp"
+int main(int c,char**v){load("gc6c.txt");int n=0;map<int,int> H;for(int a=0;a<64;a++)for(int b=0;b<64;b++)if(edge(a)&&edge(b)&&cheb(a,b)>=3&&canon(a,b)){u64 C=nbr(a)|nbr(b)|1ull<<a|1ull<<b;u64 R=~(C|kni(a)|kni(b));int nf=28-pc(C);RLres r=RL(R,nf,false);printf("%c%d %c%d orbit %d nfree %d: squares %d core %d amax %d\n",'a'+a%8,a/8+1,'a'+b%8,b/8+1,orbit(a,b),nf,pc(R),pc(r.R),r.amax);n++;}printf("%d classes\n",n);}

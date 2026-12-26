@@ -65,3 +65,10 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
   Plain part 949787824777617963914785054775125970672695083. Castling and en passant 17427192505372142320513527550850706115703061 (Inv with king safety).
 - T3 With the castling and en passant bound now in Lean (9.4229e43) the total would be 1.044e45, so king safety there is needed for a bound below 1e45.
 - T4 The earlier value 8.66e44 of variant (e) was too low (sampled table).
+
+## R5 part S (proved in Lean, 27 December)
+- N3 `reachable_card_special`: at most 1400306986842889221938821583220425915361075558 (1.4003e45) reachable positions. `special_card`: at most
+  33666715424013145530827453382133260889527616 of them have a castling right or an en passant target. nanoda accepts 6836 declarations.
+
+## Lower bound (tracks/lower, paper proof with computer checks, NOT independently checked, NOT in Lean)
+- V0: at least 1533754377168372960248069446605339072 (1.53e36) positions are reachable. 242 of 250 sampled members have an explicit, replayed proof game.

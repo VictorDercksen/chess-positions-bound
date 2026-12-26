@@ -2,7 +2,7 @@
 
 A Lean 4 proof that at most
 
-    1460868971982229059776892288107090760808024762   (about 1.46 * 10^45)
+    1400306986842889221938821583220425915361075558   (about 1.40 * 10^45)
 
 chess positions are reachable from the initial position by legal moves.
 
@@ -13,10 +13,12 @@ see [Prior work and credits](#prior-work-and-credits).
 
 ## The theorem
 
-`Chess.reachable_card_safe` in `ChessBound/MainSafe.lean`: there is an injective function from
-reachable positions into `Fin 1460868971982229059776892288107090760808024762`.
+`Chess.reachable_card_special` in `ChessBound/R5Special.lean`: there is an injective function from
+reachable positions into `Fin 1400306986842889221938821583220425915361075558`.
 
-An earlier and simpler version, `Chess.reachable_card` in `ChessBound/Main.lean`, gives
+Earlier versions are kept: `Chess.reachable_card_safe` in `ChessBound/MainSafe.lean` gives
+1460868971982229059776892288107090760808024762 (about 1.46 * 10^45), and the simplest one,
+`Chess.reachable_card` in `ChessBound/Main.lean`, gives
 5276337222093968215195061095136956576829200724 (about 5.28 * 10^45). It does not use the rule that
 the side not to move cannot be in check.
 
@@ -35,7 +37,11 @@ dead positions) are ignored, which can only make the set of reachable positions 
 | `ChessBound/Invariant*.lean` | Proof that every reachable position satisfies `Inv` |
 | `ChessBound/Count*.lean` | Proof that few positions satisfy `Inv` (see `docs/counting.md`) |
 | `ChessBound/Main.lean` | The simpler bound, without king safety |
-| `ChessBound/MainSafe.lean` | The final theorem |
+| `ChessBound/MainSafe.lean` | The bound with king safety for positions without castling rights and en passant target |
+| `ChessBound/R5Special*.lean` | Castling and en passant positions, and the final theorem |
+| `ChessBound/K*.lean`, `ChessBound/Check*.lean` | Further conditions that every reachable position satisfies (not yet used in the bound) |
+| `research/` | Working notes and programs for the next steps, not peer reviewed; see `research/README.md` |
+| `proto/` | Timing prototypes without correctness proofs |
 | `paper/` | Draft paper (LaTeX, PDF) and scripts that check its numbers |
 
 ## Status
@@ -45,14 +51,15 @@ Work in progress. Milestones are pushed as they are reached.
 | Step | Result | Status |
 |---|---|---|
 | R1 | 5.28 * 10^45 | proved in Lean |
-| R2 | 1.46 * 10^45 | proved in Lean (this branch) |
-| R3, R4 | stronger conditions that every reachable position satisfies | proved in Lean, branch [`r3`](https://github.com/VictorDercksen/chess-positions-bound/tree/r3) |
+| R2 | 1.46 * 10^45 | proved in Lean |
+| R3, R4 | stronger conditions that every reachable position satisfies | proved in Lean |
+| R5, part S | 1.40 * 10^45, with a better count of castling and en passant positions | proved in Lean |
 | R5 | 967215017282990106235298582325976676788398144 (about 9.67 * 10^44) from these conditions | computed in exact integers, **not yet proved in Lean** |
-| E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` on the same branch |
+| E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` |
 
 ## Check it
 
-    lake build            # about 17 minutes on 2 cores, about 5 GB of memory; needs elan, no other dependencies
+    lake build            # about 35 minutes on 2 cores, about 5 GB of memory; needs elan, no other dependencies
     lake exe perft        # rule tests
 
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
