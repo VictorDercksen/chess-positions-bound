@@ -499,7 +499,7 @@ theorem valF_eq (T : Nat) (cc : Nat → Nat → Nat → Nat → Nat) : valF T cc
   apply S_congr; intro k hk
   rw [List.mem_range] at hb hm hk
   rw [block_mod _ _ _ _ _ (by omega), block_mod2 _ _ _ _ _ _ (by omega),
-    block_mod2 _ _ _ _ _ _ (by omega)]
+    block_mod _ _ _ _ _ (by omega)]
   rw [show 7020 * w + 468 * b + (39 * m + k) = ((w * 15 + b) * 12 + m) * 39 + k by omega]
 
 /-- Check of the contribution of one rank. -/
