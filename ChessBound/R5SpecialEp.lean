@@ -170,4 +170,34 @@ theorem patterns_sum (C : Fin 8 → Nat → FP) (φ : Stat → Nat) :
   rw [List.map_congr_left e, epCases_eq, finRange8]
   exact .refl _
 
+/-! ## Reflection of the files -/
+
+def mir (x : Fin 8 × Bool) : Fin 8 × Bool := (x.1.rev, !x.2)
+
+theorem FF_rev (c : Color) (r : Nat) (f g : Fin 8) (m : Nat → Sh → Bool) :
+    FF c r f.rev g.rev m = FF c r f g m := by
+  have h : ∀ f g : Fin 8, dst f.rev.val g.rev.val = dst f.val g.val ∧ (g.rev = f.rev ↔ g = f) := by
+    decide +kernel
+  obtain ⟨h1, h2⟩ := h f g
+  unfold FF
+  rw [h1]
+  by_cases h3 : g = f
+  · rw [ite_eq_left h3, ite_eq_left (h2.2 h3)]
+  · rw [ite_eq_right h3, ite_eq_right (fun h => h3 (h2.1 h))]
+
+/-- The king on file `f` and on the reflected file give the same sum. -/
+theorem E2_rev (c : Color) (r : Nat) (f : Fin 8) (m : Nat → Nat → Sh → Bool) (φ : Stat → Nat) :
+    ev (E2 ((List.finRange 8).map fun g t => FF c r f.rev g (m t))) φ =
+      ev (E2 ((List.finRange 8).map fun g t => FF c r f g (m t))) φ := by
+  rw [← patterns_sum (fun g t => FF c r f.rev g (m t)), ← patterns_sum (fun g t => FF c r f g (m t))]
+  have hp : (epCases.map mir).Perm epCases := by decide +kernel
+  rw [← S_perm hp, S_map]
+  apply S_congr; intro x hx
+  have ht : ∀ x ∈ epCases, ∀ g : Fin 8, epTy (mir x) g.rev = epTy x g := by decide +kernel
+  have hr : ((List.finRange 8).map Fin.rev).Perm (List.finRange 8) := by decide +kernel
+  rw [← ev_prodF_perm (hr.map fun g => FF c r f.rev g (m (epTy (mir x) g))), List.map_map]
+  congr 2
+  apply List.map_congr_left; intro g _
+  simp only [Function.comp, FF_rev, ht x hx g]
+
 end Chess.Count
