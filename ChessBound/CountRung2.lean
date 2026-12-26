@@ -91,6 +91,7 @@ theorem let_all : ∀ K < 31, chkK matTab K (ccT.getD K []) = true := by
   | 28, _ => exact let28
   | 29, _ => exact let29
   | 30, _ => exact let30
+  | n + 31, h => exact absurd h (by omega)
 
 /-- Bound for the boards with the king of a given color unattacked. -/
 def safeN : Nat := 683320135709438038203997064919146327235773971

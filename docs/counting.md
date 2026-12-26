@@ -61,9 +61,10 @@ Fix the side not to move and the square of its king.
    many pawns or men are removed after each product with a bit mask (`CountMask.lean`,
    `CountPack.lean`, `CountCol.lean`). Exchanging the two sides of the king halves the work.
 
-The loss against the exact number of plain positions with the king of the side not to move
-unattacked is about 14 percent. It comes from the weights in step 3 (about 4 percent), from the
-bishop colour bound for few available squares, and from bounding the two separately. Castling and en
+A separate C++ computation (not proved) gives 1197673340140480570490974350307548283489513592 plain
+positions with the king of the side not to move unattacked, so the proved bound for this part is
+about 14 percent too large. The loss comes from the weights in step 3 (estimated at about 4 percent
+from a sample) and from the bishop colour bound when few squares are available. Castling and en
 passant positions do not use king safety, and make up 6.4 percent of the bound.
 
 ## Checks
@@ -76,4 +77,5 @@ is below the bound, as it must be.
 ## Building
 
 The modules `CountRank0..7` and `CountLet0..3` contain the large kernel evaluations. They form an
-import chain so that they are built one after the other. Peak memory is about 5 GB.
+import chain so that they are built one after the other. Peak memory is about 5 GB; these modules
+take about 13 minutes on one core, and `CountRung1` takes about 3 minutes.
