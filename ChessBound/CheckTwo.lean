@@ -46,7 +46,7 @@ theorem Via.unique {b : Board} {c : Color} {k s x y : Sq} (hx : Via b c k s x)
 /-! ## Castling -/
 
 /-- The unfolded result of castling. -/
-theorem castle_move {p : Position} {m : Move} (hI : Inv p)
+theorem castle_move {p : Position} {m : Move}
     (hs : p.board m.src = some ⟨p.turn, .king⟩) (hp : m.promo = none) (h : isCastle p m = true) :
     ∃ r t : Sq, ((file m.dst = 6 ∧ file r = 7 ∧ file t = 5) ∨
         (file m.dst = 2 ∧ file r = 0 ∧ file t = 3)) ∧
@@ -112,20 +112,38 @@ theorem castle_checker {b b' : Board} {c : Color} {src dst r t k z : Sq}
     have fk := file_lt k
     have rk := rank_lt k
     rw [shift_eq] at a6 hz1
-    have hblock : ∀ i : Int, 1 ≤ i → i < n → (file t : Int) = file k + i * d.1 →
-        (rank t : Int) = rank k + i * d.2 → False := by
-      intro i h1 h2 h3 h4
+    have hblock : ∀ i : Int, ¬((1 ≤ i ∧ i < n) ∧ (file t : Int) = file k + i * d.1 ∧
+        (rank t : Int) = rank k + i * d.2) := by
+      rintro i ⟨⟨h1, h2⟩, h3, h4⟩
       have := hempty i h1 h2 t (shift_eq.mpr ⟨h3, h4⟩)
       rw [ht] at this; cases this
     have hkt' : ¬(file k = file t ∧ rank k = rank t) := fun h => hkt (sq_ext h.1 h.2)
     have hzt' : ¬(file z = file t ∧ rank z = rank t) := fun h => hzt (sq_ext h.1 h.2)
-    have hd := a2.king
-    simp only [kingDirs, rookDirs, bishopDirs, List.cons_append, List.nil_append, List.mem_cons,
-      List.not_mem_nil, or_false] at hd
     have hb1 := hblock (j + 1)
     have hb2 := hblock (j - 1)
-    rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      simp only at a6 hz1 hb1 hb2 <;> omega
+    clear hblock hempty
+    have hd := a2.king
+    have hd2 : d = (1, 0) ∨ d = (-1, 0) := by
+      clear hb1 hb2 hkt' hzt' hf
+      simp only [kingDirs, rookDirs, bishopDirs, List.cons_append, List.nil_append, List.mem_cons,
+        List.not_mem_nil, or_false] at hd
+      rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        first
+          | exact .inl rfl
+          | exact .inr rfl
+          | (exfalso; simp only at a6 hz1; omega)
+    obtain ⟨g1, g2⟩ := hrs
+    have g3 : rank k = rank t ∧ rank z = rank t := by
+      rcases hd2 with rfl | rfl <;> simp only at a6 hz1 <;> omega
+    have hkt2 : file k ≠ file t := fun h => hkt' ⟨h, g3.1⟩
+    have hzt2 : file z ≠ file t := fun h => hzt' ⟨h, g3.2⟩
+    have hb3 : ¬((1 ≤ j + 1 ∧ j + 1 < n) ∧ (file t : Int) = file k + (j + 1) * d.1) :=
+      fun h => hb1 ⟨h.1, h.2, by rcases hd2 with rfl | rfl <;> simp only <;> omega⟩
+    have hb4 : ¬((1 ≤ j - 1 ∧ j - 1 < n) ∧ (file t : Int) = file k + (j - 1) * d.1) :=
+      fun h => hb2 ⟨h.1, h.2, by rcases hd2 with rfl | rfl <;> simp only <;> omega⟩
+    clear hb1 hb2 hkt' hzt'
+    rcases hd2 with rfl | rfl <;> simp only at a6 hz1 hb3 hb4 <;>
+      rcases hf with ⟨-, f2, f3⟩ | ⟨-, f2, f3⟩ <;> rcases g2 with g2 | g2 <;> omega
 
 /-! ## Counting the checkers -/
 
@@ -231,7 +249,7 @@ theorem checker_cases {p : Position} {m : Move} (hI : Inv p) (hl : legal p m = t
       have h2 : t ≠ m.src := by rintro rfl; rw [ht] at hsrc; cases hsrc
       rw [e2, mv_ne _ _ h2 htd, ht] at h1
       cases h1
-    · obtain ⟨r, t, a1, a2, a3, -, a5, a6, a7⟩ := castle_move hI hsrc hpr h
+    · obtain ⟨r, t, a1, a2, a3, -, a5, a6, a7⟩ := castle_move hsrc hpr h
       exact ⟨t, fun z hz => castle_checker a1 a2 a3 a5 a6 a7 hI.safe hs hk hz⟩
   | enPassant cap hsrc hd0 hc h _ e =>
     refine .inr (.inr ⟨cap, hsrc, hd0, h, ?_⟩)
