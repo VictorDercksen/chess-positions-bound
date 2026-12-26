@@ -157,12 +157,59 @@ def Ext (Q : Nat → List (List Bool)) : Prop :=
 
 def pawnCell (c : Cell) : Bool := usesB c || usesX c
 
-/-- At most one cell without black pawns; at most `n` cells for pawns. -/
-def fits : List Cell → Nat → Bool
-  | [], _ => true
-  | c :: cs, n =>
-    if usesX c then decide (0 < n) && cs.all (fun c => !usesX c) && decide (cs.countP pawnCell < n)
-    else if usesB c then decide (0 < n) && fits cs (n - 1) else fits cs n
+/-- No cell without black pawns. -/
+def plain (cs : List Cell) : Bool := cs.all fun c => !usesX c
+
+/-- At most `n` cells for pawns; if there is a cell without black pawns, it has at most `J` pawns below and `u` above. -/
+def fits (u : Nat) : List Cell → Nat → Nat → Bool
+  | [], _, _ => true
+  | c :: cs, J, n =>
+    if usesX c then decide (0 < n) && plain cs && decide (cs.countP pawnCell < n) &&
+      decide (cs.countP pawnCell ≤ u)
+    else if usesB c then
+      decide (0 < n) && ((plain cs && decide (cs.countP pawnCell < n)) || (decide (0 < J) && fits u cs (J - 1) (n - 1)))
+    else fits u cs J n
+
+theorem fits_plain (u : Nat) (cs : List Cell) (J n : Nat) (h : plain cs = true)
+    (hn : cs.countP pawnCell ≤ n) : fits u cs J n = true := by
+  induction cs generalizing J n with
+  | nil => rfl
+  | cons c cs ih =>
+    unfold plain at h
+    rw [List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at h
+    rw [List.countP_cons] at hn
+    simp only [fits, h.1, Bool.false_eq_true, ite_false]
+    split
+    · rename_i hb
+      have h1 : pawnCell c = true := by simp [pawnCell, hb]
+      rw [h1, ite_eq_left rfl] at hn
+      have : plain cs = true := h.2
+      simp only [this, Bool.true_and, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true]
+      exact ⟨by omega, .inl (by omega)⟩
+    · exact ih J n h.2 (by omega)
+
+theorem fits_mono (u : Nat) (cs : List Cell) (J n : Nat) (h : fits u cs J n = true) :
+    fits u cs (J + 1) (n + 1) = true := by
+  induction cs generalizing J n with
+  | nil => rfl
+  | cons c cs ih =>
+    simp only [fits] at h ⊢
+    split
+    · rename_i h1; rw [ite_eq_left h1] at h
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+      exact ⟨⟨⟨by omega, h.1.1.2⟩, by omega⟩, h.2⟩
+    · rename_i h1; rw [ite_eq_right h1] at h
+      split
+      · rename_i h2; rw [ite_eq_left h2] at h
+        simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h ⊢
+        refine ⟨by omega, ?_⟩
+        rcases h.2 with h3 | h3
+        · exact .inl ⟨h3.1, by omega⟩
+        · right
+          have := ih _ _ h3.2
+          rw [show J - 1 + 1 = J + 1 - 1 by omega, show n - 1 + 1 = n + 1 - 1 by omega] at this
+          exact ⟨by omega, this⟩
+      · rename_i h2; rw [ite_eq_right h2] at h; exact ih _ _ h
 
 /-- `F` bounds the sums over the words of `Q`, up to `n` more letters. -/
 def Up (Φ : List Bool → Nat → Nat) (Q : Nat → List (List Bool)) (F : List (Nat → Nat)) (n : Nat) : Prop :=
@@ -173,7 +220,7 @@ theorem Up.tail {Φ : List Bool → Nat → Nat} {Q : Nat → List (List Bool)} 
   intro t ht i
   rw [tail_getD]; exact h (t + 1) (by omega) i
 
-theorem vc_le_plain (Φ : List Bool → Nat → Nat) (cs : List Cell) (hc : cs.all (fun c => !usesX c) = true)
+theorem vc_le_plain (Φ : List Bool → Nat → Nat) (cs : List Cell) (hc : plain cs = true)
     (Q : Nat → List (List Bool)) (hQ : Ext Q) (F : List (Nat → Nat)) (Y : List (List (Nat → Nat))) (n : Nat)
     (hn : cs.countP pawnCell ≤ n) (hF : Up Φ Q F n) (i : Nat) :
     S (Q 0) (fun w => vc Φ cs w i) ≤ gF cs F Y i := by
@@ -181,6 +228,7 @@ theorem vc_le_plain (Φ : List Bool → Nat → Nat) (cs : List Cell) (hc : cs.a
   | nil =>
     simp only [vc, gF, headD_eq]; exact hF 0 (Nat.zero_le _) i
   | cons c cs ih =>
+    unfold plain at hc
     rw [List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at hc
     simp only [vc, gF]
     rw [S_dOp]
@@ -199,15 +247,39 @@ theorem vc_le_plain (Φ : List Bool → Nat → Nat) (cs : List Cell) (hc : cs.a
 def ExtW (Q : Nat → List (List Bool)) (P : Nat → Nat → List (List Bool)) : Prop :=
   ∀ j, Ext (P j) ∧ ∀ f : List Bool → Nat, S (P j 0) f = S (Q j) fun w => f (w ++ [true])
 
-theorem vc_le (Φ : List Bool → Nat → Nat) (cs : List Cell) (n : Nat) (hc : fits cs n = true)
+theorem vc_le (Φ : List Bool → Nat → Nat) (cs : List Cell) (u J n : Nat) (hc : fits u cs J n = true)
     (Q : Nat → List (List Bool)) (hQ : Ext Q) (P : Nat → Nat → List (List Bool)) (hP : ExtW Q P)
     (F : List (Nat → Nat)) (Y : List (List (Nat → Nat))) (hF : Up Φ Q F n)
-    (hY : ∀ j < n, Up Φ (P j) (Y.getD j []) (n - 1 - j)) (i : Nat) :
+    (hY : plain cs = true ∨ ∀ j ≤ J, Up Φ (P j) (Y.getD j []) u) (i : Nat) :
     S (Q 0) (fun w => vc Φ cs w i) ≤ gF cs F Y i := by
-  induction cs generalizing Q P F Y n i with
+  induction cs generalizing Q P F Y J n i with
   | nil =>
     simp only [vc, gF, headD_eq]; exact hF 0 (Nat.zero_le _) i
   | cons c cs ih =>
+    by_cases hp : plain (c :: cs) = true
+    · refine vc_le_plain Φ (c :: cs) hp Q hQ F Y n ?_ hF i
+      clear ih hY hF hP hQ
+      revert hc hp
+      generalize c :: cs = l
+      intro hc hp
+      induction l generalizing J n with
+      | nil => exact Nat.zero_le _
+      | cons c l ih =>
+        unfold plain at hp
+        rw [List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at hp
+        simp only [fits, hp.1, Bool.false_eq_true, ite_false] at hc
+        rw [List.countP_cons]
+        by_cases hb : usesB c = true
+        · rw [ite_eq_left hb] at hc
+          simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hc
+          have : (if pawnCell c = true then 1 else 0) ≤ 1 := by split <;> omega
+          rcases hc.2 with h | h
+          · omega
+          · have := ih _ _ h.2 hp.2; omega
+        · rw [ite_eq_right hb] at hc
+          have h1 : pawnCell c = false := by simp [pawnCell, hp.1, hb]
+          rw [h1]; exact ih _ _ hc hp.2
+    have hY := hY.resolve_left hp
     simp only [vc, gF]
     rw [S_dOp]
     simp only [fits] at hc
@@ -215,49 +287,33 @@ theorem vc_le (Φ : List Bool → Nat → Nat) (cs : List Cell) (n : Nat) (hc : 
     · rw [ite_eq_left hx] at hc
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
       apply dOp_mono
-      · exact vc_le_plain Φ cs hc.1.2 Q hQ F Y n (by omega) hF
+      · exact vc_le_plain Φ cs hc.1.1.2 Q hQ F Y n (by omega) hF
       · intro hb; cases c <;> simp_all [usesX, usesB]
       · intro _ j
         rw [← (hP 0).2 fun w => vc Φ cs w j, headD_eq]
-        exact vc_le_plain Φ cs hc.1.2 (P 0) (hP 0).1 _ [] (n - 1 - 0) (by omega) (hY 0 hc.1.1) j
+        exact vc_le_plain Φ cs hc.1.1.2 (P 0) (hP 0).1 _ [] u hc.2 (hY 0 (Nat.zero_le _)) j
     · rw [ite_eq_right hx] at hc
       by_cases hb : usesB c = true
       · rw [ite_eq_left hb] at hc
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+        simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hc
+        have hp' : plain cs ≠ true := by
+          intro h; apply hp; unfold plain at *; rw [List.all_cons, h]; simp [hx]
+        obtain ⟨hJ, hc2⟩ := hc.2.resolve_left fun h => hp' h.1
         obtain ⟨n, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-        have hc' : fits cs (n + 1) = true := by
-          have mono : ∀ cs n, fits cs n = true → fits cs (n + 1) = true := by
-            intro cs
-            induction cs with
-            | nil => intro _ _; rfl
-            | cons c cs ih =>
-              intro n h
-              simp only [fits] at h ⊢
-              split
-              · rename_i h1; rw [ite_eq_left h1] at h
-                simp only [Bool.and_eq_true, decide_eq_true_eq] at h ⊢
-                exact ⟨⟨by omega, h.1.2⟩, by omega⟩
-              · rename_i h1; rw [ite_eq_right h1] at h
-                split
-                · rename_i h2; rw [ite_eq_left h2] at h
-                  simp only [Bool.and_eq_true, decide_eq_true_eq] at h ⊢
-                  refine ⟨by omega, ?_⟩
-                  have := ih _ h.2
-                  rwa [show n - 1 + 1 = n + 1 - 1 by omega] at this
-                · rename_i h2; rw [ite_eq_right h2] at h; exact ih _ h
-          exact mono cs n hc.2
+        obtain ⟨J, rfl⟩ : ∃ k, J = k + 1 := ⟨J - 1, by omega⟩
+        simp only [Nat.add_sub_cancel] at hc2
         apply dOp_mono
-        · exact ih (n + 1) hc' Q hQ P hP F Y hF hY
+        · exact ih (J + 1) (n + 1) (fits_mono u cs J n hc2) Q hQ P hP F Y hF (.inr hY)
         · intro _ j
           rw [← hQ 0 fun w => vc Φ cs w j]
-          refine ih n hc.2 (fun t => Q (t + 1)) (fun t => hQ (t + 1)) (fun t => P (t + 1))
-            (fun t => hP (t + 1)) F.tail Y.tail hF.tail (fun k hk => ?_) j
-          rw [tail_getD, show n - 1 - k = n + 1 - 1 - (k + 1) by omega]
+          refine ih J n hc2 (fun t => Q (t + 1)) (fun t => hQ (t + 1)) (fun t => P (t + 1))
+            (fun t => hP (t + 1)) F.tail Y.tail hF.tail (.inr fun k hk => ?_) j
+          rw [tail_getD]
           exact hY (k + 1) (by omega)
         · intro h; exact (hx h).elim
       · rw [ite_eq_right hb] at hc
         apply dOp_mono
-        · exact ih n hc Q hQ P hP F Y hF hY
+        · exact ih J n hc Q hQ P hP F Y hF (.inr hY)
         · intro h; exact (hb h).elim
         · intro h; exact (hx h).elim
 
