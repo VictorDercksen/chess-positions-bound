@@ -24,6 +24,11 @@ theorem PairLE.of {T : Tab} {rr V : P Nat 0} {F R df dr e v c : Nat}
   have hI : Ix T ⟨0, 0, 0, 0⟩ 0 := ⟨by decide, by decide, by decide, by decide, Nat.eq_of_beq_eq_true hT⟩
   exact Nat.le_trans (h.fin hI hv) (Nat.le_of_ble_eq_true hc)
 
+/-- The step from the value function to the number of positions of one pair. This is what the table of constants must
+give. It is a hypothesis here. (`pair_card` proves it from `TableOK hh Sc`, but that statement is false: it includes
+`f > min a b`, where `hh` is 0. So `pair_card` can not be used; a version with the conditions of the geometry is needed.) -/
+def PairCard : Prop := ∀ F R df dr c, PairLE F R df dr c → CardLE (Pos F R df dr) (c / Sc)
+
 /-- Kings beside each other. -/
 def adjK (F R df dr : Nat) : Bool := Nat.ble (absd F df) 1 && Nat.ble (absd R dr) 1
 
@@ -74,7 +79,7 @@ theorem SqLE.of {F R : Nat} {cs : List Nat}
 def BadB (b : Board) : Prop :=
   Half b ∧ ∃ F R df dr, df < 4 ∧ Kg b F R df dr ∧ good (ofl (ub b) F R df dr) = false
 
-theorem square_card (hT : TableOK hh Sc) {F R : Nat} {cs : List Nat} (h : SqLE F R cs) :
+theorem square_card (hT : PairCard) {F R : Nat} {cs : List Nat} (h : SqLE F R cs) :
     CardLE (fun b => ∃ df < 4, ∃ dr < 8, Pos F R df dr b)
       (S (List.range 4) fun df => S (List.range 8) fun dr => cs.getD (8 * df + dr) 0 / Sc) := by
   refine (CardLE.exists_mem (List.range 4) _ (P := fun df b => ∃ dr ∈ List.range 8, Pos F R df dr b) fun df hdf =>
@@ -82,7 +87,7 @@ theorem square_card (hT : TableOK hh Sc) {F R : Nat} {cs : List Nat} (h : SqLE F
   · rcases h df (List.mem_range.1 hdf) dr (List.mem_range.1 hdr) with h1 | h1
     · refine (CardLE.false fun b hb => ?_).mono (fun _ h => h) (Nat.zero_le _)
       rw [not_adj hb.1 hb.2.1] at h1; cases h1
-    · exact pair_card (Nat.two_pow_pos 88) hT h1
+    · exact hT F R df dr _ h1
   · rintro b ⟨df, hdf, dr, hdr, hb⟩
     exact ⟨df, List.mem_range.2 hdf, dr, List.mem_range.2 hdr, hb⟩
 
@@ -91,7 +96,7 @@ def total (cs : Nat → Nat → List Nat) : Nat :=
   S (List.range 8) fun F => S (List.range 8) fun R => S (List.range 4) fun df => S (List.range 8) fun dr =>
     (cs F R).getD (8 * df + dr) 0 / Sc
 
-theorem half_card (hT : TableOK hh Sc) {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqLE F R (cs F R))
+theorem half_card (hT : PairCard) {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqLE F R (cs F R))
     {Nb : Nat} (hb : CardLE BadB Nb) : CardLE Half (total cs + Nb) := by
   have h1 : CardLE (fun b => ∃ F ∈ List.range 8, ∃ R ∈ List.range 8, ∃ df < 4, ∃ dr < 8, Pos F R df dr b) (total cs) :=
     CardLE.exists_mem (List.range 8) _ fun F hF => CardLE.exists_mem (List.range 8) _ fun R hR =>
@@ -107,8 +112,8 @@ theorem half_card (hT : TableOK hh Sc) {cs : Nat → Nat → List Nat} (h : ∀ 
 /-- Positions without castling right and en passant target. -/
 def Plain (p : Position) : Prop := p.castling = ⟨false, false, false, false⟩ ∧ p.ep = none
 
-/-- The number of reachable plain positions, from the evaluated squares, the table and the bad shapes. -/
-theorem plain_card (hT : TableOK hh Sc) {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqLE F R (cs F R))
+/-- The number of reachable plain positions, from the evaluated squares, `PairCard` and the bad shapes. -/
+theorem plain_card (hT : PairCard) {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqLE F R (cs F R))
     {Nb : Nat} (hb : CardLE BadB Nb) :
     CardLE (fun p => Plain p ∧ Inv p ∧ NearCheck p ∧ KInv p) (4 * (total cs + Nb)) := by
   have side : ∀ t : Color, CardLE (fun p => p.turn = t ∧ Plain p ∧ Inv p ∧ NearCheck p ∧ KInv p)
@@ -135,9 +140,9 @@ theorem plain_card (hT : TableOK hh Sc) {cs : Nat → Nat → List Nat} (h : ∀
   | white => exact .inl ⟨rfl, hp⟩
   | black => exact .inr ⟨rfl, hp⟩
 
-/-- The number of reachable positions, from the evaluated squares, the table, the bad shapes and the positions with a
+/-- The number of reachable positions, from the evaluated squares, `PairCard`, the bad shapes and the positions with a
 castling right or an en passant target. -/
-theorem reachable_card_of (hT : TableOK hh Sc) {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqLE F R (cs F R))
+theorem reachable_card_of (hT : PairCard) {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqLE F R (cs F R))
     {Nb Ns N : Nat} (hb : CardLE BadB Nb)
     (hs : CardLE (fun p => Inv p ∧ (p.castling ≠ ⟨false, false, false, false⟩ ∨ p.ep ≠ none)) Ns)
     (hN : 4 * (total cs + Nb) + Ns ≤ N) : ∃ f : {p : Position // Reachable p} → Fin N, Function.Injective f := by
