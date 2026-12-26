@@ -40,6 +40,11 @@ dead positions) are ignored, which can only make the set of reachable positions 
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 There is no `sorry` and no `native_decide`. It has not been peer reviewed.
 
+## Licence
+
+Copyright 2026 Victor Dercksen. The code in this repository is licensed under the
+[Apache License 2.0](LICENSE).
+
 ## Prior work and credits
 
 ### Ideas taken from others
