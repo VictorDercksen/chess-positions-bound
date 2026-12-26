@@ -22,13 +22,21 @@ def epCases : List (Fin 8 × Bool) :=
   ((List.finRange 8).flatMap fun f => bools.map fun u => (f, u)).filter fun x =>
     if x.2 then x.1.val < 7 else 0 < x.1.val
 
-def casCases : List Castling :=
-  bools.flatMap fun a => bools.flatMap fun b => bools.flatMap fun c => bools.map fun d =>
-    ⟨a, b, c, d⟩
+/-- Cases with a given side to move and given white castling rights. -/
+def casesOf (t : Color) (a b : Bool) : List Case :=
+  bools.flatMap fun c => bools.flatMap fun d =>
+    (none :: epCases.map some).map fun e => ⟨t, ⟨a, b, c, d⟩, e⟩
 
 def cases : List Case :=
-  [Color.white, .black].flatMap fun t => casCases.flatMap fun r =>
-    (none :: epCases.map some).map fun e => ⟨t, r, e⟩
+  [Color.white, .black].flatMap fun t => bools.flatMap fun a => bools.flatMap fun b =>
+    casesOf t a b
+
+theorem forall_cases {p : Case → Prop} (h : ∀ t a b, ∀ k ∈ casesOf t a b, p k) :
+    ∀ k ∈ cases, p k := by
+  intro k hk
+  simp only [cases, List.mem_flatMap] at hk
+  obtain ⟨t, _, a, _, b, _, hk⟩ := hk
+  exact h t a b k hk
 
 /-- Squares of an en passant configuration for the pawn of color `c`. -/
 def epHome (c : Color) (f : Fin 8) : Sq := match c with | .white => sq f 1 | .black => sq f 6
@@ -73,11 +81,6 @@ def Case.Has (k : Case) (p : Position) : Prop :=
   p.turn = k.turn ∧ p.castling = k.cas ∧ p.ep = k.epSq ∧ k.pat.OK p.board ∧ BoardInv p.board
 
 theorem mem_bools (b : Bool) : b ∈ bools := by cases b <;> simp [bools]
-
-theorem mem_casCases (r : Castling) : r ∈ casCases := by
-  obtain ⟨a, b, c, d⟩ := r
-  simp only [casCases, List.mem_flatMap, List.mem_map]
-  exact ⟨a, mem_bools a, b, mem_bools b, c, mem_bools c, d, mem_bools d, rfl⟩
 
 theorem fixCas_ok {p : Position} (h : CastlingInv p) (s : Sq) (v : Option Piece)
     (hv : fixCas p.castling s = some v) : p.board s = v := by
@@ -152,8 +155,10 @@ theorem ep_geom (c : Color) (home t land side : Sq) (h1 : rank home = pawnRank c
 theorem inv_case {p : Position} (h : Inv p) : ∃ k ∈ cases, k.Has p := by
   have mem : ∀ e ∈ (none :: epCases.map some), (⟨p.turn, p.castling, e⟩ : Case) ∈ cases := by
     intro e he
-    simp only [cases, List.mem_flatMap, List.mem_map]
-    exact ⟨p.turn, by cases p.turn <;> simp, p.castling, mem_casCases _, e, he, rfl⟩
+    obtain ⟨_, t, ⟨a, b, c, d⟩, _⟩ := p
+    simp only [cases, casesOf, List.mem_flatMap, List.mem_map]
+    exact ⟨t, by cases t <;> simp, a, mem_bools a, b, mem_bools b, c, mem_bools c, d,
+      mem_bools d, e, he, rfl⟩
   cases hep : p.ep with
   | none =>
     refine ⟨⟨p.turn, p.castling, none⟩, mem _ (by simp), rfl, rfl, by simp [Case.epSq, hep], ?_,

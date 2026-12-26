@@ -7,6 +7,8 @@ The double sums over both sides' material are turned into a few products of pack
 
 namespace Chess.Count
 
+set_option exponentiation.threshold 1000
+
 /-! ## Binomial coefficients by one division -/
 
 theorem S_pi_bits (n : Nat) (φ : Nat → Nat) :
@@ -74,7 +76,7 @@ theorem Kap.wF_eq {N : Nat} (h : N < 64) (x : Kap) : x.wF N = x.w N := by
     chF_eq (show N - x.b < 64 by omega), chF_eq (show N - x.b - x.q < 64 by omega),
     chF_eq (show N - x.b - x.q - x.r < 64 by omega)]
 
-def B1 : Nat := 2 ^ 128
+def B1 : Nat := 2 ^ 160
 
 /-- Table entry: all values `A N j`, `j < 144`, packed in base `B1`. -/
 def WN (N : Nat) : Nat := S kapL fun x => x.wF N * B1 ^ x.key
@@ -97,7 +99,7 @@ theorem Ad_lt (tab : List Nat) (N j : Nat) : Ad tab N j < B1 := Nat.mod_lt _ (by
 
 /-! ## The double sum over material as products -/
 
-def B2 : Nat := 2 ^ 280
+def B2 : Nat := 2 ^ 340
 
 theorem S_range_mul (n m : Nat) (f : Nat → Nat) :
     S (List.range (n * m)) f = S (List.range m) fun e => S (List.range n) fun k => f (n * e + k) := by
@@ -222,6 +224,7 @@ theorem matE_eq1 (tab : List Nat) (c : Nat → Nat) (a b x N : Nat) (ha : a ≤ 
     · left; rw [List.mem_range]; unfold pk; omega
     · right; unfold pw; rw [ite_eq_right h, Nat.zero_mul]
 
+set_option linter.unusedSimpArgs false in
 theorem matE_term (a b e f x k l m c u v : Nat) :
     c * (u * (v * if matOk a b m x k e l f = true then 1 else 0)) =
       (if a + e ≤ 8 ∧ b + f ≤ 8 then u * v else 0) *
@@ -232,7 +235,7 @@ theorem matE_term (a b e f x k l m c u v : Nat) :
   simp only [key]
   by_cases h1 : a + e ≤ 8 ∧ b + f ≤ 8 <;>
     by_cases h2 : x + (k + e + (l + f)) + 2 * (a + b) ≤ 40 + m <;>
-    simp only [h1, h2, and_self, and_true, true_and, and_false, false_and, ite_true, ite_false,
+    simp only [h1, h2, and_self, and_true, and_false, ite_true, ite_false, false_and, true_and,
       Nat.mul_zero, Nat.zero_mul, Nat.mul_one]
   rw [Nat.mul_comm]
 
