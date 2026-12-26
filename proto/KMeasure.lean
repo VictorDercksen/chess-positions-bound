@@ -55,6 +55,7 @@ run_cmd do
       let sz := V'.foldl (fun s x => x.foldl (fun s y => y.foldl (fun s p => s + Nat.log2 p / 8) s) s) 0
       IO.println s!"{nm} step {j}: states {V'.length} x rays {T.length} x 2, compiled {(← IO.monoMsNow) - t0} ms, literals {sz / 1000} kB"
       let vn' := Name.mkSimple s!"{nm}V{j+1}"
+      let kn := if T.length ≥ 4 && j ≥ 2 then 1 else kn
       addLit vn' V'
       for c in List.range ((V'.length + kn - 1) / kn) do
         tot := tot + (← timed s!"{nm} step {j} part {c}" (thm s!"{nm}S{j}_{c}"
