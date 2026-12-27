@@ -4,7 +4,14 @@ Labels: PROVED (argument here, not Lean), COMPUTED (program named), CONJECTURED.
 
 ## 0. Result
 
-@@RESULT@@
+| Version | plain positions | total, castling and en passant as now in Lean (9.4229e43) | total with king safety there (1.7427e43) | status |
+|---|---|---|---|---|
+| **Table A** (colour-free, 3103 constants) | **9.4979e44** | 1.0440e45 | **9.6722e44** | exact integers; proof in section 2; kernel check minutes |
+| Table B (exact maximum for the 149 largest tuples, Table A for the others) | 8.9342e44 | 9.8765e44 | 9.1084e44 | COMPUTED in 64-bit floating point, rounded up; no cheap kernel certificate |
+| joint track, sampled | 8.66e44 | | | a lower estimate, now superseded |
+
+**Table A alone gives less than 1e45 only together with a better bound for castling and en passant positions.** With the bound that is in Lean now (9.4229e43) the total is 1.044e45.
+The improved value 1.7427e43 is COMPUTED by the kernel track (`Inv` with king safety); it still has to be proved in Lean. Any bound below 5.02e43 for these positions is enough.
 
 ## 1. Definitions
 
@@ -86,13 +93,32 @@ common denominator 2^131, sum of all digits 2^234.2, so 240-bit digits suffice).
 | bad shapes | 867980508485637569916970419314750343602000 |
 | **plain positions, Table A** | **949787824777617963914785054775125970672695083 = 9.4979e44** |
 | + castling and en passant as now in Lean (9.4229e43) | 1.0440e45, NOT below 1e45 |
-| + castling and en passant with king safety, 17427192505372142320513527550850706115703061 | **967215017282990106235298582325976676788398144 = 9.6722e44** |
+| + castling and en passant with king safety, 17427192505372142320513527550850706115703061 (not yet in Lean) | **967215017282990106235298582325976676788398144 = 9.6722e44** |
 
-The value 8.66e44 of the joint track was too low by 9.7 percent: 8.72e44 is the exact maximum for these weights (section 3), the rest is the loss of the colour-free step.
+The value 8.66e44 of the joint track was too low by 9.7 percent: 8.93e44 is the value with exact maxima (section 3), the rest is the loss of the colour-free step.
 
 ## 3. Table B: exact maximum with real colours
 
-@@B@@
+The same class vectors, now with the real colour of every square, N(u) computed exactly instead of Nbar.
+- Doubles: Lemma 3 holds for N itself if s and t have the same colour (then L_fg L_00 = L_f0 L_0g minus a nonnegative term). What is left: shapes in which a colour X has doubles but no free officer.
+- run2.cpp: branch and bound. Vectors are visited in the order of Nbar/w; the search stops when Nbar/w is not above the best exact value. This covers all vectors because N <= Nbar. All colour splits and both relations of the king colours
+  are tried. 149 tuples (97 percent of the bound), about 20 min. File exactc.txt: "n a b cap c_A c_B ratio ..".
+- left.cpp: the leftover shapes for the same 149 tuples, N from L_fg = L_f0 + L_0g - L_00. File left.txt. Largest N/(c_B w) = 0.9898, so they do not change c_B.
+- All sums in run2 have nonnegative terms, 64-bit floating point; c_B is raised by 1e-9 (relative), far above the rounding error. No exact integer run was made for Table B.
+
+| exact c for the k largest tuples | plain (with bad shapes) | total with 9.4229e43 | total with 1.7427e43 |
+|---|---|---|---|
+| 0 (Table A) | 9.4979e44 | 1.0440e45 | 9.6722e44 |
+| 20 | 9.1668e44 | 1.0109e45 | 9.3411e44 |
+| 40 | 9.0374e44 | 9.9797e44 | 9.2117e44 |
+| 100 | 8.9532e44 | 9.8955e44 | 9.1275e44 |
+| 149 | 8.9342e44 | 9.8765e44 | 9.1084e44 |
+
+The gain is 5.9 percent, less than the 8 to 9 percent seen on the three largest tuples: c_A/c_B is 1.09 to 1.11 there but 1.01 to 1.07 for most others.
+
+**Kernel certificate for Table B: I found no cheap one.** Table A leaves up to about 10000 of 101250 vectors open per tuple (median 2400 on the 40 largest), in up to about 90 rows (pc, v'), and each stands for about 100 colourings. The natural check is the packed one
+of 5.1 with columns (o dark, o light, g, h, free dark). CONJECTURED 1 to several hours for 100 tuples, after a harder packing of the column vectors that I did not design in detail. Relaxing the constants does not help
+enough: with c_A/1.07 on 100 tuples the total with 9.4229e43 is 1.0000e45, not below the target. So at least 40 tuples with their exact constants are needed for that route.
 
 ## 4. Validation (COMPUTED)
 - brute.cpp: 1200 random shapes on the 8x8 board with 0 to 7 officers, all 8^n colourings and letterings, attacks found by scanning the board, material limits chosen so that they cut (920 shapes). 382 with the kings at distance 2,
@@ -127,7 +153,26 @@ The value 8.66e44 of the joint track was too low by 9.7 percent: 8.72e44 is the 
 
 ## 6. Recommendation and comparison
 
-@@REC@@
+**Use Table A.** Then prove the castling and en passant bound with king safety.
+
+| Way to less than 1e45 | total | extra kernel time for the table | extra proof work |
+|---|---|---|---|
+| **Table A + castling and en passant with king safety** | 9.6722e44 | about 5 to 10 min (41 min without sharing) | bound for special positions: 1.74e43 instead of 9.42e43 |
+| Table B on 40 tuples + special positions as now | 9.9797e44 (margin 0.2 percent) | hours (CONJECTURED) | coloured class vectors, leftover shapes, exact integers |
+| Coloured officers, two weight terms (joint report, (c)) | 8.922e44 | 9 days projected | |
+| Coloured, lumps, one status (d2) | 9.853e44 plain | 6 to 10 h projected | |
+
+Against the target "about 9.5e44 in total": Table A is worse (9.67e44); Table B with king safety is better (9.11e44).
+The plain bound of Table A lies between (c) and (d2) of section 5.2 of the joint report and is much cheaper than both.
+
+Files for Lean in `forlean/`:
+- `TableA.lean` (compiles in 6 s, data only, core Lean): `cA[n][a][b][f]`, `badS[n]`, `badN0[n][a][b][f]`, `pawnF[a][b][f]`, and `badTotal_eq`, the total of 2.4 evaluated by the kernel. Index f, not cap; entry 0 = impossible tuple.
+  a counts the pawns of the side that just moved. `pawnF` agrees with `pawn0` of CountTab.lean in all entries, so `pawn0` can be used directly.
+- `tableA.json`: the same data.
+The constants themselves are NOT proved there: `cA`, `badS` and `badN0` still need the checks of 5.1.
+
+Open points: (1) the packed sum P has not been run in the Lean kernel (0.6 to 2.6 h projected by the joint track); (2) the special positions; (3) the sharing across tuples in 5.1 is an estimate, only single tuples were timed;
+(4) the validity of the pawn lumps is taken from the joint track.
 
 ## 7. Failed ideas
 - Worst colours for the flagged squares only, exact colours for the free ones (run3.cpp): gains 1 to 2 percent of the 9.

@@ -1,0 +1,16 @@
+import ChessBound.R5SqGen
+import ChessBound.R5Tab0
+import ChessBound.R5Tab1
+import ChessBound.R5Tab2
+import ChessBound.R5Tab3
+import ChessBound.R5Tab4
+import ChessBound.R5Tab5
+import ChessBound.R5Tab6
+import ChessBound.R5Tab7
+/-! All pairs with the king of the side that has moved on file 0, rank 0 (generated, checked by the kernel). -/
+set_option maxRecDepth 100000
+set_option Elab.async false
+r5_square 0 0 0 0 13992858205 13174596691 12671987958 12369414708 12356010744 14526650875 0 0 22763666994 21414004696
+  21286390096 21189349347 21747405487 13274823035 31575372800 44968506493 47576602865 41232497454 41078342413
+  40894887281 41908500981 26094163553 58725156775 84482883174 82277651773 89389084245 82182997874 81822580543
+  83906942903 52181897242
