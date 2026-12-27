@@ -86,6 +86,22 @@ theorem occ_mem {h : Hop} {i : Nat} : ∀ {K : List Tok} {z : Sq}, (occ h i K).t
       · simp [hz] at h
       · exact occ_mem h.1 s' hs hz
 
+/-- The other men that wait on the square of `k` at some time are gone. -/
+def alone (K : List Tok) (h : Hop) (k : Tok) : Bool :=
+  K.all fun k' => k'.pos != k.pos || k'.id == k.id ||
+    (h.gone.testBit k'.id && !h.here.testBit k'.id)
+
+theorem alone_mem {K : List Tok} {h : Hop} {k : Tok} (ha : alone K h k = true) :
+    ∀ k' ∈ K, k'.pos = k.pos → k'.id ≠ k.id →
+      h.gone.testBit k'.id = true ∧ h.here.testBit k'.id = false := by
+  intro k' hk' hp hn
+  simp only [alone, List.all_eq_true, Bool.or_eq_true, Bool.and_eq_true, bne_iff_ne, beq_iff_eq,
+    Bool.not_eq_true'] at ha
+  rcases ha k' hk' with (h | h) | h
+  · exact (h hp).elim
+  · exact (hn h).elim
+  · exact h
+
 def emp (t : Sq) (r b : Nat) (z : Sq) : Bool := z == t || (r.testBit z.val && !b.testBit z.val)
 
 def toSq (n : Nat) : Sq := ⟨n % 64, Nat.mod_lt _ (by decide)⟩
@@ -95,7 +111,7 @@ def wayOK (K : List Tok) (t : Sq) (l : List Sq) (a : Piece) (sf : Hop → Tok �
     (h : Hop) : Bool :=
   match K[h.i]? with
   | none => false
-  | some k => k.man.color == a.color && (rem l).testBit k.pos.val && sf h k k.man.kind k.pos &&
+  | some k => alone K h k && k.man.color == a.color && (rem l).testBit k.pos.val && sf h k k.man.kind k.pos &&
       walk (emp t (rem l) (occ h k.id K)) (sf h k) a.color a.kind t k.man.kind k.pos (h.path.map toSq)
 
 theorem deliver {SB SB' : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List Tok}
@@ -112,15 +128,21 @@ theorem deliver {SB SB' : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List
   intro k hk U b hI hbt hU
   have hkK : k ∈ K := List.mem_of_getElem? hk
   simp only [wayOK, hk, Bool.and_eq_true, beq_iff_eq] at hw
-  obtain ⟨⟨⟨hcol, hrem⟩, hs0⟩, hwalk⟩ := hw
+  obtain ⟨⟨⟨⟨hal, hcol⟩, hrem⟩, hs0⟩, hwalk⟩ := hw
+  have hal := alone_mem hal
   have hpos : k.pos ∈ l := rem_mem.mp hrem
   have hbit : ∀ i, (U &&& (h.gone ||| h.here ||| 2 ^ k.id)).testBit i =
       (h.here ||| 2 ^ k.id).testBit i := fun i => by rw [hU]
   simp only [Nat.testBit_and, Nat.testBit_or, Nat.testBit_two_pow] at hbit
   have hUk : U.testBit k.id = true := by simpa using hbit k.id
+  have hoth : ∀ k' ∈ K, k'.pos = k.pos → k'.id ≠ k.id → U.testBit k'.id = false := by
+    intro k' hk' hp hn
+    obtain ⟨u1, u2⟩ := hal k' hk' hp hn
+    have := hbit k'.id
+    simpa [u1, u2, Ne.symm hn] using this
   have hbs : b k.pos = some k.man := by
     rw [hI.rest k.pos (List.mem_cons_of_mem _ hpos)]
-    simp [cont, find_tok hK hkK, hUk]
+    exact cont_some hK hkK hUk hoth
   obtain ⟨hks, hsb⟩ := h1 k hkK U b hI hbt hU hbs hpos hcol
   have hne : t ≠ k.pos := by intro e; rw [e, hbs] at hbt; cases hbt
   have hf0 : Free T (setSq b k.pos none) := by
@@ -160,15 +182,15 @@ theorem deliver {SB SB' : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List
     by_cases h : z = k.pos
     · simp only [h, ite_true]
       refine (cont_none fun k' hk' e => ?_).symm
-      rcases (toks_mem hK hkK).2.2 k' hk' with rfl | ⟨-, e'⟩
-      · simp [Nat.testBit_xor, hUk]
-      · exact (e' e.symm).elim
+      by_cases hn : k'.id = k.id
+      · simp [Nat.testBit_xor, hUk, hn]
+      · simp [Nat.testBit_xor, hoth k' hk' e hn, Ne.symm hn]
     · simp only [h, ite_false]
       rw [hI.rest z (List.mem_cons_of_mem _ hz)]
       apply cont_congr
       intro k' hk' e
       have : k.id ≠ k'.id := by
-        rcases (toks_mem hK hkK).2.2 k' hk' with rfl | ⟨e', -⟩
+        rcases (toks_mem hK hkK).2.2 k' hk' with rfl | e'
         · exact (h e.symm).elim
         · exact e'
       simp [Nat.testBit_xor, this]
@@ -231,19 +253,5 @@ theorem works_safe {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K 
   · intro hs
     have hne : t ≠ k.pos := by intro e; rw [e, hbs] at hbt; cases hbt
     exact hb0.set (by simp [setSq, hne, hbt]) hs
-
-/-- One level with enclosed kings. -/
-theorem level_safe {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K = true) {t : Sq}
-    {l : List Sq} {gs : List (Piece × List Hop)} {M ow n V E V' : Nat} (hl : listOK T (t :: l) = true)
-    (h1 : lineOK T K t l gs M ow = true) (h2 : tableOK K gs M ow true n V E V' = true)
-    (hw : (gs.all fun g => g.2.all (hopOK K t l g.1)) = true)
-    (hV : Right Safe T K l V') : Right Safe T K (t :: l) V := by
-  have tl : t ∉ l := by
-    simp only [lineOK, Bool.and_eq_true, Bool.not_eq_true'] at h1
-    simpa using h1.1.1.1.1.2
-  simp only [List.all_eq_true] at hw
-  exact level h1 h2 (fun g hg h hh => works_safe hT hK tl hl (hw g hg h hh))
-    (fun _ U b hI => ⟨hI.safe, hI.free, fun z hz => hI.rest z (List.mem_cons_of_mem _ hz),
-      hI.reach⟩) hV
 
 end Chess.Low

@@ -161,57 +161,98 @@ structure Tok where
   man : Piece
   deriving DecidableEq
 
-/-- Different men have different numbers and squares. -/
+/-- Different men have different numbers. (Two men may have the same waiting square, if they
+are never there together.) -/
 def toksOK (T : Tmp) (K : List Tok) : Bool :=
   K.all fun k => !T.sq k.pos && nk k.man.color k.man.kind k.pos &&
-    K.all fun k' => k == k' || (k.id != k'.id && k.pos != k'.pos)
+    K.all fun k' => k == k' || k.id != k'.id
 
 /-- What stands on a square that is not yet decided. -/
 def cont (K : List Tok) (U : Nat) (z : Sq) : Option Piece :=
-  match K.find? fun k => k.pos == z with
-  | some k => if U.testBit k.id then some k.man else none
-  | none => none
+  (K.find? fun k => U.testBit k.id && k.pos == z).map (·.man)
 
 theorem toks_mem {T : Tmp} {K : List Tok} (h : toksOK T K = true) {k : Tok} (hk : k ∈ K) :
     T.sq k.pos = false ∧ nk k.man.color k.man.kind k.pos = true ∧
-      ∀ k' ∈ K, k = k' ∨ (k.id ≠ k'.id ∧ k.pos ≠ k'.pos) := by
+      ∀ k' ∈ K, k = k' ∨ k.id ≠ k'.id := by
   simp only [toksOK, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true', Bool.or_eq_true,
     beq_iff_eq, bne_iff_ne] at h
   exact ⟨(h k hk).1.1, (h k hk).1.2, (h k hk).2⟩
 
-theorem find_tok {T : Tmp} {K : List Tok} (h : toksOK T K = true) {k : Tok} (hk : k ∈ K) :
-    K.find? (fun k' => k'.pos == k.pos) = some k := by
-  cases hf : K.find? fun k' => k'.pos == k.pos with
-  | none => have := List.find?_eq_none.mp hf k hk; simp at this
+theorem cont_none {K : List Tok} {U : Nat} {z : Sq}
+    (h : ∀ k ∈ K, k.pos = z → U.testBit k.id = false) : cont K U z = none := by
+  simp only [cont, Option.map_eq_none_iff, List.find?_eq_none, Bool.and_eq_true, beq_iff_eq,
+    not_and]
+  intro k hk h1 h2
+  rw [h k hk h2] at h1; cases h1
+
+theorem cont_some {T : Tmp} {K : List Tok} (hK : toksOK T K = true) {U : Nat} {k : Tok} (hk : k ∈ K)
+    (hU : U.testBit k.id = true) (h : ∀ k' ∈ K, k'.pos = k.pos → k'.id ≠ k.id → U.testBit k'.id = false) :
+    cont K U k.pos = some k.man := by
+  simp only [cont]
+  cases hf : K.find? fun k' => U.testBit k'.id && k'.pos == k.pos with
+  | none => have := List.find?_eq_none.mp hf k hk; simp [hU] at this
   | some k' =>
     have h1 := List.mem_of_find?_eq_some hf
     have h2 := List.find?_some hf
-    simp only [beq_iff_eq] at h2
-    rcases (toks_mem h hk).2.2 k' h1 with e | ⟨-, e⟩
-    · rw [e]
-    · exact (e h2.symm).elim
+    simp only [Bool.and_eq_true, beq_iff_eq] at h2
+    rcases (toks_mem hK hk).2.2 k' h1 with rfl | e
+    · rfl
+    · rw [h k' h1 h2.2 (Ne.symm e)] at h2; cases h2.1
+
+theorem cont_mem {K : List Tok} {U : Nat} {z : Sq} {p : Piece} (h : cont K U z = some p) :
+    ∃ k ∈ K, k.pos = z ∧ k.man = p := by
+  simp only [cont, Option.map_eq_some_iff] at h
+  obtain ⟨k, h1, h2⟩ := h
+  have h3 := List.find?_some h1
+  simp only [Bool.and_eq_true, beq_iff_eq] at h3
+  exact ⟨k, List.mem_of_find?_eq_some h1, h3.2, h2⟩
 
 theorem cont_congr {K : List Tok} {U U' : Nat} {z : Sq}
     (h : ∀ k ∈ K, k.pos = z → U.testBit k.id = U'.testBit k.id) : cont K U z = cont K U' z := by
   simp only [cont]
-  split
-  · rename_i k hk
-    have h1 := List.mem_of_find?_eq_some hk
-    have h2 := List.find?_some hk
-    simp only [beq_iff_eq] at h2
-    rw [h k h1 h2]
-  · rfl
+  induction K with
+  | nil => rfl
+  | cons k K ih =>
+    have ih := ih fun k' hk' => h k' (List.mem_cons_of_mem _ hk')
+    simp only [List.find?_cons]
+    by_cases hz : k.pos = z
+    · rw [h k List.mem_cons_self hz]
+      split
+      · rfl
+      · exact ih
+    · simp only [Bool.and_false, (by simpa using hz : (k.pos == z) = false)]
+      exact ih
 
-theorem cont_none {K : List Tok} {U : Nat} {z : Sq}
-    (h : ∀ k ∈ K, k.pos = z → U.testBit k.id = false) : cont K U z = none := by
-  simp only [cont]
-  split
-  · rename_i k hk
-    have h1 := List.mem_of_find?_eq_some hk
-    have h2 := List.find?_some hk
-    simp only [beq_iff_eq] at h2
-    simp [h k h1 h2]
-  · rfl
+/-- The man number `r` gets the waiting square `y`. -/
+def move (K : List Tok) (r : Nat) (y : Sq) : List Tok :=
+  K.map fun k => if k.id == r then { k with pos := y } else k
+
+theorem cont_move {K : List Tok} {r : Nat} {y : Sq} {U : Nat} {z : Sq}
+    (h : U.testBit r = false ∨ (z ≠ y ∧ ∀ k ∈ K, k.id = r → k.pos ≠ z)) :
+    cont (move K r y) U z = cont K U z := by
+  simp only [cont, move]
+  induction K with
+  | nil => rfl
+  | cons k K ih =>
+    have ih := ih (h.imp_right fun h => ⟨h.1, fun k' hk' => h.2 k' (List.mem_cons_of_mem _ hk')⟩)
+    simp only [List.map_cons, List.find?_cons]
+    by_cases hr : k.id = r
+    · have e1 : (k.id == r) = true := by simp [hr]
+      simp only [e1, ite_true]
+      have e2 : (U.testBit k.id && y == z) = false := by
+        rcases h with h | h
+        · simp [hr, h]
+        · simp [Ne.symm h.1]
+      have e3 : (U.testBit k.id && k.pos == z) = false := by
+        rcases h with h | h
+        · simp [hr, h]
+        · simp [h.2 k List.mem_cons_self hr]
+      rw [e2, e3]; exact ih
+    · have e1 : (k.id == r) = false := by simp [hr]
+      simp only [e1, Bool.false_eq_true, ite_false]
+      split
+      · rfl
+      · exact ih
 
 /-! ## Invariant -/
 
@@ -304,21 +345,21 @@ theorem sumE_cons (V M U v tb : Nat) (l : List Nat) (E acc : Nat) : sumE V M U v
   simp only [force_eq, bif_beq, raw_mod, raw_div, raw_mul, raw_sub, raw_add, raw_pow, raw_shr,
     raw_land, raw_xor, fld, Nat.succ_eq_add_one]
 
-/-- `ow` is the bit of the man that waits on the square of this level; `st` allows to leave the
-square as it is. -/
-noncomputable def nodeOK (V M ow : Nat) (st : Bool) (tabs : List Nat) (e E : Nat) : Bool :=
-  force (Nat.mod e (Nat.pow 2 32)) fun U => force (Nat.shiftRight e 32) fun v =>
-    force (Nat.shiftRight E 12) fun E1 =>
-      force (bif st then look V (Nat.mod E 4096) (Nat.land U M) else 0) fun s =>
-        bif Nat.beq (Nat.land U ow) 0 then sumE V M U v tabs E1 s else Nat.ble v s
+/-- One of the ways to clear the square is free: the men in the mask are gone, except the one
+with bit `rb`. -/
+def clear (U rb : Nat) : List Nat → Bool
+  | [] => false
+  | m :: l => Nat.beq (Nat.land U m) rb || clear U rb l
 
-theorem nodeOK_eq (V M ow : Nat) (st : Bool) (tabs : List Nat) (e E : Nat) :
-    nodeOK V M ow st tabs e E =
-      if e % 2 ^ 32 &&& ow = 0 then sumE V M (e % 2 ^ 32) (e >>> 32) tabs (E >>> 12)
-        (if st = true then look V (E % 4096) (e % 2 ^ 32 &&& M) else 0)
-      else Nat.ble (e >>> 32) (if st = true then look V (E % 4096) (e % 2 ^ 32 &&& M) else 0) := by
-  simp only [nodeOK, force_eq, bif_beq, raw_mod, raw_pow, raw_shr, raw_land]
-  cases st <;> rfl
+/-- `ow` has the bits of the men that wait on the square of this level. If one of them is there
+and cannot move away, he stays for ever. `st` allows to leave the square as it is. -/
+noncomputable def nodeOK (V M ow rb : Nat) (rl : List Nat) (st : Bool) (tabs : List Nat)
+    (e E : Nat) : Bool :=
+  force (Nat.mod e (Nat.pow 2 32)) fun U => force (Nat.shiftRight e 32) fun v =>
+    bif Nat.beq (Nat.land U ow) 0 || clear U rb rl then
+      force (bif st then look V (Nat.mod E 4096) (Nat.land U M) else 0) fun s =>
+        force (Nat.shiftRight E 12) fun E1 => sumE V M U v tabs E1 s
+    else Nat.ble v (bif st then look V (Nat.mod E 4096) (Nat.land (Nat.xor U (Nat.land U ow)) M) else 0)
 
 /-- Meaning of a hop: from every board of the node the man can be brought to `t`. -/
 def Works (SB SB' : Board → Prop) (T : Tmp) (K : List Tok) (t : Sq) (l : List Sq) (a : Piece)
@@ -466,25 +507,47 @@ theorem withTabs_eq (K : List Tok) : ∀ (gs : List (Piece × List Hop)) (f : Li
   | g :: gs, f => by simp only [withTabs, force_eq, withTabs_eq K gs, List.map_cons]
 
 /-- The check of a table `V` with `n` entries and edges `E` against the next table `V'`. -/
-noncomputable def tableOK (K : List Tok) (gs : List (Piece × List Hop)) (M ow : Nat) (st : Bool)
+noncomputable def tableOK (K : List Tok) (gs : List (Piece × List Hop)) (M ow rb : Nat) (rl : List Nat) (st : Bool)
     (n V E V' : Nat) : Bool :=
   withTabs K gs fun tabs =>
     Nat.beq (V >>> (144 * n)) 0 &&
-    chk (nodeOK V' M ow st tabs) 144 (12 + 18 * gs.length) 13 n V E
+    chk (nodeOK V' M ow rb rl st tabs) 144 (12 + 18 * gs.length) 13 n V E
 
-/-- The conditions on the masks of a level. -/
-def lineOK (T : Tmp) (K : List Tok) (t : Sq) (l : List Sq) (gs : List (Piece × List Hop))
+/-- The conditions on the masks of a level; `K'` are the men after the level. -/
+def lineOK (T : Tmp) (K K' : List Tok) (t : Sq) (l : List Sq) (gs : List (Piece × List Hop))
     (M ow : Nat) : Bool :=
-  !T.sq t && !l.contains t && decide (gs.map (·.1)).Nodup && maskOK K l M &&
+  !T.sq t && !l.contains t && decide (gs.map (·.1)).Nodup && maskOK K' l M &&
   (K.all fun k => k.pos != t || ow.testBit k.id) &&
-  gs.all fun g => g.2.all (entsOK K)
+  gs.all fun g => g.2.all (entsOK K')
 
-theorem level {SB SB' : Board → Prop} {T : Tmp} {K : List Tok} {t : Sq} {l : List Sq}
-    {gs : List (Piece × List Hop)} {M ow n V E V' : Nat} {st : Bool}
-    (h1 : lineOK T K t l gs M ow = true) (h2 : tableOK K gs M ow st n V E V' = true)
-    (hw : ∀ g ∈ gs, ∀ h ∈ g.2, Works SB SB' T K t l g.1 h)
-    (hs : st = true → ∀ U b, Inv SB T K (t :: l) U b → Inv SB' T K l U b)
-    (hV : Right SB' T K l V') : Right SB T K (t :: l) V := by
+/-- Only men that wait on `t` have a bit in `ow`. -/
+def owOK (K : List Tok) (t : Sq) (ow : Nat) : Bool :=
+  K.all fun k => !ow.testBit k.id || k.pos == t
+
+/-- The square can be cleared: the man on it moves to another square. -/
+def Clears (SB : Board → Prop) (T : Tmp) (K K' : List Tok) (t : Sq) (l : List Sq) (rb m : Nat) : Prop :=
+  ∀ U b, Inv SB T K (t :: l) U b → U &&& m = rb →
+    ∃ b', Inv SB T K' (t :: l) U b' ∧ b' t = none ∧ ∀ z, z ∉ t :: l → b' z = b z
+
+theorem clear_mem {U rb : Nat} : ∀ {l : List Nat}, clear U rb l = true → ∃ m ∈ l, U &&& m = rb
+  | [], h => by cases h
+  | m :: l, h => by
+    simp only [clear, Bool.or_eq_true] at h
+    rcases h with h | h
+    · exact ⟨m, List.mem_cons_self, Nat.eq_of_beq_eq_true h⟩
+    · obtain ⟨m', h1, h2⟩ := clear_mem h
+      exact ⟨m', List.mem_cons_of_mem _ h1, h2⟩
+
+theorem level {SB SB' : Board → Prop} {T : Tmp} {K K' : List Tok} {t : Sq} {l : List Sq}
+    {gs : List (Piece × List Hop)} {M ow rb n V E V' : Nat} {rl : List Nat} {st : Bool}
+    (h1 : lineOK T K K' t l gs M ow = true) (h2 : tableOK K' gs M ow rb rl st n V E V' = true)
+    (hw : ∀ g ∈ gs, ∀ h ∈ g.2, Works SB SB' T K' t l g.1 h)
+    (hK : ∀ U z, U &&& ow = 0 → cont K' U z = cont K U z)
+    (hr : ∀ m ∈ rl, Clears SB T K K' t l rb m)
+    (hs : st = true → ∀ U b, Inv SB T K' (t :: l) U b → Inv SB' T K' l U b)
+    (hs' : ∀ b, SB b → SB' b ∨ st = false)
+    (hfro : ∀ U z, z ≠ t → cont K U z = cont K (U ^^^ (U &&& ow)) z)
+    (hV : Right SB' T K' l V') : Right SB T K (t :: l) V := by
   simp only [lineOK, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, List.all_eq_true,
     Bool.or_eq_true, bne_iff_ne] at h1
   obtain ⟨⟨⟨⟨⟨tt, tl⟩, hn⟩, hM⟩, how⟩, he⟩ := h1
@@ -500,30 +563,66 @@ theorem level {SB SB' : Board → Prop} {T : Tmp} {K : List Tok} {t : Sq} {l : L
   · rw [fld_big h3 hp]; simpa using Many.zero _
   obtain ⟨x, hx⟩ := chk_sound h3 h4 p (by omega)
   generalize fld 144 V p = e at *
-  rw [nodeOK_eq] at hx
-  have stay : Many (if st = true then look V' (x % 4096) (e % 2 ^ 32 &&& M) else 0)
+  simp only [nodeOK, force_eq, raw_mod, raw_pow, raw_shr, raw_land, raw_xor] at hx
+  generalize e % 2 ^ 32 = U at *
+  have stay : ∀ N b, Inv SB' T K' l N b → Many (look V' (x % 4096) (N &&& M))
       (fun p => Good T (t :: l) b p ∧ p.board t = b t) := by
-    split
-    · rename_i hst
-      refine (look_many hV ((hs hst _ _ hI).mask hM)).mono (Nat.le_refl _) ?_
-      rintro p ⟨g1, g2⟩
-      exact ⟨⟨g1, fun z hz h => g2 z hz fun h' => h (List.mem_cons_of_mem _ h')⟩, g2 t tt tl⟩
-    · exact Many.zero _
-  split at hx
-  · rename_i h5
-    have hbt : b t = none := by
-      rw [hI.rest t List.mem_cons_self]
-      apply cont_none
-      intro k hk hkt
-      have h6 : ow.testBit k.id = true := (how k hk).resolve_left fun h => h hkt
-      have := congrArg (fun y => Nat.testBit y k.id) h5
-      simpa [Nat.testBit_and, h6] using this
-    refine sumE_sound tt tl hV hM hI hbt gs _ _ [] (by simp) hn
-      (fun g hg h hh => ⟨he g hg h hh, hw g hg h hh⟩) ?_ hx
-    refine stay.mono (Nat.le_refl _) ?_
+    intro N b hI'
+    refine (look_many hV (hI'.mask hM)).mono (Nat.le_refl _) ?_
     rintro p ⟨g1, g2⟩
-    exact ⟨g1, .inl (g2.trans hbt)⟩
-  · exact stay.mono (Nat.le_of_ble_eq_true hx) fun _ h => h.1
+    exact ⟨⟨g1, fun z hz h => g2 z hz fun h' => h (List.mem_cons_of_mem _ h')⟩, g2 t tt tl⟩
+  have key : ∀ b', Inv SB T K' (t :: l) U b' → b' t = none →
+      sumE V' M U (e >>> 32) (gs.map fun g => tab K' g.2) (x >>> 12)
+        (bif st then look V' (x % 4096) (U &&& M) else 0) = true →
+      Many (e >>> 32) (Good T (t :: l) b') := by
+    intro b' hI' hbt hx
+    refine sumE_sound tt tl hV hM hI' hbt gs _ _ [] (by simp) hn
+      (fun g hg h hh => ⟨he g hg h hh, hw g hg h hh⟩) ?_ hx
+    cases hst : st with
+    | false => exact Many.zero _
+    | true =>
+      refine (stay U b' (hs hst _ _ hI')).mono (Nat.le_refl _) ?_
+      rintro p ⟨g1, g2⟩
+      exact ⟨g1, .inl (g2.trans hbt)⟩
+  cases hc : (Nat.beq (U &&& ow) 0 || clear U rb rl) with
+  | true =>
+    rw [hc, Bool.cond_true] at hx
+    rw [Bool.or_eq_true] at hc
+    rcases hc with h5 | h5
+    · have h5 := Nat.eq_of_beq_eq_true h5
+      have hbt : b t = none := by
+        rw [hI.rest t List.mem_cons_self]
+        apply cont_none
+        intro k hk hkt
+        have h6 : ow.testBit k.id = true := (how k hk).resolve_left fun h => h hkt
+        have := congrArg (fun y => Nat.testBit y k.id) h5
+        simpa [Nat.testBit_and, h6] using this
+      exact key b ⟨hI.safe, hI.free, fun z hz => (hI.rest z hz).trans (hK U z h5).symm, hI.reach⟩
+        hbt hx
+    · obtain ⟨m, hm, h6⟩ := clear_mem h5
+      obtain ⟨b', hI', hbt, hbb⟩ := hr m hm U b hI h6
+      refine (key b' hI' hbt hx).mono (Nat.le_refl _) ?_
+      rintro p ⟨g1, g2⟩
+      exact ⟨g1, fun z hz h => (g2 z hz h).trans (hbb z h)⟩
+  | false =>
+    rw [hc, Bool.cond_false] at hx
+    cases hst : st with
+    | false =>
+      rw [hst] at hx
+      exact (Many.zero _).mono (Nat.le_of_ble_eq_true hx) fun _ h => h
+    | true =>
+      rw [hst] at hx
+      have hz0 : (U ^^^ (U &&& ow)) &&& ow = 0 := by
+        apply Nat.eq_of_testBit_eq
+        intro i
+        simp only [Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit]
+        cases U.testBit i <;> cases ow.testBit i <;> rfl
+      have hI' : Inv SB' T K' l (U ^^^ (U &&& ow)) b := by
+        refine ⟨(hs' b hI.safe).resolve_right (by simp [hst]), hI.free, fun z hz => ?_, hI.reach⟩
+        rw [hI.rest z (List.mem_cons_of_mem _ hz), hK _ _ hz0]
+        apply hfro
+        exact fun e => tl (e ▸ hz)
+      exact (stay _ b hI').mono (Nat.le_of_ble_eq_true hx) fun _ h => h.1
 
 /-! ## The end of the graph -/
 

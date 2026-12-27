@@ -169,6 +169,54 @@ def around (T : Tmp) (K : List Tok) (F : List Sq) (h : Hop) (i : Nat) (z : Sq) :
 def boxStop (T : Tmp) (K : List Tok) (F : List Sq) (h : Hop) (k : Tok) (kd : Kind) (y : Sq) : Bool :=
   kd != .king && calmK fun z => if z == y then .man ⟨k.man.color, kd⟩ else around T K F h k.id z
 
+/-- In the first levels no two men have the same waiting square. -/
+def apart (K : List Tok) : Bool := K.all fun k => K.all fun k' => k == k' || k.pos != k'.pos
+
+theorem apart_find {K : List Tok} (h : apart K = true) {k : Tok} (hk : k ∈ K) :
+    K.find? (fun k' => k'.pos == k.pos) = some k := by
+  simp only [apart, List.all_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne] at h
+  cases hf : K.find? fun k' => k'.pos == k.pos with
+  | none => have := List.find?_eq_none.mp hf k hk; simp at this
+  | some k' =>
+    have h1 := List.mem_of_find?_eq_some hf
+    have h2 := List.find?_some hf
+    simp only [beq_iff_eq] at h2
+    rcases h k hk k' h1 with e | e
+    · rw [e]
+    · exact (e h2.symm).elim
+
+theorem apart_cont {K : List Tok} (h : apart K = true) (U : Nat) (z : Sq) :
+    cont K U z = match K.find? fun k => k.pos == z with
+      | some k => if U.testBit k.id then some k.man else none
+      | none => none := by
+  cases hf : K.find? fun k => k.pos == z with
+  | none =>
+    have := List.find?_eq_none.mp hf
+    exact cont_none fun k hk hz => by have := this k hk; simp [hz] at this
+  | some k =>
+    have h1 := List.mem_of_find?_eq_some hf
+    have h2 := List.find?_some hf
+    simp only [beq_iff_eq] at h2
+    subst h2
+    simp only
+    have hu : ∀ k' ∈ K, k'.pos = k.pos → k' = k := by
+      intro k' hk' e
+      have := apart_find h hk'
+      rw [e, apart_find h h1] at this
+      exact (Option.some.inj this).symm
+    split
+    · rename_i hb
+      simp only [cont]
+      cases hf' : K.find? fun k' => U.testBit k'.id && k'.pos == k.pos with
+      | none => have := List.find?_eq_none.mp hf' k h1; simp [hb] at this
+      | some k' =>
+        have h3 := List.mem_of_find?_eq_some hf'
+        have h4 := List.find?_some hf'
+        simp only [Bool.and_eq_true, beq_iff_eq] at h4
+        rw [hu k' h3 h4.2]; rfl
+    · rename_i hb
+      exact cont_none fun k' hk' e => by rw [hu k' hk' e]; simpa using hb
+
 /-- Every square holds a king, is filled, belongs to a tempo rook or is not yet decided. -/
 def coverOK (T : Tmp) (F l : List Sq) : Bool :=
   (allSq.all fun z => z == 7 || z == 56 || F.contains z || T.sq z || (rem l).testBit z.val) &&
@@ -176,14 +224,14 @@ def coverOK (T : Tmp) (F l : List Sq) : Bool :=
 
 def boxOK (T : Tmp) (K : List Tok) (F : List Sq) (t : Sq) (l : List Sq) (a : Piece) (h : Hop) :
     Bool :=
-  a.color == side t && wayOK K t l a (boxStop T K F) h
+  a.color == side t && apart K && wayOK K t l a (boxStop T K F) h
 
 theorem works_box {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K = true)
     {F : List Sq} {t : Sq} {l : List Sq} (tt : T.sq t = false) (tl : t ∉ l)
     (hl : ∀ z ∈ l, T.sq z = false) (hc : coverOK T F (t :: l) = true) {a : Piece} {h : Hop}
     (hw : boxOK T K F t l a h = true) : Works (Box F) (Box (t :: F)) T K t l a h := by
   simp only [boxOK, Bool.and_eq_true, beq_iff_eq] at hw
-  obtain ⟨hside, hw⟩ := hw
+  obtain ⟨⟨hside, hap⟩, hw⟩ := hw
   simp only [coverOK, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, beq_iff_eq,
     bne_iff_ne, Bool.not_eq_true'] at hc
   obtain ⟨hc1, hc2⟩ := hc
@@ -283,11 +331,11 @@ theorem works_box {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K =
           simp only [b7, b8, t1, t2, t3, t4, Bool.or_self, Bool.false_eq_true, ite_false]
           by_cases hzk : z = k.pos
           · subst hzk
-            rw [find_tok hK hkK]
+            rw [apart_find hap hkK]
             simp [Ab.fits]
           · simp only [hzk, ite_false]
             rw [hI.rest z hzl]
-            simp only [cont]
+            rw [apart_cont hap]
             cases hf : K.find? fun k => k.pos == z with
             | none => simp [Ab.fits]
             | some k' =>
@@ -295,7 +343,7 @@ theorem works_box {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K =
               have h2 := List.find?_some hf
               simp only [beq_iff_eq] at h2
               have hne : k'.id ≠ k.id := by
-                rcases (toks_mem hK hkK).2.2 k' h1 with rfl | ⟨e, -⟩
+                rcases (toks_mem hK hkK).2.2 k' h1 with rfl | e
                 · exact (hzk h2.symm).elim
                 · exact Ne.symm e
               have hb := hbit k'.id
@@ -361,32 +409,32 @@ theorem box_safe {T : Tmp} {K : List Tok} (hK : toksOK T K = true) {F l : List S
       first | rfl | exact (hk' rfl).elim
   · rw [hI.free s h] at hs; cases hs
   · rw [hI.rest s (rem_mem.mp h)] at hs
-    simp only [cont] at hs
-    split at hs
-    · rename_i k' hf
-      have h1 := List.mem_of_find?_eq_some hf
-      have h2 := List.find?_some hf
-      simp only [beq_iff_eq] at h2
-      split at hs
-      · simp only [Option.some.injEq] at hs
-        have := (toks_mem hK h1).2.1
-        rw [hs, h2] at this; exact this
-      · cases hs
-    · cases hs
+    obtain ⟨k', h1, h2, h3⟩ := cont_mem hs
+    have := (toks_mem hK h1).2.1
+    rw [h3, h2] at this; exact this
 
 /-- One of the first levels. The square is always filled. -/
 theorem level_box {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K = true) {t : Sq}
     {F l : List Sq} {gs : List (Piece × List Hop)} {M ow n V E V' : Nat}
     (hl : (l.all fun z => !T.sq z) = true) (hc : coverOK T F (t :: l) = true)
-    (h1 : lineOK T K t l gs M ow = true) (h2 : tableOK K gs M ow false n V E V' = true)
-    (hw : (gs.all fun g => g.2.all (boxOK T K F t l g.1)) = true)
+    (h1 : lineOK T K K t l gs M ow = true) (h2 : tableOK K gs M ow 0 [] false n V E V' = true)
+    (hw : (gs.all fun g => g.2.all (boxOK T K F t l g.1)) = true) (how : owOK K t ow = true)
     (hV : Right (Box (t :: F)) T K l V') : Right (Box F) T K (t :: l) V := by
   have h1' := h1
   simp only [lineOK, Bool.and_eq_true, Bool.not_eq_true'] at h1'
   have tt := h1'.1.1.1.1.1
   have tl : t ∉ l := by simpa using h1'.1.1.1.1.2
   simp only [List.all_eq_true, Bool.not_eq_true'] at hw hl
-  exact level h1 h2 (fun g hg h hh => works_box hT hK tt tl hl hc (hw g hg h hh))
-    (fun h => by cases h) hV
+  simp only [owOK, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq] at how
+  refine level h1 h2 (fun g hg h hh => works_box hT hK tt tl hl hc (hw g hg h hh))
+    (fun _ _ _ => rfl) (fun _ h => by cases h) (fun h => by cases h) (fun _ _ => .inr rfl) ?_ hV
+  intro U z hz
+  apply cont_congr
+  intro k hk e
+  have := how k hk
+  by_cases h : ow.testBit k.id = true
+  · exact (hz (e ▸ (this.resolve_left (by simp [h])))).elim
+  · simp only [Bool.not_eq_true] at h
+    simp [Nat.testBit_xor, Nat.testBit_and, h]
 
 end Chess.Low
