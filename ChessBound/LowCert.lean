@@ -165,12 +165,12 @@ theorem walk_R {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free
 /-! ## Certificates -/
 
 /-- The decision for square `t`. `own` is the man of the stock that starts there.
-Each group has a content and the men (index in the stock, with a path) that can supply it,
-in the order in which they are taken. -/
+Each group has a content and the chains that can supply it, in the order in which they are
+tried: the weight of the chain and its men (index in the stock, with a path). -/
 structure Ent where
   t : Sq
   own : Option Src
-  gs : List (Piece × List (Nat × List Sq))
+  gs : List (Piece × List (Nat × List (Nat × List Sq)))
 
 def rem : List Ent → Nat
   | [] => 0
@@ -184,15 +184,16 @@ def bad (s : Src) : List Src → Nat
 
 def emp (t : Sq) (r b : Nat) (z : Sq) : Bool := z == t || (r.testBit z.val && !b.testBit z.val)
 
-def altOK (S : List Src) (t : Sq) (r : Nat) (a : Piece) (p : Nat × List Sq) : Bool :=
+def altOK (S : List Src) (t : Sq) (r : Nat) (a : Piece) (w : Nat) (p : Nat × List Sq) : Bool :=
   match S[p.1]? with
   | none => false
-  | some s => s.col == a.color && r.testBit s.pos.val &&
+  | some s => s.w == w && s.col == a.color && r.testBit s.pos.val &&
       walk (emp t r (bad s S)) a.color a.kind t s.kind s.pos p.2
 
 def entOK (T : Tmp) (S : List Src) (r : Nat) (e : Ent) : Bool :=
   !T.sq e.t && !r.testBit e.t.val && decide (S.find? (fun s => s.pos == e.t) = e.own) &&
-  decide (e.gs.map (·.1)).Nodup && e.gs.all fun g => g.2.all (altOK S e.t r g.1)
+  decide (e.gs.map (·.1)).Nodup && 
+  e.gs.all fun g => g.2.all fun h => h.2.all (altOK S e.t r g.1 h.1)
 
 def certOK (T : Tmp) (S : List Src) : List Ent → Bool
   | [] => true
@@ -200,40 +201,109 @@ def certOK (T : Tmp) (S : List Src) : List Ent → Bool
 
 /-! ## The count -/
 
-def mask (Q : Nat) (f : Nat → Bool) : Nat := pack (fun q => if f q then BB - 1 else 0) 25 0 Q
-def top (Q : Nat) : Nat := pack (fun _ => 2 ^ 127) 25 0 Q
-def mA (Q : Nat) (s : Src) : Nat := mask Q fun q => avail s q && decide (q + s.w < Q)
-def mN (Q : Nat) (s : Src) : Nat := mask Q fun q => !avail s q
-def mU (Q : Nat) : Option Src → Nat
-  | none => mask Q fun _ => true
-  | some s => mask Q (used s)
+def top (Q : Nat) : Nat := rep (2 ^ 95) 1 25 Q
 
-/-- The contribution of one content. -/
-def grp (Q : Nat) (S : List Src) (V : Nat) : List (Nat × List Sq) → Nat → Nat
-  | [], _ => 0
-  | (i, _) :: l, U =>
+/-- The states in which `s` is the next man of its chain. -/
+def mA (Q : Nat) (s : Src) : Nat := digits s.w s.r (Q / (s.w * s.r)) s.m 1
+
+/-- The states in which the square of the entry is free. -/
+def mU (Q : Nat) : Option Src → Nat
+  | none => ones Q
+  | some s => digits s.w s.r (Q / (s.w * s.r)) (s.m + 1) (s.r - (s.m + 1))
+
+/-- The states in which one of the men is the next man of its chain. -/
+def cA (Q : Nat) (S : List Src) : List (Nat × List Sq) → Nat
+  | [] => 0
+  | (i, _) :: l =>
     match S[i]? with
     | none => 0
-    | some s => vadd (top Q) (((V >>> (bt * s.w)) &&& mA Q s) &&& U)
-        (grp Q S V l (U &&& mN Q s))
+    | some s => mA Q s ||| cA Q S l
 
-def sumG (Q : Nat) (S : List Src) (V U : Nat) : List (Piece × List (Nat × List Sq)) → Nat
+/-- The contribution of one content; `U` marks the states that are not served yet. -/
+def grp (Q : Nat) (S : List Src) (V : Nat) : List (Nat × List (Nat × List Sq)) → Nat → Nat
+  | [], _ => 0
+  | (w, ps) :: l, U => force (U &&& cA Q S ps) fun M =>
+    vadd (top Q) ((V >>> (bt * w)) &&& M) (grp Q S V l (U ^^^ M))
+
+def sumG (Q : Nat) (S : List Src) (V U : Nat) :
+    List (Piece × List (Nat × List (Nat × List Sq))) → Nat
   | [] => V
   | g :: l => vadd (top Q) (grp Q S V g.2 U) (sumG Q S V U l)
 
 def count (Q : Nat) (S : List Src) : List Ent → Nat
-  | [] => pack (fun _ => 4) 25 0 Q
-  | e :: l => sumG Q S (count Q S l) (mU Q e.own) e.gs
+  | [] => rep 4 1 25 Q
+  | e :: l => force (count Q S l) fun V => force (mU Q e.own) fun U => sumG Q S V U e.gs
 
-theorem rd_mask {Q : Nat} (hQ : Q ≤ 2 ^ 24) {f : Nat → Bool} {q : Nat} (hq : q < Q) :
-    rd (mask Q f) q = if f q then BB - 1 else 0 := by
-  unfold mask
-  rw [rd_pack _ 24 0 Q q hQ hq, Nat.zero_add]
-  split <;> decide
+/-- The numbering of the states fits the stock. -/
+def stateOK (Q : Nat) (S : List Src) : Bool :=
+  decide (Q ≤ 2 ^ 24) && S.all fun s => decide (0 < s.w) && decide (s.m + 1 < s.r) &&
+    s.w * s.r * (Q / (s.w * s.r)) == Q
 
-theorem rd_top {Q : Nat} (hQ : Q ≤ 2 ^ 24) {q : Nat} (hq : q < Q) : rd (top Q) q = 2 ^ 127 := by
+theorem stateOK_mem {Q : Nat} {S : List Src} (h : stateOK Q S = true) {s : Src} (hs : s ∈ S) :
+    0 < s.w ∧ s.m + 1 < s.r ∧ s.w * s.r * (Q / (s.w * s.r)) = Q := by
+  simp only [stateOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+  have := h.2 s hs
+  exact ⟨this.1.1, this.1.2, this.2⟩
+
+theorem stateOK_le {Q : Nat} {S : List Src} (h : stateOK Q S = true) : Q ≤ 2 ^ 24 := by
+  simp only [stateOK, Bool.and_eq_true, decide_eq_true_eq] at h; exact h.1
+
+theorem rd_top {Q : Nat} (hQ : Q ≤ 2 ^ 24) {q : Nat} (hq : q < Q) : rd (top Q) q = 2 ^ 95 := by
   unfold top
-  rw [rd_pack _ 24 0 Q q hQ hq]; decide
+  rw [rd_rep (by decide) (by decide) 24 Q q hQ (by omega), Nat.mod_one]; decide
+
+theorem rd_mA {Q : Nat} {S : List Src} (h : stateOK Q S = true) {s : Src} (hs : s ∈ S) {q : Nat}
+    (hq : q < Q) : rd (mA Q s) q = if avail s q then BB - 1 else 0 := by
+  obtain ⟨h1, h2, h3⟩ := stateOK_mem h hs
+  have hQ := stateOK_le h
+  rw [mA, rd_digits h1 (by omega) (by omega) (by omega) (by omega)]
+  have : (s.m ≤ q / s.w % s.r ∧ q / s.w % s.r < s.m + 1) ↔ avail s q = true := by
+    simp only [avail, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]; omega
+  simp only [this]
+
+theorem rd_mU {Q : Nat} {S : List Src} (h : stateOK Q S = true) {s : Src} (hs : s ∈ S) {q : Nat}
+    (hq : q < Q) (hu : used s q = false) : rd (mU Q (some s)) q = 0 := by
+  obtain ⟨h1, h2, h3⟩ := stateOK_mem h hs
+  have hQ := stateOK_le h
+  simp only [used, decide_eq_false_iff_not] at hu
+  rw [mU, rd_digits h1 (by omega) (by omega) (by omega) (by omega), ite_eq_right (by omega)]
+
+/-- The next state is again below `Q`. -/
+theorem next_lt {Q : Nat} {S : List Src} (h : stateOK Q S = true) {s : Src} (hs : s ∈ S) {q : Nat}
+    (hq : q < Q) (ha : avail s q = true) : q + s.w < Q := by
+  obtain ⟨h1, h2, h3⟩ := stateOK_mem h hs
+  simp only [avail, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at ha
+  generalize Q / (s.w * s.r) = k at h3
+  have h4 : q / s.w / s.r < k := by
+    rw [Nat.div_div_eq_div_mul]; apply Nat.div_lt_of_lt_mul; omega
+  have h5 := Nat.div_add_mod (q / s.w) s.r
+  have h6 : q / s.w + 1 < s.r * k := by
+    have := Nat.mul_le_mul_left s.r (Nat.succ_le_of_lt h4)
+    rw [Nat.mul_succ] at this; omega
+  have h7 := Nat.div_add_mod q s.w
+  have h8 := Nat.mod_lt q h1
+  have h9 := Nat.mul_le_mul_left s.w (Nat.succ_le_of_lt h6)
+  rw [← Nat.mul_assoc, h3] at h9
+  rw [Nat.mul_succ, Nat.mul_add] at h9
+  omega
+
+theorem rd_cA {Q : Nat} {S : List Src} (h : stateOK Q S = true) {q : Nat} (hq : q < Q) :
+    ∀ ps, rd (cA Q S ps) q = 0 ∨
+      (rd (cA Q S ps) q = BB - 1 ∧ ∃ p ∈ ps, ∃ s, S[p.1]? = some s ∧ avail s q = true)
+  | [] => .inl (by simp [cA, rd])
+  | (i, p) :: l => by
+    simp only [cA]
+    split
+    · exact .inl (by simp [rd])
+    · rename_i s hi
+      rw [rd_or, rd_mA h (List.mem_of_getElem? hi) hq]
+      by_cases ha : avail s q = true
+      · refine .inr ⟨?_, (i, p), List.mem_cons_self, s, hi, ha⟩
+        rcases rd_cA h hq l with e | ⟨e, -⟩ <;> rw [ite_eq_left ha, e] <;> decide
+      · rw [ite_eq_right ha, Nat.zero_or]
+        rcases rd_cA h hq l with e | ⟨e, p', hp', g⟩
+        · exact .inl e
+        · exact .inr ⟨e, p', List.mem_cons_of_mem _ hp', g⟩
 
 theorem rd_land_le (X Y q : Nat) : rd (X &&& Y) q ≤ rd X q := by
   rw [rd_land]; exact Nat.and_le_left
@@ -244,15 +314,13 @@ theorem rd_land_zero {X Y q : Nat} (h : rd X q = 0 ∨ rd Y q = 0) : rd (X &&& Y
 theorem grp_zero {Q : Nat} (hQ : Q ≤ 2 ^ 24) {S : List Src} {V q : Nat} (hq : q < Q) :
     ∀ l U, rd U q = 0 → rd (grp Q S V l U) q = 0
   | [], _, _ => by simp [grp, rd]
-  | (i, _) :: l, U, h => by
-    simp only [grp]
-    split
-    · simp [rd]
-    · rename_i s _
-      have h1 := rd_vadd (X := ((V >>> (bt * s.w)) &&& mA Q s) &&& U)
-        (Y := grp Q S V l (U &&& mN Q s)) (fun i hi => rd_top hQ hi) hq
-      rw [rd_land_zero (.inr h), grp_zero hQ hq l _ (rd_land_zero (.inl h))] at h1
-      exact Nat.le_zero.mp h1
+  | (w, ps) :: l, U, h => by
+    simp only [grp, force_eq]
+    have h0 : rd (U &&& cA Q S ps) q = 0 := rd_land_zero (.inl h)
+    have h1 := rd_vadd (X := (V >>> (bt * w)) &&& (U &&& cA Q S ps))
+      (Y := grp Q S V l (U ^^^ (U &&& cA Q S ps))) (fun i hi => rd_top hQ hi) hq
+    rw [rd_land_zero (.inr h0), grp_zero hQ hq l _ (by rw [rd_xor, h, h0]; rfl)] at h1
+    exact Nat.le_zero.mp h1
 
 /-! ## The induction -/
 
@@ -318,13 +386,13 @@ theorem deliver {T : Tmp} (hT : T.ok = true) {S : List Src} (hS : stockOK T S = 
     {e : Ent} {l : List Ent} (hc : certOK T S (e :: l) = true) (hl : ∀ e' ∈ l, T.sq e'.t = false)
     {q : Nat} {b : Board} (hI : Inv T S (e :: l) q b) (ht : b e.t = none) {a : Piece}
     {i : Nat} {p : List Sq} {s : Src} (hi : S[i]? = some s) (ha : avail s q = true)
-    (hw : altOK S e.t (rem l) a (i, p) = true) :
-    ∃ b', Inv T S l (q + s.w) b' ∧ b' e.t = some a ∧
+    {w : Nat} (hw : altOK S e.t (rem l) a w (i, p) = true) :
+    ∃ b', Inv T S l (q + w) b' ∧ b' e.t = some a ∧
       ∀ z, z ≠ e.t → (∀ e' ∈ l, z ≠ e'.t) → b' z = b z := by
   simp only [certOK, entOK, Bool.and_eq_true, Bool.not_eq_true'] at hc
   obtain ⟨⟨⟨⟨⟨tt, tr⟩, -⟩, -⟩, -⟩, -⟩ := hc
   simp only [altOK, hi, Bool.and_eq_true, beq_iff_eq] at hw
-  obtain ⟨⟨hcol, hrem⟩, hwalk⟩ := hw
+  obtain ⟨⟨⟨rfl, hcol⟩, hrem⟩, hwalk⟩ := hw
   have hs : s ∈ S := List.mem_of_getElem? hi
   have hS' := hS
   simp only [stockOK, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq,
@@ -467,17 +535,18 @@ theorem base {T : Tmp} (hT : T.ok = true) {S : List Src} {q : Nat} {b : Board}
   · exact main _ _ _ _ n1.symm n2.symm n6 n5 n4 n3 t2 t1 t4 t3 s2 s1 s4 s3 hr
 
 theorem main_count {T : Tmp} (hT : T.ok = true) {S : List Src} (hS : stockOK T S = true)
-    {Q : Nat} (hQ : Q ≤ 2 ^ 24) : ∀ (l : List Ent), certOK T S l = true → ∀ q b, q < Q →
+    {Q : Nat} (hSt : stateOK Q S = true) : ∀ (l : List Ent), certOK T S l = true → ∀ q b, q < Q →
       Inv T S l q b → Many (rd (count Q S l) q) (Good T l b)
   | [], _, q, b, hq, hI => by
     refine (base hT hI).mono ?_ fun _ h => h
     simp only [count]
-    rw [rd_pack _ 24 0 Q q hQ hq]; decide
+    rw [rd_rep (by decide) (by decide) 24 Q q (stateOK_le hSt) (by omega), Nat.mod_one]; decide
   | e :: l, hc, q, b, hq, hI => by
+    have hQ := stateOK_le hSt
     have hc0 := hc
     simp only [certOK, Bool.and_eq_true] at hc
     obtain ⟨he, hc⟩ := hc
-    have ih := main_count hT hS hQ l hc
+    have ih := main_count hT hS hSt l hc
     simp only [entOK, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
       List.all_eq_true] at he
     obtain ⟨⟨⟨⟨tt, tr⟩, hown⟩, hnd⟩, halt⟩ := he
@@ -503,55 +572,49 @@ theorem main_count {T : Tmp} (hT : T.ok = true) {S : List Src} (hS : stockOK T S
       exact ⟨⟨h1, fun z hz h => h2 z hz fun e' he' => h e' (List.mem_cons_of_mem _ he')⟩,
         h2 _ tt hlt⟩
     -- a man of the stock comes
-    have come : b e.t = none → ∀ (a : Piece) (ps : List (Nat × List Sq)),
-        (∀ p ∈ ps, altOK S e.t (rem l) a p = true) → ∀ U,
-        Many (rd (grp Q S (count Q S l) ps U) q)
+    have come : b e.t = none → ∀ (a : Piece) (gs : List (Nat × List (Nat × List Sq))),
+        (∀ h ∈ gs, ∀ p ∈ h.2, altOK S e.t (rem l) a h.1 p = true) → ∀ U,
+        Many (rd (grp Q S (count Q S l) gs U) q)
           (fun p => Good T (e :: l) b p ∧ p.board e.t = some a) := by
-      intro hbt a ps
-      induction ps with
+      intro hbt a gs
+      induction gs with
       | nil => intro _ U; simpa [grp, rd] using Many.zero _
-      | cons p0 ps ihp =>
+      | cons g gs ihp =>
         intro hall U
-        obtain ⟨i, path⟩ := p0
-        simp only [grp]
-        split
-        · simpa [rd] using Many.zero _
-        · rename_i s hi
-          have h1 := rd_vadd (X := ((count Q S l >>> (bt * s.w)) &&& mA Q s) &&& U)
-            (Y := grp Q S (count Q S l) ps (U &&& mN Q s)) (fun i hi => rd_top hQ hi) hq
-          by_cases ha : avail s q = true
-          · have h2 : rd (grp Q S (count Q S l) ps (U &&& mN Q s)) q = 0 := by
-              apply grp_zero hQ hq
-              apply rd_land_zero (.inr _)
-              rw [mN, rd_mask hQ hq]; simp [ha]
-            by_cases hq' : q + s.w < Q
-            · have h3 : rd (((count Q S l >>> (bt * s.w)) &&& mA Q s) &&& U) q ≤
-                  rd (count Q S l) (q + s.w) := by
-                rw [← rd_shift]
-                exact Nat.le_trans (rd_land_le _ _ _) (rd_land_le _ _ _)
-              obtain ⟨b', hI', hb1, hb2⟩ := deliver hT hS hc0 (hl l hc) hI hbt hi ha
-                (hall _ List.mem_cons_self)
-              refine (ih _ b' hq' hI').mono (by omega) ?_
-              rintro p ⟨g1, g2⟩
-              refine ⟨⟨g1, fun z hz h => ?_⟩, ?_⟩
-              · have h' : ∀ e' ∈ l, z ≠ e'.t := fun e' he' => h e' (List.mem_cons_of_mem _ he')
-                rw [g2 z hz h', hb2 z (h e List.mem_cons_self) h']
-              · rw [g2 _ tt hlt, hb1]
-            · have h3 : rd (((count Q S l >>> (bt * s.w)) &&& mA Q s) &&& U) q = 0 := by
-                apply rd_land_zero (.inl _)
-                apply rd_land_zero (.inr _)
-                rw [mA, rd_mask hQ hq]; simp [hq']
-              exact (Many.zero _).mono (by omega) fun _ h => h
-          · have h3 : rd (((count Q S l >>> (bt * s.w)) &&& mA Q s) &&& U) q = 0 := by
-              apply rd_land_zero (.inl _)
-              apply rd_land_zero (.inr _)
-              rw [mA, rd_mask hQ hq]; simp [ha]
-            exact (ihp (fun p hp => hall p (List.mem_cons_of_mem _ hp)) (U &&& mN Q s)).mono
-              (by omega) fun _ h => h
-    simp only [count]
+        obtain ⟨w, ps⟩ := g
+        simp only [grp, force_eq]
+        have h1 := rd_vadd (X := (count Q S l >>> (bt * w)) &&& (U &&& cA Q S ps))
+          (Y := grp Q S (count Q S l) gs (U ^^^ (U &&& cA Q S ps))) (fun i hi => rd_top hQ hi) hq
+        rcases rd_cA hSt hq ps with h0 | ⟨h0, ⟨i, path⟩, hp, s, hi, ha⟩
+        · have h3 : rd ((count Q S l >>> (bt * w)) &&& (U &&& cA Q S ps)) q = 0 :=
+            rd_land_zero (.inr (rd_land_zero (.inr h0)))
+          exact (ihp (fun h hh => hall h (List.mem_cons_of_mem _ hh)) _).mono
+            (Nat.le_trans h1 (by rw [h3, Nat.zero_add]; exact Nat.le_refl _)) fun _ h => h
+        · have h2 : rd (grp Q S (count Q S l) gs (U ^^^ (U &&& cA Q S ps))) q = 0 := by
+            apply grp_zero hQ hq
+            have : rd U q &&& (BB - 1) = rd U q := by
+              rw [show BB - 1 = 2 ^ 96 - 1 by rfl, Nat.and_two_pow_sub_one_eq_mod]
+              exact Nat.mod_eq_of_lt (rd_lt U q)
+            rw [rd_xor, rd_land, h0, this, Nat.xor_self]
+          have h3 : rd ((count Q S l >>> (bt * w)) &&& (U &&& cA Q S ps)) q ≤
+              rd (count Q S l) (q + w) := by
+            rw [← rd_shift]; exact rd_land_le _ _ _
+          have halt := hall _ List.mem_cons_self _ hp
+          have hw : s.w = w := by
+            simp only [altOK, hi, Bool.and_eq_true, beq_iff_eq] at halt; exact halt.1.1.1
+          have hq' := next_lt hSt (List.mem_of_getElem? hi) hq ha
+          rw [hw] at hq'
+          obtain ⟨b', hI', hb1, hb2⟩ := deliver hT hS hc0 (hl l hc) hI hbt hi ha halt
+          refine (ih _ b' hq' hI').mono (by omega) ?_
+          rintro p ⟨g1, g2⟩
+          refine ⟨⟨g1, fun z hz h => ?_⟩, ?_⟩
+          · have h' : ∀ e' ∈ l, z ≠ e'.t := fun e' he' => h e' (List.mem_cons_of_mem _ he')
+            rw [g2 z hz h', hb2 z (h e List.mem_cons_self) h']
+          · rw [g2 _ tt hlt, hb1]
+    simp only [count, force_eq]
     by_cases hbt : b e.t = none
-    · have sum : ∀ gs : List (Piece × List (Nat × List Sq)), (gs.map (·.1)).Nodup →
-          (∀ g ∈ gs, ∀ p ∈ g.2, altOK S e.t (rem l) g.1 p = true) → ∀ U,
+    · have sum : ∀ gs : List (Piece × List (Nat × List (Nat × List Sq))), (gs.map (·.1)).Nodup →
+          (∀ g ∈ gs, ∀ h ∈ g.2, ∀ p ∈ h.2, altOK S e.t (rem l) g.1 h.1 p = true) → ∀ U,
           Many (rd (sumG Q S (count Q S l) U gs) q) (fun p => Good T (e :: l) b p ∧
             (p.board e.t = none ∨ ∃ a ∈ gs.map (·.1), p.board e.t = some a)) := by
         intro gs
@@ -578,7 +641,7 @@ theorem main_count {T : Tmp} (hT : T.ok = true) {S : List Src} (hS : stockOK T S
           · rintro p ⟨h, h' | ⟨a, ha, h'⟩⟩
             · exact ⟨h, .inl h'⟩
             · exact ⟨h, .inr ⟨a, by rw [List.map_cons]; exact List.mem_cons_of_mem _ ha, h'⟩⟩
-      exact (sum e.gs hnd (fun g hg p hp => halt g hg p hp) _).mono (Nat.le_refl _) fun _ h => h.1
+      exact (sum e.gs hnd halt _).mono (Nat.le_refl _) fun _ h => h.1
     · -- the man of the stock that starts here has not been used
       have hU : rd (mU Q e.own) q = 0 := by
         have hr := hI.rest e List.mem_cons_self
@@ -587,12 +650,11 @@ theorem main_count {T : Tmp} (hT : T.ok = true) {S : List Src} (hS : stockOK T S
         | none => rw [ho] at hr; exact (hbt hr).elim
         | some s =>
           rw [ho] at hr
-          simp only [mU]
-          rw [rd_mask hQ hq]
-          by_cases hu : used s q = true
-          · simp only [hu, ite_true] at hr; exact (hbt hr).elim
-          · simp [hu]
-      have sum : ∀ gs : List (Piece × List (Nat × List Sq)),
+          have hs : s ∈ S := List.mem_of_find?_eq_some (hown.trans ho)
+          cases hu : used s q with
+          | true => simp only [hu, ite_true] at hr; exact (hbt hr).elim
+          | false => exact rd_mU hSt hs hq hu
+      have sum : ∀ gs : List (Piece × List (Nat × List (Nat × List Sq))),
           rd (sumG Q S (count Q S l) (mU Q e.own) gs) q ≤ rd (count Q S l) q := by
         intro gs
         induction gs with
