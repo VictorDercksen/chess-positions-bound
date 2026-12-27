@@ -1,0 +1,15 @@
+wObO self 1 Fam 429/495; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wObD self 1 Fam 429/486; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wObL self 1 Fam 429/486; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wObN self 1 Fam 429/495; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wDbO self 1 Fam 429/486; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wDbD self 0 Fam 0/441; x=-: FS lost 0 of 0, PK fail 0 of 0;
+wDbL self 1 Fam 429/477; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wDbN self 1 Fam 429/483; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wLbO self 1 Fam 429/486; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wLbD self 1 Fam 429/477; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wLbL self 0 Fam 0/441; x=-: FS lost 0 of 0, PK fail 0 of 0;
+wLbN self 1 Fam 429/483; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wNbO self 1 Fam 429/495; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wNbD self 1 Fam 429/483; x=-: FS lost 0 of 846, PK fail 0 of 187566;
+wNbL self 1 Fam 429/483; x=-: FS lost 0 of 846, PK fail 0 of 187566;

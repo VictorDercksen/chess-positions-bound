@@ -1,0 +1,24 @@
+theorem Chess.reachable_card_joint :
+  Exists
+    (fun (f :
+        Subtype (fun (p : Chess.Position) => Chess.Reachable p) → Fin
+          (OfNat.ofNat 989628016790905109130406427680813272172134616)) =>
+    Function.Injective f) :=
+  _
+
+inductive Chess.Position : Type 0
+
+inductive Chess.Reachable : Chess.Position → Prop
+
+def Function.Injective.{u_1 u_2} :
+  forall {α : Sort u_1} {β : Sort u_2}, (α → β) → Prop :=
+  fun {α : Sort u_1} {β : Sort u_2} (f : α → β) =>
+  forall {{a₁ a₂ : α}},
+  Eq (f a₁) (f a₂) → Eq a₁ a₂
+
+def Chess.initial :
+  Chess.Position :=
+  Chess.Position.mk Chess.initialBoard Chess.Color.white (Chess.Castling.mk Bool.true Bool.true Bool.true Bool.true)
+    Option.none
+
+Checked 1305 declarations with no errors

@@ -61,6 +61,7 @@ Work in progress. Milestones are pushed as they are reached.
 | R5 | 9.90 * 10^44, from the conditions of R2, R3 and R4 together | proved in Lean |
 | Lower bound | at least 1533754377168372960248069446605339072 (about 1.53 * 10^36) positions are reachable | proof on paper with computer checks, confirmed by an independent recomputation, **not in Lean**; see `research/lower` and `research/check_lower` |
 | Lower bound, larger set | at least 1.057 * 10^40 positions are reachable | proof on paper with computer checks, confirmed with corrections by an independent check (count recomputed exactly for part of the set only), **not in Lean**; see `research/check_v1` |
+| Lower bound, second set | at least 7.45 * 10^40 positions are reachable | proof on paper with computer checks, **not independently checked, not in Lean**; see `research/v2` |
 | E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` |
 
 ## Values of positions (branch `solve`)
@@ -71,7 +72,7 @@ what is only estimated.
 
 ## Check it
 
-    lake build            # about 5 hours, about 5 GB of memory and 9 GB of disk; needs elan, no other dependencies
+    lake build            # about 5.5 hours one file at a time (LEAN_NUM_THREADS=1), 5 GB of memory, 9 GB of disk; needs elan, no other dependencies
     lake build ChessBound.R5Special  # only the bound 1.40 * 10^45, about 35 minutes
     lake build ChessSolve  # certificates for the values of positions, about 3 minutes
     lake exe perft        # rule tests
@@ -79,9 +80,10 @@ what is only estimated.
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 There is no `sorry` and no `native_decide`. It has not been peer reviewed.
 
-The modules for the joint count were compiled one after the other with `lean`; a complete `lake build` from an empty
-directory and the check with the external type checker nanoda have not been completed yet for `reachable_card_joint`. For `reachable_card_special`
-both have been done.
+The type checker [nanoda](https://github.com/ammkrn/nanoda_lib) 0.4.31, which does not share code with Lean's kernel, also accepts
+`reachable_card_joint`. The proof is too large for one run, so it was checked in 101 parts, and a separate program checked that
+the parts fit together: see `research/nanoda`. The exporter used there is a modified copy of
+[lean4export](https://github.com/leanprover/lean4export) (Apache License 2.0).
 
 ## Licence
 

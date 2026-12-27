@@ -1,0 +1,13 @@
+// families with a fixed base pair (one white, one black man that never leave the window) and optionally a carried man
+#include <bits/stdc++.h>
+using namespace std;typedef array<int,8> T8;static int sz(const T8&t){int s=0;for(int x:t)s+=x;return s;}
+struct Ct{T8 t;map<T8,array<long,3>> s[3];long T,G;};static vector<Ct> Cn;static map<T8,int> ix;
+static T8 rd(const string&k){T8 n;for(int j=0;j<8;j++)n[j]=k[j]-'0';return n;}static T8 sy(T8 b,int s){if(s&1)for(int q=0;q<4;q++)swap(b[q],b[q+4]);if(s&2){swap(b[1],b[2]);swap(b[5],b[6]);}return b;}
+static bool fits(const T8&t,int d,int l){return t[1]+t[5]<=d&&t[2]+t[6]<=l&&sz(t)<=d+l;}static const char*NM[8]={"wO","wD","wL","wN","bO","bD","bL","bN"};
+int main(int c,char**v){int capA=atoi(v[1]);bool four=atoi(v[2]);ifstream f("wt.txt");string k;long T,G;int q;while(f>>k>>T>>G>>q){Ct x;x.t=rd(k);x.T=T;x.G=G;for(int i=0;i<q;i++){int j;string l;array<long,3> a;f>>j>>l>>a[0]>>a[1]>>a[2];x.s[j][rd(l)]=a;}if(!G)continue;for(int s=0;s<4;s++){Ct y;y.t=sy(x.t,s);y.T=T;y.G=G;if(ix.count(y.t)||y.t[1]+y.t[5]>capA||y.t[2]+y.t[6]>capA)continue;for(int j=0;j<3;j++)for(auto&e:x.s[j])y.s[(s&2)&&j<2?1-j:j][sy(e.first,s)]=e.second;ix[y.t]=Cn.size();Cn.push_back(y);}}
+ int n=Cn.size();vector<T8> sub;function<void(T8&,int,int)> g=[&](T8&t,int k,int left){if(k==8){sub.push_back(t);return;}for(int e=0;e<=left;e++){t[k]=e;g(t,k+1,left-e);}t[k]=0;};T8 z{};g(z,0,4);int D[3]={2,1,2},Lt[3]={1,2,2};
+ for(int a=0;a<4;a++)for(int b=4;b<8;b++)for(int x=-1;x<8;x++){T8 B{};B[a]++;B[b]++;if(x>=0)B[x]++;vector<char> in(n,0);int tot=0;map<int,array<int,2>> H;for(int i=0;i<n;i++){bool s=true;for(int j=0;j<8;j++)s=s&&Cn[i].t[j]>=B[j];in[i]=s;tot+=s;}vector<char> in0=in;
+  bool ch=true;while(ch){ch=false;for(int i=0;i<n;i++)if(in[i]){Ct&C=Cn[i];bool ok=true;for(int j=0;j<(four?3:2)&&ok;j++)for(auto&A:sub){if(!fits(A,D[j],Lt[j])||C.t[1]+C.t[5]+A[1]+A[5]>capA||C.t[2]+C.t[6]+A[2]+A[6]>capA)continue;bool have=false;for(auto&e:C.s[j]){const T8&L=e.first;T8 N;int s=0;bool kp=true;for(int q=0;q<8;q++){N[q]=C.t[q]-L[q]+A[q];s+=N[q];if(C.t[q]-L[q]<B[q])kp=false;}if(!kp||s>6)continue;auto it=ix.find(N);if(it==ix.end()||!in[it->second])continue;auto&W=Cn[it->second].s[j];auto w=W.find(A);if(w==W.end())continue;auto&p=e.second;auto&r=w->second;if((__int128)p[2]*r[0]+(__int128)r[1]*p[0]>(__int128)p[0]*r[0]){have=true;break;}}
+        if(!have){ok=false;break;}}
+     if(!ok){in[i]=0;ch=true;}}}
+  int left=0;for(int i=0;i<n;i++)if(in0[i]){left+=in[i];H[sz(Cn[i].t)][in[i]]++;}auto it=ix.find(B);bool self=it!=ix.end()&&in[it->second];printf("%s%s +%s: total %d left %d self %d |",NM[a],NM[b],x<0?"-":NM[x],tot,left,self);for(auto&h:H)printf(" %d:%d/%d",h.first,h.second[1],h.second[0]+h.second[1]);puts("");fflush(stdout);}}

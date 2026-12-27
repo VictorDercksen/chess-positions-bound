@@ -1,0 +1,23 @@
+--- 0 all correct, target sq70: must close
+CLOSED: Chess.R5.sq70
+  statement hash b4ac5d7f4f4c74e42d01894965682020ce53e2c8356fd284a0acc8372de90cfc
+  runs 36, names 12918, theorems accepted 9222, kinds {'types': 216, 'ctors': 293, 'recs': 218, 'def': 2961, 'statement': 9225, 'quot': 4, 'opaque': 1}
+  axioms left: ['Classical.choice', 'Quot.sound', 'propext']
+  order: runs/lib00.json runs/lib01.json runs/lib02.json runs/lib03.json runs/lib04.json runs/lib05.json runs/lib11.json runs/lib12.json runs/lib13.json runs/lib14.json runs/lib15.json runs/lib16.json runs/lib17.json runs/lib06.json runs/lib18.json runs/lib07.json runs/lib19.json runs/lib08.json run
+--- 1 pr70_00 accepted by nanoda under a changed assumption (value - 1): must refuse
+DIFFERENT: Chess.R5.pr70_00_v: runs/sq70.json and ctl/ctl_c_false_assumption.json
+REFUSED: declarations differ
+--- 2 a run not accepted by nanoda: must refuse
+REFUSED: ctl/ctl_b_value_minus_1.json.failed: not accepted by nanoda
+--- 3 one library run missing: must stay open
+OPEN runs/sq70.json: 1 assumptions without proof, for example ['Chess.R5.St4_ok']
+REFUSED: not closed
+--- 4 circle, target Chess.Count.CardLE.fin
+OPEN ctl/circle0.json: 1 assumptions without proof, for example ['Chess.Count.CardLE.mono']
+OPEN ctl/circle1.json: 1 assumptions without proof, for example ['Chess.Count.CardLE.fin']
+REFUSED: not closed
+--- 5 definition cs70 different in the final run and in the square
+DIFFERENT: Chess.R5.cs70: ctl/def.json and runs/final.json
+REFUSED: declarations differ
+--- 6 checked file is not the scanned file
+REFUSED: ctl/file.json: not accepted by nanoda
