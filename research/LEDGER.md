@@ -111,3 +111,6 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 ## Lower bound L1 (PROVED IN LEAN, 27 December, branch lowlean 47de6fd, merged to main)
 - `reachable_card_lower`: at least 4386584449571368072548872 (4.386e24) reachable positions, same definitions as the upper bound. Standard axioms only, checked by the lead; nanoda accepts it (3620 declarations);
   `lake build ChessBound.LowMain` from a fresh clone: 1 min 18 s. Method: decision graph, tracks/lowlean/REPORT.md. A configuration with 4.03e25 is computed, not proved.
+- V3a CHECKED (tracks/check_v3, 27 December): reachability confirmed with corrections (closing test repeated on a sample of 83072 skeletons only), count confirmed as a lower bound by independent sampling.
+  Size of the class 1.372e41 +- 0.003e41 (the older value 1.42e41 belongs to an earlier definition). Count so far, 884 of 4467 parts: at least 4.98e40.
+- TOTAL V2q + V3a (disjoint: no pawns, one pawn): at least 1.243e41 reachable positions. Paper proofs with computer checks, not in Lean. The count of V3a goes on.

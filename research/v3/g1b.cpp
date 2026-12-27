@@ -1,0 +1,13 @@
+// node graph with exactly one white pawn on x.  one output line per good triple: a b x u0 neutW neutB  need[2][4][4]
+// good: unknown neutral neighbours can be made own (toOwn) and a path of king steps and pawn steps back leads to a final node (a1,a8 or h1,h8 with the pawn at home)
+// u0: locked squares of the closed state with unknown neighbours
+#include "eng3.hpp"
+int main(int ac,char**av){ini(); for(int f:{3,0,2,1}){if(f<atoi(av[1])||f>=atoi(av[2]))continue; string fn="g1_"+to_string(f)+".txt"; if(ifstream(fn).good())continue;
+ auto id=[&](int a,int b,int r){return (r-1)*4096+a*64+b;}; int M=6*4096,nex=0;vector<u64> lam(M,0); struct E{int from;Need n;}; vector<vector<E>> rev(M); vector<char> node(M,0),own(M,0); vector<Need> on(M);vector<array<int,3>> lk(M,{0,0,0});
+ for(int r=1;r<7;r++){int x=r*8+f;for(int a=0;a<64;a++)for(int b=0;b<64;b++)if(a!=b&&a!=x&&b!=x){St S;NORM=true;if(!closed(S,a,b,bb(x),0,true))continue;int i=id(a,b,r);node[i]=1;{Need sv=NEED;NLOG=0;NEUTOK=false;bool ea=exAll(S)&&!NLOG;NEUTOK=true;if(!ea){NORM=false;closed(S,a,b,bb(x),0,true);NORM=true;nex++;}NEED=sv;}
+   for(int fs:{2,0,5})if(!own[i]){FS=fs;St T;NEUT[0]=NEUT[1]=0;int u0=0;NEED.clr();if(closed(T,a,b,bb(x),0,false)&&(u0=pc(T.U),lam[i]=T.U,NEED.clr(),true)&&toOwn(T)&&isnode(T))own[i]=1,on[i]=NEED,lk[i]={u0,NEUT[0],NEUT[1]};}FS=2;
+   for(int c=0;c<2;c++)FOR(t,KA[S.K[c]]){bool g=false;for(int fs:{2,0,5})if(!g){FS=fs;St Q=S;NEED.clr();if(kingstep(Q,c,t)){Need n=NEED;if(isnode(Q)){g=true;rev[id(Q.K[0],Q.K[1],r)].push_back({i,n});}}}FS=2;}
+   if(r>1){bool g=false;for(int fs:{2,0,5})if(!g){FS=fs;St Q=S;NEED.clr();if(pawnstep(Q,0,x,x-8)){Need n=NEED;if(isnode(Q)){g=true;rev[id(a,b,r-1)].push_back({i,n});}}}FS=2;}}}
+ vector<int> lim(M,99);vector<Need> tb(M);priority_queue<pair<int,int>,vector<pair<int,int>>,greater<>> q;const char*fin[2]={"a1a8","h1h8"};for(int k=0;k<(f==1?1:2);k++){int z=id(sq(fin[k]),sq(fin[k]+2),1);if(node[z]){lim[z]=0;tb[z].clr();q.push({0,z});}}
+ while(!q.empty()){auto [d,u]=q.top();q.pop();if(d>lim[u])continue;for(auto&e:rev[u]){Need n=tb[u];n.mx(e.n);int t=max(d,n.top());if(t<lim[e.from])lim[e.from]=t,tb[e.from]=n,q.push({t,e.from});}}
+ ofstream o(fn+".tmp");int ng=0,nn=0;map<int,int> H;for(int r=1;r<7;r++)for(int a=0;a<64;a++)for(int b=0;b<64;b++){int i=id(a,b,r);if(node[i]){nn++;if(own[i]&&lim[i]<99){ng++;Need n=tb[i];n.mx(on[i]);H[n.top()]++;o<<a<<' '<<b<<' '<<r*8+f<<' '<<lk[i][0]<<' '<<lk[i][1]<<' '<<lk[i][2];for(int c=0;c<2;c++)for(int j=0;j<9;j++)o<<' '<<(int)n.t[c][j];o<<' '<<lam[i]<<'\n';}}}o.close();rename((fn+".tmp").c_str(),fn.c_str());printf("file %d nodes %d (%d not normalised) good %d :",f,nn,nex,ng);for(auto&h:H)printf(" %d:%d",h.first,h.second);puts("");fflush(stdout);}}

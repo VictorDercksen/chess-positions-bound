@@ -1,0 +1,13 @@
+file c: nodes 6406, without unknown squares 1402
+edges 33698
+  K end differs 3
+  K hostile knight 130
+  K knight pre 5390
+  K leave t 7782
+  K new neighbours 620
+  K old neighbours 7810
+  P end differs 12
+  P fill x 20
+  P line end 29
+  P room 168
+  P y neighbour 376

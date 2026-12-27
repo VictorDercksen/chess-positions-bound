@@ -68,9 +68,8 @@ Work in progress. Milestones are pushed as they are reached.
 | R5, part S | 1.40 * 10^45, with a better count of castling and en passant positions | proved in Lean |
 | R5 | 9.90 * 10^44, from the conditions of R2, R3 and R4 together | proved in Lean |
 | Lower bound L1 | at least 4.39 * 10^24 positions are reachable | proved in Lean |
-| Lower bound | at least 1533754377168372960248069446605339072 (about 1.53 * 10^36) positions are reachable | proof on paper with computer checks, confirmed by an independent recomputation, **not in Lean**; see `research/lower` and `research/check_lower` |
-| Lower bound, larger set | at least 1.057 * 10^40 positions are reachable | proof on paper with computer checks, confirmed with corrections by an independent check (count recomputed exactly for part of the set only), **not in Lean**; see `research/check_v1` |
-| Lower bound, second set | at least 7.45 * 10^40 positions are reachable | proof on paper with computer checks, confirmed with corrections by an independent check (count checked by sampling), **not in Lean**; see `research/v2` and `research/check_v2` |
+| Lower bound on paper | at least 1.24 * 10^41 positions are reachable: 7.45 * 10^40 without pawns and 4.98 * 10^40 with exactly one pawn (count still running) | proofs on paper with computer checks, confirmed with corrections by independent checks, **not in Lean**; see `research/v2`, `check_v2`, `v3`, `check_v3` |
+| Earlier lower bounds on paper | 1.53 * 10^36 (V0, used by the later proofs) and 1.057 * 10^40 | the same; see `research/lower`, `check_lower`, `check_v1` |
 | E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` |
 
 ## Check it
