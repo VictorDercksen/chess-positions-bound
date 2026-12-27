@@ -103,7 +103,7 @@ def start (K : List Tok) (U : Nat) (z : Sq) : Option Piece :=
 
 def startOK (T : Tmp) (K : List Tok) (l : List Sq) (U : Nat) : Bool :=
   (allSq.all fun s => (!T.sq s || (start K U s == none && !T.av s)) &&
-    (!T.av s || start K U s != some ⟨.black, .rook⟩)) &&
+    (!T.av s || start K U s != some ⟨.white, .rook⟩)) &&
   (l.all fun z => z != 7 && z != 56) &&
   [false, true].all fun u => [false, true].all fun v => [Color.white, Color.black].all fun c =>
     kingSafe (put (start K U) (T.w u) (T.b v)) c
@@ -174,17 +174,17 @@ theorem lower_bound {T : Tmp} {K : List Tok} {l : List Sq} {U M : Nat} (h1 : T.o
   have hM := h2 0 (start K U) (by rw [e, e1]; exact hI)
   rw [e, e2] at hM
   have hM : Many M (Fine T) := hM.mono (Nat.le_refl _) fun _ h => h.1
-  have hav : ∀ u, T.sq (Sym.sq ⟨true, true⟩ (T.w u)) = false ∧
-      T.av (Sym.sq ⟨true, true⟩ (T.w u)) = true := by
+  have hav : ∀ u, T.sq (Sym.sq ⟨true, true⟩ (T.b u)) = false ∧
+      T.av (Sym.sq ⟨true, true⟩ (T.b u)) = true := by
     intro u
-    have hv : T.av (Sym.sq ⟨true, true⟩ (T.w u)) = true := by
-      have := (T.w u).isLt
-      cases u <;> simp only [Tmp.av, Tmp.w, Sym.sq, Sym.ra, Sym.fi, ite_true, ite_false,
+    have hv : T.av (Sym.sq ⟨true, true⟩ (T.b u)) = true := by
+      have := (T.b u).isLt
+      cases u <;> simp only [Tmp.av, Tmp.b, Sym.sq, Sym.ra, Sym.fi, ite_true, ite_false,
         Bool.false_eq_true, Bool.or_eq_true, beq_iff_eq] <;> omega
     refine ⟨?_, hv⟩
     simp only [startOK, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true,
       Bool.not_eq_true'] at h3
-    have := (h3.1.1 (Sym.sq ⟨true, true⟩ (T.w u)) (by simp [allSq])).1
+    have := (h3.1.1 (Sym.sq ⟨true, true⟩ (T.b u)) (by simp [allSq])).1
     rcases this with h | h
     · exact h
     · rw [hv] at h; cases h.2

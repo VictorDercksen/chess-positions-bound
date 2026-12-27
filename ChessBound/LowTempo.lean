@@ -31,9 +31,9 @@ def Tmp.ok (T : Tmp) : Bool :=
 def put (b : Board) (x y : Sq) : Board :=
   setSq (setSq b x (some ⟨.white, .rook⟩)) y (some ⟨.black, .rook⟩)
 
-/-- The squares of the white rook in the image that turns the board and exchanges the colours.
-No black rook may be left there; so the images are different families. -/
-def Tmp.av (T : Tmp) (z : Sq) : Bool := z.val + T.a.val == 63 || z.val + T.a'.val == 63
+/-- The squares of the black rook in the image that turns the board and exchanges the colours.
+No white rook may be left there; so the images are different families. -/
+def Tmp.av (T : Tmp) (z : Sq) : Bool := z.val + T.c.val == 63 || z.val + T.c'.val == 63
 
 /-- The first or the second square of the white rook. -/
 def Tmp.w (T : Tmp) (u : Bool) : Sq := if u then T.a' else T.a

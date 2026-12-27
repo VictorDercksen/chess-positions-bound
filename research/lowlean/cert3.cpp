@@ -54,7 +54,7 @@ static double build(double eps,bool verbose){L=ord.size();lv.assign(L+1,Lvl());h
    if(!bp){nd.e.push_back({-1,-1,-1,Un&M[i+1]});lv[i+1][Un&M[i+1]];}
    for(int a=0;a<2;a++){if(bp&&a!=(t<32?0:1))continue;
     // originals by kind, pawns in order
-    for(int k=0;k<5;k++){int g=a*5+k;if(bp&&k==P)continue;if(a==1&&k==R&&(t+C.tw[0]==63||t+C.tw[1]==63))continue;vector<int> cand;bool pw=false;for(size_t j=0;j<tk.size();j++)if(tk[j].col==a&&(Un>>j&1)&&(rem>>P0[j]&1)&&(tk[j].kind==k||(tk[j].kind==P)))cand.push_back(j);
+    for(int k=0;k<5;k++){int g=a*5+k;if(bp&&k==P)continue;if(a==0&&k==R&&(t+C.tb[0]==63||t+C.tb[1]==63))continue;vector<int> cand;bool pw=false;for(size_t j=0;j<tk.size();j++)if(tk[j].col==a&&(Un>>j&1)&&(rem>>P0[j]&1)&&(tk[j].kind==k||(tk[j].kind==P)))cand.push_back(j);
      set<int> kinds;for(int j:cand){bool isp=tk[j].kind==P;if(kinds.count(isp))continue;if(isp&&pw)continue;
       // known hop?
       int h=-1;for(size_t z=0;z<hops[i][g].size();z++){auto&H=hops[i][g][z];if(H.tok==j&&!(H.gone&Un)&&(H.here&~Un)==0){h=z;break;}}

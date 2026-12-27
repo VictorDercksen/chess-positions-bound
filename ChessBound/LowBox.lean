@@ -229,7 +229,7 @@ def boxOK (T : Tmp) (K : List Tok) (F : List Sq) (t : Sq) (l : List Sq) (a : Pie
 theorem works_box {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K = true)
     {F : List Sq} {t : Sq} {l : List Sq} (tt : T.sq t = false) (tl : t ∉ l)
     (hl : ∀ z ∈ l, T.sq z = false) (hc : coverOK T F (t :: l) = true) {a : Piece} {h : Hop}
-    (hav : T.av t = true → a ≠ ⟨.black, .rook⟩)
+    (hav : T.av t = true → a ≠ ⟨.white, .rook⟩)
     (hw : boxOK T K F t l a h = true) : Works (Box F) (Box (t :: F)) T K t l a h := by
   simp only [boxOK, Bool.and_eq_true, beq_iff_eq] at hw
   obtain ⟨⟨hside, hap⟩, hw⟩ := hw

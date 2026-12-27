@@ -43,11 +43,11 @@ static void floods(const Cfg&c,const vector<Src>&S0,int i,U rem,Lev&L){auto&n=ne
   if(here){U oth=0;for(int h=0;h<n.nc;h++)for(int m=g[h];m+1<n.rad[h];m++)if(n.first[h]+m!=own)oth|=1ULL<<S[n.first[h]+m].pos;if(oth&Y){L.ok[q]=frozen;continue;}}
   U E0=(rem&~un)|T;auto&F=memo[rq];if(stamp[rq]!=st){stamp[rq]=st;for(auto&x:F)x=~0ULL;}
   if(here){int a=S[own].col,k=S[own].kind;U bad=k==N?(a?NB:NW):0;U f=(bad&T)?0:flood(k,t,E0&~bad);if(!(att(k,S[own].pos,E0&~bad)&f)){L.ok[q]=frozen;continue;}}
-  bool noBR=t+c.tw[0]==63||t+c.tw[1]==63;
+  bool noWR=t+c.tb[0]==63||t+c.tb[1]==63;
   unsigned b=0;for(int h=0;h<n.nc;h++){int m=g[h];if(m+1>=n.rad[h])continue;auto&s=S[n.first[h]+m];if(!(rem>>s.pos&1))continue;int a=s.col;
    auto fl=[&](int k){U&f=F[k==N?a*4+N:k];if(f==~0ULL){U bad=k==N?(a?NB:NW):0;f=(bad&T)?0:flood(k,t,E0&~bad);}return f;};
-   if(s.kind==P){int d=a?-8:8,x=s.pos;bool ok=true;while(true){x+=d;if(!(E0>>x&1)){ok=false;break;}if(x/8==(a?0:7))break;}if(!ok)continue;for(int k=0;k<4;k++)if((fl(k)>>x&1)&&!(noBR&&a&&k==R))b|=1u<<(a*13+k);}
-   else{int k=s.kind;if(noBR&&a&&k==R)continue;U bad=k==N?(a?NB:NW):0;if(att(k,s.pos,E0&~bad)&fl(k))b|=1u<<(a*13+4+(h-2)%8);}}
+   if(s.kind==P){int d=a?-8:8,x=s.pos;bool ok=true;while(true){x+=d;if(!(E0>>x&1)){ok=false;break;}if(x/8==(a?0:7))break;}if(!ok)continue;for(int k=0;k<4;k++)if((fl(k)>>x&1)&&!(noWR&&!a&&k==R))b|=1u<<(a*13+k);}
+   else{int k=s.kind;if(noWR&&!a&&k==R)continue;U bad=k==N?(a?NB:NW):0;if(att(k,s.pos,E0&~bad)&fl(k))b|=1u<<(a*13+4+(h-2)%8);}}
   L.ok[q]=b;}}
 static int obit(int h){return (h-2)%8;}
 static void dp(const Cfg&c,const vector<Src>&S,int i,Lev&L,const float*V){auto&n=net;for(int q:act[i]){unsigned b=L.ok[q];float v=V[q];if(b>>31){int h=b&15;L.V[q]=(b>>30&1)?V[q+n.w[h]]:0;continue;}if(!b){L.V[q]=v;continue;}

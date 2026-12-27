@@ -165,7 +165,7 @@ structure Tok where
 are never there together.) -/
 def toksOK (T : Tmp) (K : List Tok) : Bool :=
   K.all fun k => !T.sq k.pos && nk k.man.color k.man.kind k.pos &&
-    (!T.av k.pos || k.man != ⟨.black, .rook⟩) &&
+    (!T.av k.pos || k.man != ⟨.white, .rook⟩) &&
     K.all fun k' => k == k' || k.id != k'.id
 
 /-- What stands on a square that is not yet decided. -/
@@ -174,7 +174,7 @@ def cont (K : List Tok) (U : Nat) (z : Sq) : Option Piece :=
 
 theorem toks_mem {T : Tmp} {K : List Tok} (h : toksOK T K = true) {k : Tok} (hk : k ∈ K) :
     T.sq k.pos = false ∧ nk k.man.color k.man.kind k.pos = true ∧
-      (∀ k' ∈ K, k = k' ∨ k.id ≠ k'.id) ∧ (T.av k.pos = true → k.man ≠ ⟨.black, .rook⟩) := by
+      (∀ k' ∈ K, k = k' ∨ k.id ≠ k'.id) ∧ (T.av k.pos = true → k.man ≠ ⟨.white, .rook⟩) := by
   simp only [toksOK, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true', Bool.or_eq_true,
     beq_iff_eq, bne_iff_ne] at h
   have := h k hk
@@ -265,13 +265,13 @@ structure Inv (SB : Board → Prop) (T : Tmp) (K : List Tok) (l : List Sq) (U : 
   free : Free T b
   rest : ∀ z ∈ l, b z = cont K U z
   reach : R T b
-  av : ∀ z, T.av z = true → T.sq z = false → z ∉ l → b z ≠ some ⟨.black, .rook⟩
+  av : ∀ z, T.av z = true → T.sq z = false → z ∉ l → b z ≠ some ⟨.white, .rook⟩
 
-/-- The four images are reachable, no black rook stands on the special squares, the white
+/-- The four images are reachable, no white rook stands on the special squares, the black
 tempo rook is on one of its squares, and the kings are at home. -/
 def Fine (T : Tmp) (p : Position) : Prop :=
-  Rch p ∧ p.ep = none ∧ (∀ z, T.av z = true → T.sq z = false → p.board z ≠ some ⟨.black, .rook⟩) ∧
-    (∃ u, p.board (T.w u) = some ⟨.white, .rook⟩) ∧
+  Rch p ∧ p.ep = none ∧ (∀ z, T.av z = true → T.sq z = false → p.board z ≠ some ⟨.white, .rook⟩) ∧
+    (∃ v, p.board (T.b v) = some ⟨.black, .rook⟩) ∧
     p.board 7 = some ⟨.white, .king⟩ ∧ (∀ z, p.board z = some ⟨.white, .king⟩ → z = 7) ∧
     (∀ z, p.board z = some ⟨.black, .king⟩ → z = 56) ∧ p.board 56 = some ⟨.black, .king⟩
 
@@ -529,11 +529,11 @@ def lineOK (T : Tmp) (K K' : List Tok) (t : Sq) (l : List Sq) (gs : List (Piece 
     (M ow : Nat) : Bool :=
   !T.sq t && !l.contains t && decide (gs.map (·.1)).Nodup && maskOK K' l M &&
   (K.all fun k => k.pos != t || ow.testBit k.id) &&
-  (gs.all fun g => g.2.all (entsOK K')) && gs.all fun g => !T.av t || g.1 != ⟨.black, .rook⟩
+  (gs.all fun g => g.2.all (entsOK K')) && gs.all fun g => !T.av t || g.1 != ⟨.white, .rook⟩
 
 theorem line_av {T : Tmp} {K K' : List Tok} {t : Sq} {l : List Sq} {gs : List (Piece × List Hop)}
     {M ow : Nat} (h1 : lineOK T K K' t l gs M ow = true) :
-    ∀ g ∈ gs, T.av t = true → g.1 ≠ ⟨.black, .rook⟩ := by
+    ∀ g ∈ gs, T.av t = true → g.1 ≠ ⟨.white, .rook⟩ := by
   simp only [lineOK, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, bne_iff_ne,
     Bool.not_eq_true'] at h1
   exact fun g hg e => (h1.2 g hg).resolve_left (by simp [e])
@@ -559,7 +559,7 @@ theorem clear_mem {U rb : Nat} : ∀ {l : List Nat}, clear U rb l = true → ∃
 /-- The content of the next square, if it stays, is allowed. -/
 theorem Inv.av_tail {SB : Board → Prop} {T : Tmp} {K : List Tok} (hK : toksOK T K = true) {t : Sq}
     {l : List Sq} {U : Nat} {b : Board} (hI : Inv SB T K (t :: l) U b) :
-    ∀ z, T.av z = true → T.sq z = false → z ∉ l → b z ≠ some ⟨.black, .rook⟩ := by
+    ∀ z, T.av z = true → T.sq z = false → z ∉ l → b z ≠ some ⟨.white, .rook⟩ := by
   intro z h1 h2 h3 h4
   by_cases hz : z = t
   · subst hz
@@ -707,7 +707,7 @@ theorem base {T : Tmp} (hT : T.ok = true) {K : List Tok} {U : Nat} {b : Board}
     · rintro p ⟨u, rfl⟩; exact ⟨_, _, rfl⟩
   have good : ∀ u v t, Good T [] b ⟨put b (T.w u) (T.b v), t, noC, none⟩ := by
     intro u v t
-    refine ⟨⟨hI.reach u v t, rfl, fun z h1 h2 => ?_, ⟨u, hw u v⟩, ?_⟩, fun z hz _ => ?_⟩
+    refine ⟨⟨hI.reach u v t, rfl, fun z h1 h2 => ?_, ⟨v, hv u v⟩, ?_⟩, fun z hz _ => ?_⟩
     · simpa [put, setSq, sq_ne (T.w_sq u) h2, sq_ne (T.b_sq v) h2] using hI.av z h1 h2 (by simp)
     · have hS := safe_put hI.safe (hI.free _ (T.w_sq u)) (hI.free _ (T.b_sq v)) (T.w_ne hT u v)
       exact ⟨hS.wk, fun z h => hS.home h, fun z h => hS.home h, hS.bk⟩

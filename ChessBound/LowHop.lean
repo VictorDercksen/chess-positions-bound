@@ -116,7 +116,7 @@ def wayOK (K : List Tok) (t : Sq) (l : List Sq) (a : Piece) (sf : Hop → Tok �
 
 theorem deliver {SB SB' : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List Tok}
     (hK : toksOK T K = true) {t : Sq} {l : List Sq} (tt : T.sq t = false) (tl : t ∉ l)
-    (hl : ∀ z ∈ l, T.sq z = false) {a : Piece} (hav : T.av t = true → a ≠ ⟨.black, .rook⟩)
+    (hl : ∀ z ∈ l, T.sq z = false) {a : Piece} (hav : T.av t = true → a ≠ ⟨.white, .rook⟩)
     {sf : Hop → Tok → Kind → Sq → Bool} {h : Hop}
     (hw : wayOK K t l a sf h = true)
     (h1 : ∀ k ∈ K, ∀ U b, Inv SB T K (t :: l) U b → b t = none →
@@ -237,7 +237,7 @@ def listOK (T : Tmp) (l : List Sq) : Bool := l.all fun z => !T.sq z && !boxSq z
 
 theorem works_safe {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K = true) {t : Sq}
     {l : List Sq} (tl : t ∉ l) (hl : listOK T (t :: l) = true) {a : Piece} {h : Hop}
-    (hav : T.av t = true → a ≠ ⟨.black, .rook⟩)
+    (hav : T.av t = true → a ≠ ⟨.white, .rook⟩)
     (hw : hopOK K t l a h = true) : Works Safe Safe T K t l a h := by
   simp only [listOK, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hl
   refine deliver hT hK (hl t List.mem_cons_self).1 tl
