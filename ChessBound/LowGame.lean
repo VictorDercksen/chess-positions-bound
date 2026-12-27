@@ -109,42 +109,41 @@ def start (S : List Src) (s : Sq) : Option Piece :=
   | 57 => some ⟨.black, .knight⟩
   | _ => cont S 0 s
 
-def startOK (T : Tmp) (S : List Src) (L : List Ent) (n : Nat) : Bool :=
+def startOK (T : Tmp) (S : List Src) (L : List Ent) (n n' : Nat) : Bool :=
   (allSq.all fun s => match start S s with
     | some ⟨c, k⟩ => s == 7 || s == 56 || nk c k s
     | none => true) &&
   (allSq.all fun s => !T.sq s || start S s == none) &&
   (L.all fun e => start S e.t == cont S 0 e.t) &&
-  ([(T.a, T.c), (T.a, T.c'), (T.a', T.c), (T.a', T.c')].any fun x =>
-    [Color.white, Color.black].any fun t => same (dec n) ⟨put (start S) x.1 x.2, t, noC, none⟩)
+  same (dec n) ⟨put (start S) T.a T.c, .white, noC, none⟩ &&
+  same (dec n') ⟨put (start S) T.a' T.c, .white, noC, none⟩
 
-theorem start_inv {T : Tmp} {S : List Src} {L : List Ent} {n : Nat}
-    (h : startOK T S L n = true) (hr : Reachable (dec n)) : Inv T S L 0 (start S) := by
-  simp only [startOK, Bool.and_eq_true, List.all_eq_true, List.any_eq_true] at h
-  obtain ⟨⟨⟨h1, h2⟩, h3⟩, ⟨x, y⟩, hx, t, -, h4⟩ := h
-  refine ⟨⟨rfl, ⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩, rfl, ⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩, ?_⟩, ?_, ?_, ?_⟩
-  · intro s c k hs h7 h8
+theorem start_inv {T : Tmp} (hT : T.ok = true) {S : List Src} {L : List Ent} {n n' : Nat}
+    (h : startOK T S L n n' = true) (hr : Reachable (dec n)) (hr' : Reachable (dec n')) :
+    Inv T S L 0 (start S) := by
+  simp only [startOK, Bool.and_eq_true, List.all_eq_true] at h
+  obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
+  have hs : Safe (start S) := by
+    refine ⟨rfl, ⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩, rfl, ⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩, ?_⟩
+    intro s c k hs h7 h8
     have := h1 s (by simp [allSq])
     rw [hs] at this
     simpa [h7, h8] using this
-  · intro s hs
+  have hf : Free T (start S) := by
+    intro s hs
     have := h2 s (by simp [allSq])
     simpa [hs] using this
-  · intro e he
-    simpa using h3 e he
-  · rw [eq_of_same h4] at hr
-    simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hx
-    refine ⟨x, y, t, ?_, ?_, hr⟩
-    · rcases hx with h | h | h | h <;> simp [h.1]
-    · rcases hx with h | h | h | h <;> simp [h.2]
+  rw [eq_of_same h4] at hr
+  rw [eq_of_same h5] at hr'
+  exact ⟨hs, hf, fun e he => by simpa using h3 e he, R.of_two hT hs hf hr hr'⟩
 
 /-- From the kernel checks to the lower bound. -/
-theorem lower_bound {T : Tmp} {S : List Src} {L : List Ent} {Q n M : Nat}
+theorem lower_bound {T : Tmp} {S : List Src} {L : List Ent} {Q n n' M : Nat}
     (h1 : T.ok = true) (h2 : stockOK T S = true) (h3 : stateOK Q S = true)
-    (h4 : certOK T S L = true) (h5 : Reachable (dec n))
-    (h6 : startOK T S L n = true) (h7 : (M ≤ rd (count Q S L) 0 ∧ 0 < Q)) :
+    (h4 : certOK T S L = true) (h5 : Reachable (dec n)) (h5' : Reachable (dec n'))
+    (h6 : startOK T S L n n' = true) (h7 : (M ≤ rd (count Q S L) 0 ∧ 0 < Q)) :
     ∃ g : Fin M → {p : Position // Reachable p}, Function.Injective g := by
-  have hI := start_inv h6 h5
+  have hI := start_inv h1 h6 h5 h5'
   obtain ⟨g, g1, g2⟩ := (main_count h1 h2 h3 L h4 0 _ h7.2 hI).mono h7.1 fun _ h => h
   exact ⟨fun i => ⟨g i, (g2 i).1⟩, fun i j e => g1 i j (congrArg Subtype.val e)⟩
 

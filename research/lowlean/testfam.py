@@ -3,7 +3,7 @@ import sys, random
 sys.path.insert(0,'/home/claude/r3/tracks/lower')
 import rules, gen, prol
 lines=[l for f in sys.argv[2:] for l in open(f)]; line=max(lines,key=lambda l:float(l.split()[0])); c=gen.parse(line)
-S,Z,ents,V=gen.build(c); ms,_,_,_=prol.find(c,40); L='NBRQPK'
+S,Z,ents,V=gen.build(c); ms,_,_,_=prol.find(c,160); L='NBRQPK'
 b=[None]*64
 for s,(a,k) in prol.initial().items(): b[s]=(a,L[k])
 p0=(tuple(b),0,frozenset({('k',0),('q',0),('k',1),('q',1)}),None)
@@ -22,7 +22,7 @@ def opts(i,q):
             if q//s[3]%s[4]==s[5]: o.append((q+s[3],a,(j,path))); break
     return o
 for i in range(len(ents)-1,-1,-1): T[i]=[sum(T[i+1][o[0]] for o in opts(i,q)) for q in range(Z)]
-print('uniform sampling, total',4*T[0][0],'game to the base',len(ms))
+print('uniform sampling, total',8*T[0][0],'game to the base',len(ms))
 for r in range(n):
     p=p0; q=0; cnt=len(ms); want={}
     for i,(t,own,gs) in enumerate(ents):

@@ -157,7 +157,7 @@ theorem walk_R {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free
     obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := hw
     obtain ⟨hy, ty⟩ := he y h1
     refine walk_R hT hb hf he l _ y hy ty h3 h5 ?_
-    refine R.move hT hb hf hx hy tx ty h2 hn h3 ?_ h4 hr
+    refine R.move hT hb hf hx hy tx ty h2 h3 ?_ h4 hr
     intro s hs
     have g : e s = true ∧ s ≠ x := by simpa using hs
     exact ⟨(he s g.1).1, g.2, (he s g.1).2⟩
@@ -231,7 +231,7 @@ def sumG (Q : Nat) (S : List Src) (V U : Nat) :
   | g :: l => vadd (top Q) (grp Q S V g.2 U) (sumG Q S V U l)
 
 def count (Q : Nat) (S : List Src) : List Ent → Nat
-  | [] => rep 4 1 25 Q
+  | [] => rep 8 1 25 Q
   | e :: l => force (count Q S l) fun V => force (mU Q e.own) fun U => sumG Q S V U e.gs
 
 /-- The numbering of the states fits the stock. -/
@@ -468,71 +468,62 @@ theorem deliver {T : Tmp} (hT : T.ok = true) {S : List Src} (hS : stockOK T S = 
     have : z ≠ s.pos := by rw [hz1]; exact hz' e1 he1
     simp [setSq, hz, this]
 
-/-- When all squares are decided, the tempo rooks still give four positions. -/
+/-- When all squares are decided, the places of the tempo rooks and the side to move give
+eight positions. -/
 theorem base {T : Tmp} (hT : T.ok = true) {S : List Src} {q : Nat} {b : Board}
-    (hI : Inv T S [] q b) : Many 4 (Good T [] b) := by
-  obtain ⟨⟨n1, n2, n3, n4, n5, n6⟩, s1, s2, s3, s4⟩ := T.facts hT
-  obtain ⟨f1, f2, f3, f4⟩ := hI.free.all
-  obtain ⟨x, y, hx, hy, hr⟩ := hI.reach.turn hT hI.safe hI.free .white
-  have main : ∀ x x' y y', x ≠ x' → y ≠ y' → x ≠ y → x ≠ y' → x' ≠ y → x' ≠ y' →
-      T.sq x = true → T.sq x' = true → T.sq y = true → T.sq y' = true →
-      slideOk full rookDirs x x' = true → slideOk full rookDirs x' x = true →
-      slideOk full rookDirs y y' = true → slideOk full rookDirs y' y = true →
-      Reachable ⟨put b x y, .white, noC, none⟩ → Many 4 (Good T [] b) := by
-    intro x x' y y' n1 n2 n3 n4 n5 n6 q1 q2 q3 q4 s1 s2 s3 s4 r1
-    have f1 := hI.free _ q1
-    have f2 := hI.free _ q2
-    have f3 := hI.free _ q3
-    have f4 := hI.free _ q4
-    have r2 := toggle_w hI.safe f1 f2 f3 n1 n3 n5 s1 r1
-    have r3 := toggle_b hI.safe f2 f3 f4 n2 n5 n6 s3 r2
-    have r4 := toggle_w hI.safe f2 f1 f4 n1.symm n6 n4 s2 r3
-    have good : ∀ u v c, T.sq u = true → T.sq v = true →
-        Reachable ⟨put b u v, c, noC, none⟩ → Good T [] b ⟨put b u v, c, noC, none⟩ := by
-      intro u v c hu hv hr
-      refine ⟨hr, fun z hz _ => ?_⟩
-      have h1 : z ≠ u := by rintro rfl; rw [hz] at hu; cases hu
-      have h2 : z ≠ v := by rintro rfl; rw [hz] at hv; cases hv
-      simp [put, setSq, h1, h2]
-    have one : ∀ p, Good T [] b p → Many 1 (fun p' => p' = p) := fun p _ =>
-      ⟨fun _ => p, fun i j _ => by omega, fun _ => rfl⟩
-    have g1 := good _ _ _ q1 q3 r1
-    have g2 := good _ _ _ q2 q3 r2
-    have g3 := good _ _ _ q2 q4 r3
-    have g4 := good _ _ _ q1 q4 r4
-    have wr : ∀ u v, u ≠ v → put b u v u = some ⟨.white, .rook⟩ := by
-      intro u v h; simp [put, setSq, h]
-    have nw : ∀ u u' v, u ≠ u' → u' ≠ v → b u' = none → put b u v u' = none := by
-      intro u u' v h h' h''; simp [put, setSq, h.symm, h', h'']
-    have m2 := (one _ g1).add (S := fun p => (p = _ ∨ p = _)) (one _ g3)
-      (by
-        rintro p rfl h
-        have := congrArg (fun p => p.board x) h
-        simp only [wr _ _ n3, nw _ _ _ n1.symm n4 f1] at this
-        cases this) (fun _ => .inl) (fun _ => .inr)
-    have m2' := (one _ g2).add (S := fun p => (p = _ ∨ p = _)) (one _ g4)
-      (by
-        rintro p rfl h
-        have := congrArg (fun p => p.board x') h
-        simp only [wr _ _ n5, nw _ _ _ n1 n6 f2] at this
-        cases this) (fun _ => .inl) (fun _ => .inr)
-    refine m2.add m2' ?_ ?_ ?_
-    · rintro p (rfl | rfl) (h | h) <;> · have := congrArg Position.turn h; cases this
-    · rintro p (rfl | rfl)
-      · exact g1
-      · exact g3
-    · rintro p (rfl | rfl)
-      · exact g2
-      · exact g4
-  have t1 : T.sq T.a = true := by simp [Tmp.sq]
-  have t2 : T.sq T.a' = true := by simp [Tmp.sq]
-  have t3 : T.sq T.c = true := by simp [Tmp.sq]
-  have t4 : T.sq T.c' = true := by simp [Tmp.sq]
-  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-  · exact main _ _ _ _ n1 n2 n3 n4 n5 n6 t1 t2 t3 t4 s1 s2 s3 s4 hr
-  · exact main _ _ _ _ n1 n2.symm n4 n3 n6 n5 t1 t2 t4 t3 s1 s2 s4 s3 hr
-  · exact main _ _ _ _ n1.symm n2 n5 n6 n3 n4 t2 t1 t3 t4 s2 s1 s3 s4 hr
-  · exact main _ _ _ _ n1.symm n2.symm n6 n5 n4 n3 t2 t1 t4 t3 s2 s1 s4 s3 hr
+    (hI : Inv T S [] q b) : Many 8 (Good T [] b) := by
+  obtain ⟨⟨n1, n2, -⟩, -⟩ := T.facts hT
+  have hw : ∀ u v, put b (T.w u) (T.b v) (T.w u) = some ⟨.white, .rook⟩ := by
+    intro u v; simp [put, setSq, T.w_ne hT]
+  have hw' : ∀ u v, put b (T.w u) (T.b v) (T.w (!u)) = none := by
+    intro u v
+    have : T.w (!u) ≠ T.w u := by
+      cases u
+      · exact n1.symm
+      · exact n1
+    simp [put, setSq, T.w_ne hT, this, hI.free _ (T.w_sq _)]
+  have hv : ∀ u v, put b (T.w u) (T.b v) (T.b v) = some ⟨.black, .rook⟩ := by
+    intro u v; simp [put, setSq]
+  have hv' : ∀ u v, put b (T.w u) (T.b v) (T.b (!v)) = none := by
+    intro u v
+    have : T.b (!v) ≠ T.b v := by
+      cases v
+      · exact n2.symm
+      · exact n2
+    simp [put, setSq, (T.w_ne hT _ _).symm, this, hI.free _ (T.b_sq _)]
+  have two : ∀ v t, Many 2 (fun p => (∃ u, p = ⟨put b (T.w u) (T.b v), t, noC, none⟩)) := by
+    intro v t
+    refine ⟨fun i => ⟨put b (T.w (i.val == 1)) (T.b v), t, noC, none⟩, fun i j e => ?_,
+      fun i => ⟨_, rfl⟩⟩
+    have e1 := congrFun (congrArg Position.board e) (T.w (i.val == 1))
+    by_cases h : (i.val == 1) = (j.val == 1)
+    · apply Fin.ext
+      have := i.isLt; have := j.isLt
+      have h3 : i.val = 1 ↔ j.val = 1 := by
+        rw [← beq_iff_eq (a := i.val), ← beq_iff_eq (a := j.val), h]
+      omega
+    · have h' : (i.val == 1) = !(j.val == 1) := by
+        cases h1 : (i.val == 1) <;> cases h2 : (j.val == 1) <;> simp_all
+      simp only [hw] at e1
+      rw [h', hw'] at e1; cases e1
+  have four : ∀ t, Many 4 (fun p => (∃ u v, p = ⟨put b (T.w u) (T.b v), t, noC, none⟩)) := by
+    intro t
+    refine (two false t).add (two true t) ?_ ?_ ?_
+    · rintro p ⟨u, rfl⟩ ⟨u', h⟩
+      have := congrFun (congrArg Position.board h) (T.b false)
+      simp only [hv] at this
+      rw [show T.b false = T.b (!true) from rfl, hv'] at this; cases this
+    · rintro p ⟨u, rfl⟩; exact ⟨_, _, rfl⟩
+    · rintro p ⟨u, rfl⟩; exact ⟨_, _, rfl⟩
+  have good : ∀ u v t, Good T [] b ⟨put b (T.w u) (T.b v), t, noC, none⟩ := by
+    intro u v t
+    refine ⟨hI.reach u v t, fun z hz _ => ?_⟩
+    simp [put, setSq, sq_ne (T.w_sq u) hz, sq_ne (T.b_sq v) hz]
+  refine (four .white).add (four .black) ?_ ?_ ?_
+  · rintro p ⟨u, v, rfl⟩ ⟨u', v', h⟩
+    have := congrArg Position.turn h; cases this
+  · rintro p ⟨u, v, rfl⟩; exact good _ _ _
+  · rintro p ⟨u, v, rfl⟩; exact good _ _ _
 
 theorem main_count {T : Tmp} (hT : T.ok = true) {S : List Src} (hS : stockOK T S = true)
     {Q : Nat} (hSt : stateOK Q S = true) : ∀ (l : List Ent), certOK T S l = true → ∀ q b, q < Q →

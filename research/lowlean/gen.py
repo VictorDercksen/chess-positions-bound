@@ -52,7 +52,7 @@ def build(c):
     S,Z=sources(c); srcsq={s[0] for s in S}; assert len(srcsq)==len(S)
     res=BOX|set(c['tw'])|set(c['tb']); assert len(res)==12 and not res&srcsq
     assert sorted(c['order'])==sorted(set(range(64))-res)
-    V=[4]*Z; ents=[]; rem=set()
+    V=[8]*Z; ents=[]; rem=set()
     dig=lambda s,q:q//s[3]%s[4]
     for t in reversed(c['order']):
         E0=(rem-srcsq)|{t}; alts=collections.defaultdict(list)
@@ -113,7 +113,7 @@ def lean(c,S,Z,ents,V,name):
     return '\n'.join(o)
 if __name__=='__main__':
     lines=[l for f in sys.argv[2:] for l in open(f)]; line=max(lines,key=lambda l:float(l.split()[0]))
-    c=parse(line); S,Z,ents,V=build(c); print('states',Z,'count',V[0],'%.4e'%V[0],'opt says (times 4)',4*float(line.split()[0]))
+    c=parse(line); S,Z,ents,V=build(c); print('states',Z,'count',V[0],'%.4e'%V[0],'opt says (times 8)',8*float(line.split()[0]))
     print('alternatives',sum(len(ps) for e in ents for _,ps in e[2]),'steps',sum(len(p) for e in ents for _,ps in e[2] for _,p in ps),'max total field %.3e'%max(V))
     if sys.argv[1]!='-':
         open(sys.argv[1],'w').write('import ChessBound.LowCert\n\n/-! Data of the decision graph, made by a search program; everything is checked in the kernel. -/\n\nnamespace Chess.Low\n\n'+lean(c,S,Z,ents,V,'')+'\n\nend Chess.Low\n')

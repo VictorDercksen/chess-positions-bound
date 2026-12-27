@@ -4,7 +4,7 @@ import ChessBound.LowCert
 
 namespace Chess.Low
 
-def T : Tmp := ⟨5, 13, 22, 23⟩
+def T : Tmp := ⟨13, 5, 22, 23⟩
 
 def s0 : Src := ⟨51, .white, .pawn, 1, 6, 0⟩
 def s1 : Src := ⟨43, .white, .pawn, 1, 6, 1⟩

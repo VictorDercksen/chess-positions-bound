@@ -1,6 +1,7 @@
 import ChessBound.LowGame
 
-/-! A game of 233 plies from the initial position to the first position of the family. -/
+/-! A game of 240 plies from the initial position to the first position of the family. The last
+segment is a loop that changes the parity. -/
 
 namespace Chess.Low
 
@@ -125,14 +126,23 @@ theorem reach10 : Reachable (dec pos10) := play_next reach9 (l := [
   ⟨1, 3, none⟩, ⟨13, 5, none⟩, ⟨3, 19, none⟩, ⟨5, 13, none⟩, ⟨19, 22, none⟩])
   (by decide +kernel)
 
-/-- The position after 233 plies. -/
+/-- The position after 234 plies. -/
 def pos11 : Nat :=
-  195416898765813106032766064694037832441911460176384776675054297639206590087168
+  79624809528496910609195079685349924588641475510697789884123511870984743288832
 
 theorem reach11 : Reachable (dec pos11) := play_next reach10 (l := [
   ⟨4, 18, none⟩, ⟨22, 23, none⟩, ⟨18, 26, none⟩, ⟨16, 8, none⟩, ⟨13, 5, none⟩,
   ⟨24, 16, none⟩, ⟨5, 13, none⟩, ⟨28, 20, none⟩, ⟨9, 17, none⟩, ⟨23, 22, none⟩,
-  ⟨17, 19, none⟩, ⟨22, 23, none⟩, ⟨19, 35, none⟩])
+  ⟨17, 19, none⟩, ⟨22, 23, none⟩, ⟨19, 35, none⟩, ⟨23, 22, none⟩])
+  (by decide +kernel)
+
+/-- The position after 240 plies. -/
+def pos12 : Nat :=
+  79624809528496910609195079685349924588641475510697789884123493856586238001152
+
+theorem reach12 : Reachable (dec pos12) := play_next reach11 (l := [
+  ⟨13, 5, none⟩, ⟨58, 59, none⟩, ⟨5, 13, none⟩, ⟨59, 50, none⟩, ⟨13, 5, none⟩,
+  ⟨50, 58, none⟩])
   (by decide +kernel)
 
 end Chess.Low
