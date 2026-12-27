@@ -1,4 +1,4 @@
-import ChessBound.LowCert
+import ChessBound.LowBox
 
 /-!
 # Replaying a game in the kernel, and the final statement
@@ -57,7 +57,7 @@ theorem eq_of_same {p q : Position} (h : same p q = true) : p = q := by
   exact ⟨funext fun s => h1 s (by simp [allSq]), h2, h3, h4⟩
 
 /-- The code after the moves, or `0` if some move is not legal. -/
-def play : List Move → Nat → Nat
+noncomputable def play : List Move → Nat → Nat
   | [], n => n
   | m :: l, n =>
     if pseudoLegal (dec n) m then
@@ -95,57 +95,170 @@ theorem reach_initial : Reachable (dec (enc initial)) := by rw [dec_initial]; ex
 
 /-! ## The first position of the family -/
 
-/-- The kings, the men next to them (White: bishops g1, g2, knight h2; Black: bishops a7, b7,
-knight b8) and the stock. -/
-def start (S : List Src) (s : Sq) : Option Piece :=
-  match s.val with
-  | 7 => some ⟨.white, .king⟩
-  | 6 => some ⟨.white, .bishop⟩
-  | 14 => some ⟨.white, .bishop⟩
-  | 15 => some ⟨.white, .knight⟩
-  | 56 => some ⟨.black, .king⟩
-  | 48 => some ⟨.black, .bishop⟩
-  | 49 => some ⟨.black, .bishop⟩
-  | 57 => some ⟨.black, .knight⟩
-  | _ => cont S 0 s
+/-- The kings on h1 and a8 and the waiting men. The squares next to the kings are empty. -/
+def start (K : List Tok) (U : Nat) (z : Sq) : Option Piece :=
+  if z == 7 then some ⟨.white, .king⟩
+  else if z == 56 then some ⟨.black, .king⟩
+  else cont K U z
 
-def startOK (T : Tmp) (S : List Src) (L : List Ent) (n : Nat) : Bool :=
-  (allSq.all fun s => match start S s with
-    | some ⟨c, k⟩ => s == 7 || s == 56 || nk c k s
-    | none => true) &&
-  (allSq.all fun s => !T.sq s || start S s == none) &&
-  (L.all fun e => start S e.t == cont S 0 e.t) &&
-  ([(T.a, T.c), (T.a, T.c'), (T.a', T.c), (T.a', T.c')].any fun x =>
-    [Color.white, Color.black].any fun t => same (dec n) ⟨put (start S) x.1 x.2, t, noC, none⟩)
+def startOK (T : Tmp) (K : List Tok) (l : List Sq) (U : Nat) : Bool :=
+  (allSq.all fun s => (!T.sq s || (start K U s == none && !T.av s)) &&
+    (!T.av s || start K U s != some ⟨.white, .rook⟩)) &&
+  (l.all fun z => z != 7 && z != 56) &&
+  [false, true].all fun u => [false, true].all fun v => [Color.white, Color.black].all fun c =>
+    kingSafe (put (start K U) (T.w u) (T.b v)) c
 
-theorem start_inv {T : Tmp} {S : List Src} {L : List Ent} {n : Nat}
-    (h : startOK T S L n = true) (hr : Reachable (dec n)) : Inv T S L 0 (start S) := by
-  simp only [startOK, Bool.and_eq_true, List.all_eq_true, List.any_eq_true] at h
-  obtain ⟨⟨⟨h1, h2⟩, h3⟩, ⟨x, y⟩, hx, t, -, h4⟩ := h
-  refine ⟨⟨rfl, ⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩, rfl, ⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩, ?_⟩, ?_, ?_, ?_⟩
-  · intro s c k hs h7 h8
-    have := h1 s (by simp [allSq])
-    rw [hs] at this
-    simpa [h7, h8] using this
-  · intro s hs
-    have := h2 s (by simp [allSq])
-    simpa [hs] using this
-  · intro e he
-    simpa using h3 e he
-  · rw [eq_of_same h4] at hr
-    simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hx
-    refine ⟨x, y, t, ?_, ?_, hr⟩
-    · rcases hx with h | h | h | h <;> simp [h.1]
-    · rcases hx with h | h | h | h <;> simp [h.2]
+/-- `n` and `n'` are the codes of an image of the first board, with both places of the white
+tempo rook. -/
+def imageOK (T : Tmp) (K : List Tok) (U : Nat) (g : Sym) (n n' : Nat) : Bool :=
+  same (dec n) (g.pos ⟨put (start K U) T.a T.c, .white, noC, none⟩) &&
+  same (dec n') (g.pos ⟨put (start K U) T.a' T.c, .white, noC, none⟩)
 
-/-- From the kernel checks to the lower bound. -/
-theorem lower_bound {T : Tmp} {S : List Src} {L : List Ent} {Q n M : Nat}
-    (h1 : T.ok = true) (h2 : stockOK T S = true) (h3 : stateOK Q S = true)
-    (h4 : certOK T S L = true) (h5 : Reachable (dec n))
-    (h6 : startOK T S L n = true) (h7 : (M ≤ rd (count Q S L) 0 ∧ 0 < Q)) :
-    ∃ g : Fin M → {p : Position // Reachable p}, Function.Injective g := by
-  have hI := start_inv h6 h5
-  obtain ⟨g, g1, g2⟩ := (main_count h1 h2 h3 L h4 0 _ h7.2 hI).mono h7.1 fun _ h => h
-  exact ⟨fun i => ⟨g i, (g2 i).1⟩, fun i j e => g1 i j (congrArg Subtype.val e)⟩
+theorem start_inv {T : Tmp} (hT : T.ok = true) {K : List Tok} {l : List Sq} {U : Nat}
+    (h : startOK T K l U = true)
+    (hr : ∀ g : Sym, ∃ n n', imageOK T K U g n n' = true ∧ Reachable (dec n) ∧ Reachable (dec n')) :
+    Inv (Box []) T K l U (start K U) := by
+  simp only [startOK, Bool.and_eq_true] at h
+  obtain ⟨⟨h1, h2⟩, h3⟩ := h
+  simp only [List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq,
+    bne_iff_ne] at h1 h2
+  have hf : Free T (start K U) := by
+    intro s hs
+    exact ((h1 s (by simp [allSq])).1.resolve_left (by simp [hs])).1
+  have hk : KS T (start K U) := by
+    intro u v c
+    simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true] at h3
+    cases u <;> cases v <;> cases c <;> simp only [h3]
+  have hr1 : Rch ⟨put (start K U) (T.w false) (T.b false), .white, noC, none⟩ := by
+    intro g
+    obtain ⟨n, n', h4, h5, -⟩ := hr g
+    simp only [imageOK, Bool.and_eq_true] at h4
+    rw [eq_of_same h4.1] at h5; exact h5
+  have hr2 : Rch ⟨put (start K U) (T.w true) (T.b false), .white, noC, none⟩ := by
+    intro g
+    obtain ⟨n, n', h4, -, h5⟩ := hr g
+    simp only [imageOK, Bool.and_eq_true] at h4
+    rw [eq_of_same h4.2] at h5; exact h5
+  refine ⟨⟨rfl, rfl, fun z hz => by cases hz⟩, hf, fun z hz => ?_, R.of_two hT hk hf hr1 hr2, ?_⟩
+  · have := h2 z hz
+    simp [start, this.1, this.2]
+  · intro z h4 _ _
+    exact (h1 z (by simp [allSq])).2.resolve_left (by simp [h4])
+
+/-- The images of a family. -/
+theorem Many.image {n : Nat} {P : Position → Prop} (h : Many n P)
+    (hP : ∀ p, P p → p.ep = none) (g : Sym) : Many n fun q => ∃ p, P p ∧ q = g.pos p := by
+  obtain ⟨f, h1, h2⟩ := h
+  refine ⟨fun i => g.pos (f i), fun i j e => h1 _ _ ?_, fun i => ⟨f i, h2 i, rfl⟩⟩
+  have := congrArg g.pos e
+  rwa [g.pos_pos _ (hP _ (h2 i)), g.pos_pos _ (hP _ (h2 j))] at this
+
+/-- From the kernel checks to the lower bound: the certificate counts four families. -/
+theorem lower_bound {T : Tmp} {K : List Tok} {l : List Sq} {U M : Nat} (h1 : T.ok = true)
+    (h2 : Right (Box []) T K l (U + M <<< 32)) (h3 : startOK T K l U = true)
+    (h4 : ∀ g : Sym, ∃ n n', imageOK T K U g n n' = true ∧ Reachable (dec n) ∧ Reachable (dec n'))
+    (h6 : U < 2 ^ 32 ∧ M < 2 ^ 112) :
+    ∃ g : Fin (4 * M) → {p : Position // Reachable p}, Function.Injective g := by
+  have hI := start_inv h1 h3 h4
+  have e : fld 144 (U + M <<< 32) 0 = U + M <<< 32 := by
+    simp only [fld, Nat.mul_zero, Nat.shiftRight_zero, Nat.shiftLeft_eq]
+    apply Nat.mod_eq_of_lt
+    have := h6.1; have := h6.2
+    simp only [Nat.reducePow] at *
+    omega
+  have e1 : (U + M <<< 32) % 2 ^ 32 = U := by
+    rw [Nat.shiftLeft_eq, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt h6.1]
+  have e2 : (U + M <<< 32) >>> 32 = M := by
+    rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, Nat.add_mul_div_right _ _ (by decide),
+      Nat.div_eq_of_lt h6.1, Nat.zero_add]
+  have hM := h2 0 (start K U) (by rw [e, e1]; exact hI)
+  rw [e, e2] at hM
+  have hM : Many M (Fine T) := hM.mono (Nat.le_refl _) fun _ h => h.1
+  have hav : ∀ u, T.sq (Sym.sq ⟨true, true⟩ (T.b u)) = false ∧
+      T.av (Sym.sq ⟨true, true⟩ (T.b u)) = true := by
+    intro u
+    have hv : T.av (Sym.sq ⟨true, true⟩ (T.b u)) = true := by
+      have := (T.b u).isLt
+      cases u <;> simp only [Tmp.av, Tmp.b, Sym.sq, Sym.ra, Sym.fi, ite_true, ite_false,
+        Bool.false_eq_true, Bool.or_eq_true, beq_iff_eq] <;> omega
+    refine ⟨?_, hv⟩
+    simp only [startOK, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true,
+      Bool.not_eq_true'] at h3
+    have := (h3.1.1 (Sym.sq ⟨true, true⟩ (T.b u)) (by simp [allSq])).1
+    rcases this with h | h
+    · exact h
+    · rw [hv] at h; cases h.2
+  -- a family and its image under the rotation with exchange of the colours
+  have d1 : ∀ p q, Fine T p → Fine T q → p = Sym.pos ⟨true, true⟩ q → False := by
+    rintro p q ⟨-, -, hp, -⟩ ⟨-, -, -, ⟨u, hu⟩, -⟩ rfl
+    refine hp _ (hav u).2 (hav u).1 ?_
+    show Sym.brd _ q.board _ = _
+    rw [Sym.brd_sq, hu]; rfl
+  have king : ∀ q, Fine T q → ∀ g : Sym, g.f ≠ g.r → (g.pos q).board 7 ≠ some ⟨.white, .king⟩ := by
+    rintro q ⟨-, -, -, -, -, hw, hb, -⟩ ⟨f, r⟩ hg h
+    have h := Sym.brd_some _ h
+    cases f <;> cases r <;> simp only [ne_eq, not_true_eq_false] at hg
+    · have := hb _ h; revert this; decide
+    · have := hw _ h; revert this; decide
+  have comp : ∀ q : Position, q.ep = none → Sym.pos ⟨true, false⟩ (Sym.pos ⟨true, true⟩ q) =
+      Sym.pos ⟨false, true⟩ q := by
+    intro q hq
+    cases q; simp only at hq; subst hq
+    simp only [Sym.pos, Option.map_none, Position.mk.injEq, and_true]
+    refine ⟨?_, rfl⟩
+    funext z
+    have e : Sym.sq ⟨true, true⟩ (Sym.sq ⟨true, false⟩ z) = Sym.sq ⟨false, true⟩ z := by
+      apply Fin.ext
+      have := z.isLt
+      simp only [Sym.sq, Sym.ra, Sym.fi, ite_true, ite_false, Bool.false_eq_true]
+      omega
+    simp only [Sym.brd, e, Option.map_map]
+    rfl
+  have idp : ∀ q : Position, q.ep = none → Sym.pos ⟨false, false⟩ q = q := by
+    intro q hq
+    cases q; simp only at hq; subst hq
+    simp only [Sym.pos, Option.map_none, Position.mk.injEq, and_true]
+    refine ⟨?_, rfl⟩
+    funext z
+    have e : Sym.sq ⟨false, false⟩ z = z := by
+      apply Fin.ext
+      simp only [Sym.sq, Sym.ra, Sym.fi, ite_false, Bool.false_eq_true]
+      omega
+    have e' : Sym.man ⟨false, false⟩ = id := rfl
+    simp only [Sym.brd, e, e', Option.map_id, id]
+  have he : ∀ p, Fine T p → p.ep = none := fun p h => h.2.1
+  -- two families with the white king on h1
+  let P2 : Position → Prop := fun p => Fine T p ∨ ∃ q, Fine T q ∧ p = Sym.pos ⟨true, true⟩ q
+  have hP2 : ∀ p, P2 p → p.ep = none := by
+    rintro p (h | ⟨q, h, rfl⟩)
+    · exact he p h
+    · simp [Sym.pos, he q h]
+  have m2 : Many (M + M) P2 := hM.add (hM.image he ⟨true, true⟩)
+    (fun p h1 ⟨q, h2, e⟩ => d1 p q h1 h2 e) (fun _ => .inl) (fun _ => .inr)
+  have m4 : Many ((M + M) + (M + M)) Reachable := by
+    refine m2.add (m2.image hP2 ⟨true, false⟩) ?_ ?_ ?_
+    · rintro p h ⟨q, h', rfl⟩
+      have h7 : (Sym.pos ⟨true, false⟩ q).board 7 = some ⟨.white, .king⟩ := by
+        generalize Sym.pos ⟨true, false⟩ q = p at h
+        rcases h with h | ⟨q', h, rfl⟩
+        · exact h.2.2.2.2.1
+        · have h56 : q'.board 56 = some ⟨.black, .king⟩ := h.2.2.2.2.2.2.2
+          show Sym.brd _ q'.board 7 = _
+          have : Sym.sq ⟨true, true⟩ 7 = 56 := by decide
+          simp only [Sym.brd, this, h56]; rfl
+      rcases h' with h' | ⟨q', h', rfl⟩
+      · exact king q h' ⟨true, false⟩ (by decide) h7
+      · rw [comp q' (he q' h')] at h7
+        exact king q' h' ⟨false, true⟩ (by decide) h7
+    · rintro p (h | ⟨q, h, rfl⟩)
+      · have := h.1 ⟨false, false⟩
+        rwa [idp p (he p h)] at this
+      · exact h.1 ⟨true, true⟩
+    · rintro p ⟨q, h | ⟨q', h, rfl⟩, rfl⟩
+      · exact h.1 ⟨true, false⟩
+      · rw [comp q' (he q' h)]; exact h.1 ⟨false, true⟩
+  rw [show 4 * M = (M + M) + (M + M) by omega]
+  obtain ⟨g, g1, g2⟩ := m4
+  exact ⟨fun i => ⟨g i, g2 i⟩, fun i j e => g1 i j (congrArg Subtype.val e)⟩
 
 end Chess.Low

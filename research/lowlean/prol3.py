@@ -109,13 +109,13 @@ def attempt(c,seed):
         g.do(x,y)
         if not calm(g.b): return None
     # early promotions
-    we=[f for f in (0,1) if f not in bf][0]; be=[f for f in (6,7) if f not in wf][0]
+    pb=(0,1) if c['bk']%8<4 else (6,7); pw=(0,1) if c['wk']%8<4 else (6,7); we=[f for f in pb if f not in bf][0]; be=[f for f in pw if f not in wf][0]
     # targets
     need=[[],[]] # (kind,square)
     for (s,col,k,_,_,_) in S:
         if k!=P: need[col].append((k,s))
     # tempo rooks first
-    allt={s[0] for s in S}|{6,7,14,15,48,49,56,57}|g.tm[0]|g.tm[1]
+    allt={s[0] for s in S}|c['near']|g.tm[0]|g.tm[1]
     def place(x,goal,prk=None,avoid=frozenset()):
         y=g.go(x,goal,rng,avoid,prk)
         if y is None: return False
@@ -137,12 +137,12 @@ def attempt(c,seed):
         if o: g.do(*rng.choice(o))
     pri2=True
     # tasks: kings, box men, stock
-    tasks=[(0,K,7),(1,K,56),(0,B,6),(0,B,14),(0,N,15),(1,B,48),(1,B,49),(1,N,57)]
+    tasks=[(0,K,c['wk']),(1,K,c['bk'])]
     tasks+=[(0,-1,we),(1,-1,be)]+[(col,k,s) for col in (0,1) for k,s in need[col]]
     tasks+=[(0,P,s) for s in c['wo']]+[(1,P,s) for s in c['bo']]
     tasks+=[(0,'t',0),(1,'t',0)]
     def light(s): return (s%8+s//8)%2
-    pri=lambda t:(0 if t[1]==-1 else 10 if t[1]==K else 20 if t[2] in (6,14,15,48,49,57) else 30)
+    pri=lambda t:(0 if t[1]==-1 else 10 if t[1]==K else 30)
     todo=sorted(tasks,key=lambda t:pri(t)+rng.random()*5)
     for rnd in range(400):
         if not todo: break
@@ -188,7 +188,7 @@ def attempt(c,seed):
     return g
 def target(c):
     S,Z=sources(c); b={s[0]:(s[1],s[2]) for s in S}
-    b.update({7:(0,K),56:(1,K),6:(0,B),14:(0,B),15:(0,N),48:(1,B),49:(1,B),57:(1,N)}); return b
+    b.update({c['wk']:(0,K),c['bk']:(1,K)}); return b
 def find(c,n=400):
     best=None
     for seed in range(n):
@@ -200,6 +200,18 @@ def find(c,n=400):
         if b!=target(c): continue
         if best is None or len(g.ms)<len(best[0]): best=(g.ms,wt[0],tb[0],g.turn); print(seed,len(g.ms),flush=True)
     return best
+def image(c,f,r):
+    """the configuration of an image: f reflects left and right, r reverses the ranks and exchanges the colours"""
+    sq=lambda z:8*((7-z//8) if r else z//8)+((7-z%8) if f else z%8)
+    w={'tw':tuple(map(sq,c['tw'])),'tb':tuple(map(sq,c['tb'])),'wo':[sq(x) for x in c['wo']],'bo':[sq(x) for x in c['bo']]}
+    if r: w['tw'],w['tb'],w['wo'],w['bo']=w['tb'],w['tw'],w['bo'],w['wo']
+    w['orig']=[((1-a) if r else a,[(k,sq(s)) for k,s in ch]) for a,ch in c['orig']]
+    wk,bk=sq(7),sq(56)
+    if r: wk,bk=bk,wk
+    w['wk'],w['bk']=wk,bk; w['near']={sq(z) for z in (6,7,14,15,48,49,56,57)}; w['sq']=sq
+    return w
+
 if __name__=='__main__':
     lines=[l for f in sys.argv[2:] for l in open(f)]; line=max(lines,key=lambda l:float(l.split()[0])); c=parse(line)
-    r=find(c,int(sys.argv[1])); print(r)
+    for f in (0,1):
+        for r in (0,1): print(f,r,(find(image(c,f,r),int(sys.argv[1])) or [None])[1:])

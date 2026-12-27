@@ -151,6 +151,15 @@ theorem Safe.both {b : Board} (h : Safe b) (c : Color) : kingSafe b c = true := 
   · exact h.white
   · exact h.black
 
+/-- The kings are only at home. -/
+theorem Safe.home {b : Board} (h : Safe b) {z : Sq} {c : Color} (hz : b z = some ⟨c, .king⟩) :
+    z = match c with | .white => 7 | .black => 56 := by
+  by_cases h7 : z = 7
+  · subst h7; rw [h.wk] at hz; cases hz; rfl
+  · by_cases h8 : z = 56
+    · subst h8; rw [h.bk] at hz; cases hz; rfl
+    · have := h.ok z _ _ hz h7 h8; simp [nk] at this
+
 /-- A man may be put on an empty square. -/
 theorem Safe.set {b : Board} (h : Safe b) {y : Sq} {c : Color} {k : Kind} (hy : b y = none)
     (hk : nk c k y = true) : Safe (setSq b y (some ⟨c, k⟩)) := by
@@ -246,166 +255,19 @@ theorem geo_ep {p : Position} {f : Board} {c : Color} {k : Kind} {x y : Sq}
     simp [newEp, this]
   · simp [newEp, hx, hk]
 
-theorem quiet {B : Board} {f : Board} {c : Color} {k : Kind} {x y : Sq} {pr : Option Kind}
+theorem quiet1 {B : Board} {f : Board} {c : Color} {k : Kind} {x y : Sq} {pr : Option Kind}
     (hr : Reachable ⟨B, c, noC, none⟩) (hx : B x = some ⟨c, k⟩) (hy : B y = none)
     (hf : ∀ s, f s = none → B s = none) (hg : geo f c k x y pr = true)
-    (hs : Safe (setSq (setSq B x none) y (some ⟨c, pr.getD k⟩))) :
+    (hs : kingSafe (setSq (setSq B x none) y (some ⟨c, pr.getD k⟩)) c = true) :
     Reachable ⟨setSq (setSq B x none) y (some ⟨c, pr.getD k⟩), c.opp, noC, none⟩ := by
   have h1 := geo_pseudo (p := ⟨B, c, noC, none⟩) rfl hx hy hf hg
   have h2 := geo_board (p := ⟨B, c, noC, none⟩) hx hg
   have h3 := geo_ep (p := ⟨B, c, noC, none⟩) rfl hx hg
-  have := Reachable.step (m := ⟨x, y, pr⟩) hr (by rw [legal, h1, h2]; exact hs.both c)
+  have := Reachable.step (m := ⟨x, y, pr⟩) hr (by rw [legal, h1, h2]; exact hs)
   have e : apply ⟨B, c, noC, none⟩ ⟨x, y, pr⟩ =
       ⟨setSq (setSq B x none) y (some ⟨c, pr.getD k⟩), c.opp, noC, none⟩ := by
     simp only [apply, h2, h3]
     simp [newCastling, noC]
   rwa [e] at this
-
-/-! ## The tempo rooks -/
-
-/-- The two squares of the white and of the black tempo rook. -/
-structure Tmp where
-  a : Sq
-  a' : Sq
-  c : Sq
-  c' : Sq
-
-def full : Board := fun _ => some ⟨.white, .pawn⟩
-
-def Tmp.sq (T : Tmp) (s : Sq) : Bool := s == T.a || s == T.a' || s == T.c || s == T.c'
-
-/-- The four squares are different and the squares of each pair are neighbours. -/
-def Tmp.ok (T : Tmp) : Bool :=
-  T.a != T.a' && T.c != T.c' && T.a != T.c && T.a != T.c' && T.a' != T.c && T.a' != T.c' &&
-  slideOk full rookDirs T.a T.a' && slideOk full rookDirs T.a' T.a &&
-  slideOk full rookDirs T.c T.c' && slideOk full rookDirs T.c' T.c
-
-def put (b : Board) (x y : Sq) : Board :=
-  setSq (setSq b x (some ⟨.white, .rook⟩)) y (some ⟨.black, .rook⟩)
-
-/-- `b` without tempo rooks, with some places of the rooks and some side to move, is reachable. -/
-def R (T : Tmp) (b : Board) : Prop :=
-  ∃ x y t, (x = T.a ∨ x = T.a') ∧ (y = T.c ∨ y = T.c') ∧ Reachable ⟨put b x y, t, noC, none⟩
-
-theorem safe_put {b : Board} (h : Safe b) {x y : Sq} (hx : b x = none) (hy : b y = none)
-    (hxy : x ≠ y) : Safe (put b x y) :=
-  (h.set hx rfl).set (by simp [setSq, hxy.symm, hy]) rfl
-
-theorem toggle_w {b : Board} (h : Safe b) {x x' y : Sq} (hx : b x = none) (hx' : b x' = none)
-    (hy : b y = none) (h1 : x ≠ x') (h2 : x ≠ y) (h3 : x' ≠ y)
-    (hs : slideOk full rookDirs x x' = true)
-    (hr : Reachable ⟨put b x y, .white, noC, none⟩) :
-    Reachable ⟨put b x' y, .black, noC, none⟩ := by
-  have e : setSq (setSq (put b x y) x none) x' (some ⟨.white, .rook⟩) = put b x' y := by
-    funext s
-    simp only [put, setSq]
-    by_cases a1 : s = x' <;> by_cases a2 : s = x <;> by_cases a3 : s = y <;> simp_all
-  have := quiet (f := full) (x := x) (y := x') (k := .rook) (pr := none) hr
-    (by simp [put, setSq, h2]) (by simp [put, setSq, h3, h1.symm, hx'])
-    (fun s hs => by simp [full] at hs) (by simpa [geo] using hs)
-    (by simp only [Option.getD]; rw [e]; exact safe_put h hx' hy h3)
-  simp only [Option.getD] at this
-  rw [e] at this; exact this
-
-theorem toggle_b {b : Board} (h : Safe b) {x y y' : Sq} (hx : b x = none) (hy : b y = none)
-    (hy' : b y' = none) (h1 : y ≠ y') (h2 : x ≠ y) (h3 : x ≠ y')
-    (hs : slideOk full rookDirs y y' = true)
-    (hr : Reachable ⟨put b x y, .black, noC, none⟩) :
-    Reachable ⟨put b x y', .white, noC, none⟩ := by
-  have e : setSq (setSq (put b x y) y none) y' (some ⟨.black, .rook⟩) = put b x y' := by
-    funext s
-    simp only [put, setSq]
-    by_cases a1 : s = y' <;> by_cases a2 : s = y <;> by_cases a3 : s = x <;> simp_all
-  have := quiet (f := full) (x := y) (y := y') (k := .rook) (pr := none) hr
-    (by simp [put, setSq]) (by simp [put, setSq, h3.symm, h1.symm, hy'])
-    (fun s hs => by simp [full] at hs) (by simpa [geo] using hs)
-    (by simp only [Option.getD]; rw [e]; exact safe_put h hx hy' h3)
-  simp only [Option.getD] at this
-  rw [e] at this; exact this
-
-/-- The tempo squares are empty in `b`. -/
-def Free (T : Tmp) (b : Board) : Prop := ∀ s, T.sq s = true → b s = none
-
-theorem Tmp.facts {T : Tmp} (h : T.ok = true) :
-    (T.a ≠ T.a' ∧ T.c ≠ T.c' ∧ T.a ≠ T.c ∧ T.a ≠ T.c' ∧ T.a' ≠ T.c ∧ T.a' ≠ T.c') ∧
-    slideOk full rookDirs T.a T.a' = true ∧ slideOk full rookDirs T.a' T.a = true ∧
-    slideOk full rookDirs T.c T.c' = true ∧ slideOk full rookDirs T.c' T.c = true := by
-  simpa [Tmp.ok, and_assoc] using h
-
-theorem Free.all {T : Tmp} {b : Board} (h : Free T b) :
-    b T.a = none ∧ b T.a' = none ∧ b T.c = none ∧ b T.c' = none :=
-  ⟨h _ (by simp [Tmp.sq]), h _ (by simp [Tmp.sq]), h _ (by simp [Tmp.sq]), h _ (by simp [Tmp.sq])⟩
-
-/-- With the tempo rooks either side can get the move. -/
-theorem R.turn {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free T b)
-    (h : R T b) (c : Color) :
-    ∃ x y, (x = T.a ∨ x = T.a') ∧ (y = T.c ∨ y = T.c') ∧ Reachable ⟨put b x y, c, noC, none⟩ := by
-  obtain ⟨x, y, t, hx, hy, hr⟩ := h
-  obtain ⟨⟨n1, n2, n3, n4, n5, n6⟩, s1, s2, s3, s4⟩ := T.facts hT
-  obtain ⟨f1, f2, f3, f4⟩ := hf.all
-  by_cases e : t = c
-  · subst e; exact ⟨x, y, hx, hy, hr⟩
-  · cases t <;> cases c <;> simp at e
-    · rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-      · exact ⟨_, _, .inr rfl, .inl rfl, toggle_w hb f1 f2 f3 n1 n3 n5 s1 hr⟩
-      · exact ⟨_, _, .inr rfl, .inr rfl, toggle_w hb f1 f2 f4 n1 n4 n6 s1 hr⟩
-      · exact ⟨_, _, .inl rfl, .inl rfl, toggle_w hb f2 f1 f3 n1.symm n5 n3 s2 hr⟩
-      · exact ⟨_, _, .inl rfl, .inr rfl, toggle_w hb f2 f1 f4 n1.symm n6 n4 s2 hr⟩
-    · rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-      · exact ⟨_, _, .inl rfl, .inr rfl, toggle_b hb f1 f3 f4 n2 n3 n4 s3 hr⟩
-      · exact ⟨_, _, .inl rfl, .inl rfl, toggle_b hb f1 f4 f3 n2.symm n4 n3 s4 hr⟩
-      · exact ⟨_, _, .inr rfl, .inr rfl, toggle_b hb f2 f3 f4 n2 n5 n6 s3 hr⟩
-      · exact ⟨_, _, .inr rfl, .inl rfl, toggle_b hb f2 f4 f3 n2.symm n6 n5 s4 hr⟩
-
-theorem sq_ne {T : Tmp} {x z : Sq} (hx : x = T.a ∨ x = T.a' ∨ x = T.c ∨ x = T.c')
-    (hz : T.sq z = false) : z ≠ x := by
-  rintro rfl
-  simp [Tmp.sq] at hz
-  rcases hx with e | e | e | e <;> simp_all
-
-/-- One quiet move of a man other than the tempo rooks. -/
-theorem R.move {T : Tmp} (hT : T.ok = true) {b f : Board} (hb : Safe b) (hf : Free T b)
-    {c : Color} {k : Kind} {x y : Sq} {pr : Option Kind} (hx : b x = none) (hy : b y = none)
-    (tx : T.sq x = false) (ty : T.sq y = false) (hxy : x ≠ y)
-    (kx : nk c k x = true) (ky : nk c (pr.getD k) y = true)
-    (he : ∀ s, f s = none → b s = none ∧ s ≠ x ∧ T.sq s = false)
-    (hg : geo f c k x y pr = true) (h : R T (setSq b x (some ⟨c, k⟩))) :
-    R T (setSq b y (some ⟨c, pr.getD k⟩)) := by
-  have fr : ∀ z k, T.sq z = false → Free T (setSq b z (some ⟨c, k⟩)) := by
-    intro z k hz s hs
-    have : s ≠ z := by rintro rfl; rw [hz] at hs; cases hs
-    simp [setSq, this, hf s hs]
-  obtain ⟨u, v, hu, hv, hr⟩ := h.turn hT (hb.set hx kx) (fr x k tx) c
-  obtain ⟨⟨n1, n2, n3, n4, n5, n6⟩, -⟩ := T.facts hT
-  have huv : u ≠ v := by rcases hu with rfl | rfl <;> rcases hv with rfl | rfl <;> assumption
-  have hu' : u = T.a ∨ u = T.a' ∨ u = T.c ∨ u = T.c' := by rcases hu with h | h <;> simp [h]
-  have hv' : v = T.a ∨ v = T.a' ∨ v = T.c ∨ v = T.c' := by rcases hv with h | h <;> simp [h]
-  have xu := sq_ne hu' tx
-  have xv := sq_ne hv' tx
-  have yu := sq_ne hu' ty
-  have yv := sq_ne hv' ty
-  have bu : b u = none := hf u (by rcases hu' with h | h | h | h <;> simp [Tmp.sq, h])
-  have bv : b v = none := hf v (by rcases hv' with h | h | h | h <;> simp [Tmp.sq, h])
-  have e : setSq (setSq (put (setSq b x (some ⟨c, k⟩)) u v) x none) y (some ⟨c, pr.getD k⟩) =
-      put (setSq b y (some ⟨c, pr.getD k⟩)) u v := by
-    funext s
-    simp only [put, setSq]
-    by_cases a1 : s = y
-    · subst a1; simp [yu, yv]
-    · by_cases a2 : s = x
-      · subst a2; simp [hxy, xu, xv, hx]
-      · simp [a1, a2]
-  have := quiet (f := f) (x := x) (y := y) (k := k) (pr := pr) hr
-    (by simp [put, setSq, xu, xv]) (by simp [put, setSq, yu, yv, hxy.symm, hy])
-    (fun s hs => by
-      obtain ⟨g1, g2, g3⟩ := he s hs
-      simp [put, setSq, sq_ne hu' g3, sq_ne hv' g3, g2, g1]) hg
-    (by
-      rw [e]
-      refine safe_put (hb.set hy ky) ?_ ?_ huv
-      · simp [setSq, yu.symm, bu]
-      · simp [setSq, yv.symm, bv])
-  rw [e] at this
-  exact ⟨u, v, _, hu, hv, this⟩
 
 end Chess.Low
