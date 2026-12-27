@@ -74,7 +74,7 @@ namespace Chess.R5
 open Count
 
 /-- Bounds for the pairs, by square of the king of the side that has moved. -/
-def csAll (F R : Nat) : List Nat := (([
+noncomputable def csAll (F R : Nat) : List Nat := (([
   [cs00, cs01, cs02, cs03, cs04, cs05, cs06, cs07],
   [cs10, cs11, cs12, cs13, cs14, cs15, cs16, cs17],
   [cs20, cs21, cs22, cs23, cs24, cs25, cs26, cs27],

@@ -176,10 +176,10 @@ theorem flags_le_rays (u : Nat → Nat → Sh) {F R : Nat} (hM : u F R ≠ .m) :
 
 /-! ## Sets of officers -/
 
-def sq64 : List (Nat × Nat) := (List.range 8).flatMap fun f => (List.range 8).map fun r => (f, r)
+def sq_64 : List (Nat × Nat) := (List.range 8).flatMap fun f => (List.range 8).map fun r => (f, r)
 
-theorem mem_sq64 {p : Nat × Nat} (h1 : p.1 < 8) (h2 : p.2 < 8) : p ∈ sq64 := by
-  unfold sq64
+theorem mem_sq64 {p : Nat × Nat} (h1 : p.1 < 8) (h2 : p.2 < 8) : p ∈ sq_64 := by
+  unfold sq_64
   simp only [List.mem_flatMap, List.mem_map, List.mem_range]
   exact ⟨p.1, h1, p.2, h2, rfl⟩
 
@@ -187,7 +187,7 @@ theorem mem_sq64 {p : Nat × Nat} (h1 : p.1 < 8) (h2 : p.2 < 8) : p ∈ sq64 := 
 def Zz : Nat := 40
 
 /-- The squares of ray `i`; `i = 8`: the others. -/
-def segF (F R i : Nat) : List (Nat × Nat) := sq64.filter fun p => Nat.beq (rc F R p) i
+def segF (F R i : Nat) : List (Nat × Nat) := sq_64.filter fun p => Nat.beq (rc F R p) i
 
 /-- Exponent of an officer on a square, 0 for the squares of the kings. -/
 def ce (F R df dr : Nat) (p : Nat × Nat) : Nat :=
@@ -219,14 +219,14 @@ theorem S_filter {α : Type} (l : List α) (q : α → Bool) (g : α → Nat) : 
     · rw [ite_eq_left h, ite_eq_left h]; rfl
     · rw [ite_eq_right h, ite_eq_right h, Nat.zero_add]
 
-theorem S_segs (F R : Nat) (g : Nat × Nat → Nat) : (S (List.range 9) fun i => S (segF F R i) g) = S sq64 g := by
-  rw [S_key sq64 (rc F R) 9 (fun p _ => rc_lt F R p) fun _ => g]
+theorem S_segs (F R : Nat) (g : Nat × Nat → Nat) : (S (List.range 9) fun i => S (segF F R i) g) = S sq_64 g := by
+  rw [S_key sq_64 (rc F R) 9 (fun p _ => rc_lt F R p) fun _ => g]
   apply S_congr; intro i _
   unfold segF; rw [S_filter]; simp only [beq_iff]
 
-theorem S_sq64_M (u : Nat → Nat → Sh) (g : Nat × Nat → Nat) : (S sq64 fun p => if isM u p = true then g p else 0) = S (opos u) g := by
+theorem S_sq64_M (u : Nat → Nat → Sh) (g : Nat × Nat → Nat) : (S sq_64 fun p => if isM u p = true then g p else 0) = S (opos u) g := by
   rw [S_opos]
-  unfold sq64
+  unfold sq_64
   rw [S_flatMap]
   apply S_congr; intro f _
   rw [S_map]
@@ -289,7 +289,7 @@ theorem eO_bad {u : Nat → Nat → Sh} {F R df dr : Nat} (hF : F < 8) (hR : R <
         unfold segF at hp
         rw [List.mem_filter] at hp
         have hp1 := hp.1
-        unfold sq64 at hp1
+        unfold sq_64 at hp1
         simp only [List.mem_flatMap, List.mem_map, List.mem_range] at hp1
         obtain ⟨f, hf, r, hr, rfl⟩ := hp1
         refine ⟨(f, r), ?_, hp.2⟩
