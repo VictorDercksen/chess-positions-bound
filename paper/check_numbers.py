@@ -22,6 +22,8 @@ good4 = N4 - S5 - 4 * Nb   # the 64 squares; the inequality itself is Chess.R5.t
 assert good4 % 4 == 0
 ok = {plain, castle, ep, N, safe // 2, safe, S5, N3, N4, good4}
 big = {int(x) for x in re.findall(r'(?<!\d)\d{40,}(?!\d)', tex)}
+L1 = int(re.search(r'theorem reachable_card_lower[^\n]*Fin (\d+)', src).group(1))
+print('lower bound:', 'ok' if str(L1) in tex else 'WRONG')
 print('long integers:', 'ok' if big == ok else f'CHECK {big ^ ok}')
 table = tex[tex.index('This paper & Lean'):tex.index('\\caption{Statements')]
 for name in re.findall(r'\\lean\{([^}]*)\}', table):
