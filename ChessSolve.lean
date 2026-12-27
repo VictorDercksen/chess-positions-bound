@@ -6,3 +6,4 @@ import ChessSolve.Draw
 import ChessSolve.Positions
 import ChessSolve.Library
 import ChessSolve.Enclosed
+import ChessSolve.QueenMate
