@@ -50,12 +50,26 @@ theorem Many.add {n m : Nat} {P Q S : Position → Prop} (h : Many n P) (h' : Ma
 /-! ## Numbers as tables -/
 
 /-- `f n`, but the kernel first computes the numeral `n`. -/
-def force {α : Type} (n : Nat) (f : Nat → α) : α :=
-  match n with
-  | 0 => f 0
-  | k + 1 => f (k + 1)
+noncomputable def force {α : Type} (n : Nat) (f : Nat → α) : α :=
+  Nat.rec (motive := fun _ => α) (f 0) (fun k _ => f (Nat.succ k)) n
 
 theorem force_eq {α : Type} (n : Nat) (f : Nat → α) : force n f = f n := by cases n <;> rfl
+
+theorem raw_mod (a b : Nat) : Nat.mod a b = a % b := rfl
+theorem raw_div (a b : Nat) : Nat.div a b = a / b := rfl
+theorem raw_mul (a b : Nat) : Nat.mul a b = a * b := rfl
+theorem raw_sub (a b : Nat) : Nat.sub a b = a - b := rfl
+theorem raw_add (a b : Nat) : Nat.add a b = a + b := rfl
+theorem raw_pow (a b : Nat) : Nat.pow a b = a ^ b := rfl
+theorem raw_shr (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
+theorem raw_land (a b : Nat) : Nat.land a b = a &&& b := rfl
+theorem raw_xor (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
+
+theorem bif_beq {α : Type} (a b : Nat) (x y : α) :
+    (bif Nat.beq a b then x else y) = if a = b then x else y := by
+  cases h : Nat.beq a b with
+  | true => rw [ite_eq_left (Nat.eq_of_beq_eq_true h)]; rfl
+  | false => rw [ite_eq_right (Nat.ne_of_beq_eq_false h)]; rfl
 
 /-- Entry `p` of a table whose entries have `w` bits. -/
 def fld (w V p : Nat) : Nat := (V >>> (w * p)) % 2 ^ w
@@ -73,21 +87,30 @@ theorem fld_app {w x : Nat} (hx : x < 2 ^ w) (y p : Nat) :
     rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq,
       Nat.add_mul_div_right _ _ (Nat.two_pow_pos w), Nat.div_eq_of_lt hx, Nat.zero_add]
 
-/-- `f` holds for the `n` entries of `V`, each with some entry of `E` (width `we`). -/
-def chk (f : Nat → Nat → Bool) (w we : Nat) : Nat → Nat → Nat → Nat → Bool
-  | 0, _, _, _ => false
-  | d + 1, n, V, E =>
+/-- `f` holds for the `n` entries of `V`, each with some entry of `E` (width `we`). This
+function and the next ones are written with recursors and plain operations on `Nat`, because
+the kernel needs fewer steps for them; the equations below give the usual form. -/
+noncomputable def chk (f : Nat → Nat → Bool) (w we : Nat) (d : Nat) : Nat → Nat → Nat → Bool :=
+  Nat.rec (motive := fun _ => Nat → Nat → Nat → Bool) (fun _ _ _ => false)
+    (fun _ ih n V E => bif Nat.beq n 1 then f V E
+      else force (Nat.div n 2) fun m => force (Nat.mul w m) fun a => force (Nat.mul we m) fun b =>
+        (force (Nat.mod V (Nat.pow 2 a)) fun V0 => force (Nat.mod E (Nat.pow 2 b)) fun E0 =>
+          ih m V0 E0) &&
+        force (Nat.shiftRight V a) fun V1 => force (Nat.shiftRight E b) fun E1 =>
+          ih (Nat.sub n m) V1 E1) d
+
+theorem chk_succ (f : Nat → Nat → Bool) (w we d n V E : Nat) : chk f w we (d + 1) n V E =
     if n = 1 then f V E
-    else force (n / 2) fun m => force (w * m) fun a => force (we * m) fun b =>
-      force (V % 2 ^ a) (fun V0 => force (E % 2 ^ b) fun E0 => chk f w we d m V0 E0) &&
-      force (V >>> a) fun V1 => force (E >>> b) fun E1 => force (n - m) fun k =>
-        chk f w we d k V1 E1
+    else chk f w we d (n / 2) (V % 2 ^ (w * (n / 2))) (E % 2 ^ (we * (n / 2))) &&
+      chk f w we d (n - n / 2) (V >>> (w * (n / 2))) (E >>> (we * (n / 2))) := by
+  unfold chk
+  simp only [force_eq, bif_beq, raw_mod, raw_div, raw_mul, raw_sub, raw_pow, raw_shr]
 
 theorem chk_sound {f : Nat → Nat → Bool} {w we : Nat} : ∀ {d n V E : Nat}, V < 2 ^ (w * n) →
     chk f w we d n V E = true → ∀ p, p < n → ∃ e, f (fld w V p) e = true
-  | 0, _, _, _, _, h, _, _ => by simp [chk] at h
+  | 0, _, _, _, _, h, _, _ => by cases h
   | d + 1, n, V, E, hV, h, p, hp => by
-    simp only [chk, force_eq] at h
+    rw [chk_succ] at h
     split at h
     · subst_vars
       obtain rfl : p = 0 := by omega
@@ -216,7 +239,7 @@ structure Hop where
   i : Nat
   gone : Nat
   here : Nat
-  path : List Sq
+  path : List Nat
 
 /-- What the kernel needs from a hop: the bits to test, their values plus one, the man. -/
 def ent (K : List Tok) (h : Hop) : Nat :=
@@ -231,27 +254,71 @@ def tab (K : List Tok) : List Hop → Nat
   | [] => 0
   | h :: l => ent K h + shl (tab K l) 108
 
+/-- Reading through a block of 64 entries. The kernel remembers the blocks, so that it does
+not copy the long number for each entry. -/
+theorem fld_block (V p : Nat) : fld 144 (fld 9216 V (p / 64)) (p % 64) = fld 144 V p := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  simp only [fld, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+  by_cases hi : i < 144
+  · have h1 : 144 * (p % 64) + i < 9216 := by have := Nat.mod_lt p (show 0 < 64 by decide); omega
+    have h2 : 9216 * (p / 64) + (144 * (p % 64) + i) = 144 * p + i := by
+      have := Nat.div_add_mod p 64; omega
+    simp [hi, h1, h2]
+  · simp [hi]
+
 /-- The number of node `N` in the next table, if entry `p` is this node. -/
-def look (V p N : Nat) : Nat :=
-  force (fld 144 V p) fun x => if Nat.beq (x % 2 ^ 32) N then x >>> 32 else 0
+noncomputable def look (V p N : Nat) : Nat :=
+  force (Nat.div p 64) fun i =>
+    force (Nat.mod (Nat.shiftRight V (Nat.mul 9216 i)) (Nat.pow 2 9216)) fun B =>
+      force (Nat.mod (Nat.shiftRight B (Nat.mul 144 (Nat.mod p 64))) (Nat.pow 2 144)) fun x =>
+        bif Nat.beq (Nat.mod x (Nat.pow 2 32)) N then Nat.shiftRight x 32 else 0
+
+theorem look_eq (V p N : Nat) :
+    look V p N = if fld 144 V p % 2 ^ 32 = N then fld 144 V p >>> 32 else 0 := by
+  rw [← fld_block]
+  simp only [look, force_eq, bif_beq, raw_mod, raw_mul, raw_pow, raw_shr, raw_div, fld]
+  rfl
 
 /-- Adds the numbers of the edges; each edge has 18 bits: 6 for the hop, 12 for the next node. -/
-def sumE (V M U v : Nat) : List Nat → Nat → Nat → Bool
-  | [], _, acc => Nat.ble v acc
-  | tb :: l, E, acc =>
-    force (E % 2 ^ 18) fun c => force (E >>> 18) fun E' =>
-      if Nat.beq c 0 then sumE V M U v l E' acc
-      else force (fld 108 tb (c % 64 - 1)) fun r => force (r >>> 36) fun r' =>
-        if Nat.beq ((U &&& (r % 2 ^ 36)) + 1) (r' % 2 ^ 36) then
-          force (acc + look V (c / 64) ((U ^^^ r' >>> 36) &&& M)) fun acc' => sumE V M U v l E' acc'
-        else sumE V M U v l E' acc
+noncomputable def sumE (V M U v : Nat) (tabs : List Nat) : Nat → Nat → Bool :=
+  List.rec (motive := fun _ => Nat → Nat → Bool) (fun _ acc => Nat.ble v acc)
+    (fun tb _ ih E acc =>
+      force (Nat.mod E (Nat.pow 2 18)) fun c => force (Nat.shiftRight E 18) fun E' =>
+        bif Nat.beq c 0 then ih E' acc
+        else force (Nat.mod (Nat.shiftRight tb (Nat.mul 108 (Nat.sub (Nat.mod c 64) 1)))
+            (Nat.pow 2 108)) fun r => force (Nat.shiftRight r 36) fun r' =>
+          bif Nat.beq (Nat.succ (Nat.land U (Nat.mod r (Nat.pow 2 36)))) (Nat.mod r' (Nat.pow 2 36))
+          then force (Nat.add acc (look V (Nat.div c 64)
+            (Nat.land (Nat.xor U (Nat.shiftRight r' 36)) M))) fun acc' => ih E' acc'
+          else ih E' acc) tabs
+
+theorem sumE_cons (V M U v tb : Nat) (l : List Nat) (E acc : Nat) : sumE V M U v (tb :: l) E acc =
+    if E % 2 ^ 18 = 0 then sumE V M U v l (E >>> 18) acc
+    else if (U &&& (fld 108 tb (E % 2 ^ 18 % 64 - 1) % 2 ^ 36)) + 1 =
+        (fld 108 tb (E % 2 ^ 18 % 64 - 1) >>> 36) % 2 ^ 36 then
+      sumE V M U v l (E >>> 18) (acc + look V (E % 2 ^ 18 / 64)
+        ((U ^^^ (fld 108 tb (E % 2 ^ 18 % 64 - 1) >>> 36) >>> 36) &&& M))
+    else sumE V M U v l (E >>> 18) acc := by
+  unfold sumE
+  simp only [force_eq, bif_beq, raw_mod, raw_div, raw_mul, raw_sub, raw_add, raw_pow, raw_shr,
+    raw_land, raw_xor, fld, Nat.succ_eq_add_one]
 
 /-- `ow` is the bit of the man that waits on the square of this level; `st` allows to leave the
 square as it is. -/
-def nodeOK (V M ow : Nat) (st : Bool) (tabs : List Nat) (e E : Nat) : Bool :=
-  force (e % 2 ^ 32) fun U => force (e >>> 32) fun v => force (E >>> 12) fun E1 =>
-    force (if st then look V (E % 4096) (U &&& M) else 0) fun s =>
-      if Nat.beq (U &&& ow) 0 then sumE V M U v tabs E1 s else Nat.ble v s
+noncomputable def nodeOK (V M ow : Nat) (st : Bool) (tabs : List Nat) (e E : Nat) : Bool :=
+  force (Nat.mod e (Nat.pow 2 32)) fun U => force (Nat.shiftRight e 32) fun v =>
+    force (Nat.shiftRight E 12) fun E1 =>
+      force (bif st then look V (Nat.mod E 4096) (Nat.land U M) else 0) fun s =>
+        bif Nat.beq (Nat.land U ow) 0 then sumE V M U v tabs E1 s else Nat.ble v s
+
+theorem nodeOK_eq (V M ow : Nat) (st : Bool) (tabs : List Nat) (e E : Nat) :
+    nodeOK V M ow st tabs e E =
+      if e % 2 ^ 32 &&& ow = 0 then sumE V M (e % 2 ^ 32) (e >>> 32) tabs (E >>> 12)
+        (if st = true then look V (E % 4096) (e % 2 ^ 32 &&& M) else 0)
+      else Nat.ble (e >>> 32) (if st = true then look V (E % 4096) (e % 2 ^ 32 &&& M) else 0) := by
+  simp only [nodeOK, force_eq, bif_beq, raw_mod, raw_pow, raw_shr, raw_land]
+  cases st <;> rfl
 
 /-- Meaning of a hop: from every board of the node the man can be brought to `t`. -/
 def Works (SB SB' : Board → Prop) (T : Tmp) (K : List Tok) (t : Sq) (l : List Sq) (a : Piece)
@@ -321,10 +388,9 @@ theorem Inv.mask {SB : Board → Prop} {T : Tmp} {K : List Tok} {l : List Sq} {U
 theorem look_many {SB : Board → Prop} {T : Tmp} {K : List Tok} {l : List Sq} {V p N : Nat}
     {b : Board} (hV : Right SB T K l V) (hI : Inv SB T K l N b) :
     Many (look V p N) (Good T l b) := by
-  simp only [look, force_eq]
+  rw [look_eq]
   split
   · rename_i h
-    have h := Nat.eq_of_beq_eq_true h
     subst h
     exact hV p b hI
   · exact Many.zero _
@@ -339,7 +405,7 @@ theorem sumE_sound {SB SB' : Board → Prop} {T : Tmp} {K : List Tok} {t : Sq} {
         (p.board t = none ∨ ∃ a ∈ done, p.board t = some a)) →
       sumE V M U v (gs.map fun g => tab K g.2) E acc = true → Many v (Good T (t :: l) b)
   | [], E, acc, done, _, _, _, hacc, h => by
-    simp only [List.map_nil, sumE] at h
+    rw [List.map_nil] at h
     exact hacc.mono (Nat.le_of_ble_eq_true h) fun _ h => h.1
   | g :: gs, E, acc, done, hd, hn, hw, hacc, h => by
     rw [List.map_cons, List.nodup_cons] at hn
@@ -355,12 +421,11 @@ theorem sumE_sound {SB SB' : Board → Prop} {T : Tmp} {K : List Tok} {t : Sq} {
       rintro p ⟨h1, h2 | ⟨a, ha, h2⟩⟩
       · exact ⟨h1, .inl h2⟩
       · exact ⟨h1, .inr ⟨a, List.mem_cons_of_mem _ ha, h2⟩⟩
-    simp only [List.map_cons, sumE, force_eq] at h
+    rw [List.map_cons, sumE_cons] at h
     split at h
     · exact sumE_sound tt tl hV hM hI hbt gs _ _ _ hd' hn.2 hw' hacc' h
     · split at h
       · rename_i h1
-        have h1 := Nat.eq_of_beq_eq_true h1
         refine sumE_sound tt tl hV hM hI hbt gs _ _ _ hd' hn.2 hw' ?_ h
         rcases fld_tab (fun h' hh => (hw g List.mem_cons_self h' hh).1)
           (E % 2 ^ 18 % 64 - 1) with e | ⟨h', hh, e⟩
@@ -391,7 +456,7 @@ theorem sumE_sound {SB SB' : Board → Prop} {T : Tmp} {K : List Tok} {t : Sq} {
       · exact sumE_sound tt tl hV hM hI hbt gs _ _ _ hd' hn.2 hw' hacc' h
 
 /-- Computes the tables once. -/
-def withTabs (K : List Tok) : List (Piece × List Hop) → (List Nat → Bool) → Bool
+noncomputable def withTabs (K : List Tok) : List (Piece × List Hop) → (List Nat → Bool) → Bool
   | [], f => f []
   | g :: gs, f => force (tab K g.2) fun n => withTabs K gs fun l => f (n :: l)
 
@@ -401,7 +466,7 @@ theorem withTabs_eq (K : List Tok) : ∀ (gs : List (Piece × List Hop)) (f : Li
   | g :: gs, f => by simp only [withTabs, force_eq, withTabs_eq K gs, List.map_cons]
 
 /-- The check of a table `V` with `n` entries and edges `E` against the next table `V'`. -/
-def tableOK (K : List Tok) (gs : List (Piece × List Hop)) (M ow : Nat) (st : Bool)
+noncomputable def tableOK (K : List Tok) (gs : List (Piece × List Hop)) (M ow : Nat) (st : Bool)
     (n V E V' : Nat) : Bool :=
   withTabs K gs fun tabs =>
     Nat.beq (V >>> (144 * n)) 0 &&
@@ -435,7 +500,7 @@ theorem level {SB SB' : Board → Prop} {T : Tmp} {K : List Tok} {t : Sq} {l : L
   · rw [fld_big h3 hp]; simpa using Many.zero _
   obtain ⟨x, hx⟩ := chk_sound h3 h4 p (by omega)
   generalize fld 144 V p = e at *
-  simp only [nodeOK, force_eq] at hx
+  rw [nodeOK_eq] at hx
   have stay : Many (if st = true then look V' (x % 4096) (e % 2 ^ 32 &&& M) else 0)
       (fun p => Good T (t :: l) b p ∧ p.board t = b t) := by
     split
@@ -446,7 +511,6 @@ theorem level {SB SB' : Board → Prop} {T : Tmp} {K : List Tok} {t : Sq} {l : L
     · exact Many.zero _
   split at hx
   · rename_i h5
-    have h5 := Nat.eq_of_beq_eq_true h5
     have hbt : b t = none := by
       rw [hI.rest t List.mem_cons_self]
       apply cont_none

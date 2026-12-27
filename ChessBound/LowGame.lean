@@ -1,4 +1,4 @@
-import ChessBound.LowCert
+import ChessBound.LowBox
 
 /-!
 # Replaying a game in the kernel, and the final statement
@@ -57,7 +57,7 @@ theorem eq_of_same {p q : Position} (h : same p q = true) : p = q := by
   exact ⟨funext fun s => h1 s (by simp [allSq]), h2, h3, h4⟩
 
 /-- The code after the moves, or `0` if some move is not legal. -/
-def play : List Move → Nat → Nat
+noncomputable def play : List Move → Nat → Nat
   | [], n => n
   | m :: l, n =>
     if pseudoLegal (dec n) m then
@@ -95,56 +95,60 @@ theorem reach_initial : Reachable (dec (enc initial)) := by rw [dec_initial]; ex
 
 /-! ## The first position of the family -/
 
-/-- The kings, the men next to them (White: bishops g1, g2, knight h2; Black: bishops a7, b7,
-knight b8) and the stock. -/
-def start (S : List Src) (s : Sq) : Option Piece :=
-  match s.val with
-  | 7 => some ⟨.white, .king⟩
-  | 6 => some ⟨.white, .bishop⟩
-  | 14 => some ⟨.white, .bishop⟩
-  | 15 => some ⟨.white, .knight⟩
-  | 56 => some ⟨.black, .king⟩
-  | 48 => some ⟨.black, .bishop⟩
-  | 49 => some ⟨.black, .bishop⟩
-  | 57 => some ⟨.black, .knight⟩
-  | _ => cont S 0 s
+/-- The kings on h1 and a8 and the waiting men. The squares next to the kings are empty. -/
+def start (K : List Tok) (U : Nat) (z : Sq) : Option Piece :=
+  if z == 7 then some ⟨.white, .king⟩
+  else if z == 56 then some ⟨.black, .king⟩
+  else cont K U z
 
-def startOK (T : Tmp) (S : List Src) (L : List Ent) (n n' : Nat) : Bool :=
-  (allSq.all fun s => match start S s with
-    | some ⟨c, k⟩ => s == 7 || s == 56 || nk c k s
-    | none => true) &&
-  (allSq.all fun s => !T.sq s || start S s == none) &&
-  (L.all fun e => start S e.t == cont S 0 e.t) &&
-  same (dec n) ⟨put (start S) T.a T.c, .white, noC, none⟩ &&
-  same (dec n') ⟨put (start S) T.a' T.c, .white, noC, none⟩
+def startOK (T : Tmp) (K : List Tok) (l : List Sq) (U n n' : Nat) : Bool :=
+  (allSq.all fun s => !T.sq s || start K U s == none) &&
+  (l.all fun z => z != 7 && z != 56) &&
+  ([false, true].all fun u => [false, true].all fun v => [Color.white, Color.black].all fun c =>
+    kingSafe (put (start K U) (T.w u) (T.b v)) c) &&
+  same (dec n) ⟨put (start K U) T.a T.c, .white, noC, none⟩ &&
+  same (dec n') ⟨put (start K U) T.a' T.c, .white, noC, none⟩
 
-theorem start_inv {T : Tmp} (hT : T.ok = true) {S : List Src} {L : List Ent} {n n' : Nat}
-    (h : startOK T S L n n' = true) (hr : Reachable (dec n)) (hr' : Reachable (dec n')) :
-    Inv T S L 0 (start S) := by
-  simp only [startOK, Bool.and_eq_true, List.all_eq_true] at h
+theorem start_inv {T : Tmp} (hT : T.ok = true) {K : List Tok} {l : List Sq} {U n n' : Nat}
+    (h : startOK T K l U n n' = true) (hr : Reachable (dec n)) (hr' : Reachable (dec n')) :
+    Inv (Box []) T K l U (start K U) := by
+  simp only [startOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  have hs : Safe (start S) := by
-    refine ⟨rfl, ⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩, rfl, ⟨_, rfl⟩, ⟨_, rfl⟩, ⟨_, rfl⟩, ?_⟩
-    intro s c k hs h7 h8
-    have := h1 s (by simp [allSq])
-    rw [hs] at this
-    simpa [h7, h8] using this
-  have hf : Free T (start S) := by
+  simp only [List.all_eq_true] at h1 h2
+  have hf : Free T (start K U) := by
     intro s hs
-    have := h2 s (by simp [allSq])
+    have := h1 s (by simp [allSq])
     simpa [hs] using this
+  have hk : KS T (start K U) := by
+    intro u v c
+    simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true] at h3
+    cases u <;> cases v <;> cases c <;> simp only [h3]
   rw [eq_of_same h4] at hr
   rw [eq_of_same h5] at hr'
-  exact ⟨hs, hf, fun e he => by simpa using h3 e he, R.of_two hT hs hf hr hr'⟩
+  refine ⟨⟨rfl, rfl, fun z hz => by cases hz⟩, hf, fun z hz => ?_, R.of_two hT hk hf hr hr'⟩
+  have := h2 z hz
+  simp only [Bool.and_eq_true, bne_iff_ne] at this
+  simp [start, this.1, this.2]
 
 /-- From the kernel checks to the lower bound. -/
-theorem lower_bound {T : Tmp} {S : List Src} {L : List Ent} {Q n n' M : Nat}
-    (h1 : T.ok = true) (h2 : stockOK T S = true) (h3 : stateOK Q S = true)
-    (h4 : certOK T S L = true) (h5 : Reachable (dec n)) (h5' : Reachable (dec n'))
-    (h6 : startOK T S L n n' = true) (h7 : (M ≤ rd (count Q S L) 0 ∧ 0 < Q)) :
+theorem lower_bound {T : Tmp} {K : List Tok} {l : List Sq} {U n n' M : Nat} (h1 : T.ok = true)
+    (h2 : Right (Box []) T K l (U + M <<< 32)) (h3 : Reachable (dec n)) (h4 : Reachable (dec n'))
+    (h5 : startOK T K l U n n' = true) (h6 : U < 2 ^ 32 ∧ M < 2 ^ 112) :
     ∃ g : Fin M → {p : Position // Reachable p}, Function.Injective g := by
-  have hI := start_inv h1 h6 h5 h5'
-  obtain ⟨g, g1, g2⟩ := (main_count h1 h2 h3 L h4 0 _ h7.2 hI).mono h7.1 fun _ h => h
+  have e : fld 144 (U + M <<< 32) 0 = U + M <<< 32 := by
+    simp only [fld, Nat.mul_zero, Nat.shiftRight_zero, Nat.shiftLeft_eq]
+    apply Nat.mod_eq_of_lt
+    have := h6.1; have := h6.2
+    simp only [Nat.reducePow] at *
+    omega
+  have e1 : (U + M <<< 32) % 2 ^ 32 = U := by
+    rw [Nat.shiftLeft_eq, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt h6.1]
+  have e2 : (U + M <<< 32) >>> 32 = M := by
+    rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, Nat.add_mul_div_right _ _ (by decide),
+      Nat.div_eq_of_lt h6.1, Nat.zero_add]
+  have := h2 0 (start K U) (by rw [e, e1]; exact start_inv h1 h5 h3 h4)
+  rw [e, e2] at this
+  obtain ⟨g, g1, g2⟩ := this
   exact ⟨fun i => ⟨g i, (g2 i).1⟩, fun i j e => g1 i j (congrArg Subtype.val e)⟩
 
 end Chess.Low

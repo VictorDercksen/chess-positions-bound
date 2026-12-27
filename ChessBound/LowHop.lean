@@ -88,13 +88,15 @@ theorem occ_mem {h : Hop} {i : Nat} : ∀ {K : List Tok} {z : Sq}, (occ h i K).t
 
 def emp (t : Sq) (r b : Nat) (z : Sq) : Bool := z == t || (r.testBit z.val && !b.testBit z.val)
 
+def toSq (n : Nat) : Sq := ⟨n % 64, Nat.mod_lt _ (by decide)⟩
+
 /-- The part of the check that does not depend on the kings. -/
 def wayOK (K : List Tok) (t : Sq) (l : List Sq) (a : Piece) (sf : Hop → Tok → Kind → Sq → Bool)
     (h : Hop) : Bool :=
   match K[h.i]? with
   | none => false
   | some k => k.man.color == a.color && (rem l).testBit k.pos.val && sf h k k.man.kind k.pos &&
-      walk (emp t (rem l) (occ h k.id K)) (sf h k) a.color a.kind t k.man.kind k.pos h.path
+      walk (emp t (rem l) (occ h k.id K)) (sf h k) a.color a.kind t k.man.kind k.pos (h.path.map toSq)
 
 theorem deliver {SB SB' : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List Tok}
     (hK : toksOK T K = true) {t : Sq} {l : List Sq} (tt : T.sq t = false) (tl : t ∉ l)
@@ -145,7 +147,7 @@ theorem deliver {SB SB' : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List
         have := hbit k'.id
         simpa [u1, u2, Ne.symm u3] using this
   obtain ⟨hr, hn⟩ := walk_R hT hf0 (fun s hs => (hemp s hs).2)
-    (fun kd y hy hsf => hks kd y (hemp y hy).1 (hemp y hy).2.1 hsf) h.path k.man.kind k.pos
+    (fun kd y hy hsf => hks kd y (hemp y hy).1 (hemp y hy).2.1 hsf) (h.path.map toSq) k.man.kind k.pos
     (by simp [setSq]) (hl _ hpos) hs0 hwalk (by rw [heq]; exact hI.reach)
   refine ⟨setSq (setSq b k.pos none) t (some a), ⟨hsb hn, ?_, ?_, hr⟩, ?_, ?_⟩
   · intro z hz
