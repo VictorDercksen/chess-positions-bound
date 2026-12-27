@@ -76,7 +76,7 @@ Work in progress. Milestones are pushed as they are reached.
 
     lake build            # about 5.5 hours one file at a time (LEAN_NUM_THREADS=1), 5 GB of memory, 9 GB of disk; needs elan, no other dependencies
     lake build ChessBound.R5Special  # only the bound 1.40 * 10^45, about 35 minutes
-    lake build ChessBound.LowMain  # only the lower bound, about 10 minutes, 2.2 GB of memory
+    lake build ChessBound.LowMain  # only the lower bound, about 16 minutes, 2.2 GB of memory
     lake exe perft        # rule tests
 
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.

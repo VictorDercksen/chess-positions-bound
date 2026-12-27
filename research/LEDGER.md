@@ -114,3 +114,10 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - V3a CHECKED (tracks/check_v3, 27 December): reachability confirmed with corrections (closing test repeated on a sample of 83072 skeletons only), count confirmed as a lower bound by independent sampling.
   Size of the class 1.372e41 +- 0.003e41 (the older value 1.42e41 belongs to an earlier definition). Count so far, 884 of 4467 parts: at least 4.98e40.
 - TOTAL V2q + V3a (disjoint: no pawns, one pawn): at least 1.243e41 reachable positions. Paper proofs with computer checks, not in Lean. The count of V3a goes on.
+- L1 ENLARGED (27 and 28 December, branch lowlean fa4832d, merged): `reachable_card_lower` now gives at least 1692096019191359544948018317024 (1.692e30). Rules.lean unchanged, standard axioms, nanoda accepts 4668 declarations,
+  `lake build ChessBound.LowMain` from a fresh clone 15 min 37 s with other jobs running. Family: four images of a decision graph with 128339 nodes (tracks/lowlean/REPORT.md).
+
+## V4 (tracks/v4, in progress, nothing refereed)
+- Planner on knowledge states; windows with at most one masked cell per colour. Parking lemma PROVED on paper with finite checks (frozen_lemma/), referee started (tracks/check_v4).
+- ESTIMATE for one and two pawns with both kings on the edge: 2.85e42.
+- Random members of class F, kings anywhere: 40000 of 40000 were brought to a normal form by quiet moves (solver, not a proof). So the loss is in the arguments, not in the positions.
