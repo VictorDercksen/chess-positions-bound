@@ -79,3 +79,15 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - N4 `reachable_card_joint`: at most 989628016790905109130406427680813272172134616 (9.8963e44) reachable positions. Axioms propext, Classical.choice, Quot.sound
   (checked by the lead); modules compiled one by one with the kernel. Open: complete lake build, nanoda on the export.
 - Loss: the conditions used describe about 7.6e44 positions; the uncoloured officers cost about 30 percent.
+
+## Lower bound V1 (tracks/lower section 6, 27 December; paper proof with computer checks, NOT refereed, NOT in Lean)
+- V1: at least 1.0578e40 positions are reachable (28 men, no pawns, kings on the edge at distance 4 or more; 31 of 54 configurations summed).
+  Sampled size of the whole set 1.305e40 +- 0.005e40. The count uses floating point with an error allowance. Earlier values 1.20e40 and 1.43e40 were wrong.
+
+## E4 (tracks/cegar/REPORT.md; COMPUTED on small boards)
+- H(k,B) = macrostate + frozen men D + games of k men + backward search of B positions. Sound for all k, B (paper proof). With k = 2, B = 1000 fixed in advance:
+  exact on 12 of 13 development boards and on 2 of 4 unseen boards. It fails on the others, so milestone M4 is NOT reached.
+- The form of the rules looks finite, the needed B grows with the board (up to 11090). CONJECTURE: no fixed (k, B) is exact on all boards.
+- H cannot be counted on 8x8. Order of events matters: order-free cage rules leave 14 to 20 percent of the cage errors on two boards.
+- 8x8 public data, 0 of 106307 legal rejected: cage rule P takes Inv from 1.2020e45 to 1.1671e45; T6 plus four corner prohibitions alone 1.1840e45.
+  C 8.067 -> 7.882e44; TB + C 5.834 -> 5.731e44; with the backward tree 4.967e44 (no known count).

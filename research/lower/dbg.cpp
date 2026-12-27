@@ -1,7 +1,2 @@
-#define main main2
-#include "rect.cpp"
-#undef main
-int main(){load("gc6b.txt");u64 R=0;for(int y=0;y<3;y++)for(int x=0;x<5;x++)R|=1ull<<(y*8+x);Reg r;bool b=build(R,12,r);printf("%d\n",b);for(int i=0;i<60;i++)if(r.in[i]){printf("win %d:",i);for(size_t t=0;t<TR.size();t++)if(!(r.F[i]>>t&1))printf(" %d%d%d",TR[t][0],TR[t][1],TR[t][2]);puts("");}
- for(int i=0;i<60;i++)if(!(WN[i].mask&~R))printf("%d in %d\n",i,r.in[i]);
- }
-struct X{X(){load("gc6b.txt");u64 A=WN[0].mask,B=WN[1].mask;for(size_t t=0;t<TR.size();t++)if(!okL(TR[t],fam[1][0],A&~B,A&B,B&~A,-1,12))printf("f%d%d%d ",TR[t][0],TR[t][1],TR[t][2]);puts("");int d=pc(A&DK),l=pc(A&~DK);printf("%d %d\n",d,l);}}x;
+#include "exch3.hpp"
+int main(){load("gc6b.txt");ifstream f("nodeset.txt");string l;while(getline(f,l)){istringstream is(l);int a,b,s,n;is>>a>>b>>s>>n;if(!((a==0&&b==5)||(a==0&&b==23)))continue;for(int i=0;i<n;i++){TT t;is>>t[0]>>t[1]>>t[2]>>t[3];WNode w=wnode(a,b,t);printf("%d %d: %d %d %d %d ok %d men %d C1 %d S %d stuck %d\n",a,b,t[0],t[1],t[2],t[3],w.ok,w.men,pc(w.N.C1),pc(w.N.S),pc(w.stuck));show(w.N.C1|w.N.S,w.N.C1,a,b);}}}

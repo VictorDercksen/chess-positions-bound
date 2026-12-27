@@ -15,7 +15,8 @@ The files in `proto/` are timing prototypes without correctness proofs.
 | `lastmove/` | possible checks on the king of the side to move |
 | `joint/` | both conditions counted together |
 | `table/` | constants for the joint count, valid for all shapes; exact integer bound 9.6722e44 (computed, not proved in Lean) |
-| `lower/` | first lower bound, 1.53e36 (set V0; paper proof with computer checks). A larger set V1 is in progress and not finished |
+| `lower/` | lower bounds from explicit constructions (paper proofs with computer checks): V0, 1.53e36, independently confirmed; V1, 1.05e40, not independently checked yet |
+| `cegar/` | a rule for reachability that is always sound, tested on small boards: exact on most of them, not on all |
 | `check_lower/` | independent check of V0: confirmed, with corrections to the written proof |
 | `special/` | castling and en passant positions (used in the proved bound 1.4003e45) |
 | `exact/` | tests of a route to an exact count on small boards |
