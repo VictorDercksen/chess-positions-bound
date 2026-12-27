@@ -6,7 +6,7 @@ Labels: PROVED (argument here, not in Lean), COMPUTED (program named; exhaustive
 | version | set | count | state |
 |---|---|---|---|
 | **V0** | 28 men, no pawns, kings enclosed on a1 and a8 | **1533754377168372960248069446605339072** (1.5338e36) | proof complete (sections 1 to 4), computer steps listed in 4 |
-| V1 | same class of men, both kings on the edge, 756 ordered pairs of king squares | expected 1e40 to 3e40 | in work, section 6 |
+| **V1** | same class of men, both kings on the edge | at least 1.20e40 so far (count5.log, 27 of 117 configurations summed, still running) | proof in section 6, final checks running |
 
 ## 1. The sets
 **Class F.** 28 men, no pawns, no castling right, no en passant target, either side to move, no king attacked. White has nw men, 12 <= nw <= 16. Each side has at least a queen, two rooks,
@@ -73,8 +73,37 @@ A game that ends in a member of V0 is verified move by move, so these games do n
 ## 5. Gaps of V0
 None known. Not formalised in Lean. The window tables and the region check are single programs (tested by bf.cpp, not reimplemented).
 
-## 6. V1 (in work, state 27 Dec 00:50)
-Done: king walk (nodes.cpp, steps.txt, graph.py): with the present checks 604 of the 620 ordered pairs of edge squares at distance >= 3 are connected to (a1, a8); the 16 others (classes c1f1, d1e8) are left out.
-phaseD.cpp writes classD.txt (up to 4 configurations per class of king pairs: ray limits, region, windows, table of good ray states); classes 1 to 10 of 46 done.
-count1.cpp counts one configuration (lower bound, double arithmetic, nonnegative terms); checked against direct sampling mcD.cpp for the class a1h1 (count 1.83e39, sampling 1.98e39).
-Open: check of the tempo change per configuration and per node of the walk, the full count, explicit games for V1.
+## 6. V1: both kings on the edge
+### 6.1 Definition
+V1 = positions of class F with both kings on the edge at distance >= 3 (king steps) that satisfy the conditions of the first fitting *configuration* in the file classV1.txt. The file is for 39 classes of king pairs
+(up to the 8 symmetries of the board and exchange of the kings; without pawns nothing below depends on the direction of the board or on the colour). For kings a, b a configuration gives:
+- *ray limits*: a number L for each line of each king. Box(a) = squares of the lines of a up to their limits. Box(a) and Box(b) are disjoint, and no box contains a neighbour of the other king.
+- a region C0 (17 to 36 squares) without squares of the boxes, neighbours or knight squares of the kings, a number A0, and 1 to 3 disjoint free windows inside C0.
+- two tables of permitted *ray states*. The state of a line: "0" the first man is next to the king, or is an own line piece within L that can slide next to it; "j" (2..L) the first man stands at distance j, does not attack and is not such a
+  line piece; "8" the whole line is empty (only if L is the full length). g = first line with a tempo man (own line piece at distance >= 2, or at distance 1 with an empty square behind it, L >= 2). Each table row has u = number of fillings,
+  u1 of them possible only with kinds acc, and a set X of squares.
+Conditions: the state of each king is in its table; the number of men in C0 is at most A0 - |Xa| - |Xb|; one of the windows has at most 5 men, at most 3 dark and 3 light bishops; for each side the queens, rooks and knights in C0 are enough
+for the u fillings (u1 of them of kinds acc) with a queen or rook left over. "First fitting" = first configuration whose two tables accept the position.
+
+### 6.2 Proof that V1 is reachable
+Phase A, contraction. Each own line piece that is first on its line within the limit slides next to its king (the tempo man first, it then toggles between the two squares next to the king). The squares passed are empty. Nothing else changes for
+either king: every line of a is closed inside Box(a) by its first man (or is empty to the edge), and Box(a), Box(b) are disjoint, so no moved man was or becomes a man on a line of the other king.
+Phase B, region C0. L3 (computed for each C0: rl.hpp, RL, parking order for A0 men) makes all placements of the men in C0 available. No man in C0 can attack a king.
+Phase C, fillings (phase.hpp, function fillWith). First the unknown men on X are brought into C0 one after the other (checked for all four kinds, not stopping on lines of the king or on knight squares of a king). Then for each empty neighbour square of a a queen, rook or knight
+of its colour goes there from C0, passing only squares known to be empty; checked for each of the three kinds, or for the kinds acc. In the stage for a all of Box(b) is treated as blocked, in the stage for b all neighbours of a and all possible tempo squares of a. A corner that touches
+only neighbours of the king may stay empty: only a knight could enter it and it is reserved. After this both kings are enclosed.
+Phase D, region C1 (links.cpp, part 2, for every pair of tempo lines in the tables): L3 for the region C1 of all squares outside the kings, their neighbours, their knight squares and the two tempo squares, for all free men; a start window common with C0. Then a rook or queen of each side (left over by the condition) goes
+to a *tempo domino* (two adjacent squares u, v that stay reserved) that is used by a step of the king walk at this node.
+Phase E, king walk (walk.hpp, nodes.cpp, steps.txt). A *node* is a pair of king squares with two tempo dominoes, both kings enclosed, a start window, no hostile knight at knight's distance of a king. COMPUTED for each node used: L3 for its region; the squares outside the region from which some kind of man cannot
+get into the region ("stuck" squares) are listed with these kinds; men there count as unknown men that never move. Step of king a to a neighbour square a2 along the edge: (i) the man on a2 is exchanged for an own knight (L4); (ii) hostile men on common neighbours that would attack a2 (bishop beside a, rook on a diagonal, knights at knight's distance of a2) are exchanged;
+(iii) own men, no knights at knight's distance of the other king, go to the new neighbour squares; (iv) the knight leaves a2 by one jump; (v) the king goes to a2: every line of a2 is closed by a neighbour, or, on the line back through a, by the former neighbour of a behind it;
+(vi) an own knight fills a (not needed for a closed corner). Every L4 exchange is checked for all kinds of the leaving man, with an own man as shield if the open line could contain a hostile man, and with room for all other men (exch2.hpp).
+A verified step works from every configuration of the old node, whatever stands on stuck squares. graph.py: every node of a class in V1 leads by such steps to a node without stuck squares, and all these are connected with (a1, a8). If a step leads from one node without stuck squares to another one, both are in one component because all moves are reversible.
+links.cpp, part 1: at each node all tempo dominoes in use can be changed into each other (the tempo man of one side walks while the other side toggles).
+Phase F. At (a1, a8) section 3 applies. By L1 and L2 the whole path can be walked backwards, with either side to move at the end. QED (given the computations)
+
+### 6.3 Count
+count2.cpp. For each configuration the number of positions is a sum over ray states, men on the lines, and distributions of the other men over C0 and the rest. The result is a LOWER bound for the size of the set, for three reasons:
+(1) "no hostile knight at knight's distance" is handled by inclusion and exclusion cut after the first order (Bonferroni, lower bound); (2) the condition on queens, rooks and knights in C0 enters by the smallest conditional probability over all material distributions;
+(3) a few cases (line man next to the king with an occupied square of C0 behind it) are left out. Positions accepted by an earlier configuration of the same class are excluded. Arithmetic: 64-bit floating point on nonnegative terms, apart from one subtraction of first order; relative rounding error below 1e-9.
+Checks: mcD.cpp evaluates the definition of V1 on random positions.

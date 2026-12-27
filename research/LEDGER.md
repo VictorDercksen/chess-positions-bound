@@ -72,3 +72,5 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 
 ## Lower bound (tracks/lower, paper proof with computer checks, NOT independently checked, NOT in Lean)
 - V0: at least 1533754377168372960248069446605339072 (1.53e36) positions are reachable. 242 of 250 sampled members have an explicit, replayed proof game.
+- V0 CHECKED (tracks/check_lower): an independent referee confirmed the theorem and the exact count 1533754377168372960248069446605339072 with his own programs
+  (other counting method, own rules, 490 of 490 members reached by replayed games). Corrections to the written proof are listed there. Still not in Lean.

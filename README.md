@@ -55,6 +55,7 @@ Work in progress. Milestones are pushed as they are reached.
 | R3, R4 | stronger conditions that every reachable position satisfies | proved in Lean |
 | R5, part S | 1.40 * 10^45, with a better count of castling and en passant positions | proved in Lean |
 | R5 | 967215017282990106235298582325976676788398144 (about 9.67 * 10^44) from these conditions | computed in exact integers, **not yet proved in Lean** |
+| Lower bound | at least 1533754377168372960248069446605339072 (about 1.53 * 10^36) positions are reachable | proof on paper with computer checks, confirmed by an independent recomputation, **not in Lean**; see `research/lower` and `research/check_lower` |
 | E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` |
 
 ## Check it
