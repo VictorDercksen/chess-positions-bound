@@ -74,3 +74,8 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - V0: at least 1533754377168372960248069446605339072 (1.53e36) positions are reachable. 242 of 250 sampled members have an explicit, replayed proof game.
 - V0 CHECKED (tracks/check_lower): an independent referee confirmed the theorem and the exact count 1533754377168372960248069446605339072 with his own programs
   (other counting method, own rules, 490 of 490 members reached by replayed games). Corrections to the written proof are listed there. Still not in Lean.
+
+## R5 (PROVED IN LEAN, 27 December, main eeee9fa)
+- N4 `reachable_card_joint`: at most 989628016790905109130406427680813272172134616 (9.8963e44) reachable positions. Axioms propext, Classical.choice, Quot.sound
+  (checked by the lead); modules compiled one by one with the kernel. Open: complete lake build, nanoda on the export.
+- Loss: the conditions used describe about 7.6e44 positions; the uncoloured officers cost about 30 percent.
