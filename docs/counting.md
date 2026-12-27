@@ -99,6 +99,37 @@ for all positions satisfying `Inv`, hence for all reachable positions (`Chess.re
 A program (not proved) gives 1.55e43 for part 2, equal to the proved value in the printed digits, and
 about 1.1e43 if all rays are followed.
 
+## The joint count (R5)
+
+`Chess.reachable_card_joint` replaces the bound for the plain positions (no castling right, no target) by one that
+uses more conditions at the same time:
+
+- `Inv`, including the safety of the king of the side that has just moved;
+- `KInv`: men + captures needed by the pawn columns <= 32 (`reachable_kinv`; the automaton is capped at 5);
+- `NearCheck`: at most one man checks the side to move from the 16 squares next to its king or a knight's move
+  away (`reachable_near`). Checking pawns are not counted here.
+
+Steps:
+
+1. Normal form (`R5Sym`). White has just moved, Black's king stands on files a to d. Factor 4.
+2. A shape is the squares of both kings, the coloured pawns and the squares of the officers (`R5Shape`). For a shape the
+   number of ways to choose kinds and colours of the officers is at most a constant `hh n a b f` times one weight for
+   each officer near a king or on an open line (`TableOK2`, `table_ok`, files `R5Table*`). This holds for good shapes: at
+   least as many officers without a weight as with two weights. For bad shapes the sets of squares are counted
+   directly (`bad_cardB`: 3.72e41, times 4).
+3. For each pair of kings a value function is evaluated from file h to file a (`R5Path`, `R5Step`, `R5Fast`, `pair_cards`). Its
+   state is the pawn automaton with the numbers of pawns, the open lines of White's king and the number of officers.
+   Digits have 176 bits and are rounded up after each file; the loss is below 1e-6.
+4. One module for each of the 64 squares of White's king (`R5SqFR`, file F and rank R from 0 to 7).
+5. `R5Final` adds everything: 4 * (sum of the squares + bad shapes) + castling and en passant.
+
+| Part | Bound |
+|---|---|
+| plain, good shapes | 9.5448e44 |
+| plain, bad shapes | 1.48e42 |
+| castling or en passant | 3.367e43 |
+| total | 9.8963e44 |
+
 ## Checks
 
 A C++ prototype with floating point arithmetic gives 1.36664e45 for the plain positions, equal to
@@ -112,3 +143,7 @@ The modules `CountRank0..7` and `CountLet0..3` contain the large kernel evaluati
 import chain so that they are built one after the other. Peak memory is about 5 GB; these modules
 take about 13 minutes on one core, and `CountRung1` takes about 3 minutes. The modules `R5SpecialNum0..3` add
 about 15 minutes, with a peak of about 2.8 GB.
+
+The joint count is the longest part: the 64 modules `R5Sq*` take between 1.5 and 3.5 minutes each (173 minutes in all on
+one core), with a peak of about 3.4 GB each, and the modules `R5Table*` about 50 minutes. The 64 modules do not depend on each
+other, so Lake may build several at once. With 8 GB of memory set `LEAN_NUM_THREADS=1`.
