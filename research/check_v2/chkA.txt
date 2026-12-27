@@ -1,0 +1,82 @@
+mode 0
+tau 0: c already in C(x,.): cases 358827 fails 0 ; c in U only: cases 11844 fails 1206 ; contents with only invalid partners 0
+   10300001 out 67
+   10300002 out 67
+   10300100 out 67
+   10300101 out 67
+   10300200 out 67
+   10301000 out 67
+   10301001 out 67
+   10301100 out 67
+   10302000 out 67
+   10310001 out 67
+   10310100 out 67
+   10311000 out 67
+tau 1: c already in C(x,.): cases 303324 fails 0 ; c in U only: cases 4459 fails 1053 ; contents with only invalid partners 71
+   01300001 out 81
+   01300002 out 81
+   01300101 out 81
+   01301000 out 81
+   01301001 out 81
+   01301100 out 81
+   01302000 out 81
+   01310001 out 81
+   01311000 out 81
+   02300001 out 81
+   02301000 out 81
+   11300001 out 81
+tau 2: c already in C(x,.): cases 306348 fails 0 ; c in U only: cases 4095 fails 0 ; contents with only invalid partners 71
+tau 3: c already in C(x,.): cases 353682 fails 0 ; c in U only: cases 11844 fails 1206 ; contents with only invalid partners 0
+   00310001 out 67
+   00310002 out 67
+   00310100 out 67
+   00310101 out 67
+   00310200 out 67
+   00311000 out 67
+   00311001 out 67
+   00311100 out 67
+   00312000 out 67
+   00320001 out 67
+   00320100 out 67
+   00321000 out 67
+mode 1
+tau 0: c already in C(x,.): cases 354468 fails 0 ; c in U only: cases 9696 fails 324 ; contents with only invalid partners 0
+   10300001 out 18
+   10300002 out 18
+   10300100 out 18
+   10300101 out 18
+   10300200 out 18
+   10301000 out 18
+   10301001 out 18
+   10301100 out 18
+   10302000 out 18
+   10310001 out 18
+   10310100 out 18
+   10311000 out 18
+tau 1: c already in C(x,.): cases 296316 fails 0 ; c in U only: cases 3810 fails 412 ; contents with only invalid partners 71
+   01300001 out 32
+   01300002 out 32
+   01300101 out 32
+   01301000 out 32
+   01301001 out 32
+   01301100 out 32
+   01302000 out 32
+   01310001 out 32
+   01311000 out 32
+   02300001 out 30
+   02301000 out 30
+   11300001 out 32
+tau 2: c already in C(x,.): cases 300378 fails 0 ; c in U only: cases 3185 fails 0 ; contents with only invalid partners 71
+tau 3: c already in C(x,.): cases 349323 fails 0 ; c in U only: cases 9696 fails 324 ; contents with only invalid partners 0
+   00310001 out 18
+   00310002 out 18
+   00310100 out 18
+   00310101 out 18
+   00310200 out 18
+   00311000 out 18
+   00311001 out 18
+   00311100 out 18
+   00312000 out 18
+   00320001 out 18
+   00320100 out 18
+   00321000 out 18

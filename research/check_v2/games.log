@@ -1,0 +1,121 @@
+0 FAIL Q1n1n3/rQ1qn3/bNB2br1/b3bn1k/2Nq2qN/6R1/n1RBB3/1Q1K3Q w - - [("[('nobody for g3', 1), ('no shield square', 1)]", 2), ("[('nobody for g3', 1), ('nobody for f7', 1)]", 2), ("[('nobody for e3', 1), ('nobody for e7', 1)]", 1)]
+1 FAIL 2kB4/RN1R2q1/b2R4/QN1N2R1/B3br2/2NN2n1/rnnQQn2/1KQ1br2 b - - [("[('nobody for a8', 2)]", 2), ("[('capsule changed', 2)]", 2), ("[('evac', 1), ('nobody for a7', 1)]", 2)]
+2 ok 769 11s
+3 FAIL N1n1bN2/1n3RbB/n5Nb/r3B3/1nNN4/Q3nbR1/2B2bn1/1KQ1rk1q b - - [("[('no shield square', 1), ('nobody for e8', 1)]", 3), ("[('no shield square', 1), ('nobody for f7', 1)]", 2), ("[('nobody for f7', 2)]", 1)]
+4 FAIL 1kB1N2b/qNnQbNBb/5R2/3B1n2/r5NN/5n1q/2nr4/bKnN1R1n b - - [("[('nobody for a1', 2)]", 7), ("[('no tempo line', 2)]", 7)]
+5 ok 774 18s
+6 FAIL 5rb1/B2r1R1B/Qqrq1B2/Qb2r1b1/1q1R2qn/3Q4/3br2k/KN1N1Bn1 b - - [("[('capsule changed', 2)]", 3), ("[('evac', 1), ('nobody for d7', 1)]", 2), ("[('nobody for d2', 1), ('nobody for f6', 1)]", 1)]
+7 FAIL 1q2N1Nk/2nRR2N/4bb1B/1N5N/5BQr/4n3/bn1B2nr/KQ1nnB1N w - - [("[('nobody for e8', 2)]", 5), ("[('nobody for e8', 1), ('nobody for f7', 1)]", 2), ("[('nobody for f7', 1), ('nobody for d8', 1)]", 2)]
+8 FAIL 1nQ1nNbr/2R1n1Bn/Nn2B3/nb1Q1qR1/6rb/2NN2bk/2NNB3/2K5 w - - [("[('nobody for g7', 1), ('triangle', 1)]", 3), ("[('nobody for g7', 2)]", 3), ("[('nobody for f7', 2)]", 1)]
+9 FAIL 1k1n1QN1/1q2N3/1Qnnrr2/1B1nrRQ1/b1B1Br1b/6N1/4RB1B/BKQ5 w - - [("[('nobody for a1', 2)]", 13), ("[('', 2)]", 1)]
+10 FAIL qrkb1n1R/B2R1n1Q/5q1Q/5r2/Bn4N1/N1bb1B2/R1B2b2/1KQ1NR1N b - - [("[('capsule changed', 2)]", 4), ("[('nobody for b8', 1), ('evac', 1)]", 2), ("[('capsule changed', 1), ('parity', 1)]", 2)]
+11 FAIL 1kN3N1/q1r1nq1B/2bb1Rn1/2B1r3/1qqNn3/1n3n2/1B1Nq3/1KQQRn2 b - - [("[('evac', 1), ('capsule changed', 1)]", 4), ("[('nobody for a8', 2)]", 2), ("[('evac', 2)]", 1)]
+12 FAIL 1R3BB1/1NqB4/R1NqQR2/R1B1r2Q/r1b1Qq1r/8/nnr1N3/1Kb2kB1 w - - [("[('no shield square', 1), ('evac', 1)]", 4), ("[('no shield square', 2)]", 3), ('[(\'no shield square\', 1), ("(\'check\', \'e2\', \'d2\')", 1)]', 1)]
+13 FAIL 1bn2nB1/2R1N1R1/N1n5/4N1r1/1Nb1q2k/3n1qNN/1nrBn3/bK1b2QB b - - [("[('no tempo line', 2)]", 8), ("[('nobody for a1', 2)]", 6)]
+14 FAIL brn2q1b/2r2BN1/2RN4/n2NN1BQ/N1BR1B2/2n4b/3Bq1n1/KN2nk2 w - - [("[('no tempo line', 2)]", 9), ("[('nobody for g7', 2)]", 1), ("[('nobody for f7', 1), ('nobody for h4', 1)]", 1)]
+15 ok 509 50s
+16 ok 540 52s
+17 FAIL 1qqNQN1b/Q1bn1bBQ/2n1nRnr/R3n1nN/1B6/8/2Qr2Bk/1K5B w - - [("[('nobody for a1', 2)]", 4), ("[('nobody for g7', 1), ('nobody for e8', 1)]", 2), ("[('nobody for g7', 2)]", 2)]
+18 FAIL 3b2rN/1N2nn2/8/NnB1Bb2/1qnRN3/3BBQn1/1rr1R1Bk/KNn3N1 b - - [("[('no tempo line', 2)]", 11), ("[('nobody for e8', 2)]", 2), ("[('nobody for e8', 1), ('nobody for f7', 1)]", 1)]
+19 ok 823 57s
+20 FAIL bR3n2/qrrN4/1BQ1QB1n/1bQ1N1BN/R3Q1n1/3B3k/5Q2/1K1B1nbr w - - [("[('nobody for g7', 2)]", 9), ("[('nobody for f8', 1), ('nobody for g7', 1)]", 1), ('[(\'nobody for a1\', 1), ("\'NoneType\' object is not subscripta', 1)]
+21 FAIL b3R3/5r1R/1NR4Q/bNb3q1/1N2N1nB/3Q1Bn1/1rRR4/KNqnb1kN w - - [("[('nobody for f7', 1), ('nobody for e8', 1)]", 2), ('[("\'NoneType\' object is not subscriptable", 1), (\'nobody for', 2), ("[('nobody for e8', 1), ('nobody for d1', 1)]", 2)]
+22 ok 514 68s
+23 FAIL 3r1Nr1/nR2R1q1/2Nb1B1n/RqqBbNr1/2bQq3/3N2rk/1n6/2K1nN2 b - - [("[('parity', 1), ('nobody for f6', 1)]", 1), ('[("(\'check\', \'f3\', \'b7\')", 1), (\'nobody for e7\', 1)]', 1), ("[('nobody for c6', 1), ('nobody for c4', 1)]", 1)]
+24 ok 821 78s
+25 FAIL 1k1NnN1N/nb2qnn1/3b3B/3rBr2/1N3rn1/B2RnRN1/4b1BN/1K2Q3 w - - [("[('evac', 1), ('capsule changed', 1)]", 2), ("[('capsule changed', 1), ('evac', 1)]", 2), ("[('parity', 2)]", 2)]
+26 FAIL 1n2Q1Bq/1qrBQ3/1r1B4/n5n1/4Q1R1/1QQ1q1bN/rb2bNR1/nKn2k2 w - - [('[("(\'check\', \'e2\', \'d3\')", 2)]', 3), ('[("(\'check\', \'e2\', \'d3\')", 1), ("(\'check\', \'c2\', \'d3\')", 1)]', 2), ("[('nobody for a1', 2)]", 1)]
+27 ok 787 97s
+28 ok 794 97s
+29 ok 798 98s
+30 ok 755 104s
+31 ok 757 110s
+32 ok 835 111s
+33 FAIL 1B1b4/1N3q1B/3NB1n1/1NR5/Nn2b1n1/1RnrQN1Q/3b2nb/KN1r2nk b - - [("[('nobody for f7', 1), ('triangle', 1)]", 4), ("[('nobody for e8', 1), ('triangle', 1)]", 3), ("[('nobody for c8', 1), ('triangle', 1)]", 2)]
+34 ok 832 113s
+35 FAIL 1kb3q1/N2n2b1/4b1qn/2N1q2r/B4N2/rrRN4/1RN3nR/BKQ1rq1R b - - [("[('nobody for a1', 2)]", 14)]
+36 FAIL 1Q1r2bQ/rnN2n2/3B1n2/1BN1R3/2r4n/qB4RN/2nr1bBk/1KR3RN w - - [("[('no tempo line', 2)]", 7), ("[('nobody for g7', 2)]", 3), ("[('nobody for h2', 1), ('nobody for g7', 1)]", 2)]
+37 FAIL nBn2N2/1Br1BN1N/b1Q5/q1b1RnNn/N3n2b/4R3/b1N4k/K1nrR3 b - - [("[('nobody for e8', 1), ('triangle', 1)]", 3), ("[('nobody for e8', 1), ('nobody for g7', 1)]", 2), ("[('no tempo line', 2)]", 2)]
+38 ok 927 119s
+39 FAIL N1RbB2R/1b4B1/1Nn1rN1r/1N2q3/BbBN4/1Q6/Q2bn3/nK2Nnkn b - - [("[('nobody for e8', 2)]", 5), ("[('nobody for e8', 1), ('nobody for f7', 1)]", 4), ("[('nobody for f7', 2)]", 3)]
+40 FAIL b1RRn3/1B1qn1Q1/1b5n/R1rNR2r/1R5B/2R1Qb1n/3BNb1k/K1N2R2 w - - [("[('nobody for f7', 2)]", 5), ("[('nobody for f7', 1), ('nobody for e8', 1)]", 3), ("[('nobody for f7', 1), ('nobody for g7', 1)]", 2)]
+41 ok 737 124s
+42 FAIL 3QQ1N1/Q2rr3/2nn4/B1B1Q3/1N2R2B/3Q4/nbnq1Rbq/nK1R1bkB w - - [("[('no tempo line', 2)]", 9), ("[('nobody for g7', 2)]", 2), ("[('nobody for g7', 1), ('nobody for h2', 1)]", 1)]
+43 ok 737 126s
+44 FAIL 2qb2N1/QNr1n3/3B1b2/2n2nQn/1rr1bR2/3N4/BN1b1rrk/1K1Rr2B b - - [("[('evac', 2)]", 4), ("[('nobody for c1', 2)]", 3), ("[('evac', 1), ('nobody for c1', 1)]", 1)]
+45 ok 863 136s
+46 FAIL 1NRn4/b4r2/2n1B2R/3b1r2/2q2b1q/rr2rR2/1Br2NbQ/1KBN1kqB b - - [("[('no tempo line', 2)]", 14)]
+47 FAIL 1N1Q2n1/Bq2qB2/r3qN1N/2b4Q/2q1b3/7q/nRn1rRn1/RKn2BkN b - - [("[('nobody for a1', 2)]", 14)]
+48 FAIL b3QN2/1nnnn2r/1N1bbB2/3q1N2/1Nr1B1n1/R6R/3b2Nb/1K2nkNb w - - [("[('no tempo line', 2)]", 9), ("[('no shield square', 1), ('nobody for h1', 1)]", 1), ('[(\'evac\', 1), ("(\'check\', \'e2\', \'g4\')", 1)]', 1)]
+49 ok 505 140s
+50 FAIL 1k2q3/n2QB3/1qRb2nq/B1q5/Rn2r1br/N1q2B2/3r1n1N/1Kb2NNR b - - [("[('no tempo line', 2)]", 7), ("[('nobody for a1', 2)]", 3), ("[('evac', 2)]", 1)]
+51 FAIL 2RB1qr1/Nn2Q3/N7/rbn2Bb1/n1RNNnnb/2q2nBk/3N2b1/1K5b w - - [("[('evac', 2)]", 3), ("[('nobody for b2', 2)]", 2), ("[('capsule changed', 2)]", 2)]
+52 ok 905 151s
+53 ok 835 152s
+54 ok 781 157s
+55 FAIL n3rB2/1RRn4/2b2b1b/Nb4N1/1BN1nQ2/3NNqnn/B2r4/1K1brnk1 b - - [("[('no tempo line', 2)]", 10), ("[('nobody for a2', 2)]", 1), ("[('nobody for h1', 1), ('nobody for h2', 1)]", 1)]
+56 FAIL r1k1n1B1/2Bn4/n3B1Q1/2B4n/R2QbNBq/r1N3n1/1NN1R3/NKN1bn2 w - - [("[('nobody for d8', 2)]", 10), ("[('nobody for d8', 1), ('triangle', 1)]", 3), ("[('nobody for c8', 1), ('nobody for d8', 1)]", 1)]
+57 FAIL 1R1NBNnB/1nN4N/Rr1bb2Q/2Q1rb2/5q2/2N5/1Br3nQ/RK2nk1N w - - [("[('nobody for a1', 2)]", 14)]
+58 FAIL 3bqn2/6r1/2n2n1q/1N1Rq3/1r1br1q1/r1BRN2r/NQ2B2k/RKQb2N1 b - - [("[('nobody for a1', 2)]", 14)]
+59 FAIL RN2b1R1/5Bq1/n2nbQn1/bB2n1n1/5Br1/5qbr/3rN2Q/K1Qq1k1N b - - [("[('nobody for h1', 1), ('capsule changed', 1)]", 4), ("[('nobody for h1', 2)]", 4), ("[('capsule changed', 2)]", 3)]
+60 FAIL 2r1b3/5Nr1/N1N1Q1Bn/BN1n4/q1n2bR1/BNn1Q3/R2Bnn2/Kb3kN1 w - - [("[('no tempo line', 2)]", 9), ("[('nobody for e8', 1), ('nobody for f7', 1)]", 3), ("[('nobody for e8', 2)]", 2)]
+61 FAIL 2r1nn1N/nr1q4/RN6/1q1bq1b1/2rR1qn1/N2rB1bk/1NRRQ3/1K1B4 b - - [("[('no tempo line', 2)]", 6), ("[('capsule changed', 1), ('evac', 1)]", 2), ("[('evac', 2)]", 2)]
+62 ok 812 185s
+63 FAIL bR6/2N3Nb/1N6/1nR2N2/2BQRrr1/1bBq1RNk/nBrB4/1Kbr1N2 w - - [("[('no tempo line', 2)]", 12), ("[('nobody for a1', 2)]", 1), ('[(\'nobody for c4\', 1), ("\'NoneType\' object is not subscripta', 1)]
+64 FAIL Q1r1bN2/nBnr4/Q1nBrQqB/1RN1Rn2/3n2r1/2N5/3b3b/1K1B1qk1 b - - [("[('nobody for a1', 2)]", 4), ("[('evac', 1), ('nobody for h2', 1)]", 4), ("[('capsule changed', 1), ('evac', 1)]", 1)]
+65 ok 759 199s
+66 ok 776 200s
+67 FAIL BN1N1B1Q/2r2bB1/3RNb2/3B1NBb/7q/N1R2nn1/n6r/KN2nnkn b - - [("[('no tempo line', 2)]", 11), ("[('nobody for e8', 1), ('nobody for f7', 1)]", 1), ("[('nobody for f7', 2)]", 1)]
+68 FAIL qn3B1r/2RB4/qNbb1qQn/2RqbBN1/B7/2Q4r/nQR5/1KNn2k1 b - - [("[('evac', 1), ('no path', 1)]", 2), ("[('evac', 2)]", 2), ("[('nobody for h1', 1), ('evac', 1)]", 2)]
+69 FAIL 2r3n1/Q1q3b1/1n1B1b2/5b2/2RQ2q1/BR5Q/n1nNQNBN/1Kn1rbkN w - - [("[('nobody for a1', 2)]", 11), ("[('nobody for h4', 1), ('nobody for b2', 1)]", 1), ("[('no tempo line', 2)]", 1)]
+70 FAIL Rq6/3b1n2/r1N1nnNB/4Q1Nk/7N/1BRqRq2/R2Br3/1qbKn1rq b - - [("[('no shield square', 2)]", 13), ('[("\'NoneType\' object is not subscriptable", 1), (\'no shield ', 1)]
+71 FAIL 1b4BN/n4B1r/Rb2q1Rr/Q1bbqqB1/2n2R2/Nr2q3/1Rr5/KR2N1k1 b - - [("[('evac', 2)]", 6), ("[('capsule changed', 2)]", 2), ('[(\'parity\', 1), ("\'NoneType\' object is not subscriptable", 1', 1)]
+72 ok 637 237s
+73 FAIL 2BN1r1Q/B5NQ/1b4bQ/BqB2n2/nn1N3r/3R1Rnk/R3Q3/1K1Qrb2 w - - [("[('nobody for g7', 2)]", 10), ("[('nobody for g7', 1), ('nobody for h2', 1)]", 1), ("[('nobody for h4', 1), ('nobody for b4', 1)]", 1)]
+74 ok 812 240s
+75 ok 538 242s
+76 FAIL B1krr1q1/n1r1R3/1Q1bqNNr/B1Q3n1/n1N1b3/3n3B/n5qB/nK4R1 w - - [("[('nobody for a8', 1), ('capsule changed', 1)]", 3), ("[('capsule changed', 1), ('evac', 1)]", 2), ("[('nobody for c1', 1), ('nobody for a8', 1)]", 2)]
+77 FAIL b7/1bqq3n/1q1R4/1RQR2B1/r3N2q/1N1BR1r1/1br1nBNR/1K2BkN1 b - - [("[('no tempo line', 2)]", 9), ("[('nobody for a1', 2)]", 1), ('[("(\'check\', \'e2\', \'e3\')", 1), (\'no shield square\', 1)]', 1)]
+78 ok 521 248s
+79 FAIL 1q1R1n1b/3n2nR/2B3Rb/1RNrN1Nb/N3Q1rk/3NR1n1/1N2RB1b/K7 w - - [("[('nobody for f7', 1), ('nobody for e8', 1)]", 4), ("[('nobody for e8', 1), ('nobody for f7', 1)]", 4), ("[('nobody for f7', 2)]", 3)]
+80 ok 761 256s
+81 ok 558 257s
+82 ok 887 262s
+83 FAIL 2q1Q2r/4B3/2nN3N/1BNn1nb1/b1Nnb1rR/4R1bN/1n2N1nk/KBB5 b - - [("[('nobody for g7', 1), ('triangle', 1)]", 7), ("[('nobody for e8', 1), ('triangle', 1)]", 4), ("[('nobody for f7', 1), ('triangle', 1)]", 2)]
+84 FAIL QR5B/4Q3/1R4B1/Rr1NNn1q/1b1B1NQr/b3N2b/2B2rn1/1KnrN1k1 w - - [("[('no tempo line', 2)]", 10), ("[('capsule changed', 2)]", 1), ("[('nobody for f1', 1), ('nobody for b6', 1)]", 1)]
+85 ok 530 265s
+86 FAIL n1nr4/rbnNB3/qRN4n/b3NRQn/N1n4b/2N3Nk/4R3/1BK3bB w - - [("[('nobody for c8', 1), ('nobody for f7', 1)]", 4), ("[('nobody for e8', 1), ('triangle', 1)]", 3), ("[('no tempo line', 2)]", 2)]
+87 FAIL QrRrRr2/1q1B3N/1qnNbBb1/rBq5/1b2Q3/2Q1n1R1/7k/NKbr4 b - - [("[('', 2)]", 4), ("[('', 1), ('evac', 1)]", 2), ("[('no path', 1), ('', 1)]", 2)]
+88 FAIL 1rqB2n1/1nn1R2N/1b2BNB1/2QRnbbr/Bn2n2N/QN5k/7B/K6N w - - [("[('nobody for e8', 2)]", 7), ("[('nobody for f7', 2)]", 5), ("[('nobody for f7', 1), ('nobody for e8', 1)]", 1)]
+89 FAIL n1Qn2q1/QNrR1BQ1/NRb5/BnB2B2/4Q3/N1R5/5nqR/1Kb1r1kb w - - [("[('nobody for g7', 2)]", 9), ("[('nobody for h4', 1), ('nobody for g7', 1)]", 2), ("[('nobody for g7', 1), ('nobody for h4', 1)]", 2)]
+90 ok 821 283s
+91 ok 836 291s
+92 ok 819 292s
+93 ok 822 292s
+94 ok 846 298s
+95 ok 757 300s
+96 FAIL 2R1Qb1n/6q1/1B2BrRR/b2q3n/1r2NRBb/NB3Q2/bQ1N4/K2Nk2r w - - [("[('evac', 1), ('no shield square', 1)]", 1), ("[('nobody for d1', 1), ('evac', 1)]", 1), ('[(\'no shield square\', 1), ("\'NoneType\' object is not subscri', 1)]
+97 FAIL b1qR3N/4N2n/NnBnNnr1/1N2N3/RB4n1/bB1r4/Q2b1q2/K1bb2k1 b - - [("[('evac', 2)]", 6), ("[('evac', 1), ('', 1)]", 2), ("[('nobody for f7', 1), ('evac', 1)]", 2)]
+98 FAIL 3QRn1n/8/1bqB1Q1r/N2b2Rb/1rNqB2B/1n6/r4NRb/nKn1Nk2 b - - [('[("(\'check\', \'c2\', \'d3\')", 2)]', 3), ('[("(\'check\', \'c2\', \'d3\')", 1), ("(\'check\', \'e2\', \'d3\')", 1)]', 3), ('[("(\'check\', \'e2\', \'d3\')", 1), (\'evac\', 1)]', 2)]
+99 ok 853 324s
+100 FAIL NnB5/nR6/N1r2N1b/2BQ3R/bn1B2BN/6n1/1r1nq1qk/K1BnN2b w - - [("[('nobody for g7', 2)]", 6), ("[('nobody for g7', 1), ('triangle', 1)]", 4), ("[('nobody for e8', 1), ('nobody for h4', 1)]", 1)]
+101 FAIL 2n1QRB1/2rbq1q1/1R3N2/bB3Qr1/4nb1r/2B2q2/1N1rr1q1/K1B1k1qR b - - [("[('evac', 2)]", 3), ("[('nobody for c1', 1), ('no path', 1)]", 1), ('[("(\'check\', \'b2\', \'c3\')", 1), (\'no path\', 1)]', 1)]
+102 FAIL 3b1n2/bNnq4/q2rrqnR/1QR2q1b/q2N4/B2Bq2k/2R1N3/KBq4B b - - [("[('capsule changed', 1), ('', 1)]", 4), ("[('', 2)]", 4), ("[('nobody for h1', 2)]", 3)]
+103 ok 849 346s
+104 FAIL rkB5/R1R5/QB6/1q3Q1N/2qQ1q2/R1rb1Nqb/rbR1n2Q/1Knq1N2 w - - [("[('no tempo line', 2)]", 7), ("[('nobody for a1', 2)]", 5), ("[('nobody for a8', 2)]", 2)]
+105 FAIL Q1nN2Q1/1B1n2q1/1bnnR3/1NBrb3/6b1/1r5B/1B2nNR1/KbNNk2n b - - [("[('nobody for g7', 2)]", 4), ("[('nobody for e8', 1), ('nobody for f7', 1)]", 2), ("[('nobody for g7', 1), ('nobody for f7', 1)]", 2)]
+106 ok 789 351s
+107 FAIL q1rnQn2/Q4R1q/B2rNrr1/1Q2B1R1/Nr1B3k/1b3R2/3q4/bKBq3r w - - [("[('no tempo line', 2)]", 11), ("[('nobody for a1', 2)]", 3)]
+108 ok 813 357s
+109 ok 820 357s
+110 ok 560 358s
+111 FAIL 1kBn1QN1/1B5b/1RrbR1Q1/n4b2/1NnB4/1q1q2n1/1Br2nN1/1K1nq2q b - - [("[('nobody for a1', 2)]", 7), ("[('no tempo line', 2)]", 7)]
+112 FAIL 2nBNN2/nbQNB3/1Nr1B1B1/R1r4n/n5q1/2nn1r1k/b6b/K1BR1N2 b - - [("[('nobody for g7', 2)]", 8), ("[('nobody for g7', 1), ('triangle', 1)]", 3), ("[('nobody for g7', 1), ('nobody for f7', 1)]", 1)]
+113 ok 535 361s
+114 ok 559 362s
+115 ok 878 364s
+116 ok 618 365s
+117 ok 756 366s
+118 FAIL 3rnB1B/2b1N3/R3b1n1/1brbB1nN/nrqR3n/3N2n1/2N1Q1Nk/K6B b - - [("[('no tempo line', 2)]", 9), ("[('nobody for h4', 1), ('nobody for h2', 1)]", 1), ('[(\'nobody for h4\', 1), ("\'NoneType\' object is not subscripta', 1)]
+119 FAIL 6B1/3Qb1Nb/q3r3/1n1n2nn/N1nN1N2/b1n1Bb1R/1R1N1r2/KN1qk2B b - - [("[('no tempo line', 2)]", 12), ('[(\'nobody for h4\', 1), ("(\'check\', \'b2\', \'c3\')", 1)]', 1), ('[("(\'check\', \'b2\', \'c3\')", 2)]', 1)]
+verified 50 of 120

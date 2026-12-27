@@ -1,0 +1,464 @@
+strip codes 343
+W1 game 0 pair 0 4: contents 485, with main 485, closed family 457, cases 155967, least best sum 1.3333
+   dropped 10001030
+   dropped 10001031
+   dropped 10001130
+   dropped 10002030
+   dropped 10011030
+   dropped 10101020
+   dropped 10101021
+   dropped 10101120
+   dropped 10102020
+   dropped 10111020
+   dropped 10201010
+   dropped 10201011
+   dropped 10201110
+   dropped 10202010
+   dropped 10211010
+   dropped 10301000
+   dropped 10301001
+   dropped 10301100
+   dropped 10302000
+   dropped 10311000
+   dropped 11001030
+   dropped 11101020
+   dropped 11201010
+   dropped 11301000
+   dropped 20001030
+   dropped 20101020
+   dropped 20201010
+   dropped 20301000
+W2 pair 0 4 cases 247104 fails 0
+W2 keep pair 0 4 cases 306558 fails 0
+  no main: 13010100
+  no main: 23000100
+W1 game 0 pair 0 5: contents 485, with main 483, closed family 455, cases 149345, least best sum 1.3056
+   dropped 10000130
+   dropped 10000131
+   dropped 10000230
+   dropped 10001130
+   dropped 10010130
+   dropped 10100120
+   dropped 10100121
+   dropped 10100220
+   dropped 10101120
+   dropped 10110120
+   dropped 10200110
+   dropped 10200111
+   dropped 10200210
+   dropped 10201110
+   dropped 10210110
+   dropped 10300100
+   dropped 10300101
+   dropped 10300200
+   dropped 10301100
+   dropped 10310100
+   dropped 11000130
+   dropped 11100120
+   dropped 11200110
+   dropped 11300100
+   dropped 20000130
+   dropped 20100120
+   dropped 20200110
+   dropped 20300100
+W2 pair 0 5 cases 240122 fails 0
+W2 keep pair 0 5 cases 293958 fails 0
+  no main: 10310010
+  no main: 20300010
+W1 game 0 pair 0 6: contents 485, with main 483, closed family 457, cases 155967, least best sum 1.3029
+   dropped 10000040
+   dropped 10000041
+   dropped 10000140
+   dropped 10001040
+   dropped 10010040
+   dropped 10100030
+   dropped 10100031
+   dropped 10100130
+   dropped 10101030
+   dropped 10110030
+   dropped 10200020
+   dropped 10200021
+   dropped 10200120
+   dropped 10201020
+   dropped 10210020
+   dropped 10300010
+   dropped 10300011
+   dropped 10300110
+   dropped 10301010
+   dropped 11000040
+   dropped 11100030
+   dropped 11200020
+   dropped 11300010
+   dropped 20000040
+   dropped 20100030
+   dropped 20200020
+W2 pair 0 6 cases 247104 fails 0
+W2 keep pair 0 6 cases 306558 fails 0
+W1 game 0 pair 0 7: contents 485, with main 485, closed family 457, cases 155967, least best sum 1.3333
+   dropped 10000031
+   dropped 10000032
+   dropped 10000131
+   dropped 10001031
+   dropped 10010031
+   dropped 10100021
+   dropped 10100022
+   dropped 10100121
+   dropped 10101021
+   dropped 10110021
+   dropped 10200011
+   dropped 10200012
+   dropped 10200111
+   dropped 10201011
+   dropped 10210011
+   dropped 10300001
+   dropped 10300002
+   dropped 10300101
+   dropped 10301001
+   dropped 10310001
+   dropped 11000031
+   dropped 11100021
+   dropped 11200011
+   dropped 11300001
+   dropped 20000031
+   dropped 20100021
+   dropped 20200011
+   dropped 20300001
+W2 pair 0 7 cases 247104 fails 0
+W2 keep pair 0 7 cases 306558 fails 0
+  no main: 01001301
+  no main: 01002300
+W1 game 0 pair 1 4: contents 485, with main 483, closed family 455, cases 149345, least best sum 1.3056
+   dropped 01001030
+   dropped 01001031
+   dropped 01001130
+   dropped 01002030
+   dropped 01011030
+   dropped 01101020
+   dropped 01101021
+   dropped 01101120
+   dropped 01102020
+   dropped 01111020
+   dropped 01201010
+   dropped 01201011
+   dropped 01201110
+   dropped 01202010
+   dropped 01211010
+   dropped 01301000
+   dropped 01301001
+   dropped 01301100
+   dropped 01302000
+   dropped 01311000
+   dropped 02001030
+   dropped 02101020
+   dropped 02201010
+   dropped 02301000
+   dropped 11001030
+   dropped 11101020
+   dropped 11201010
+   dropped 11301000
+W2 pair 1 4 cases 240122 fails 0
+W2 keep pair 1 4 cases 293958 fails 0
+W1 game 0 pair 1 6: contents 485, with main 485, closed family 457, cases 149695, least best sum 1.3500
+   dropped 01000040
+   dropped 01000041
+   dropped 01000140
+   dropped 01001040
+   dropped 01010040
+   dropped 01100030
+   dropped 01100031
+   dropped 01100130
+   dropped 01101030
+   dropped 01110030
+   dropped 01200020
+   dropped 01200021
+   dropped 01200120
+   dropped 01201020
+   dropped 01210020
+   dropped 01300010
+   dropped 01300011
+   dropped 01300110
+   dropped 01301010
+   dropped 01310010
+   dropped 02000040
+   dropped 02100030
+   dropped 02200020
+   dropped 02300010
+   dropped 11000040
+   dropped 11100030
+   dropped 11200020
+   dropped 11300010
+W2 pair 1 6 cases 240816 fails 0
+W2 keep pair 1 6 cases 294658 fails 0
+  no main: 01000301
+  no main: 01000302
+  no main: 01001301
+  no main: 04000001
+  no main: 04000002
+  no main: 04010001
+W1 game 0 pair 1 7: contents 485, with main 479, closed family 451, cases 148645, least best sum 1.3083
+   dropped 01000031
+   dropped 01000032
+   dropped 01000131
+   dropped 01001031
+   dropped 01010031
+   dropped 01100021
+   dropped 01100022
+   dropped 01100121
+   dropped 01101021
+   dropped 01110021
+   dropped 01200011
+   dropped 01200012
+   dropped 01200111
+   dropped 01201011
+   dropped 01210011
+   dropped 01300001
+   dropped 01300002
+   dropped 01300101
+   dropped 01301001
+   dropped 01310001
+   dropped 02000031
+   dropped 02100021
+   dropped 02200011
+   dropped 02300001
+   dropped 11000031
+   dropped 11100021
+   dropped 11200011
+   dropped 11300001
+W2 pair 1 7 cases 238784 fails 0
+W2 keep pair 1 7 cases 292908 fails 0
+  no main: 00101031
+  no main: 00102030
+W1 game 0 pair 2 4: contents 485, with main 483, closed family 457, cases 155967, least best sum 1.3029
+   dropped 00101030
+   dropped 00101130
+   dropped 00111030
+   dropped 00201020
+   dropped 00201021
+   dropped 00201120
+   dropped 00202020
+   dropped 00211020
+   dropped 00301010
+   dropped 00301011
+   dropped 00301110
+   dropped 00302010
+   dropped 00311010
+   dropped 00401000
+   dropped 00401001
+   dropped 00401100
+   dropped 00402000
+   dropped 00411000
+   dropped 01101030
+   dropped 01201020
+   dropped 01301010
+   dropped 01401000
+   dropped 10101030
+   dropped 10201020
+   dropped 10301010
+   dropped 10401000
+W2 pair 2 4 cases 247104 fails 0
+W2 keep pair 2 4 cases 306558 fails 0
+W1 game 0 pair 2 5: contents 485, with main 485, closed family 457, cases 149695, least best sum 1.3500
+   dropped 00100130
+   dropped 00100131
+   dropped 00100230
+   dropped 00101130
+   dropped 00110130
+   dropped 00200120
+   dropped 00200121
+   dropped 00200220
+   dropped 00201120
+   dropped 00210120
+   dropped 00300110
+   dropped 00300111
+   dropped 00300210
+   dropped 00301110
+   dropped 00310110
+   dropped 00400100
+   dropped 00400101
+   dropped 00400200
+   dropped 00401100
+   dropped 00410100
+   dropped 01100130
+   dropped 01200120
+   dropped 01300110
+   dropped 01400100
+   dropped 10100130
+   dropped 10200120
+   dropped 10300110
+   dropped 10400100
+W2 pair 2 5 cases 240816 fails 0
+W2 keep pair 2 5 cases 294658 fails 0
+  no main: 00100031
+  no main: 00100032
+  no main: 00101031
+  no main: 00400001
+  no main: 00400002
+  no main: 00410001
+W1 game 0 pair 2 7: contents 485, with main 479, closed family 457, cases 155967, least best sum 1.3029
+   dropped 00100131
+   dropped 00110031
+   dropped 00200021
+   dropped 00200022
+   dropped 00200121
+   dropped 00201021
+   dropped 00210021
+   dropped 00300011
+   dropped 00300012
+   dropped 00300111
+   dropped 00301011
+   dropped 00310011
+   dropped 00400101
+   dropped 00401001
+   dropped 01100031
+   dropped 01200021
+   dropped 01300011
+   dropped 01400001
+   dropped 10100031
+   dropped 10200021
+   dropped 10300011
+   dropped 10400001
+W2 pair 2 7 cases 247104 fails 0
+W2 keep pair 2 7 cases 306558 fails 0
+W1 game 0 pair 3 4: contents 485, with main 485, closed family 457, cases 155967, least best sum 1.3333
+   dropped 00011030
+   dropped 00011031
+   dropped 00011130
+   dropped 00012030
+   dropped 00021030
+   dropped 00111020
+   dropped 00111021
+   dropped 00111120
+   dropped 00112020
+   dropped 00121020
+   dropped 00211010
+   dropped 00211011
+   dropped 00211110
+   dropped 00212010
+   dropped 00221010
+   dropped 00311000
+   dropped 00311001
+   dropped 00311100
+   dropped 00312000
+   dropped 00321000
+   dropped 01011030
+   dropped 01111020
+   dropped 01211010
+   dropped 01311000
+   dropped 10011030
+   dropped 10111020
+   dropped 10211010
+   dropped 10311000
+W2 pair 3 4 cases 247104 fails 0
+W2 keep pair 3 4 cases 306558 fails 0
+  no main: 00010400
+  no main: 00010401
+  no main: 00020400
+  no main: 03010100
+  no main: 03020100
+  no main: 13010100
+W1 game 0 pair 3 5: contents 485, with main 479, closed family 451, cases 148645, least best sum 1.3167
+   dropped 00010130
+   dropped 00010131
+   dropped 00010230
+   dropped 00011130
+   dropped 00020130
+   dropped 00110120
+   dropped 00110121
+   dropped 00110220
+   dropped 00111120
+   dropped 00120120
+   dropped 00210110
+   dropped 00210111
+   dropped 00210210
+   dropped 00211110
+   dropped 00220110
+   dropped 00310100
+   dropped 00310101
+   dropped 00310200
+   dropped 00311100
+   dropped 00320100
+   dropped 01010130
+   dropped 01110120
+   dropped 01210110
+   dropped 01310100
+   dropped 10010130
+   dropped 10110120
+   dropped 10210110
+   dropped 10310100
+W2 pair 3 5 cases 238784 fails 0
+W2 keep pair 3 5 cases 292908 fails 0
+  no main: 00010040
+  no main: 00010041
+  no main: 00020040
+  no main: 00310010
+  no main: 00320010
+  no main: 10310010
+W1 game 0 pair 3 6: contents 485, with main 479, closed family 457, cases 155967, least best sum 1.3029
+   dropped 00010140
+   dropped 00011040
+   dropped 00110030
+   dropped 00110031
+   dropped 00110130
+   dropped 00111030
+   dropped 00120030
+   dropped 00210020
+   dropped 00210021
+   dropped 00210120
+   dropped 00211020
+   dropped 00220020
+   dropped 00310011
+   dropped 00310110
+   dropped 00311010
+   dropped 01010040
+   dropped 01110030
+   dropped 01210020
+   dropped 01310010
+   dropped 10010040
+   dropped 10110030
+   dropped 10210020
+W2 pair 3 6 cases 247104 fails 0
+W2 keep pair 3 6 cases 306558 fails 0
+W1 game 0 pair 3 7: contents 470, with main 470, closed family 442, cases 150822, least best sum 1.4000
+   dropped 00010031
+   dropped 00010032
+   dropped 00010131
+   dropped 00011031
+   dropped 00020031
+   dropped 00110021
+   dropped 00110022
+   dropped 00110121
+   dropped 00111021
+   dropped 00120021
+   dropped 00210011
+   dropped 00210012
+   dropped 00210111
+   dropped 00211011
+   dropped 00220011
+   dropped 00310001
+   dropped 00310002
+   dropped 00310101
+   dropped 00311001
+   dropped 00320001
+   dropped 01010031
+   dropped 01110021
+   dropped 01210011
+   dropped 01310001
+   dropped 10010031
+   dropped 10110021
+   dropped 10210011
+   dropped 10310001
+   W2 fail c 00010011 t 0 T 2
+   W2 fail c 00010011 t 0 T 3
+   W2 fail c 00010011 t 0 T 6
+   W2 fail c 00010011 t 0 T 7
+   W2 fail c 00010011 t 1 T 6
+W2 pair 3 7 cases 239446 fails 906
+W2 keep pair 3 7 cases 296954 fails 0
+W1 game 1 pair 0 4: contents 1205, with main 1205, closed family 1205, cases 410179, least best sum 1.3333
+W1 game 1 pair 0 5: contents 1205, with main 1205, closed family 1205, cases 387443, least best sum 1.3333
+W1 game 1 pair 0 6: contents 1205, with main 1205, closed family 1205, cases 399203, least best sum 1.2000
+W1 game 1 pair 0 7: contents 1205, with main 1205, closed family 1205, cases 410179, least best sum 1.3333
+W5 y 4 cases 333507 fails 3696
+W5 y 5 cases 278143 fails 2688
+W5 y 6 cases 306947 fails 0
+W5 y 7 cases 260114 fails 2688

@@ -1,0 +1,7 @@
+few moves: best score -12.00 worst kept -18.00, least component seen 20000; first 6B1/5r1r/3n1qnR/1Q1r1rQB/q4qRB/3qb1Nr/NN5N/KB1bk2n b - -
+few queens rooks: best score -5.88 worst kept -6.88, least component seen 20000; first 2q1Q2r/4B3/2nN3N/1BNn1nb1/b1Nnb1rR/4R1bN/1n2N1nk/KBB5 b - -
+crowded R: best score 17.00 worst kept 15.00, least component seen 20000; first 3qNr2/3qQbBr/N2R1QQq/1NRqnNnB/2n2NN1/7b/8/K2bbk2 b - -
+hostile neighbours: best score 7.00 worst kept 6.00, least component seen 20000; first N2nQR1Q/1r1b1q1n/8/bR2N1RB/2Nb3k/2B1bqRB/br2q3/Knn5 b - -
+knights bishops: best score 20.00 worst kept 19.00, least component seen 20000; first 2n3Nn/N1N3B1/4q3/B3Rb2/r2n1NnN/rB3bnN/Q3bB2/KnR3bk b - -
+one side poor: best score -8.10 worst kept -8.10, least component seen 20000; first 1kqb2R1/bq4Q1/2bn3N/1BQ4r/3r1B2/2RN1N2/QR2R1Bn/NKRq1b2 w - -
+members drawn 300000, searched 240, components below 20000: 0

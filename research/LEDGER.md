@@ -101,3 +101,5 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - V2q: at least 7.4565e40 positions are reachable (28 men, no pawns, no check, 18 classes of king pairs on the edge). Sampled size 8.82e40. Count in double precision with an a priori error bound.
   353 members reached by explicit games, 8 of 8 members in the public sample labelled legal.
 - MEASURED (public sample): legal positions with 28 men by number of pawns 0 to 8, units 1e42: 6.4, 28.2, 55.2, 66.8, 56.3, 37.1, 19.9, 7.6, 2.2. So the lower bound can grow only with pawns.
+- V2q CHECKED (tracks/check_v2): confirmed with corrections; at least 7.4565e40 positions, side to move counted. Lemma (A) needed two more hypotheses, which V2q satisfies. Count confirmed by independent
+  sampling (8.7354e40 +- 0.0033e40), not by a second exact count. Not in Lean.

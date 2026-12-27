@@ -1,0 +1,56 @@
+strip codes 343
+W1 game 0 pair 0 4: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.6024
+W2 pair 0 4 cases 232496 fails 0
+W2 keep pair 0 4 cases 290178 fails 0
+W1 game 0 pair 0 5: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3333
+W2 pair 0 5 cases 232496 fails 0
+W2 keep pair 0 5 cases 290178 fails 0
+W1 game 0 pair 0 6: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3029
+W2 pair 0 6 cases 232496 fails 0
+W2 keep pair 0 6 cases 290178 fails 0
+W1 game 0 pair 0 7: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.5794
+W2 pair 0 7 cases 232496 fails 0
+W2 keep pair 0 7 cases 290178 fails 0
+W1 game 0 pair 1 4: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3333
+W2 pair 1 4 cases 232496 fails 0
+W2 keep pair 1 4 cases 290178 fails 0
+W1 game 0 pair 1 6: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3600
+W2 pair 1 6 cases 232496 fails 0
+W2 keep pair 1 6 cases 290178 fails 0
+W1 game 0 pair 1 7: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3333
+W2 pair 1 7 cases 232496 fails 0
+W2 keep pair 1 7 cases 290178 fails 0
+W1 game 0 pair 2 4: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3029
+W2 pair 2 4 cases 232496 fails 0
+W2 keep pair 2 4 cases 290178 fails 0
+W1 game 0 pair 2 5: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3600
+W2 pair 2 5 cases 232496 fails 0
+W2 keep pair 2 5 cases 290178 fails 0
+W1 game 0 pair 2 7: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3029
+W2 pair 2 7 cases 232496 fails 0
+W2 keep pair 2 7 cases 290178 fails 0
+W1 game 0 pair 3 4: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.5794
+W2 pair 3 4 cases 232496 fails 0
+W2 keep pair 3 4 cases 290178 fails 0
+W1 game 0 pair 3 5: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3333
+W2 pair 3 5 cases 232496 fails 0
+W2 keep pair 3 5 cases 290178 fails 0
+W1 game 0 pair 3 6: contents 429, with main 429, closed family 429, cases 147147, least best sum 1.3029
+W2 pair 3 6 cases 232496 fails 0
+W2 keep pair 3 6 cases 290178 fails 0
+W1 game 0 pair 3 7: contents 414, with main 414, closed family 414, cases 142002, least best sum 1.5794
+   W2 fail c 00010011 t 0 T 2
+   W2 fail c 00010011 t 0 T 3
+   W2 fail c 00010011 t 0 T 6
+   W2 fail c 00010011 t 0 T 7
+   W2 fail c 00010011 t 1 T 6
+W2 pair 3 7 cases 224838 fails 906
+W2 keep pair 3 7 cases 280574 fails 0
+W1 game 1 pair 0 4: contents 981, with main 981, closed family 981, cases 336483, least best sum 1.6167
+W1 game 1 pair 0 5: contents 981, with main 981, closed family 981, cases 336483, least best sum 1.3333
+W1 game 1 pair 0 6: contents 981, with main 981, closed family 981, cases 336483, least best sum 1.3029
+W1 game 1 pair 0 7: contents 981, with main 981, closed family 981, cases 336483, least best sum 1.5238
+W5 y 4 cases 273699 fails 0
+W5 y 5 cases 238383 fails 0
+W5 y 6 cases 258003 fails 0
+W5 y 7 cases 213858 fails 0

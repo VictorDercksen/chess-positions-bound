@@ -1,0 +1,8 @@
+shape 2 cells 16 windows 4
+content 01121120 men 8 placements 4656960 R5 4642292 component 4654776 both sides 1 (B) every window 1 R5 outside component 0
+content 21210101 men 8 placements 9313920 R5 9067460 component 9189696 both sides 1 (B) every window 1 R5 outside component 0
+content 32000210 men 8 placements 554400 R5 540538 component 551362 both sides 1 (B) every window 1 R5 outside component 0
+content 11310200 men 8 placements 846720 R5 817396 component 826784 both sides 1 (B) every window 1 R5 outside component 0
+content 22110101 men 8 placements 7983360 R5 7641340 component 7760832 both sides 1 (B) every window 1 R5 outside component 0
+content 11111201 men 8 placements 15966720 R5 15912692 component 15957504 both sides 1 (B) every window 1 R5 outside component 0
+END shape 2 tested 6, (B) fails 0, R5 not one component 0

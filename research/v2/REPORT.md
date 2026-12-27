@@ -187,3 +187,12 @@ With 1, 2 and 5 repaired about 4e41 quiet positions can be expected, with 3 abou
 
 ## 10. Files
 Tables wl2.cpp wlx.cpp; finite checks rt_pk2.cpp clx5.cpp e1chk2.cpp e1y.cpp famexp.cpp; states sa.hpp eng.hpp ops.hpp goods.hpp; stages walkraw.cpp subs2.cpp final.cpp; count enumX.cpp v2countX.cpp runall7.sh countB.log; tests samp2.cpp samp2w.cpp good1.cpp samp3.cpp chkcount2.cpp games2.py replay.py replay2.py games_all.txt games_in6.txt. Working notes: notes_old.md; earlier experiments e1 to e7, b1 to b3, clo*, pk*, bf*.
+
+## 11. Corrections after the independent check (added by the lead, 27 December; details in tracks/check_v2/REPORT.md)
+Verdict: reachability confirmed with corrections, count confirmed. The set and the number do not change.
+1. Section 4, (A) is false as stated ("any man", no condition on bishops), and (D) uses it. Both hold under two hypotheses: (H1) no side has 4 bishops of one square colour on R; (H2) a valid partner for x stands on R.
+   V2q satisfies both.
+2. When a man is sent to a square t inside R, t has to be given up first, with the room test for the region without t. With this stricter rule all stages still pass (referee's own engine).
+3. The text of section 2 does not fix the set completely: the order of the closings, the square given up in class a1h8, and the choice of the two windows are defined only by the program (member0, with good placement as in the count).
+4. The number counts positions WITH side to move, as the definition in ChessBound/Rules.lean does. Placements alone: at least 3.728e40.
+5. The count was confirmed by an independent Monte Carlo estimate, 8.7354e40 +- 0.0033e40, not by a second exact count.
