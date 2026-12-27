@@ -426,7 +426,7 @@ theorem reachable_card_joint : ∃ f : {p : Position // Reachable p} →
 \end{lstlisting}
 A reader who wants to trust \cref{thm:main} has to check that \lean{Position} and \lean{Reachable} mean
 what \cref{sec:positions} says. Both are defined in the file \lean{Rules.lean}, which has 231 lines. The
-rest of the proof, about 13\,300 lines, is checked by Lean. It uses neither Mathlib nor any other
+rest of the development, about 29\,900 lines including generated tables, is checked by Lean. It uses neither Mathlib nor any other
 library, and depends only on Lean's standard axioms \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. In particular it does not use \lean{native\_decide}, which would add the Lean compiler
 to the trusted code.
@@ -461,7 +461,11 @@ $L(K,o,g,h;a,b,m)$ & \lean{Count.LV}, \lean{Count.asg\_G2}\\
 \cref{sec:special} & \lean{Count.special\_card}\\
 \cref{prop:captures} & \lean{reachable\_kinv}, \lean{KInv.accepts5}\\
 \cref{prop:near} & \lean{reachable\_near}\\
-@@ROWS@@
+\eqref{eq:joint} & \lean{R5.table\_ok}, \lean{R5.TableOK2}\\
+sum over shapes for given kings & \lean{R5.pair\_cards}\\
+shapes that are not good & \lean{R5.bad\_cardB}\\
+the 64 squares & \lean{R5.squares}, \lean{R5.SqLE}\\
+sum in \cref{sec:joint} & \lean{R5.reachable\_card\_of}\\
 \bottomrule
 \end{tabular}
 \caption{Statements and their formal counterparts, all in the namespace \lean{Chess}.}\label{tab:names}
@@ -472,9 +476,9 @@ The Lean kernel evaluates arithmetic on natural numbers with a fast library for 
 Kronecker substitution \cite{harvey}: a polynomial with small coefficients is packed into one integer, so
 that a product such as \eqref{eq:pawns} becomes a few integer multiplications. The tables for $A_n$ and
 $T$, and the table $c$ of \cref{sec:safe}, are stored as literals and verified by the kernel. In
-\cref{sec:safe} the polynomials have coefficients of 160 bits, and terms that violate the limits on material
-are removed with a bit mask. The complete build takes about 35 minutes on a machine with two cores and
-needs about 5\,GB of memory. The evaluations for \cref{sec:safe} account for most of this.
+\cref{sec:safe} the polynomials have coefficients of 160 bits, in \cref{sec:joint} of 176 bits, and terms that violate the
+limits on material are removed with a bit mask. The complete build takes @@BUILD@@ on a machine with two cores and
+needs about 5\,GB of memory. The evaluations for the 64 squares in \cref{sec:joint} account for about three hours of this.
 
 \section{Checks outside the proof}\label{sec:checks}
 
@@ -488,11 +492,11 @@ including the resulting positions.
 \item We tested \cref{prop:inv} on 400\,000\,037 positions from random games biased towards captures and
 promotions, and found no violation. Equality in (iii) occurred with every number of men from 25 to 32.
 \item A Python program computes the bound of \cref{sec:total} from the formulas of \cref{sec:counting},
-without using the Lean code, and returns the same integer. It does not cover \cref{sec:safe}. There, a C++
+without using the Lean code, and returns the same integer. It does not cover \cref{sec:safe,sec:joint}. For \cref{sec:safe}, a C++
 program with floating point arithmetic gives $1.36664\times10^{45}$ for \eqref{eq:safeplain}, in agreement with
 the exact value.
 \item The type checker nanoda \cite{nanoda}, which is written in Rust and is independent of Lean's own kernel,
-accepts the exported proof of \cref{thm:main}, 6836 declarations in all.
+accepts the exported proof of \cref{thm:main}, @@NANODA@@ declarations in all.
 \end{itemize}
 
 \section{What remains}\label{sec:remains}
@@ -526,7 +530,7 @@ we know no practical count.
 
 An exact number would need more. A set of positions that is defined by necessary conditions only gives an upper bound, and it
 cannot show how good this bound is. We have started to prove lower bounds by constructing games for large classes of
-positions; this work is not part of the paper.
+positions; this work is in the repository, is not verified in Lean and is not part of the paper.
 
 \section*{Data availability}
 The Lean development, the recomputation in Python and the instructions for checking them are at

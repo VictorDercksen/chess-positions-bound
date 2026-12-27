@@ -16,16 +16,18 @@ assert safe + castle + ep == N2
 S5 = int(re.search(r'theorem special_card[^:]*:[^\n]*\n\s*(\d{40,})', src).group(1))
 N3 = int(re.search(r'theorem inv_card3 : CardLE Inv (\d+)', src).group(1))
 assert safe + S5 == N3
-# computed outside Lean, source: research/table/REPORT.md in branch r3
-R5 = 967215017282990106235298582325976676788398144
-ok = {plain, castle, ep, N, safe // 2, safe, S5, N3, R5}
+Nb = int(re.search(r'theorem bad_cardB[^\n]*\n\s*(\d{40,})', src).group(1))
+N4 = int(re.search(r'theorem reachable_card_joint[^\n]*\n\s*Fin (\d+)', src).group(1))
+good4 = N4 - S5 - 4 * Nb   # the 64 squares; the inequality itself is Chess.R5.total_le
+assert good4 % 4 == 0
+ok = {plain, castle, ep, N, safe // 2, safe, S5, N3, N4, good4}
 big = {int(x) for x in re.findall(r'(?<!\d)\d{40,}(?!\d)', tex)}
 print('long integers:', 'ok' if big == ok else f'CHECK {big ^ ok}')
 table = tex[tex.index('This paper & Lean'):tex.index('\\caption{Statements')]
 for name in re.findall(r'\\lean\{([^}]*)\}', table):
     n = name.replace('\\_', '_').split('.')[-1]
     print(f'{n:20}', 'ok' if re.search(rf'^(theorem|def|structure) {n}\b', src, re.M) else 'MISSING')
-rounded = {'5.182': plain, '1.40': N3, '1.367': safe, '0.967': R5}
+rounded = {'5.182': plain, '1.40': N3, '1.367': safe, '0.990': N4}
 for k, v in rounded.items():
     d = len(k) - 2
     print(k, 'ok' if f'{v / 10**45:.{d}f}' == k else 'WRONG')
