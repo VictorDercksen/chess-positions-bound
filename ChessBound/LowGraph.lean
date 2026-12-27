@@ -1,4 +1,4 @@
-import ChessBound.LowStep
+import ChessBound.LowTempo
 
 /-!
 # The decision graph
@@ -165,6 +165,7 @@ structure Tok where
 are never there together.) -/
 def toksOK (T : Tmp) (K : List Tok) : Bool :=
   K.all fun k => !T.sq k.pos && nk k.man.color k.man.kind k.pos &&
+    (!T.av k.pos || k.man != ⟨.black, .rook⟩) &&
     K.all fun k' => k == k' || k.id != k'.id
 
 /-- What stands on a square that is not yet decided. -/
@@ -173,10 +174,11 @@ def cont (K : List Tok) (U : Nat) (z : Sq) : Option Piece :=
 
 theorem toks_mem {T : Tmp} {K : List Tok} (h : toksOK T K = true) {k : Tok} (hk : k ∈ K) :
     T.sq k.pos = false ∧ nk k.man.color k.man.kind k.pos = true ∧
-      ∀ k' ∈ K, k = k' ∨ k.id ≠ k'.id := by
+      (∀ k' ∈ K, k = k' ∨ k.id ≠ k'.id) ∧ (T.av k.pos = true → k.man ≠ ⟨.black, .rook⟩) := by
   simp only [toksOK, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true', Bool.or_eq_true,
     beq_iff_eq, bne_iff_ne] at h
-  exact ⟨(h k hk).1.1, (h k hk).1.2, (h k hk).2⟩
+  have := h k hk
+  exact ⟨this.1.1.1, this.1.1.2, this.2, fun e => this.1.2.resolve_left (by simp [e])⟩
 
 theorem cont_none {K : List Tok} {U : Nat} {z : Sq}
     (h : ∀ k ∈ K, k.pos = z → U.testBit k.id = false) : cont K U z = none := by
@@ -195,7 +197,7 @@ theorem cont_some {T : Tmp} {K : List Tok} (hK : toksOK T K = true) {U : Nat} {k
     have h1 := List.mem_of_find?_eq_some hf
     have h2 := List.find?_some hf
     simp only [Bool.and_eq_true, beq_iff_eq] at h2
-    rcases (toks_mem hK hk).2.2 k' h1 with rfl | e
+    rcases (toks_mem hK hk).2.2.1 k' h1 with rfl | e
     · rfl
     · rw [h k' h1 h2.2 (Ne.symm e)] at h2; cases h2.1
 
@@ -263,10 +265,19 @@ structure Inv (SB : Board → Prop) (T : Tmp) (K : List Tok) (l : List Sq) (U : 
   free : Free T b
   rest : ∀ z ∈ l, b z = cont K U z
   reach : R T b
+  av : ∀ z, T.av z = true → T.sq z = false → z ∉ l → b z ≠ some ⟨.black, .rook⟩
 
-/-- Reachable, and equal to `b` on the squares already decided. -/
+/-- The four images are reachable, no black rook stands on the special squares, the white
+tempo rook is on one of its squares, and the kings are at home. -/
+def Fine (T : Tmp) (p : Position) : Prop :=
+  Rch p ∧ p.ep = none ∧ (∀ z, T.av z = true → T.sq z = false → p.board z ≠ some ⟨.black, .rook⟩) ∧
+    (∃ u, p.board (T.w u) = some ⟨.white, .rook⟩) ∧
+    p.board 7 = some ⟨.white, .king⟩ ∧ (∀ z, p.board z = some ⟨.white, .king⟩ → z = 7) ∧
+    (∀ z, p.board z = some ⟨.black, .king⟩ → z = 56) ∧ p.board 56 = some ⟨.black, .king⟩
+
+/-- Equal to `b` on the squares already decided. -/
 def Good (T : Tmp) (l : List Sq) (b : Board) (p : Position) : Prop :=
-  Reachable p ∧ ∀ z, T.sq z = false → z ∉ l → p.board z = b z
+  Fine T p ∧ ∀ z, T.sq z = false → z ∉ l → p.board z = b z
 
 /-- The numbers in the table `V` are right: entry = node (32 bits) and number (112 bits). -/
 def Right (SB : Board → Prop) (T : Tmp) (K : List Tok) (l : List Sq) (V : Nat) : Prop :=
@@ -415,7 +426,7 @@ def maskOK (K : List Tok) (l : List Sq) (M : Nat) : Bool :=
 
 theorem Inv.mask {SB : Board → Prop} {T : Tmp} {K : List Tok} {l : List Sq} {U M : Nat} {b : Board}
     (hM : maskOK K l M = true) (h : Inv SB T K l U b) : Inv SB T K l (U &&& M) b := by
-  refine ⟨h.safe, h.free, fun z hz => ?_, h.reach⟩
+  refine ⟨h.safe, h.free, fun z hz => ?_, h.reach, h.av⟩
   rw [h.rest z hz]
   apply cont_congr
   intro k hk hkz
@@ -518,7 +529,14 @@ def lineOK (T : Tmp) (K K' : List Tok) (t : Sq) (l : List Sq) (gs : List (Piece 
     (M ow : Nat) : Bool :=
   !T.sq t && !l.contains t && decide (gs.map (·.1)).Nodup && maskOK K' l M &&
   (K.all fun k => k.pos != t || ow.testBit k.id) &&
-  gs.all fun g => g.2.all (entsOK K')
+  (gs.all fun g => g.2.all (entsOK K')) && gs.all fun g => !T.av t || g.1 != ⟨.black, .rook⟩
+
+theorem line_av {T : Tmp} {K K' : List Tok} {t : Sq} {l : List Sq} {gs : List (Piece × List Hop)}
+    {M ow : Nat} (h1 : lineOK T K K' t l gs M ow = true) :
+    ∀ g ∈ gs, T.av t = true → g.1 ≠ ⟨.black, .rook⟩ := by
+  simp only [lineOK, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, bne_iff_ne,
+    Bool.not_eq_true'] at h1
+  exact fun g hg e => (h1.2 g hg).resolve_left (by simp [e])
 
 /-- Only men that wait on `t` have a bit in `ow`. -/
 def owOK (K : List Tok) (t : Sq) (ow : Nat) : Bool :=
@@ -538,8 +556,21 @@ theorem clear_mem {U rb : Nat} : ∀ {l : List Nat}, clear U rb l = true → ∃
     · obtain ⟨m', h1, h2⟩ := clear_mem h
       exact ⟨m', List.mem_cons_of_mem _ h1, h2⟩
 
+/-- The content of the next square, if it stays, is allowed. -/
+theorem Inv.av_tail {SB : Board → Prop} {T : Tmp} {K : List Tok} (hK : toksOK T K = true) {t : Sq}
+    {l : List Sq} {U : Nat} {b : Board} (hI : Inv SB T K (t :: l) U b) :
+    ∀ z, T.av z = true → T.sq z = false → z ∉ l → b z ≠ some ⟨.black, .rook⟩ := by
+  intro z h1 h2 h3 h4
+  by_cases hz : z = t
+  · subst hz
+    rw [hI.rest z List.mem_cons_self] at h4
+    obtain ⟨k, hk, e1, e2⟩ := cont_mem h4
+    exact (toks_mem hK hk).2.2.2 (e1 ▸ h1) e2
+  · exact hI.av z h1 h2 (by simp [hz, h3]) h4
+
 theorem level {SB SB' : Board → Prop} {T : Tmp} {K K' : List Tok} {t : Sq} {l : List Sq}
     {gs : List (Piece × List Hop)} {M ow rb n V E V' : Nat} {rl : List Nat} {st : Bool}
+    (hKK : toksOK T K = true)
     (h1 : lineOK T K K' t l gs M ow = true) (h2 : tableOK K' gs M ow rb rl st n V E V' = true)
     (hw : ∀ g ∈ gs, ∀ h ∈ g.2, Works SB SB' T K' t l g.1 h)
     (hK : ∀ U z, U &&& ow = 0 → cont K' U z = cont K U z)
@@ -550,7 +581,7 @@ theorem level {SB SB' : Board → Prop} {T : Tmp} {K K' : List Tok} {t : Sq} {l 
     (hV : Right SB' T K' l V') : Right SB T K (t :: l) V := by
   simp only [lineOK, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, List.all_eq_true,
     Bool.or_eq_true, bne_iff_ne] at h1
-  obtain ⟨⟨⟨⟨⟨tt, tl⟩, hn⟩, hM⟩, how⟩, he⟩ := h1
+  obtain ⟨⟨⟨⟨⟨⟨tt, tl⟩, hn⟩, hM⟩, how⟩, he⟩, -⟩ := h1
   have tl : t ∉ l := by simpa using tl
   simp only [tableOK, withTabs_eq, Bool.and_eq_true] at h2
   obtain ⟨h3, h4⟩ := h2
@@ -597,7 +628,7 @@ theorem level {SB SB' : Board → Prop} {T : Tmp} {K K' : List Tok} {t : Sq} {l 
         have h6 : ow.testBit k.id = true := (how k hk).resolve_left fun h => h hkt
         have := congrArg (fun y => Nat.testBit y k.id) h5
         simpa [Nat.testBit_and, h6] using this
-      exact key b ⟨hI.safe, hI.free, fun z hz => (hI.rest z hz).trans (hK U z h5).symm, hI.reach⟩
+      exact key b ⟨hI.safe, hI.free, fun z hz => (hI.rest z hz).trans (hK U z h5).symm, hI.reach, hI.av⟩
         hbt hx
     · obtain ⟨m, hm, h6⟩ := clear_mem h5
       obtain ⟨b', hI', hbt, hbb⟩ := hr m hm U b hI h6
@@ -618,7 +649,8 @@ theorem level {SB SB' : Board → Prop} {T : Tmp} {K K' : List Tok} {t : Sq} {l 
         simp only [Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit]
         cases U.testBit i <;> cases ow.testBit i <;> rfl
       have hI' : Inv SB' T K' l (U ^^^ (U &&& ow)) b := by
-        refine ⟨(hs' b hI.safe).resolve_right (by simp [hst]), hI.free, fun z hz => ?_, hI.reach⟩
+        refine ⟨(hs' b hI.safe).resolve_right (by simp [hst]), hI.free, fun z hz => ?_, hI.reach,
+          hI.av_tail hKK⟩
         rw [hI.rest z (List.mem_cons_of_mem _ hz), hK _ _ hz0]
         apply hfro
         exact fun e => tl (e ▸ hz)
@@ -628,8 +660,8 @@ theorem level {SB SB' : Board → Prop} {T : Tmp} {K K' : List Tok} {t : Sq} {l 
 
 /-- When all squares are decided, the places of the tempo rooks and the side to move give
 eight positions. -/
-theorem base {SB : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List Tok} {U : Nat} {b : Board}
-    (hI : Inv SB T K [] U b) : Many 8 (Good T [] b) := by
+theorem base {T : Tmp} (hT : T.ok = true) {K : List Tok} {U : Nat} {b : Board}
+    (hI : Inv Safe T K [] U b) : Many 8 (Good T [] b) := by
   obtain ⟨⟨n1, n2, -⟩, -⟩ := T.facts hT
   have hw : ∀ u v, put b (T.w u) (T.b v) (T.w u) = some ⟨.white, .rook⟩ := by
     intro u v; simp [put, setSq, T.w_ne hT]
@@ -675,8 +707,11 @@ theorem base {SB : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List Tok} {
     · rintro p ⟨u, rfl⟩; exact ⟨_, _, rfl⟩
   have good : ∀ u v t, Good T [] b ⟨put b (T.w u) (T.b v), t, noC, none⟩ := by
     intro u v t
-    refine ⟨hI.reach u v t, fun z hz _ => ?_⟩
-    simp [put, setSq, sq_ne (T.w_sq u) hz, sq_ne (T.b_sq v) hz]
+    refine ⟨⟨hI.reach u v t, rfl, fun z h1 h2 => ?_, ⟨u, hw u v⟩, ?_⟩, fun z hz _ => ?_⟩
+    · simpa [put, setSq, sq_ne (T.w_sq u) h2, sq_ne (T.b_sq v) h2] using hI.av z h1 h2 (by simp)
+    · have hS := safe_put hI.safe (hI.free _ (T.w_sq u)) (hI.free _ (T.b_sq v)) (T.w_ne hT u v)
+      exact ⟨hS.wk, fun z h => hS.home h, fun z h => hS.home h, hS.bk⟩
+    · simp [put, setSq, sq_ne (T.w_sq u) hz, sq_ne (T.b_sq v) hz]
   refine (four .white).add (four .black) ?_ ?_ ?_
   · rintro p ⟨u, v, rfl⟩ ⟨u', v', h⟩
     have := congrArg Position.turn h; cases this
@@ -684,8 +719,8 @@ theorem base {SB : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List Tok} {
   · rintro p ⟨u, v, rfl⟩; exact good _ _ _
 
 /-- The last table: one node with the number 8. -/
-theorem right_end {SB : Board → Prop} {T : Tmp} (hT : T.ok = true) {K : List Tok} :
-    Right SB T K [] (8 <<< 32) := by
+theorem right_end {T : Tmp} (hT : T.ok = true) {K : List Tok} :
+    Right Safe T K [] (8 <<< 32) := by
   intro p b hI
   refine (base hT hI).mono ?_ fun _ h => h
   by_cases h : p = 0

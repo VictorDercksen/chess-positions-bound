@@ -457,7 +457,7 @@ theorem clears_safe {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K
     · simp only [(by simpa using he : (k0.id == k.id) = false), Bool.false_eq_true, ite_false] at h2
       rw [← h2]; exact h1
   refine ⟨setSq (setSq b t none) y (some ⟨k.man.color, k.man.kind⟩),
-    ⟨hb0.set hby0 hn, ?_, ?_, hR⟩, by simp [setSq, Ne.symm hyt], ?_⟩
+    ⟨hb0.set hby0 hn, ?_, ?_, hR, ?_⟩, by simp [setSq, Ne.symm hyt], ?_⟩
   · intro z hz
     have : z ≠ y := by
       rintro rfl; rw [(hl z (List.mem_cons_of_mem _ hyl)).1] at hz; cases hz
@@ -488,9 +488,14 @@ theorem clears_safe {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K
       · simp only [setSq, hzy, hzt, ite_false]
         rw [hI.rest z hz]
         refine (cont_move (.inr ⟨hzy, fun k' hk' e => ?_⟩)).symm
-        rcases (toks_mem hK hkK).2.2 k' hk' with rfl | e'
+        rcases (toks_mem hK hkK).2.2.1 k' hk' with rfl | e'
         · rw [hkt]; exact Ne.symm hzt
         · exact (e' e.symm).elim
+  · intro z h1 h2 h3
+    have h3' := h3
+    simp only [List.mem_cons, not_or] at h3'
+    have : z ≠ y := fun e => h3'.2 (e ▸ hyl)
+    simpa [setSq, h3'.1, this] using hI.av z h1 h2 h3
   · intro z hz
     simp only [List.mem_cons, not_or] at hz
     have : z ≠ y := fun e => hz.2 (e ▸ hyl)
@@ -508,14 +513,15 @@ theorem fro_of {K : List Tok} {t : Sq} {ow : Nat} (how : owOK K t ow = true) (U 
   · simp only [Bool.not_eq_true] at h
     simp [Nat.testBit_xor, Nat.testBit_and, h]
 
-theorem stay_safe {T : Tmp} {K : List Tok} {t : Sq} {l : List Sq} (U : Nat) (b : Board)
+theorem stay_safe {T : Tmp} {K : List Tok} (hK : toksOK T K = true) {t : Sq} {l : List Sq} (U : Nat) (b : Board)
     (hI : Inv Safe T K (t :: l) U b) : Inv Safe T K l U b :=
-  ⟨hI.safe, hI.free, fun z hz => hI.rest z (List.mem_cons_of_mem _ hz), hI.reach⟩
+  ⟨hI.safe, hI.free, fun z hz => hI.rest z (List.mem_cons_of_mem _ hz), hI.reach,
+    hI.av_tail hK⟩
 
 theorem line_nmem {T : Tmp} {K K' : List Tok} {t : Sq} {l : List Sq}
     {gs : List (Piece × List Hop)} {M ow : Nat} (h1 : lineOK T K K' t l gs M ow = true) : t ∉ l := by
   simp only [lineOK, Bool.and_eq_true, Bool.not_eq_true'] at h1
-  simpa using h1.1.1.1.1.2
+  simpa using h1.1.1.1.1.1.2
 
 /-- One level; the paths are checked with the fast test. -/
 theorem level_fast {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K = true) {t : Sq}
@@ -526,8 +532,9 @@ theorem level_fast {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K 
     (hV : Right Safe T K l V') : Right Safe T K (t :: l) V := by
   have tl := line_nmem h1
   simp only [List.all_eq_true] at hw
-  exact level h1 h2 (fun g hg h hh => works_safe hT hK tl hl (hopF_ok (hw g hg h hh)))
-    (fun _ _ _ => rfl) (fun _ h => by cases h) (fun _ => stay_safe) (fun _ h => .inl h)
+  exact level hK h1 h2
+    (fun g hg h hh => works_safe hT hK tl hl (line_av h1 g hg) (hopF_ok (hw g hg h hh)))
+    (fun _ _ _ => rfl) (fun _ h => by cases h) (fun _ => stay_safe hK) (fun _ h => .inl h)
     (fro_of how) hV
 
 /-- One level on whose square a man waits who can move to `y`. -/
@@ -544,8 +551,9 @@ theorem level_move {T : Tmp} (hT : T.ok = true) {K K' : List Tok} {r : Nat} {y :
   have tl := line_nmem h1
   rw [Bool.and_eq_true] at how
   simp only [List.all_eq_true] at hw hmv
-  refine level h1 h2 (fun g hg h hh => works_safe hT hK' tl hl (hopF_ok (hw g hg h hh)))
-    ?_ ?_ (fun _ => stay_safe) (fun _ h => .inl h) (fro_of how.1) hV
+  refine level hK h1 h2
+    (fun g hg h hh => works_safe hT hK' tl hl (line_av h1 g hg) (hopF_ok (hw g hg h hh)))
+    ?_ ?_ (fun _ => stay_safe hK') (fun _ h => .inl h) (fro_of how.1) hV
   · intro U z hU
     apply cont_move
     left

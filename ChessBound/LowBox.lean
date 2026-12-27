@@ -229,13 +229,14 @@ def boxOK (T : Tmp) (K : List Tok) (F : List Sq) (t : Sq) (l : List Sq) (a : Pie
 theorem works_box {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K = true)
     {F : List Sq} {t : Sq} {l : List Sq} (tt : T.sq t = false) (tl : t ∉ l)
     (hl : ∀ z ∈ l, T.sq z = false) (hc : coverOK T F (t :: l) = true) {a : Piece} {h : Hop}
+    (hav : T.av t = true → a ≠ ⟨.black, .rook⟩)
     (hw : boxOK T K F t l a h = true) : Works (Box F) (Box (t :: F)) T K t l a h := by
   simp only [boxOK, Bool.and_eq_true, beq_iff_eq] at hw
   obtain ⟨⟨hside, hap⟩, hw⟩ := hw
   simp only [coverOK, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, beq_iff_eq,
     bne_iff_ne, Bool.not_eq_true'] at hc
   obtain ⟨hc1, hc2⟩ := hc
-  refine deliver hT hK tt tl hl hw ?_
+  refine deliver hT hK tt tl hl hav hw ?_
   intro k hkK U b hI hbt hU hbs hpos hcol
   have hbit : ∀ i, (U &&& (h.gone ||| h.here ||| 2 ^ k.id)).testBit i =
       (h.here ||| 2 ^ k.id).testBit i := fun i => by rw [hU]
@@ -343,7 +344,7 @@ theorem works_box {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K =
               have h2 := List.find?_some hf
               simp only [beq_iff_eq] at h2
               have hne : k'.id ≠ k.id := by
-                rcases (toks_mem hK hkK).2.2 k' h1 with rfl | e
+                rcases (toks_mem hK hkK).2.2.1 k' h1 with rfl | e
                 · exact (hzk h2.symm).elim
                 · exact Ne.symm e
               have hb := hbit k'.id
@@ -393,7 +394,7 @@ theorem box_safe {T : Tmp} {K : List Tok} (hK : toksOK T K = true) {F l : List S
     obtain ⟨k, e, -⟩ := hI.safe.own z (by simpa using h3 z (by simpa using hz))
     exact ⟨k, e⟩
   refine ⟨⟨hI.safe.wk, g 6 rfl, g 14 rfl, g 15 rfl, hI.safe.bk, g 57 rfl, g 48 rfl, g 49 rfl,
-    ?_⟩, hI.free, hI.rest, hI.reach⟩
+    ?_⟩, hI.free, hI.rest, hI.reach, hI.av⟩
   intro s c k hs h7 h8
   rcases hc1 s (by simp [allSq]) with (((h | h) | h) | h) | h
   · exact (h7 h).elim
@@ -422,11 +423,12 @@ theorem level_box {T : Tmp} (hT : T.ok = true) {K : List Tok} (hK : toksOK T K =
     (hV : Right (Box (t :: F)) T K l V') : Right (Box F) T K (t :: l) V := by
   have h1' := h1
   simp only [lineOK, Bool.and_eq_true, Bool.not_eq_true'] at h1'
-  have tt := h1'.1.1.1.1.1
-  have tl : t ∉ l := by simpa using h1'.1.1.1.1.2
+  have tt := h1'.1.1.1.1.1.1
+  have tl : t ∉ l := by simpa using h1'.1.1.1.1.1.2
   simp only [List.all_eq_true, Bool.not_eq_true'] at hw hl
   simp only [owOK, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq] at how
-  refine level h1 h2 (fun g hg h hh => works_box hT hK tt tl hl hc (hw g hg h hh))
+  refine level hK h1 h2
+    (fun g hg h hh => works_box hT hK tt tl hl hc (line_av h1 g hg) (hw g hg h hh))
     (fun _ _ _ => rfl) (fun _ h => by cases h) (fun h => by cases h) (fun _ _ => .inr rfl) ?_ hV
   intro U z hz
   apply cont_congr
