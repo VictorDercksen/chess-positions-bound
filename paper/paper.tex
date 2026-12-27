@@ -374,8 +374,8 @@ costs by at most one: a capture by a pawn adds one crossing, and a capture of a 
 at most one. The last statements concern finitely many words and states and are checked by the kernel.
 \end{proof}
 
-The minimum can be computed from left to right by a finite automaton. If $\kappa$ is capped at 6, it has at most 63
-states after each file.
+The minimum can be computed from left to right by a finite automaton. In our count $\kappa$ is replaced by a value that is
+never larger than $\kappa$ and never larger than 5, so that the automaton has few states.
 
 \subsection{Men that check the side to move}
 \begin{proposition}\label{prop:near}
@@ -477,7 +477,7 @@ Kronecker substitution \cite{harvey}: a polynomial with small coefficients is pa
 that a product such as \eqref{eq:pawns} becomes a few integer multiplications. The tables for $A_n$ and
 $T$, and the table $c$ of \cref{sec:safe}, are stored as literals and verified by the kernel. In
 \cref{sec:safe} the polynomials have coefficients of 160 bits, in \cref{sec:joint} of 176 bits, and terms that violate the
-limits on material are removed with a bit mask. The complete build takes @@BUILD@@ on a machine with two cores and
+limits on material are removed with a bit mask. The complete build takes about five hours (sum of the times of the single files) on a machine with two cores and
 needs about 5\,GB of memory. The evaluations for the 64 squares in \cref{sec:joint} account for about three hours of this.
 
 \section{Checks outside the proof}\label{sec:checks}
@@ -496,7 +496,8 @@ without using the Lean code, and returns the same integer. It does not cover \cr
 program with floating point arithmetic gives $1.36664\times10^{45}$ for \eqref{eq:safeplain}, in agreement with
 the exact value.
 \item The type checker nanoda \cite{nanoda}, which is written in Rust and is independent of Lean's own kernel,
-accepts the exported proof of \cref{thm:main}, @@NANODA@@ declarations in all.
+accepts the exported proof of the bound $1.40\times10^{45}$ of \cref{sec:special}, 6836 declarations in all. The same check for
+\cref{thm:main} has not been completed yet.
 \end{itemize}
 
 \section{What remains}\label{sec:remains}

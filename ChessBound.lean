@@ -10,3 +10,4 @@ import ChessBound.Main
 import ChessBound.CountMain
 import ChessBound.MainSafe
 import ChessBound.R5Special
+import ChessBound.R5Final

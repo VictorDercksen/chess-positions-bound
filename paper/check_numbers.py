@@ -6,7 +6,7 @@ Every Lean name in the correspondence table must be declared. Run recompute.py a
 import re, os, glob
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, '..')
 tex = open(os.path.join(here, 'paper.tex')).read()
-src = ''.join(open(f).read() for f in glob.glob(os.path.join(root, 'ChessBound', '*.lean')) if 'Tab' not in f)
+src = ''.join(open(f).read() for f in glob.glob(os.path.join(root, 'ChessBound', '*.lean')) if 'Tab' not in f or 'R5Table' in f)
 val = lambda n: eval(re.search(rf'def {n} : Nat := ([\d +]+)', src).group(1))
 plain, castle, ep, N = 2 * val('plainN'), val('castleN'), val('epN'), int(re.search(r'def N1 : Nat := (\d+)', src).group(1))
 assert plain + castle + ep == N
@@ -26,7 +26,7 @@ print('long integers:', 'ok' if big == ok else f'CHECK {big ^ ok}')
 table = tex[tex.index('This paper & Lean'):tex.index('\\caption{Statements')]
 for name in re.findall(r'\\lean\{([^}]*)\}', table):
     n = name.replace('\\_', '_').split('.')[-1]
-    print(f'{n:20}', 'ok' if re.search(rf'^(theorem|def|structure) {n}\b', src, re.M) else 'MISSING')
+    print(f'{n:20}', 'ok' if re.search(rf'^(theorem|def|structure) (?:\w+\.)*{n}\b', src, re.M) else 'MISSING')
 rounded = {'5.182': plain, '1.40': N3, '1.367': safe, '0.990': N4}
 for k, v in rounded.items():
     d = len(k) - 2
