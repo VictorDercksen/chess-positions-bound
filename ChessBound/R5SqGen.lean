@@ -125,8 +125,33 @@ def vecT (n d : Nat) (V fl : Expr) (k : Nat) (e : Expr) : Expr :=
 /-- Sum of the first eight digits. -/
 def dsN (x : Nat) : Nat := (List.range 8).foldl (fun s i => s + (x >>> (176 * i)) % 2 ^ 176) 0
 
-/-- Files `7, ..., 3` without `D`'s king; the vectors are stored. Returns vectors and factors, index = file. -/
-partial def addM (F R lo : Nat) : CommandElabM (Array (Array Nat × Nat)) := do
+/-- A step whose vector is stored: declares the vector `nam`, the equality (checked in portions) and `nam_ok`. `Vx`, `hx`
+belong to the vector before, with the factor `ex`; `V`, `e` are the new numbers. -/
+partial def addVec (nam : String) (d : Nat) (st : Stp) (fl : Expr) (k : Nat) (Vx hx ex : Expr) (V : Array Nat) (e : Nat) :
+    CommandElabM Unit := do
+  let m ← mach
+  let (V', h', e') := stepE fl st k Vx hx ex
+  let n := depth m.cnt[d]!
+  addE (nm nam) (pT natT n) (treeE natT (fun i => lit V[i]!) (lit V[0]!) m.cnt[d]! n 0 1)
+  -- comparison in portions
+  let rec go (j o : Nat) (x y : Expr) : CommandElabM Expr := do
+    if n - j < 2 || j ≥ 3 then
+      let t := s!"{nam}_c{j}_{o}"
+      let k := n - j
+      addT (nm t) (isTrue (mkApp3 (c0 ``eqP) (lit k) x y)) rflB
+      return mkApp4 (c0 ``eqP_eq) (lit k) x y (nmE t)
+    else
+      let h1 ← go (j + 1) o (.proj ``Prod 0 x) (.proj ``Prod 0 y)
+      let h2 ← go (j + 1) (o + 2 ^ j) (.proj ``Prod 1 x) (.proj ``Prod 1 y)
+      return mkAppN (c0 ``eqP_join) #[lit (n - j - 1), x, y, h1, h2]
+  let pf ← go 0 0 V' (nmE nam)
+  addT (nm (nam ++ "_eq")) (eqE (pT natT n) V' (nmE nam)) pf
+  addT (nm (nam ++ "_ok")) (vecT n d (nmE nam) fl (k + 1) (lit e))
+    (mkAppN (c0 ``VecOK.eq) #[lit n, nmE s!"Tb{d}", nmE s!"Rr{d}", V', nmE nam, mkApp3 (c0 ``VF) HV fl (lit (k + 1)),
+      e', lit e, h', nmE (nam ++ "_eq"), rflB])
+
+/-- Files `7, ..., lo` without `D`'s king; the vectors are stored. Returns vectors and factors, index = file. -/
+def addM (F R lo : Nat) : CommandElabM (Array (Array Nat × Nat)) := do
   let m ← mach
   let rows ← allRows
   let t0 ← IO.monoMsNow
@@ -139,30 +164,9 @@ partial def addM (F R lo : Nat) : CommandElabM (Array (Array Nat × Nat)) := do
     let d := 7 - k
     let st ← addFn s!"Fm{F}{R}_{d}" F R 100 0 d
     let (Vn, hn) := if k == 0 then (nmE "V8", nmE "V8_ok") else (nmE s!"Vm{F}{R}_{d+1}", nmE s!"Vm{F}{R}_{d+1}_ok")
-    let (V', h', e') := stepE fl st k Vn hn (lit e)
-    V := stepN rows[d]! st.x V
-    logT s!"square {F}{R}, file {d}, numbers" t0
-    let n := depth m.cnt[d]!
-    let nam := s!"Vm{F}{R}_{d}"
-    addE (nm nam) (pT natT n) (treeE natT (fun i => lit V[i]!) (lit V[0]!) m.cnt[d]! n 0 1)
-    logT s!"square {F}{R}, file {d}, stored" t0
-    -- comparison in portions
-    let rec go (j o : Nat) (x y : Expr) : CommandElabM Expr := do
-      if n - j < 2 || j ≥ 3 then
-        let t := s!"{nam}_c{j}_{o}"
-        let k := n - j
-        addT (nm t) (isTrue (mkApp3 (c0 ``eqP) (lit k) x y)) rflB
-        return mkApp4 (c0 ``eqP_eq) (lit k) x y (nmE t)
-      else
-        let h1 ← go (j + 1) o (.proj ``Prod 0 x) (.proj ``Prod 0 y)
-        let h2 ← go (j + 1) (o + 2 ^ j) (.proj ``Prod 1 x) (.proj ``Prod 1 y)
-        return mkAppN (c0 ``eqP_join) #[lit (n - j - 1), x, y, h1, h2]
-    let pf ← go 0 0 V' (nmE nam)
-    e := e * 2 ^ st.x.s
-    addT (nm (nam ++ "_eq")) (eqE (pT natT n) V' (nmE nam)) pf
-    addT (nm (nam ++ "_ok")) (vecT n d (nmE nam) fl (k + 1) (lit e))
-      (mkAppN (c0 ``VecOK.eq) #[lit n, nmE s!"Tb{d}", nmE s!"Rr{d}", V', nmE nam, mkApp3 (c0 ``VF) HV fl (lit (k + 1)),
-        e', lit e, h', nmE (nam ++ "_eq"), rflB])
+    let e0 := e
+    V := stepN rows[d]! st.x V; e := e * 2 ^ st.x.s
+    addVec s!"Vm{F}{R}_{d}" d st fl k Vn hn (lit e0) V e
     out := out.set! d (V, e)
     logT s!"square {F}{R}, file {d}, checked" t0
   return out
@@ -182,7 +186,16 @@ def addPair (F R df dr : Nat) (Vs : Array (Array Nat × Nat)) (bad : Nat := 0) (
   let nb := depth m.cnt[b]!
   let mut h := mkAppN (c0 ``VecOK.congr) #[lit nb, nmE s!"Tb{b}", nmE s!"Rr{b}", Vx, HV, flE F R 100 0, fl, lit (8 - b), ex,
     nmE s!"Vm{F}{R}_{b}_ok", rflB]
-  for j in List.range b do
+  -- the largest pairs are split: the vector before file 5 is stored
+  let j0 := if b == 6 then 1 else 0
+  if b == 6 then
+    let nam := s!"Vd{F}{R}_{df}{dr}{if bad == 0 then "" else s!"b{bad}"}"
+    let st ← addFn (nam ++ "_f") F R df dr 5
+    V := stepN rows[5]! st.x V
+    ev := ev * 2 ^ st.x.s
+    addVec nam 5 st fl 2 Vx h ex V ev
+    Vx := nmE nam; h := nmE (nam ++ "_ok"); ex := lit ev
+  for j in (List.range b).drop j0 do
     let d := b - 1 - j
     let st ← addFn s!"Fd{F}{R}_{df}{dr}{if bad == 0 then "" else s!"b{bad}"}_{d}" F R df dr d
     let (V', h', e') := stepE fl st (8 - b + j) Vx h ex
