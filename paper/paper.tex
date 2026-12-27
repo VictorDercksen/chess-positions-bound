@@ -9,8 +9,8 @@
 % DRAFT. Every number below is either checked by check_numbers.py or listed there with its source.
 \newcommand{\bound}{989628016790905109130406427680813272172134616}
 \newcommand{\boundapprox}{9.90\times 10^{44}}
-\newcommand{\lowbound}{4386584449571368072548872}
-\newcommand{\lowapprox}{4.39\times 10^{24}}
+\newcommand{\lowbound}{1692096019191359544948018317024}
+\newcommand{\lowapprox}{1.69\times 10^{30}}
 \newcommand{\boundB}{1400306986842889221938821583220425915361075558}
 \newcommand{\boundA}{5276337222093968215195061095136956576829200724}
 
@@ -430,34 +430,35 @@ shogi such bounds are obtained by counting patterns of positions that can be rea
 At least $\lowbound$ (about $\lowapprox$) positions are reachable.
 \end{theorem}
 
-The proof counts a family of positions with 28 men, no castling right and no en passant target. Four pawns have been captured by
-pawns. White's king stands on h1 with bishops on g1 and g2 and a knight on h2, and Black's king on a8 with bishops on a7 and b7 and a knight on b8.
-Each side has a \emph{tempo rook}, on a2 or a3 and on h5 or h6. The other 18 men form the \emph{stock}; they wait on fixed squares, and ten of
-them are pawns that can still promote. An explicit game of 277 plies leads to this position.
+The proof constructs a family $F$ of $|F|=\lowbound/4$ positions with 28 men, no castling right and no en passant target. Four pawns have been
+captured by pawns. White's king stands on h1 and Black's king on a8. Each side has a \emph{tempo rook}, on f1 or f2 and on a2 or a3. At the start the other 24 men
+\emph{wait} on fixed squares, and ten of them are pawns that can still promote.
 
 \subsection*{Choices}
-The remaining 52 squares are decided one after the other in a fixed order. If a man of the stock waits on the square, it
-stays there for ever. Otherwise the square stays empty, or it receives a knight, bishop, rook or queen of either colour from the stock,
-if necessary after promoting a pawn. This is allowed only if the certificate contains a path for this man that
-crosses no decided square and no waiting square of the other men. The state of the process is the number of men already taken of each sort, which
-gives 5184 states.
+The other 58 squares are decided one after the other in a fixed order. The first six are the neighbours of the two kings; each receives a man of the king's own side. On a
+later square, if a man waits there, he first moves to a second square, if this is possible, or else he stays there for ever. If nobody waits on the square, it stays empty or receives
+one of the waiting men, if necessary after a promotion. The only thing that has to be known about the earlier choices is the set $U$ of men that still wait. A pair of the number of
+decided squares and a set $U$ is a \emph{node}. The certificate is a graph with 128\,339 nodes; its edges are the choices that are allowed.
 
 \begin{proof}[Proof of \cref{thm:lower}, sketch]
-\emph{No checks.} Three neighbours of each king are occupied by its own men and the board edge does the rest, so only a knight could attack it, from one of two
-squares; the certificate never puts a hostile knight there. So every move of the construction is legal as soon as the men can make it.
+\emph{No checks.} After the first six choices each king is surrounded by its own men and the edge of the board. Then only a knight could attack it, from one of two
+squares, and the certificate never puts a hostile knight there. During the first six choices it is checked for every path that no king is attacked, whatever stands on the decided squares.
 
-\emph{Whose turn it is.} If a man has to move twice in a row, the other side moves its tempo rook in between.
+\emph{Whose turn it is.} If a man moves twice in a row, the other side moves its tempo rook in between. We prove that for every arrangement of the other men all eight combinations of the
+squares of the tempo rooks and the side to move are reachable. This is preserved by every quiet move, and at the start it is shown by an explicit game that reaches both parities.
 
-\emph{Reachability.} After each decision the undecided part of the board depends only on the state. So one path per square and kind
-of man is valid for all earlier choices. There are 1097 paths.
+\emph{Reachability.} At a node the undecided part of the board depends only on $U$. A man is brought to his square on a path over undecided squares. So a path does not depend
+on what was put on the decided squares, and 2681 paths are enough for all nodes.
 
 \emph{Different choices give different positions.} A square is not touched after its decision. If two sequences of choices first differ at a
-square, they are in the same state there, and the two final positions differ on this square.
+square, they are at the same node there, and the two final positions differ on this square.
 
-\emph{The number.} Let $N_i(q)$ be the number of ways to decide all squares after the first $i$, starting in state $q$. If the waiting man of the next square has not been
-taken, there is one way to go on. Otherwise $N_{i}(q)=N_{i+1}(q)+\sum N_{i+1}(q')$, where the sum is over the men that can be placed and $q'$ is the state
-after taking the man. At the end each sequence gives four positions, by the squares of the tempo rooks and the side to move. The kernel evaluates the recursion, checks the paths
-and replays the opening game.
+\emph{The number.} Each node carries a number, and the kernel checks that it is at most the sum of the numbers of its successors. The last node has the number 8, for the
+tempo rooks and the side to move. By induction every node has at least as many continuations as its number says.
+
+\emph{Four images.} The initial position is not symmetric, but the moves used are: reflecting the files, or reversing the ranks and exchanging the colours, turns a legal quiet move without castling
+rights into a legal one. With four opening games instead of one, the images of $F$ are reachable as well. They are pairwise disjoint, because the kings stand on different squares or, in one case, because $F$ has no white rook
+on h6 or h7.
 \end{proof}
 
 The bound is far below the estimated $4.8\times10^{44}$. Larger families seem possible, but we do not know a method that comes close to the estimate.
@@ -472,7 +473,7 @@ theorem reachable_card_joint : ∃ f : {p : Position // Reachable p} →
 \end{lstlisting}
 A reader who wants to trust \cref{thm:main} has to check that \lean{Position} and \lean{Reachable} mean
 what \cref{sec:positions} says. Both are defined in the file \lean{Rules.lean}, which has 231 lines. The
-rest of the development, about 32\,700 lines including generated tables, is checked by Lean. It uses neither Mathlib nor any other
+rest of the development, about 37\,800 lines including generated tables, is checked by Lean. It uses neither Mathlib nor any other
 library, and depends only on Lean's standard axioms \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. In particular it does not use \lean{native\_decide}, which would add the Lean compiler
 to the trusted code.
@@ -490,7 +491,7 @@ largest set of disjoint pairs, but the formal proof works with the scan and does
 This paper & Lean\\
 \midrule
 \cref{thm:main} & \lean{reachable\_card\_joint}\\
-\cref{thm:lower} & \lean{reachable\_card\_lower}, \lean{Low.main\_count}\\
+\cref{thm:lower} & \lean{reachable\_card\_lower}, \lean{Low.lower\_bound}\\
 bound of \cref{sec:special} & \lean{reachable\_card\_special}\\
 bound without (iv) & \lean{reachable\_card}\\
 \cref{prop:inv} & \lean{reachable\_inv}, \lean{Inv}, \lean{BoardInv}\\
