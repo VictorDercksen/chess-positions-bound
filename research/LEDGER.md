@@ -103,3 +103,11 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - MEASURED (public sample): legal positions with 28 men by number of pawns 0 to 8, units 1e42: 6.4, 28.2, 55.2, 66.8, 56.3, 37.1, 19.9, 7.6, 2.2. So the lower bound can grow only with pawns.
 - V2q CHECKED (tracks/check_v2): confirmed with corrections; at least 7.4565e40 positions, side to move counted. Lemma (A) needed two more hypotheses, which V2q satisfies. Count confirmed by independent
   sampling (8.7354e40 +- 0.0033e40), not by a second exact count. Not in Lean.
+
+## Lower bound V3a (tracks/v3, exactly one pawn; paper proof with computer checks, NOT refereed, count running)
+- State 27 December 19:40: at least 4.23e40 from 667 of 4467 parts, sampled size 1.42e41. Disjoint from V2q, so the numbers add once it is confirmed.
+- Sampled potential of two to four pawns with the kings near the edge: about 2e41 in all (CONJECTURED from ratios). In class F without pawns 62 percent of the quiet positions have a king off the edge.
+
+## Lower bound L1 (PROVED IN LEAN, 27 December, branch lowlean 47de6fd, merged to main)
+- `reachable_card_lower`: at least 4386584449571368072548872 (4.386e24) reachable positions, same definitions as the upper bound. Standard axioms only, checked by the lead; nanoda accepts it (3620 declarations);
+  `lake build ChessBound.LowMain` from a fresh clone: 1 min 18 s. Method: decision graph, tracks/lowlean/REPORT.md. A configuration with 4.03e25 is computed, not proved.
