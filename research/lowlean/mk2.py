@@ -1,11 +1,10 @@
-# mk.py N files...: best configuration -> LowData.lean, LowOpening.lean, LowMain.lean (N = tries for the game)
-import sys, os, json, math
-import gen, prol
+# mk2.py config eps files cap tries: certificate (cert2), opening and main theorem for the node graph
+import sys, os, re, math, subprocess, glob
+import gen, prol2 as prol
 D='/home/claude/wt-low/ChessBound/'
-lines=[l for f in sys.argv[2:] for l in open(f)]; line=max(lines,key=lambda l:float(l.split()[0])); c=gen.parse(line)
-S,Z,ents,V=gen.build(c); M=V[0]; print('count',M,'%.3e'%M,'states',Z)
-open(D+'LowData.lean','w').write('import ChessBound.LowCert\n\n/-! Data of the decision graph, made by a search program; everything is checked in the kernel. -/\n\nnamespace Chess.Low\n\n'+gen.lean(c,S,Z,ents,V,'')+'\n\nend Chess.Low\n')
-r=prol.find(c,int(sys.argv[1])); assert r; ms=r[0]
+line=max(open(sys.argv[1]),key=lambda l:float(l.split()[0])); c=gen.parse(line)
+r=prol.find(c,int(sys.argv[5])); assert r; ms=r[0]
+for f in glob.glob(D+'LowG[0-9]*.lean'): os.remove(f)
 SEG=20
 def nenc(b,t): return sum((CD[k]+6*a)<<(4*s) for s,(a,k) in b.items())+(t<<256)
 CD={4:1,0:2,1:3,2:4,3:5,5:6}
@@ -53,39 +52,32 @@ def second(ms,c):
     assert False
 first,ex,tw,tb=second(ms,c); print('extra plies',len(first),len(ex)); c['tw'],c['tb']=tw,tb
 NF=len(ms)+len(first); ms=ms+first+ex
-open(D+'LowData.lean','w').write('import ChessBound.LowCert\n\n/-! Data of the decision graph, made by a search program; everything is checked in the kernel. -/\n\nnamespace Chess.Low\n\n'+gen.lean(c,S,Z,ents,V,'')+'\n\nend Chess.Low\n')
+# the order of the tempo squares is fixed by the opening: write it into the configuration for cert2
+w=line.split(); w[2],w[3]=str(tw[0]),str(tw[1]); w[5],w[6]=str(tb[0]),str(tb[1])
+open('/tmp/mk2_conf.txt','w').write(' '.join(w)+'\n')
+out=subprocess.run(['nice','-n','10','./cert3','/tmp/mk2_conf.txt',sys.argv[2],D,sys.argv[3],sys.argv[4]],capture_output=True,text=True).stdout; print(out)
+M=int(re.search(r'value \S+ = (\d+)',out).group(1)); G=re.search(r'last (\S+)',out).group(1)
 txt,last=game(ms)
 open(D+'LowOpening.lean','w').write(txt)
 e=int(math.floor(math.log10(M)))
-open(D+'LowMain.lean','w').write('''import ChessBound.LowData
+open(D+'LowMain.lean','w').write('''import ChessBound.%s
 import ChessBound.LowOpening
 
 /-!
 # A lower bound for the number of reachable positions
 
-At least %s positions can be reached, for the same `Reachable` as in the
+At least %d positions can be reached, for the same `Reachable` as in the
 upper bound. In the family no castling right and no en passant target is left.
 -/
 
 namespace Chess
 
-namespace Low
-
-theorem cert_ok : certOK T S L = true := by decide +kernel
-
-theorem count_ok : (%d ≤ rd (count Q S L) 0 ∧ 0 < Q) := by
-  decide +kernel
-
-end Low
-
 open Low in
 theorem reachable_card_lower : ∃ g : Fin %d →
     {p : Position // Reachable p}, Function.Injective g :=
-  lower_bound (by decide +kernel) (by decide +kernel) (by decide +kernel) cert_ok (n := pos%d) (n' := pos%d)
-    reach%d reach%d
-    (by decide +kernel) count_ok
+  lower_bound (K := K0) (U := 2 ^ 24 - 1) T_ok r0 reach%d reach%d (by decide +kernel) (by decide)
 
 theorem lower_gt : 10 ^ %d < %d := by decide
 
 end Chess
-'''%(M,M,M,last-1,last,last-1,last,e,M))
+'''%(G,M,M,last-1,last,e,M))

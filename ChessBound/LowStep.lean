@@ -249,12 +249,12 @@ theorem geo_ep {p : Position} {f : Board} {c : Color} {k : Kind} {x y : Sq}
 theorem quiet {B : Board} {f : Board} {c : Color} {k : Kind} {x y : Sq} {pr : Option Kind}
     (hr : Reachable ⟨B, c, noC, none⟩) (hx : B x = some ⟨c, k⟩) (hy : B y = none)
     (hf : ∀ s, f s = none → B s = none) (hg : geo f c k x y pr = true)
-    (hs : Safe (setSq (setSq B x none) y (some ⟨c, pr.getD k⟩))) :
+    (hs : kingSafe (setSq (setSq B x none) y (some ⟨c, pr.getD k⟩)) c = true) :
     Reachable ⟨setSq (setSq B x none) y (some ⟨c, pr.getD k⟩), c.opp, noC, none⟩ := by
   have h1 := geo_pseudo (p := ⟨B, c, noC, none⟩) rfl hx hy hf hg
   have h2 := geo_board (p := ⟨B, c, noC, none⟩) hx hg
   have h3 := geo_ep (p := ⟨B, c, noC, none⟩) rfl hx hg
-  have := Reachable.step (m := ⟨x, y, pr⟩) hr (by rw [legal, h1, h2]; exact hs.both c)
+  have := Reachable.step (m := ⟨x, y, pr⟩) hr (by rw [legal, h1, h2]; exact hs)
   have e : apply ⟨B, c, noC, none⟩ ⟨x, y, pr⟩ =
       ⟨setSq (setSq B x none) y (some ⟨c, pr.getD k⟩), c.opp, noC, none⟩ := by
     simp only [apply, h2, h3]
@@ -297,7 +297,7 @@ theorem safe_put {b : Board} (h : Safe b) {x y : Sq} (hx : b x = none) (hy : b y
     (hxy : x ≠ y) : Safe (put b x y) :=
   (h.set hx rfl).set (by simp [setSq, hxy.symm, hy]) rfl
 
-theorem toggle_w {b : Board} (h : Safe b) {x x' y : Sq} (hx : b x = none) (hx' : b x' = none)
+theorem toggle_w {b : Board} {x x' y : Sq} (h : kingSafe (put b x' y) .white = true) (hx : b x = none) (hx' : b x' = none)
     (hy : b y = none) (h1 : x ≠ x') (h2 : x ≠ y) (h3 : x' ≠ y)
     (hs : slideOk full rookDirs x x' = true)
     (hr : Reachable ⟨put b x y, .white, noC, none⟩) :
@@ -309,11 +309,11 @@ theorem toggle_w {b : Board} (h : Safe b) {x x' y : Sq} (hx : b x = none) (hx' :
   have := quiet (f := full) (x := x) (y := x') (k := .rook) (pr := none) hr
     (by simp [put, setSq, h2]) (by simp [put, setSq, h3, h1.symm, hx'])
     (fun s hs => by simp [full] at hs) (by simpa [geo] using hs)
-    (by simp only [Option.getD]; rw [e]; exact safe_put h hx' hy h3)
+    (by simp only [Option.getD]; rw [e]; exact h)
   simp only [Option.getD] at this
   rw [e] at this; exact this
 
-theorem toggle_b {b : Board} (h : Safe b) {x y y' : Sq} (hx : b x = none) (hy : b y = none)
+theorem toggle_b {b : Board} {x y y' : Sq} (h : kingSafe (put b x y') .black = true) (hx : b x = none) (hy : b y = none)
     (hy' : b y' = none) (h1 : y ≠ y') (h2 : x ≠ y) (h3 : x ≠ y')
     (hs : slideOk full rookDirs y y' = true)
     (hr : Reachable ⟨put b x y, .black, noC, none⟩) :
@@ -325,7 +325,7 @@ theorem toggle_b {b : Board} (h : Safe b) {x y y' : Sq} (hx : b x = none) (hy : 
   have := quiet (f := full) (x := y) (y := y') (k := .rook) (pr := none) hr
     (by simp [put, setSq]) (by simp [put, setSq, h3.symm, h1.symm, hy'])
     (fun s hs => by simp [full] at hs) (by simpa [geo] using hs)
-    (by simp only [Option.getD]; rw [e]; exact safe_put h hx hy' h3)
+    (by simp only [Option.getD]; rw [e]; exact h)
   simp only [Option.getD] at this
   rw [e] at this; exact this
 
@@ -350,12 +350,19 @@ theorem Tmp.w_ne {T : Tmp} (hT : T.ok = true) (u v : Bool) : T.w u ≠ T.b v := 
   obtain ⟨⟨n1, n2, n3, n4, n5, n6⟩, -⟩ := T.facts hT
   cases u <;> cases v <;> assumption
 
+/-- No king is attacked, wherever the tempo rooks stand. -/
+def KS (T : Tmp) (b : Board) : Prop :=
+  ∀ u v c, kingSafe (put b (T.w u) (T.b v)) c = true
+
+theorem Safe.ks {T : Tmp} (hT : T.ok = true) {b : Board} (h : Safe b) (hf : Free T b) : KS T b :=
+  fun u v c => (safe_put h (hf _ (T.w_sq u)) (hf _ (T.b_sq v)) (T.w_ne hT u v)).both c
+
 /-- The white rook goes to its other square. -/
-theorem flip_w {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free T b) {u v : Bool}
+theorem flip_w {T : Tmp} (hT : T.ok = true) {b : Board} (hb : KS T b) (hf : Free T b) {u v : Bool}
     (h : Reachable ⟨put b (T.w u) (T.b v), .white, noC, none⟩) :
     Reachable ⟨put b (T.w (!u)) (T.b v), .black, noC, none⟩ := by
   obtain ⟨⟨n1, -⟩, s1, s2, -⟩ := T.facts hT
-  refine toggle_w hb (hf _ (T.w_sq u)) (hf _ (T.w_sq _)) (hf _ (T.b_sq v)) ?_ (T.w_ne hT _ _)
+  refine toggle_w (hb _ _ _) (hf _ (T.w_sq u)) (hf _ (T.w_sq _)) (hf _ (T.b_sq v)) ?_ (T.w_ne hT _ _)
     (T.w_ne hT _ _) ?_ h
   · cases u
     · exact n1
@@ -363,11 +370,11 @@ theorem flip_w {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free
   · cases u <;> assumption
 
 /-- The black rook goes to its other square. -/
-theorem flip_b {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free T b) {u v : Bool}
+theorem flip_b {T : Tmp} (hT : T.ok = true) {b : Board} (hb : KS T b) (hf : Free T b) {u v : Bool}
     (h : Reachable ⟨put b (T.w u) (T.b v), .black, noC, none⟩) :
     Reachable ⟨put b (T.w u) (T.b (!v)), .white, noC, none⟩ := by
   obtain ⟨⟨-, n2, -⟩, -, -, s3, s4⟩ := T.facts hT
-  refine toggle_b hb (hf _ (T.w_sq u)) (hf _ (T.b_sq v)) (hf _ (T.b_sq _)) ?_ (T.w_ne hT _ _)
+  refine toggle_b (hb _ _ _) (hf _ (T.w_sq u)) (hf _ (T.b_sq v)) (hf _ (T.b_sq _)) ?_ (T.w_ne hT _ _)
     (T.w_ne hT _ _) ?_ h
   · cases v
     · exact n2
@@ -375,7 +382,7 @@ theorem flip_b {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free
   · cases v <;> assumption
 
 /-- If all places of the rooks occur with one side to move, they occur with both. -/
-theorem R.of_side {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free T b)
+theorem R.of_side {T : Tmp} (hT : T.ok = true) {b : Board} (hb : KS T b) (hf : Free T b)
     (c : Color) (h : ∀ u v, Reachable ⟨put b (T.w u) (T.b v), c, noC, none⟩) : R T b := by
   intro u v t
   cases c <;> cases t
@@ -385,7 +392,7 @@ theorem R.of_side {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : F
   · exact h u v
 
 /-- Two positions of different parity give all eight. -/
-theorem R.of_two {T : Tmp} (hT : T.ok = true) {b : Board} (hb : Safe b) (hf : Free T b)
+theorem R.of_two {T : Tmp} (hT : T.ok = true) {b : Board} (hb : KS T b) (hf : Free T b)
     (h1 : Reachable ⟨put b (T.w false) (T.b false), .white, noC, none⟩)
     (h2 : Reachable ⟨put b (T.w true) (T.b false), .white, noC, none⟩) : R T b := by
   refine R.of_side hT hb hf .white fun u v => ?_
@@ -397,23 +404,22 @@ theorem sq_ne {T : Tmp} {x z : Sq} (hx : T.sq x = true) (hz : T.sq z = false) : 
   rintro rfl; rw [hx] at hz; cases hz
 
 /-- One quiet move of a man other than the tempo rooks. -/
-theorem R.move {T : Tmp} (hT : T.ok = true) {b f : Board} (hb : Safe b) (hf : Free T b)
-    {c : Color} {k : Kind} {x y : Sq} {pr : Option Kind} (hx : b x = none) (hy : b y = none)
+theorem R.move {T : Tmp} (hT : T.ok = true) {b f : Board} (hf : Free T b)
+    {c : Color} {k : Kind} {x y : Sq} {pr : Option Kind}
+    (hb' : KS T (setSq b y (some ⟨c, pr.getD k⟩))) (hx : b x = none) (hy : b y = none)
     (tx : T.sq x = false) (ty : T.sq y = false) (hxy : x ≠ y)
-    (ky : nk c (pr.getD k) y = true)
     (he : ∀ s, f s = none → b s = none ∧ s ≠ x ∧ T.sq s = false)
     (hg : geo f c k x y pr = true) (h : R T (setSq b x (some ⟨c, k⟩))) :
     R T (setSq b y (some ⟨c, pr.getD k⟩)) := by
-  have hb' := hb.set (c := c) hy ky
   have hf' : Free T (setSq b y (some ⟨c, pr.getD k⟩)) := by
     intro s hs
     have : s ≠ y := by rintro rfl; rw [ty] at hs; cases hs
     simp [setSq, this, hf s hs]
   refine R.of_side hT hb' hf' c.opp fun u v => ?_
   have hr := h u v c
+  have hk := hb' u v c
   have hu := T.w_sq u
   have hv := T.b_sq v
-  have huv := T.w_ne hT u v
   generalize T.w u = u at *
   generalize T.b v = v at *
   have xu := sq_ne hu tx
@@ -434,7 +440,7 @@ theorem R.move {T : Tmp} (hT : T.ok = true) {b f : Board} (hb : Safe b) (hf : Fr
     (fun s hs => by
       obtain ⟨g1, g2, g3⟩ := he s hs
       simp [put, setSq, sq_ne hu g3, sq_ne hv g3, g2, g1]) hg
-    (by rw [e]; exact safe_put hb' (hf' _ hu) (hf' _ hv) huv)
+    (by rw [e]; exact hk)
   rw [e] at this
   exact this
 

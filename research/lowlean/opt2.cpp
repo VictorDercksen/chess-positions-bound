@@ -17,6 +17,7 @@ struct Cfg{ int fw,fb,sw,mw2,mw1; // files
   int tw[2],tb[2];
   vector<vector<int>> okind; vector<int> ocol; vector<vector<int>> opos; // original chains
   vector<int> order;
+  vector<vector<int>> rel; // second waiting square of the originals, or -1
 };
 static bool pawnok(const Cfg&c){ // doubles in order
   auto chk=[&](const int*o,int dir){for(int i=0;i<5;i++)for(int j=i+1;j<5;j++)if(o[i]%8==o[j]%8){ if(dir>0? o[i]<o[j]:o[i]>o[j])return false;}return true;};

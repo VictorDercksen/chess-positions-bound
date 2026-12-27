@@ -137,12 +137,12 @@ def attempt(c,seed):
         if o: g.do(*rng.choice(o))
     pri2=True
     # tasks: kings, box men, stock
-    tasks=[(0,K,7),(1,K,56),(0,B,6),(0,B,14),(0,N,15),(1,B,48),(1,B,49),(1,N,57)]
+    tasks=[(0,K,7),(1,K,56)]
     tasks+=[(0,-1,we),(1,-1,be)]+[(col,k,s) for col in (0,1) for k,s in need[col]]
     tasks+=[(0,P,s) for s in c['wo']]+[(1,P,s) for s in c['bo']]
     tasks+=[(0,'t',0),(1,'t',0)]
     def light(s): return (s%8+s//8)%2
-    pri=lambda t:(0 if t[1]==-1 else 10 if t[1]==K else 20 if t[2] in (6,14,15,48,49,57) else 30)
+    pri=lambda t:(0 if t[1]==-1 else 10 if t[1]==K else 30)
     todo=sorted(tasks,key=lambda t:pri(t)+rng.random()*5)
     for rnd in range(400):
         if not todo: break
@@ -188,7 +188,7 @@ def attempt(c,seed):
     return g
 def target(c):
     S,Z=sources(c); b={s[0]:(s[1],s[2]) for s in S}
-    b.update({7:(0,K),56:(1,K),6:(0,B),14:(0,B),15:(0,N),48:(1,B),49:(1,B),57:(1,N)}); return b
+    b.update({7:(0,K),56:(1,K)}); return b
 def find(c,n=400):
     best=None
     for seed in range(n):
