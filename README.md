@@ -63,10 +63,17 @@ Work in progress. Milestones are pushed as they are reached.
 | Lower bound, larger set | at least 1.057 * 10^40 positions are reachable | proof on paper with computer checks, confirmed with corrections by an independent check (count recomputed exactly for part of the set only), **not in Lean**; see `research/check_v1` |
 | E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` |
 
+## Values of positions (branch `solve`)
+
+`ChessSolve/` is a separate part about who wins, not about counting. It has certificates for forced mates and draws,
+checked in Lean. One certificate can cover a whole box of boards. See `research/solve/REPORT.md` for what is proved and
+what is only estimated.
+
 ## Check it
 
     lake build            # about 5 hours, about 5 GB of memory and 9 GB of disk; needs elan, no other dependencies
     lake build ChessBound.R5Special  # only the bound 1.40 * 10^45, about 35 minutes
+    lake build ChessSolve  # certificates for the values of positions, about 2 minutes
     lake exe perft        # rule tests
 
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.

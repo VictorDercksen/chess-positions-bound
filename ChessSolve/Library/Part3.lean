@@ -1,0 +1,1011 @@
+import ChessSolve.BoxLost
+
+set_option maxRecDepth 100000
+
+namespace Chess.Box
+
+def lib3 : List Entry := [
+  .win .white (.node 2 19 none .knight (.knight 19) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f810fff0fff0fff0fff0fff003000310fff0fff0fff0fff0f7d0f7d0f7d10000031000400310030 4,
+  .win .black (.node 47 55 none (.line 2) (.line 3) [])
+    0x004000141f391f3d1f3d1f3d1f3d1f3d003f1f8f1f8f1f8f1f8f1f8f1f8f1f8f0c001f951fbb1fbf1fbf1fbf1fbf1fbf0c011fbb1f971fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f151f3d 63,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d00400c001f0d1f0d1fbf1fbf1fbf1fbb0a011f8f1f951fbb1fbf1fbf1fbf0a010a011f8f1fbb1f971fbf1fbf0a001fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 59,
+  .win .white (.node 15 12 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05ff05ff0fff0fff0fff0fff0fff05ff0fff0fff05ff0eff0fff0eff05ff0fff0fff0fff0eff057f03fe057f0eff0fff0fff0020000100010f8100300fff0fff0fff0f7d0e7d057d1000057d0e7d0f7d0f7d 4,
+  .win .white (.node 46 30 none (.line 3) (.line 1) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d0fff03ff0fff0fff0fff0fff0fff0fff0eff00200eff0fff0fff0fff0fff0fff057f0001057e0eff0fff0fff0fff0fff10000f8103ff03ff03ff03ff03ff03ff002803ff05ff0eff0fff0fff0fff0fff0eff03ff0eff05ff0fff0fff0fff0fff0f7d037d0f7d0f7d057d0f7d0f7d0f7d 31,
+  .win .white (.node 59 58 none (.line 1) (.line 0) [])
+    0x037d037d037d037d00200f0110000f7d0fff0fff0fff0eff002903ff05ff0e800fff0fff0fff00280eff03ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d 57,
+  .win .white (.node 61 47 none (.line 5) (.line 0) [])
+    0x037d0e7d00200f7d0f7d0f7d0f7d0f7d03ff00010eff0fff0fff0fff0fff0fff0f81100000310fff0fff0fff0fff0fff03ff002900310fff0fff0fff0fff0fff03ff0eff00200fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff037d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 46,
+  .win .black (.node 52 49 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f391f1500401f151fbf1fbf0c00080000010001003f1f8f1fbf1fbf1fbf1fbf1fbb1f951f8e1f951fbf1fbf1fbf1fbf1f971fbb1fbf1fbb1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d 57,
+  .lost .black (.line 2) []
+    0x1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f8f1fbf1fbf1fbf1fbf0a001fbf1fbf1f8f1fbf1fbf1fbf0a011fbf1fbf1fbf1f8f1fbf1fbf0a011fbf1fbf1fbf1fbf1f8f1fbb0a011fbf1fbf1fbf1fbf1fbf1f8f0a011fbb1fbf1fbf1fbf1fbf1fbf08001f8f1f8e1fbf1fbf1fbf1fbf1fbf00401f151f391f3d1f3d1f3d1f3d1f3d 7,
+  .win .white (.node 10 17 none (.line 6) (.line 0) [])
+    0x0f7d057d0f7d0f7d0f7d0f7d037d0f7d0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff000403ff0eff0fff0fff0fff0fff0eff057f03ff057f0fff0fff0fff0fff03fe03ff0f8110000fff0fff0fff0fff0eff002003ff05ff0f7d0f7d0f7d0f7d057d0e7d037d0e7d 16,
+  .lost .black (.line 7) []
+    0x00400c010c010c010c010c001f3d1f3d1fbf08010c001fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .white (.node 29 15 none (.line 5) (.line 4) [])
+    0x037d0f7d0f7d0f7d0f7d0f7d057d0f7d03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0eff00200fff0fff0fff0fff0fff03ff00010eff0fff0fff0fff0fff0fff0f810031003100200fff0fff0fff0fff037d10000e7d0f7d0f7d0f7d0f7d0f7d 6,
+  .lost .white (.line 3) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00040fff0fff0fff0fff0fff0eff05ff0fff0fff0fff0fff0fff1000057f0eff0fff0fff0fff0fff0fff0020003100300f7d0f7d0f7d0f7d0f7d 15,
+  .win .black (.node 53 49 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f391f1500401f151fbf0c000800000100010001003f1f8f1fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1f151f3d1f3d1f3d1f3d1f3d1f0d1f3d 57,
+  .win .white (.node 54 62 none (.line 2) (.line 1) [])
+    0x10000f01037d037d037d037d037d037d05ff003000280eff0fff0fff0fff0fff0eff00020eff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 63,
+  .win .white (.node 14 6 none (.line 3) (.line 1) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff00310fff0fff0fff0fff0fff0fff0eff00310eff0fff0fff0fff0fff0fff057f003000300eff0fff0fff0fff0fff10000f01037d037d037d037d037d037d 7,
+  .win .white (.node 59 41 none (.line 7) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d00200e7d037d0e7d0fff0fff0fff0fff0eff000103ff057f0fff0fff00300031003100310f8110000fff0fff0fff0fff0eff05ff03ff05ff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0f7d057d0f7d0f7d0f7d0f7d037d0f7d 40,
+  .win .white (.node 42 14 none (.line 5) (.line 1) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d057d0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff00200fff0fff0fff03ff0fff0fff00010fff0fff0fff0eff03ff0eff00010fff0fff0fff0fff057f03ff00010eff0fff0fff0fff0fff10000f8103ff03ff03ff03ff03ff03ff0028037d057d0e7d0f7d0f7d0f7d0f7d 15,
+  .win .black (.node 14 6 none (.line 3) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbb0c001fbb1f971fbf1fbf1fbf1fbf1f970c001f970c010c010c001fbf1fbf1f0d003d00401f3d1f3d1f3d1f3d1f3d 5,
+  .win .black (.node 52 49 none (.line 1) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f391f151f0d1f151f8f1f8f1f8f080000010001003f00401fbf1fbf1fbf1fbf1fbb0a011f8f1f951fbf1fbf1fbf1fbf0a011fbb1f8f1fbb1fbf1fbf1fbf0a001fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d 48,
+  .win .black (.node 28 55 none (.line 4) (.line 2) [])
+    0x1f0d08001f391f3d1f3d1f3d1f3d1f3d003f0c011f8f1f8f1f8f1f8f1f8f1f8f004000011fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbb00011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf08001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f151f3d 47,
+  .lost .black (.line 0) []
+    0x0c0000401f3d1f3d1f3d1f3d1f3d1f3d1f8f0a011fbb0c010c010c001fbf1fbf1f8f1fbb0a001fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 62,
+  .lost .black (.line 0) []
+    0x1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbb0a0000801fbf1fbf1fbf1fbf1f8f0a011fbb1fbf1fbf1fbf1fbf1fbf0c0000401f3d1f3d1f3d1f3d1f3d1f3d 6,
+  .win .white (.node 33 49 none (.line 2) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0e7d057d1000057d0fff0fff0fff0fff0fff03fe0f8103ff0fff0fff0fff0fff0eff0029000105ff0fff0fff0fff0fff00290eff00200eff0fff0fff0fff00280fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 57,
+  .win .black (.node 46 62 none (.line 2) (.line 1) [])
+    0x0040003d1f0d1f0c1f3d1f3d1f3d1f3d1f9500010a011fbb1fbf1fbf1fbf1fbf1fbb08001fbb0a011fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf0a001fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .white (.node 58 49 none (.line 7) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d0e7d0020037d057d03ff03ff03ff03ff03ff03ff0f8110000fff0fff0fff0fff0eff05ff03ff00020fff0fff0fff0fff05fe0eff03ff0eff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 48,
+  .win .black (.node 35 14 none (.line 5) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f151fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf08001fbf1fbf1fbf1fbb1fbf1fbb00011fbf1fbf1fbf1fbf1f971f8e00011fbb1fbf1fbf1fbf1fbf0040003f1f8f1f8f1f8f1f8f1f8f1f8f1f150c001f151f391f3d1f3d1f3d1f3d 15,
+  .win .white (.node 49 57 none (.line 2) (.line 1) [])
+    0x0f7d0f7d0f7d0f7d100000310f01037d0fff0fff0030003104ff01ff002004ff0fff0fff0fff05ff04ff02ff02ff04ff0fff0fff05ff05ff0fff03ff03ff0fff0fff05ff05ff0fff0fff03ff03ff0fff05ff05ff0fff0fff0fff03ff03ff0fff05ff0fff0fff0fff0fff03ff03ff0fff0f7d0f7d0f7d0f7d0f7d037d037d0f7d 59,
+  .win .white (.node 12 9 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0eff03ff0eff0fff0fff0fff0fff0eff002803ff057f0fff03fe03ff0020000100010f8103ff0f7d0f7d0f7d0f7d0e7d057d1000057d 1,
+  .lost .white (.line 0) []
+    0x0f7d0f7d0f7d057d0f7d0f7d037d0f7d0fff0fff0fff0fff05ff0eff03ff00040fff0fff0fff0fff0eff057f03ff057f0fff0fff03fe03ff03ff03ff002010000fff0fff0fff0fff0eff05ff03ff05ff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05ff0fff0fff03ff0fff0f7d0f7d057d0f7d0f7d0f7d037d0f7d 32,
+  .win .black (.node 44 8 none (.line 7) (.line 2) [])
+    0x1f3d0a001f3d1f3d1f3d1f3d1f3d1f0d1fbf1fbf0a011fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf08001fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf00011fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf00011fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbb00011f8f1f8f1f8f1f8f1f8f1f8f1f8f1f8f003f1f3d1f3d1f3d1f3d1f3d1f391f150040 0,
+  .win .black (.node 60 62 none (.line 0) (.line 6) [])
+    0x1f0d003d000108001f0d1f0d1f0d1f0d00401f8f0a001fbb1fbf1fbf1fbf1fbf003a1f8f1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 55,
+  .win .black (.node 26 33 none (.line 6) (.line 0) [])
+    0x1f3d1f3d1f3d1f151f3d1f3d1f0d1f3d1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f00801f8f1f8f1f8f1f8f1f8f1f8f003f00401fbf1fbf1fbf1fbf1fbb08001f8e1f951fbf1fbf1fbf1fbf1f971fbb1fbf1fbb1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1f3d1f3d1f151f3d1f3d1f3d1f3d1f3d 32,
+  .win .white (.node 12 10 none (.line 1) (.line 4) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0eff0fff0eff05ff0fff0fff0fff0eff057f0020057f0eff03ff03ff03ff002000010f81002103ff0f7d0f7d0f7d0e7d057d037d10000e7d 1,
+  .win .white (.node 53 60 none (.line 6) (.line 0) [])
+    0x037d037d037d0f0110000f7d0f7d0f7d0fff0eff002003ff00290eff0fff0fff0fff05fe0eff03ff0eff00200fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0f7d0f7d0f7d037d0f7d0f7d0f7d0f7d 59,
+  .win .black (.node 33 9 none (.line 3) (.line 2) [])
+    0x1f151f3d1f3d1f3d1f3d1f3d1f0d1f3d1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf08001fbf1fbf1fbf1fbf1fbf1f971fbb00011fbb1fbf1fbf1fbf1fbf1fbb1f9700011f971f8f1f8f1f8f1f8f1f8f1f8f003f1f8f1f3d1f3d1f3d1f3d01001f1500401f15 1,
+  .win .black (.node 1 9 none (.line 2) (.line 5) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf08000c010c011fbb1fbf1fbf1fbf1fbf1fbb0a011f8f00401f8f1f8f1f8f1f8f1f8f1f8f003f1f8f1f3d1f3d1f3d1f3d1f391f1508001f15 16,
+  .lost .black (.line 2) []
+    0x1f0d1f391f3d1f3d1f3d1f3d1f3d1f3d1f8f0a001fbb1fbf1fbf1fbf1fbf1fbf08001f8e1fbf1fbf1fbf1fbf1fbf1fbf00401f951fbb1fbf1fbf1fbf1fbf1fbf1fbf003a1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f151f3d1f3d 39,
+  .lost .black (.line 0) []
+    0x1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f0a001fbb1fbf1fbf1f0d1f0d1f0d080000401f3d0a001f3d 3,
+  .win .white (.node 23 15 none (.line 3) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d00300fff0fff0fff0fff0fff0fff0fff00310fff0fff0fff0fff0fff0fff0fff00310fff0fff0fff0fff0fff0fff0fff00310eff0fff0fff0fff0fff0fff0fff0020057e0eff0fff0fff0fff0fff0fff0f8103ff03ff03ff03ff03ff03ff03ff1000057d0e7d0f7d0f7d0f7d0f7d0f7d 7,
+  .win .white (.node 62 54 none (.line 3) (.line 6) [])
+    0x057d0020057d0e7d0f7d0f7d0f7d0f7d03ff0f8103ff03ff03ff03ff03ff03ff100003ff00290eff0fff0fff0fff0fff0eff0031003100200fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 47,
+  .lost .white (.line 1) [(405, (.node 3 6 none (.line 0) (.line 1) []))]
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0eff0fff0fff05ff0fff0fff0fff0fff057f0030057f0eff0fff0fff0fff0fff10000030000100010030037d037d037d 7,
+  .win .black (.node 17 9 none (.line 3) (.line 0) [])
+    0x1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb0c001fbb1fbf1fbf1fbf1fbf1fbb1f970c001f971fbf1fbf1fbf1fbf1fbf0100003f00401f3d1f3d1f3d1f3d1f391f151f0d1f15 8,
+  .win .black (.node 45 54 none (.line 4) (.line 3) [])
+    0x1f1500401f151f391f3d1f3d1f3d1f3d1f8f003f1f8f1f8f1f8f1f8f1f8f1f8f1f951f8f080001001fbf1fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8e1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f15 62,
+  .lost .white (.line 1) [(3583, (.node 61 63 none (.line 0) (.line 2) []))]
+    0x100000010030037d037d037d037d037d0fff00290eff0fff0fff0fff0fff0fff0fff0e8000290fff0fff0fff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 63,
+  .win .black (.node 5 14 none (.line 4) (.line 6) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1f8e1fbf1fbf0a011fbf1fbf1fbf1fbb1f8f1fbb0a011fbf1fbf1fbf1fbf1f971f8f0a011fbb1fbf1fbf1fbf1fbf1f8f003f1f8f1f8f1f8f1f8f1f8f1f8f00401f0d08001f391f3d1f3d1f3d1f3d 7,
+  .win .black (.node 45 61 none (.line 2) (.line 0) [])
+    0x1f0d1f0d003d00401f3d1f3d1f3d1f3d1fbb1f9500011f95003a1fbf1fbf1fbf1f971fbb08001fbb1f971fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 60,
+  .lost .white (.line 2) []
+    0x037d057d0e7d0f7d0f7d0f7d0f7d0f7d003003fe0fff0fff0fff0fff0fff0fff100000290eff0fff0fff0fff0fff0fff0fff0e8000290fff0fff0fff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 47,
+  .win .white (.node 49 57 none (.line 2) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f0110000fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff002900200fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .win .white (.node 38 22 none (.line 3) (.line 6) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d057d0f7d0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0eff00200eff05ff0fff0fff0fff0fff057f0001057f0eff0fff0fff0fff0fff03ff0f8100200fff0fff0fff0fff0fff1000002105ff0eff0fff0fff0fff0fff0e7d037d0e7d057d0f7d0f7d0f7d0f7d 15,
+  .lost .white (.line 0) []
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d057d0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0eff03ff0eff05ff0fff0fff0fff0fff057f03ff057f0e800fff0fff0fff0fff03ff002010000fff0fff0fff0fff0fff057d003000310e7d0f7d0f7d0f7d0f7d 13,
+  .win .black (.node 54 55 none (.line 0) (.line 2) [])
+    0x1f0d0c001f111f3d1f3d1f3d1f3d1f3d003f0c001f8b1f8f1f8f1f8f1f8f1f8f0c010c011f8b1f8f1f8e1fbf1fbf1fbf00400c011f931fbf1fbf1fbf1fbf1fbf1fbf1fbb1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1f3d1f3d1f3d1f3d1f3d1f151f151f3d 39,
+  .lost .black (.line 0) []
+    0x1f3d1f3d1f0d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf0a001fbf1fbf1f971fbb1f8f1fbb0a011fbf1fbf1fbf1fbb1f971f8f0a011fbb0c001fbf1fbf1f0d1f0d0c0000401f3d1f3d1f3d1f3d 4,
+  .win .white (.node 35 14 none (.line 5) (.line 6) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d057d0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff00200fff0fff0fff0eff03ff0eff00010fff0fff0fff0fff057f03ff00010eff0fff0fff0fff0fff03ff0f810031003100300fff0fff0fff1000037d057d0e7d0f7d0f7d0f7d0f7d 7,
+  .win .white (.node 11 25 none (.line 6) (.line 4) [])
+    0x0f7d0f7d057d0f7d0f7d0f7d037d0f7d0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff0fff0eff057f03ff057f0fff0fff0fff0fff0fff00200f8103ff0fff0fff0fff0fff0eff0001002110000fff0fff0fff0fff00200eff03ff0eff0f7d0f7d0f7d057d0f7d0f7d037d0f7d 16,
+  .win .black (.node 46 62 none (.line 2) (.line 1) [])
+    0x0040003d1f0d1f0d1f0d1f0d1f0d1f0d001400011f951fbb1fbf1fbf1fbf1fbf1fbb0c001fbb1f971fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .black (.node 18 54 none (.line 4) (.line 3) [])
+    0x1f1500401f151f391f3d1f3d1f3d1f3d1f8f003f1f8f1f8f1f8f1f8f1f8f1f8f0a001f8f00011fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb00011fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf00011fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf08001fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f15 62,
+  .win .white (.node 10 14 none (.line 0) (.line 2) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d057d0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0eff03ff0eff05ff0fff0fff0fff0fff002803ff057f0eff0fff0fff0fff0fff03ff0f81000100010001002003ff03ff057d1000057d0e7d0f7d0f7d0f7d0f7d 6,
+  .win .black (.node 31 15 none (.line 3) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f151f3d0c001fbf1fbf1fbf1fbf1f971fbf1fbf0c011fbf1fbf1fbf1f971fbf1fbf1fbf0c011fbf1fbf1f971fbf1fbf1fbf1fbf08001fbb1f971fbf1fbf1fbf1fbf1fbf00011f971fbb1fbf1fbf1fbf1fbf1fbf003f1f8f1f8e1fbf1fbf1fbf1fbf1fbf00401f151f391f3d1f3d1f3d1f3d1f3d 7,
+  .win .black (.node 61 60 none (.line 1) (.line 4) [])
+    0x1f0d1f0d0800003d0c010c0108001f3d1fbf1fbb1f950c0100400a011fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d 51,
+  .win .white (.node 49 48 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d10000fff0fff0fff0fff0fff0fff00300f810fff0fff0fff0fff0fff002900200fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .win .black (.node 62 30 none (.line 3) (.line 1) [])
+    0x1f3d08001f3d1f3d1f3d1f151f3d1f3d1fbf00011fbf1fbf1f971fbf1fbf1fbf1fbb00011fbb1f971fbf1fbf1fbf1fbf1f9700011f971fbb1fbf1fbf1fbf1fbf0040003f1f8f1f8f1f8f1f8f1f8f1f8f0a001f8f1f951fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f151f3d1f3d1f3d 31,
+  .win .white (.node 31 63 none (.line 2) (.line 0) [])
+    0x0f0110000f7d0f7d0f7d0f7d0f7d0f7d000100290e800fff0fff0fff0fff0fff00010eff00280fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff037d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 62,
+  .win .white (.node 6 22 none (.line 2) (.line 1) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d0fff03ff0fff0fff0fff00280fff0fff0fff03ff0fff0fff00290fff0fff0fff0eff03ff0eff00290fff0fff0fff0fff057f03ff00290eff0fff0fff0fff0fff10000f8103ff03ff03ff03ff03ff03ff05ff000105ff0eff0fff0fff0fff0fff0e7d00200e7d057d0f7d0f7d0f7d0f7d 23,
+  .lost .white (.line 2) [(391, (.node 15 7 none (.line 3) (.line 0) []))]
+    0x037d0f7d0f7d0f7d0f7d0f7d0f7d0f7d03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0eff00280fff0fff0fff0fff0fff003000210031003100300fff0fff0fff10000f7d0f7d0f7d0f7d0f7d0f7d0f7d 7,
+  .lost .white (.line 2) []
+    0x037d0e7d057d0f7d0f7d0f7d0f7d0f7d03ff057f0eff0fff0fff0fff0fff0fff002003ff03ff03ff03fe0fff0fff0fff100000280eff0fff0fff0fff0fff0fff0fff0e800fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 39,
+  .win .black (.node 46 53 none (.line 6) (.line 3) [])
+    0x1f391f1500401f151f391f3d1f3d1f3d1f8f1f8f003f1f8f1f8f1f8f1f8f1f8f1fbb08001f8f1f951fbb1fbf1fbf1fbf1f9701001f8f1fbb1f961fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f0d1f3d1f3d1f3d1f3d1f3d 61,
+  .win .black (.node 47 37 none .knight (.knight 37) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d0c001fbf1fbf1fbf1fbf1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf0c01003e003f1fbf1fbf1fbf1fbf1fbf0040003e1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 31,
+  .lost .black (.line 3) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf0a01001600401fbf1fbf1fbf1fbf08000c010c010c001f3d1f3d1f3d1f3d1f3d1f391f151f0d 16,
+  .lost .black (.line 2) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf0a001fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbb0a011f8f1fbf1fbf1fbf1fbf01001f8f1f8f0c001f3d1f3d1f3d1f3d1f3d1f391f150040 0,
+  .win .white (.node 21 16 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00200eff0fff0fff0fff0fff0fff0fff0eff0029100003ff03ff003000010001000100010f810fff0fff0fff0fff0fff0eff05ff03ff0f7d0f7d0f7d0f7d0f7d057d0e7d037d 24,
+  .lost .white (.line 0) []
+    0x037d0f7d0f7d0f7d0f7d0f7d0f7d0f7d03ff0eff0fff0fff0fff0fff0fff0fff03ff00280eff0fff0fff0fff0fff0fff002010000fff00280fff0fff0fff0fff03ff05ff0eff0fff0fff0fff0fff0fff03ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff037d0f7d0f7d0f7d057d0f7d0f7d0f7d 38,
+  .lost .black (.line 0) []
+    0x1f0d0c000c0100401f3d1f3d1f3d1f3d1f911f851f840c010c010c010c001fbf1f931f8b1fbb1fbb1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 60,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d08001f391f0d1f391fbf1fbf1fbf1fbf0c010a011f8f1f971fbf1fbf1fbf1fbf0c01004008001f8f1fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1f3d1f151f3d1f3d1f3d1f3d1f0d1f3d 42,
+  .win .white (.node 58 41 none .knight (.knight 41) [])
+    0x0f7d0f7d0f7d0f7d00300004003110000fff0fff0fff0fff0030003100310fff0fff0fff0fff0fff0fff0fff0f810fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .win .white (.node 38 39 none (.line 0) (.line 2) [])
+    0x037d0f7d0f7d0f7d057d0f7d0f7d0f7d03ff0eff0fff05ff0fff0fff0fff0fff03ff003004ff0fff0fff0fff0fff0fff0f81003002fe0fff0fff0fff0fff0fff0031003102ff03ff03ff03ff03ff03ff1000003104ff0fff0fff0fff0fff0fff0fff0eff05ff05ff0fff0fff0fff0fff0f7d0f7d0f7d057d057d0f7d0f7d0f7d 23,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971f971fbf1f8f1f8e1fbf1fbf1fbf1fbf1f971f931f8b1f8b1f931fbf1fbf1fbf1fbb0c010c010c010c001f3d1f3d1f3d1f3d00400c010c001f0d 3,
+  .lost .black (.line 2) [(64, (.node 8 0 none (.line 3) (.line 1) []))]
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a010a001f8e1fbf1fbf1fbf1fbf1fbf1fbb0a010c001f3d1f3d1f3d1f3d1f3d1f3d1f3d0040 0,
+  .win .white (.node 38 39 none (.line 0) (.line 3) [])
+    0x00280f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0eff00280fff0fff0fff0fff0fff100000290eff0fff0fff0fff0fff0fff0f81003003ff03ff03ff03ff03ff03ff03ff05ff0eff0fff0fff0fff0fff0fff03ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff037d0f7d0f7d0f7d057d0f7d0f7d0f7d 47,
+  .win .white (.node 22 31 none (.line 4) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0e8000280fff0fff0fff0fff0fff100000290eff0fff0fff0fff0fff0fff0f8103ff03ff03ff03ff03ff03ff03ff03ff00200eff0fff0fff0fff0fff0fff03ff0eff05ff0fff0fff0fff0fff0fff037d0f7d0f7d057d0f7d0f7d0f7d0f7d 39,
+  .lost .white (.line 2) []
+    0x037d0f7d0f7d0f7d0f7d057d0f7d0f7d03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0eff05ff0fff0fff0fff0fff0fff03ff057f0eff0fff0fff0fff0fff0fff0030003100200fff0fff0fff0fff0fff100005ff0eff0fff0fff0fff0fff0fff0f7d0e00057d0f7d0f7d0f7d0f7d0f7d 15,
+  .win .black (.node 41 50 none (.line 4) (.line 3) [])
+    0x1f3d1f3d1f3d1f391f1500401f151f391fbf1fbf1fbf0c000c01003f1f8f1f8f1fbf1fbf1fbf1fbb1f951f8e08001fbb1fbf1fbf1fbf1f961fbb1fbf1fbb1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 58,
+  .win .black (.node 61 57 none (.line 1) (.line 4) [])
+    0x1f0d1f0d0800000100010001003d1f0d1fbf1fbf1fbf1fbf1fbb1f950c0100401fbf1fbf1fbf1fbf1f961fbb0c001fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .win .white (.node 52 49 none (.line 1) (.line 5) [])
+    0x0f7d0f7d0f7d0f7d0e7d057d037d100003ff03ff03ff0020000100010f8103ff0fff0fff0fff0fff0eff05fe003105ff0fff0fff0fff0fff0fff0eff00300eff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .win .white (.node 25 57 none (.line 2) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d037c037d0f0110000fff0fff0fff0fff0eff0028000105ff0fff0fff0fff0fff0fff0eff00010eff0fff0fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0fff00200fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 56,
+  .win .white (.node 41 50 none (.line 4) (.line 3) [])
+    0x0f7d0f7d0f7d0e7d057d1000057d0e7d003000310031003100310f8103ff03ff0fff0fff0fff0eff05ff03ff00200eff0fff0fff0fff05ff0eff03ff0eff05ff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d 58,
+  .lost .white (.line 0) []
+    0x0f7d0f7d037d0f7d0f7d0f7d0f7d0f7d0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff00280fff0fff05ff0eff03ff0eff00290fff0fff0fff0eff057f03ff00290eff00300fff0fff037d037d003010000f7d0f7d0f7d0f7d 4,
+  .win .black (.node 29 30 none (.line 0) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbb1f961fbf1fbf1fbf1fbf1f970c001f971fbb1fbf1fbf1fbf1fbf0040003f08001f8f1f8f1f8f1f8f1f8f1f951f8e1f951fbb1fbf1fbf1fbf1fbf1fbb1fbf1fbb1f971fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f151f3d1f3d1f3d 31,
+  .win .white (.node 24 0 none (.line 3) (.line 1) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d037d0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff00280fff0fff00300fff0fff0fff0fff0fff00290eff00010fff0fff0fff0fff0fff0e80002900010f7d0f7d0f7d0f7d0f7d0f7d10000f01 1,
+  .lost .white (.line 1) [(3756, (.node 57 58 none (.line 0) (.line 1) [])), (3756, (.node 57 58 none (.line 0) (.line 1) []))]
+    0x0f7d0f7d0f7d1000003100310030037d0fff0fff0eff00310031003000ff04ff0fff0fff05ff0eff02ff0eff02ff04ff0fff05ff05ff0fff03fe0fff03ff0fff05ff05ff0fff0fff0fff0fff03ff0fff05ff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 60,
+  .win .black (.node 43 57 none (.line 6) (.line 0) [])
+    0x1f0d1f0d1f0d1f0d1f0d1f0d003d00401fbf1fbf1fbf1fbf010000011f8f1f951fbf1fbf1fbf1fbf08001fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8e1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 56,
+  .lost .black (.knight 42) []
+    0x1f3d1f3d1f3d0c000c010c0100401f3d1fbf1fbf1fbf1fbf1fbf003e003e1fbf1fbf1fbf1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 57,
+  .win .white (.node 14 15 none (.line 0) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0e800fff0fff0fff0fff0fff0fff1000057e0eff0fff0fff0fff0fff0fff0f81003003ff03ff03ff03ff03ff03ff037d057d00040f7d0f7d0f7d0f7d0f7d 23,
+  .win .white (.node 9 1 none (.line 3) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff00300fff0fff0fff0fff0fff05ff0eff00310eff0fff0fff0fff0fff0eff057f0030057f0f7d0f7d0f7d0f7d0f7d00040f011000 0,
+  .lost .white (.line 3) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d057d0f7d0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0eff05ff0fff0fff0fff0fff0fff1000047f00400fff0fff0fff0fff0fff0031017f02ff03ff03ff03ff03ff03ff0030017d027d037d037d037d037d037d 23,
+  .win .black (.node 61 63 none (.line 0) (.line 2) [])
+    0x003d00010c001f0d1f0d1f0d1f0d1f0d00400a0008001fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 55,
+  .win .white (.node 44 62 none (.line 4) (.line 1) [])
+    0x10000f01037d037d037d037d037d037d05ff003100010eff0fff0fff0fff0fff0eff00310eff00200fff0fff0fff0fff0fff00300fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05fe0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 63,
+  .win .white (.node 53 55 none (.line 0) (.line 2) [])
+    0x037d057d0e7d0f7d0f7d0f7d0f7d0f7d0f810001003003ff03ff03ff03ff03ff100000290eff0fff0fff0fff0fff0fff0fff0eff00280fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 47,
+  .win .white (.node 10 9 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff00300f8100300f7d0f7d0f7d0f7d0f7d0f0010000f7d 1,
+  .lost .white (.knight 20) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00040fff0fff0fff0fff0fff0fff0f800f800fff0fff0fff0fff0f7d0f7d10000031003100300f7d0f7d 5,
+  .win .black (.node 52 49 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f391f1500401f151fbf1fbf0c00080000010001003f1f8f1fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8e1fbb1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d 57,
+  .win .black (.node 61 54 none (.line 5) (.line 1) [])
+    0x1f151f0d08001f391f3d1f3d1f3d1f3d0040003f0c010c010c010c001fbf1fbf1f951f8f1f951fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1f961fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 55,
+  .win .black (.node 19 5 none (.line 5) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf08001fbf1fbf1f971fbf1fbf1f971fbb0c010a0108001fbf1fbf1fbf1fbb1f970c0100011fbb1fbf1fbf1fbf1f0d1f0d003d00401f3d1f3d1f3d1f3d 4,
+  .win .white (.node 50 55 none (.line 0) (.line 3) [])
+    0x1000057d0e7d0f7d0f7d0f7d0f7d0f7d0f810001000100010001003003ff03ff03ff05ff00040fff0fff0fff0fff0fff03ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff037d0f7d0f7d0f7d0f7d0f7d057d0f7d 63,
+  .win .white (.node 43 40 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d057d0e7d037d0fff0fff0fff0fff0fff0eff057f03ff03ff03ff03ff03ff0030000100010f810fff0fff0fff0fff0fff0eff002910000fff0fff0fff0fff0fff00280e800fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 32,
+  .lost .white (.line 3) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff00280fff0fff0fff0fff0fff05ff0eff0fff0eff0fff0fff0fff0fff0eff057f100000280eff037d037d037d037d037d0020037d037d 10,
+  .win .white (.node 20 47 none (.line 4) (.line 2) [])
+    0x037d0e7d0f7d0f7d0f7d0f7d0f7d0f7d03ff00200eff0fff0fff0fff0fff0fff0f81003103ff03ff03ff03ff03ff03ff100000010eff0fff0fff0fff0fff0fff0fff0eff00010fff0fff0fff0fff0fff0fff0fff0fff00200fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d057d0f7d0f7d 39,
+  .win .white (.node 14 15 none (.line 0) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0e8005fe0fff0fff0fff0fff0fff1000057f0eff0fff0fff0fff0fff0fff0f81003003ff03ff03ff03ff03ff03ff037d057d00040f7d0f7d0f7d0f7d0f7d 23,
+  .win .black (.node 12 15 none (.line 0) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f151f3d1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1f8e1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1f971fbb1fbf1fbf1fbf1fbf1fbf003f0001000108000c010c001fbf1fbf00401f151f391f3d1f3d1f3d1f3d1f3d 7,
+  .win .black (.node 59 50 none (.line 7) (.line 5) [])
+    0x1f3d1f3d1f3d1f3908001f0d00401f391fbf1fbf1fbf1fbf1f8e003f08011f8f1fbf1fbf1fbf1fbb1f9508001f951fbb1fbf1fbf1fbf1f971fbb1fbf1fbb1f971fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 57,
+  .win .black (.node 11 8 none (.line 1) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f961fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbb1f971f8f1fbf1fbf0c000c01080000010001003f1f3d1f3d1f3d1f3d1f3d1f391f150040 0,
+  .lost .black (.line 1) []
+    0x1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1f971fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1f971fbb0c011fbf1fbf1fbf1fbf1fbf003a1f970c011f3d1f3d1f3d1f3d1f3d1f3d00400800 1,
+  .win .black (.node 7 15 none (.line 2) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f151f3d1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf0a001fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbb1f971fbf1fbf1fbf1fbf1fbf00401f971fbb1fbf1fbf1fbf1fbf1fbf003f1f8f1f8f1f8f1f8f1f8f1f8f1f8f0c001f1501001f3d1f3d1f3d1f3d1f3d 23,
+  .lost .black (.line 0) []
+    0x0c0000401f3d1f3d1f3d1f3d1f3d1f3d1f8f0a011fbb1fbf1fbf1fbf1fbf1fbf1f8f1fbb08011fbf1fbf1fbf1fbf1fbf1f8f1fbf0c000a011fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf0a001fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 62,
+  .lost .black (.line 1) []
+    0x1f3d1f3d0a001f3d1f3d1f3d1f3d1f3d003e0a011fbf1fbf1fbf1fbf1fbf1fbf00400c001fbf1fbf1fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 47,
+  .win .white (.node 44 51 none (.line 6) (.line 3) [])
+    0x0f7d0f7d0e7d057d1000057d00040f7d0fff03fe03ff03ff0f8103ff03ff03ff0fff0fff0eff002003ff05ff0eff0fff0fff0fff05ff0eff03ff0eff05ff0fff0fff05ff0fff0fff03ff0fff0fff05ff05ff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0f7d0f7d0f7d0f7d037d0f7d0f7d0f7d 59,
+  .win .white (.node 19 5 none (.line 5) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff00200fff0fff05ff0fff0fff05ff0eff0031002900200fff0fff0fff0eff057f003100010eff0fff0fff0fff037d037d0f0110000f7d0f7d0f7d0f7d 4,
+  .win .black (.node 53 61 none (.line 2) (.line 0) [])
+    0x1f0d1f0d003d00401f3d1f3d1f3d1f3d1fbb1f950c000a01003a1fbf1fbf1fbf1f971fbb1f8e1fbb0a011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 60,
+  .win .white (.node 52 49 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0e7d057d1000057d03ff03ff03ff0020000100010f8100300fff0fff0fff0fff0eff05fe03ff05ff0fff0fff0fff0fff0fff0eff03ff0eff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 57,
+  .win .white (.node 20 13 none (.line 5) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff03fe0fff0fff0fff00280fff0fff0fff03ff0fff0fff00290fff0fff05ff0eff03ff0eff00290fff0fff0fff0eff057f03ff00200eff0fff0fff0fff03ff03ff0f8103ff03ff03ff03ff03ff0e7d057d1000057d0e7d0f7d0f7d0f7d 5,
+  .win .white (.node 14 10 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff0eff03ff0eff05ff0fff0fff0fff0eff057f03ff057f0eff03ff00200001000100010f8100300fff0f7d0f7d0f7d0e7d057d1000057d0e7d 2,
+  .win .black (.node 50 41 none (.line 7) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f151f391f0d01001fbf1fbf1fbf1fbf1fbb08001f8f1f971f8f1f8f1f8f1f8f1f8f1f8f003f00401fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8e1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1f3d1f151f3d1f3d1f3d1f3d1f3d1f3d 40,
+  .lost .black (.line 2) []
+    0x1f0d1f0d1f0d1f0d1f0d1f0d1f0d08001fbf1fbf1fbf1fbf01001fbb0a0000401fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .lost .white (.line 6) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff003000310031003100280fff0fff0fff0f7d0f7d0f7d10000031003100300f7d 4,
+  .win .white (.node 37 13 none (.line 3) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff03fe0fff0fff0fff0fff0fff0fff0fff00200fff0fff0fff0fff0fff05ff0eff00010eff0fff0fff0fff0fff0eff057f000100280eff0fff0fff0fff03ff03ff0f8103ff03ff03ff03ff03ff0e7d057d1000057d0e7d0f7d0f7d0f7d 5,
+  .win .black (.node 27 9 none (.line 7) (.line 2) [])
+    0x1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf08001fbb1fbf1fbb1fbf1fbf1fbf1fbf1fbb00011f8e1f971f8f1f8f1f8f1f8f1f8f1f8f003f1f8f1f3d1f3d1f3d1f3d01001f1500401f15 1,
+  .win .black (.node 61 63 none (.line 0) (.line 2) [])
+    0x003d000108001f0d1f0d1f0d1f0d1f0d00400a001fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 55,
+  .lost .black (.line 3) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1f971fbb1fbf1fbb1fbf1fbf1fbf1fbf1fbb1f9700400a001f0d1f0d1f0d1f0d1f0d1f0d08001f0d 9,
+  .win .white (.node 46 60 none (.line 6) (.line 2) [])
+    0x037d037d037d0f0100300f7d0f7d0f7d0fff0eff0001100000310eff0fff0fff0fff00200e800fff0eff05ff0fff0fff05ff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 52,
+  .win .white (.node 48 40 none (.line 3) (.line 1) [])
+    0x0f7d0f7d0f7d0f7d0f7d057d0e7d037d0fff0fff0fff0fff00300031057f00300fff0fff0fff0fff0fff0fff10000f810fff0fff0fff0fff0fff0eff003100300fff0fff0fff0fff0fff05ff0eff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0f7d0f7d057d0f7d0f7d0f7d0f7d0f7d 41,
+  .win .white (.node 61 57 none (.line 1) (.line 4) [])
+    0x037d037d00200001000100010f01037d0fff0fff0fff0fff0eff05ff003110000fff0fff0fff0fff05ff0eff00300eff0fff0fff0fff05fe0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 48,
+  .win .white (.node 28 10 none (.line 7) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff03fe0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff00200eff03ff0eff05ff0fff0fff0fff0eff000103ff057f0eff0fff0fff0fff003000310f8103ff03ff0f7d0f7d0f7d0e7d057d1000057d0e7d 2,
+  .win .white (.node 33 9 none (.line 3) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff00200fff0fff0fff0fff0fff00280eff00010eff0fff0fff0fff0fff0eff00290001057f0fff0fff0fff0fff0fff03fe0f8103ff0f7d0f7d0f7d0f7d0e7d057d1000057d 1,
+  .win .black (.node 0 9 none (.line 4) (.line 7) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbb0c001fbb1fbf1fbf1fbf1fbf003a00400c011f971f8f1f8f1f8f1f8f1f8f0c01003f1f8f1f3d1f3d1f3d1f3d1f391f151f0d0800 18,
+  .win .white (.node 58 49 none (.line 7) (.line 5) [])
+    0x0f7d0f7d0f7d0f7d00300028003110000fff0fff0fff0fff0fff00300f810f800fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .win .black (.node 41 40 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f151f391f3d1fbf1fbf1fbf1fbf1fbf1fbb0c0100401fbf1fbf1fbf1fbf1fbf0c000c00003f1fbf1fbf1fbf1fbf1fbf1fbb0c001f8e1fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .win .white (.node 2 0 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280eff0fff0fff0fff0fff0fff0fff0029057f10000f7d0f7d0f7d0f7d0020003000010f01 8,
+  .win .white (.node 9 8 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0eff0fff0fff0fff0fff0fff0fff00200fff10000fff0fff0fff0fff0fff0eff0fff00310fff0fff0fff0fff0fff002800300f810f7d0f7d0f7d0f7d0f7d047d047d037d 24,
+  .win .black (.node 19 46 none (.line 4) (.line 1) [])
+    0x1f391f0d1f391f151f3d1f3d1f3d1f3d1f971f8f1f971fbb1fbf1fbf1fbf1fbf0040003f1f8e1fbf1fbf1fbf1fbf1fbf1f951f8f00011fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb00011fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf08001fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf0a001fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 47,
+  .win .black (.node 31 4 none (.line 7) (.line 0) [])
+    0x1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf08001fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf00011fbb1f8f1fbb08001fbf1fbf1fbf1fbb00011f8f0a011fbb1fbf1fbf1f0d1f0d1f0d003d00401f3d1f3d1f3d 3,
+  .win .black (.node 26 25 none (.line 1) (.line 4) [])
+    0x1f3d1f3d1f151f3d1f3d1f3d1f0d1f3d1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f1f971f8f1f8f1f8f1f8f1f8f0800003f1f8f1fbf1fbf1fbf1fbf1fbb1f950c0100401fbf1fbf1fbf1fbf1f971fbb0c011fbb1f3d1f3d1f3d1f151f3d1f3d08001f3d 16,
+  .win .black (.node 7 6 none (.line 1) (.line 5) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbf1f970c0100401fbb1fbf1fbf1fbf1fbf0800003d0c010c001f3d1f3d1f3d1f3d 13,
+  .lost .black (.line 4) []
+    0x1f3d1f3d1f3d1f151f3d1f3d1f0d1f3d1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f1f971fbf1fbf1fbf1fbf1f8e1f8f08001f8f1fbf1fbf1fbf1fbf1fbb1f940c0100401fbf1fbf1fbf1fbf1fbf1fbb0c001fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 24,
+  .win .white (.node 25 24 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d057d0f7d0f7d0f7d037d0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff0eff03ff0fff0fff0fff0fff0fff0eff057f03ff03ff03ff03ff03ff03ff03ff00300f810fff0fff0fff0fff0fff0eff002810000fff0fff0fff0fff0fff0fff00310fff0f7d0f7d0f7d0f7d0f7d0f7d00300f7d 16,
+  .win .white (.node 6 7 none (.line 0) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0eff00280fff0fff0fff0fff0fff1000002900280fff0fff0fff0fff0fff0f010030037d037d037c0f7d0f7d0f7d 15,
+  .win .black (.node 47 39 none (.line 3) (.line 2) [])
+    0x1f0d1f3d1f3d1f151f151f3d1f3d1f3d1f8f1fbb1f971f971fbf1fbf1fbf1fbf0c001f931f931fbf1fbf1fbf1fbf1fbf003f1f871f8b1f8f1f8f1f8f1f8f1f8f0c011f851f8b1f8e1fbf1fbf1fbf1fbf00401fbf08001fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 23,
+  .lost .black (.line 0) [(512, (.node 2 9 none (.line 6) (.line 0) [])), (82, (.node 2 9 none (.line 6) (.line 4) [])), (75, (.node 2 9 none (.line 6) (.line 4) [])), (80, (.node 2 9 none (.line 6) (.line 4) [])), (74, (.node 2 9 none (.line 6) (.line 4) [])), (83, (.node 2 9 none (.line 6) (.line 4) [])), (92, (.node 2 9 none (.line 6) (.line 4) [])), (101, (.node 2 9 none (.line 6) (.line 4) [])), (110, (.node 2 9 none (.line 6) (.line 4) [])), (119, (.node 2 9 none (.line 6) (.line 4) [])), (72, (.node 2 9 none (.line 6) (.line 4) []))]
+    0x1f151f3d1f3d1f3d1f3d1f0d1f3d1f3d1f9f1f971fbf1fbf1fbf1f8f1fbf1fbf1f971f9f1f971fbf1fbf1f8f1fbf1fbf1fbf1f971f9f1f971fbf1f8f1fbf1fbf1fbf1fbf1f971f9f1f971f8b1fbf1fbb1fbf1fbf1fbf1f971f9b1f870c001f971f8f1f8f1f8f1f8b1f871f8f00071f8b1f0d1f0d1f0d1f0d1f0908000c010040 0,
+  .win .white (.node 9 41 none (.line 2) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d057d0e7d0f7d0e7d0fff0fff0fff0fff0eff057f0030057f03ff03ff03ff03ff03ff03ff0f8110000fff0fff0fff0fff0eff05ff000105ff0fff0fff0fff0fff05ff0eff00010eff0fff0fff0fff05ff0fff0fff00010fff0fff0fff05ff0fff0fff0fff00200fff0f7d057d0f7d0f7d0f7d0f7d037d0f7d 40,
+  .lost .white (.line 1) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d057d0f7d0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0eff0fff0eff05ff0fff0fff0fff0fff057f0030057f0eff0fff0fff0fff0fff1000003003ff03ff03ff03ff03ff03ff05ff003100300eff0fff0fff0fff0fff0e7d037d0e7d0f7d0f7d0f7d0f7d0f7d 23,
+  .win .black (.node 58 56 none (.line 1) (.line 2) [])
+    0x1f3d1f3d1f3d0c000c0108000001003d1fbf1fbf1fbf1fbf1fbf1fbb1f9500401fbf1fbf1fbf1fbf1fbf0c001fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .win .white (.node 50 41 none (.line 7) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d057d0e7d037d0e7d0fff0fff0fff0fff0eff002003ff057f0fff0fff0fff0fff0fff03fe0f8110000fff0fff0fff0fff0eff05ff03ff00280fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05fe0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 40,
+  .win .black (.node 63 61 none (.line 1) (.line 0) [])
+    0x0c000001003d0c0100401f3d1f3d1f3d1fbb1f911f851f850c010c010c001fbf1f971f931f8b1f8b1f931f971fbf1fbf1f971fbf1f8f1f8f1fbf1f971f971fbf1fbf1fbf1f8f1f8f1fbf1fbf1f971f971fbf1fbf1f8f1f8f1fbf1fbf1fbf1f971fbf1fbf1f8f1f8f1fbf1fbf1fbf1fbf1f3d1f3d1f0d1f0d1f3d1f3d1f3d1f3d 59,
+  .win .black (.node 11 8 none (.line 1) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf0a001fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf0a011fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf0a011fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbb0a011f8f1f8f1f8f1f8f1f8f080000010001003f1f3d1f3d1f3d1f3d1f3d1f391f150040 0,
+  .win .white (.node 0 1 none (.line 0) (.line 7) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0eff03ff0eff0fff0fff0fff0fff0eff10000031057f0f7d0f7d0f7d0f7d003000310f010020 10,
+  .win .black (.node 11 14 none (.line 0) (.line 6) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f151fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1f971f8f1f9701001fbf1fbf1fbf1fbf1f8f003f0001000108001f8f1f8f1f8f00401f0d1f151f391f3d1f3d1f3d1f3d 7,
+  .win .black (.node 43 50 none (.line 6) (.line 5) [])
+    0x1f3d1f3d1f3d1f391f151f0d00401f391fbf1fbf1fbf1fbf1f8e003f08011f8f1fbf1fbf1fbf1fbb080008001f951fbb1fbf1fbf1fbf1f971fbb1fbf1fbb1f971fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 57,
+  .win .black (.node 19 46 none (.line 4) (.line 1) [])
+    0x1f391f0d1f391f3d1f3d1f3d1f3d1f3d1f971f8f0a001fbb1fbf1fbf1fbf1fbf0040003f1f8e1fbf1fbf1fbf1fbf1fbf1f951f8f00011fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb00011fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf08001fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f151f3d 47,
+  .win .white (.node 14 30 none (.line 2) (.line 7) [])
+    0x0f7d0f7d0f7d0f7d0f7d057d0f7d0f7d0fff0fff0fff0fff05ff0fff0fff0fff0eff00300eff05ff0fff0fff0fff0fff10000031057f0eff0fff0fff0fff0fff03ff0f8103ff03ff03ff03ff03ff03ff05ff000105fe0eff0fff0fff0fff0fff0eff00200eff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 39,
+  .lost .black (.line 2) []
+    0x1f0d1f0d1f0d1f0d1f0d1f0d1f0d0c001fbf1fbf1fbf1fbf1fbf00800a0100401fbf1fbf1fbf1fbf1fbf0a011fbb1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .win .white (.node 55 54 none (.line 1) (.line 5) [])
+    0x057d037d10000e7d0f7d0f7d0f7d0f7d00200f8103ff003103ff03ff03ff03ff05ff03ff002900310fff0fff0fff0fff0eff03ff0eff00200fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 61,
+  .win .white (.node 13 31 none (.line 4) (.line 3) [])
+    0x0f7d0f7d0f7d057d057d0f7d0f7d0f7d0fff0eff05ff05ff0fff0fff0fff0fff1000003104ff0fff0fff0fff0fff0fff0031003102ff03ff03ff03ff03ff03ff0f8100300eff0fff0fff0fff0fff0fff03ff00010eff0fff0fff0fff0fff0fff03ff0eff00200fff0fff0fff0fff0fff037d0f7d0f7d057d0f7d0f7d0f7d0f7d 47,
+  .win .white (.node 53 39 none (.line 5) (.line 2) [])
+    0x037d0f7d0f7d057d0f7d0f7d0f7d0f7d03ff0eff00200fff0fff0fff0fff0fff03ff00010eff0fff0fff0fff0fff0fff0f8103ff03ff03ff03ff03ff03ff03ff100000280eff0fff0fff0fff0fff0fff0fff0e800fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 31,
+  .win .white (.node 41 50 none (.line 4) (.line 3) [])
+    0x0f7d0f7d0f7d0e7d057d1000057d0e7d03ff03ff03ff03ff03ff0f8103ff03ff0fff0fff0fff0eff05ff03ff002000040fff0fff0fff05ff0eff03ff0eff05ff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03fe0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 58,
+  .lost .white (.line 0) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff0fff0fff002900280fff0fff0fff0fff0fff0fff0fff00290fff0f7d0f7d0f7d0f7d0f7d003000311000 0,
+  .lost .black (.line 3) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a01003a1fbf1fbf1fbf1fbf1fbf1fbf1fbb0a0100401f0d1f0d1f0d1f0d1f0d1f0d1f0d0c00 8,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb0c001fbf1fbf1fbf1fbf1fbf1fbb1f970c011f3d1f3d1f3d1f3d1f3d1f3d00400800 1,
+  .win .white (.node 20 6 none (.line 5) (.line 1) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d0fff03ff0fff0fff0fff0fff0fff05ff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff000403ff0eff00200fff0fff0fff0fff057f03ff00010eff0fff0fff0fff0fff10000f01037c0f7d0f7d0f7d0f7d0f7d 7,
+  .lost .white (.line 3) [(3069, (.node 39 47 none (.line 2) (.line 3) [])), (3069, (.node 39 47 none (.line 2) (.line 3) []))]
+    0x1000047d0e7d057d0f7d0f7d0f7d0f7d0031003100ff03ff03ff03ff03ff03ff0031003102ff03ff03ff03ff03ff03ff0030003004ff0fff0fff0fff0fff0fff03ff04ff0eff05ff0fff0fff0fff0fff03ff0eff05ff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff05ff0fff0fff037d0f7d0f7d0f7d057d0f7d057d0f7d 63,
+  .win .black (.node 21 14 none (.line 5) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbb1f8e1fbb0a011fbf1fbf1fbf1fbf1f971f8f08001fbb1fbf1fbf1fbf1fbf1f8f003f1f8f1f8f1f8f1f8f1f8f1f8f1f1500401f151f391f3d1f3d1f3d1f3d 6,
+  .win .black (.node 53 48 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f391f1500401f8f1f8f0c000001000100010001003f1fbf1fbf1fbf1fbf1fbf01001f951f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1f3d1f151f3d1f3d1f3d1f3d1f3d1f0d 56,
+  .win .white (.node 17 3 none (.line 5) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0eff03fe0eff00200fff0fff0fff0eff0020003100010eff0fff037d037d037d037d0f0110000f7d0f7d 2,
+  .lost .black (.line 7) []
+    0x1f3d1f3d1f3900401f0d1f151f391f3d1f8f1f8f1f8f080108001f8f1f8f1f8f1fbf1fbf1fbb1f9408001f951fbb1fbf1fbf1fbf1fbf1fbb1fbf1fbb1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 60,
+  .lost .white (.line 1) []
+    0x0f7d0f7d0f7d0f7d0f7d10000030037d0fff0fff0fff0030003105ff003105ff0fff0fff0fff0fff05ff0eff00310eff0fff0fff0fff05ff0fff0fff00300fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 58,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb08001fbf1fbf1fbf1fbf1fbf1fbb1f970c011f3d1f3d1f3d1f3d1f3d1f3d00400c00 1,
+  .lost .black (.line 2) [(64, (.node 8 0 none (.line 3) (.line 1) []))]
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1f8e1fbf1fbf1fbf1fbf1fbf0a010a001f8f1fbf1fbf1fbf1fbf1fbf1fbb0a010c001f3d1f3d1f3d1f3d1f3d1f3d1f3d0040 0,
+  .win .white (.node 43 61 none (.line 4) (.line 0) [])
+    0x037d037d0f0110000f7d0f7d0f7d0f7d0eff002803ff00010e800fff0fff0fff0fff0eff03ff0eff00200fff0fff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff0f7d0f7d037d0f7d0f7d0f7d0f7d0f7d 60,
+  .win .white (.node 40 48 none (.line 2) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0e7d057d10000fff0fff0fff0fff0fff002803ff0f810fff0fff0fff0fff0fff0eff05ff00300fff0fff0fff0fff0fff05ff000403ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0f7d057d0f7d0f7d0f7d0f7d0f7d037d 56,
+  .win .black (.node 28 22 none .knight (.knight 22) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f151f3d1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1f971f8f1f9701001fbf1fbf1fbf1fbf1f8f003f1f8e1fbf1fbf1fbf1fbf1fbf1f950c0108001fbb1fbf1fbf1fbf1fbf00401f0d1f391f3d1f3d1f3d1f3d1f3d 7,
+  .win .black (.node 61 57 none (.line 1) (.line 4) [])
+    0x1f0d1f0d0800000100010001003d1f0d1fbf1fbf1fbf1fbf1fbb1f950c0100401fbf1fbf1fbf1fbf1f971fbb0c001fbb1fbf1fbf1fbf1f961fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .lost .white (.line 1) []
+    0x0f7d0f7d0f7d0f7d10000020037d037d0fff0fff0fff0e8005ff03ff05ff0eff0fff0fff0fff05ff000403ff0eff05ff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d 59,
+  .lost .white (.line 4) []
+    0x0020003100300f7d0f7d0f7d0f7d0f7d003110000eff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff00300fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff037d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 54,
+  .lost .white (.line 0) []
+    0x0f7d0f7d0f7d0f7d0004057d037d057d0fff0fff0fff0fff0fff03fe002010000fff0fff0fff0fff0eff05ff03ff05ff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05fe0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 48,
+  .win .black (.node 62 55 none (.line 5) (.line 2) [])
+    0x1f0d08001f391f3d1f3d1f3d1f3d1f3d003f0c001fbf1fbf1fbf1fbf1fbf1fbf00401f951fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 47,
+  .win .white (.node 27 54 none (.line 4) (.line 7) [])
+    0x1000037d057d0e7d0f7d0f7d0f7d0f7d03ff0f8103ff03ff03ff03ff03ff03ff05ff03ff00010eff0fff0fff0fff0fff000403ff0eff00010fff0fff0fff0fff0fff03ff0fff0fff00200fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d057d 63,
+  .win .white (.node 32 11 none (.line 5) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff00200fff0fff05ff0eff03fe0eff00010fff0fff0fff0eff057f03ff00010eff0fff03ff03ff03ff03ff0f8100300fff0fff0f7d0f7d0e7d057d1000057d0e7d0f7d 3,
+  .win .white (.node 9 8 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff003000210eff0fff0fff0fff0fff0fff0fff0eff0029100003ff03ff03ff03ff03ff03ff00300f810f7d0f7d0f7d0f7d0f7d0e7d057d037d 16,
+  .lost .white (.line 0) [(2608, (.node 49 48 none (.line 1) (.line 2) []))]
+    0x0f7d0f7d0f7d0f7d0f7d0e7d0030037d03ff03ff03ff03ff03ff03ff003010000fff0fff0fff0fff0fff0eff00210fff0fff0fff0fff0fff0fff00290eff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 48,
+  .win .black (.node 50 54 none (.line 0) (.line 3) [])
+    0x1f1500401f151f391f3d1f3d1f3d1f3d1f8f003f00010001000108001f8f1f8f1f951f8e0a001fbb1fbf1fbf1fbf1fbf1fbb1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 62,
+  .win .black (.node 48 57 none (.line 4) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d0040003d1f0d1fbf1fbf1fbf1fbf1fbb1f950c0008001fbf1fbf1fbf1fbf1f971fbb1fbf1fbb1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 58,
+  .win .white (.node 54 14 none (.line 3) (.line 6) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d057d0fff00200fff0fff0fff0fff05ff0fff0fff00010fff0fff0fff05ff0fff0fff0fff00010fff0fff05ff0fff0fff0fff0eff00010eff05ff0fff0fff0fff0fff057f0001057f0eff0fff0fff0fff0fff03ff0f8100300fff0fff0fff0fff0fff1000037d057d0e7d0f7d0f7d0f7d0f7d 7,
+  .win .black (.node 4 6 none (.line 0) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf0c001fbf1fbf1f971fbf1fbf1fbf1fbb0c011fbb1f971fbf1fbf1fbf1fbf00160c011f971fbb1fbf1fbf1fbf1fbf0040003d00010c001f0d1f0d1f0d1f0d 7,
+  .win .black (.node 37 23 none (.line 5) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f151f3d1f3d1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbb08001fbf1fbf1fbf1fbf1fbf004000010a011fbf1fbf1fbf1fbf1fbf003f0c010c0108001fbf1fbf1fbf1fbf1f8f1f951fbb1fbf1fbf1fbf1fbf1fbf1f0d1f391f151f3d1f3d1f3d1f3d1f3d 31,
+  .win .black (.node 17 1 none (.line 3) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf01001fbf1fbf1fbf1fbf1fbf1f971fbb0c001fbb1fbf1fbf1fbf1fbf1fbb1f9700011f971f3d1f3d1f3d1f3d1f3d0c00003d0040 0,
+  .lost .white (.line 2) []
+    0x037d057d0e7d0f7d0f7d0f7d0f7d0f7d002003ff03ff03ff03ff03ff03ff03ff100005ff00040fff0fff0fff0fff0fff0fff0e8005ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d057d0f7d 47,
+  .win .black (.node 59 56 none (.line 1) (.line 2) [])
+    0x1f0d1f0d1f0d1f0d0c0000010001003d1f8f1f8f1f8f1f8f1f8f1f8b1f850c011fbf1fbf1fbf1fbf1fbf1f930c0100401fbf1fbf1fbf1fbf1f971f970c011fbf1fbf1fbf1fbf1f971f971fbf0c001fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1f151f151f3d1f3d1f3d1f3d1f3d1f3d 40,
+  .win .black (.node 42 33 none (.line 7) (.line 0) [])
+    0x1f3d1f3d1f3d1f151f3d1f3d1f0d1f3d1fbf1fbf1fbf1fbf1f9701001f8f1fbb1fbf1fbf1fbf1fbf1fbb08001f8f1f971f8f1f8f1f8f1f8f1f8f1f8f003f00401fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f961fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d 32,
+  .lost .white (.knight 53) []
+    0x1000057d037d057d0e7d0f7d0f7d0f7d03ff0031000403ff03ff03ff03ff03ff0eff002003ff05ff0eff0fff0fff0fff0fff0eff03ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff05fe0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0f7d0f7d037d0f7d0f7d0f7d0f7d0f7d 63,
+  .win .white (.node 52 54 none (.line 0) (.line 3) [])
+    0x057d1000057d00040f7d0f7d0f7d0f7d03ff0f810001002003ff03ff03ff03ff05ff03ff05ff0eff0fff0fff0fff0fff0eff03ff0eff05fe0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 62,
+  .win .white (.node 50 58 (some .queen) .push (.line 6) [])
+    0x0f7d0f7d0f7d003000310001037d037d0fff0fff0fff0eff1000000205ff0eff0fff0fff0fff0fff0e8003ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d 51,
+  .win .black (.node 37 55 none (.line 4) (.line 3) [])
+    0x00401f151f391f3d1f3d1f3d1f3d1f3d003f1f8f1f8f1f8f1f8f1f8f1f8f1f8f1f8f000101001fbf1fbf1fbf1fbf1fbf1f8f1fbb08001fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f961fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .black (.node 0 9 none (.line 4) (.line 3) [])
+    0x1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f97003a1fbf1fbb1fbf1fbf1fbf1fbf1fbb1f9700400c011f8f1f8f1f8f1f8f1f8f1f8f003f0c001f3d1f3d1f3d1f3d1f391f151f0d0800 17,
+  .win .white (.node 47 53 none .knight (.knight 53) [])
+    0x10000f000f7d0f7d0f7d0f7d0f7d0f7d00310f800f810fff0fff0fff0fff0fff00040fff0fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 63,
+  .win .white (.node 20 13 none (.line 5) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff03fe0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff00280fff0fff0fff03ff0fff0fff00290fff0fff05ff0eff03ff0eff00290fff0fff0fff0eff057f03ff00200eff0fff0fff0fff03ff03ff0f8103ff03ff03ff03ff03ff0e7d057d1000057d0e7d0f7d0f7d0f7d 5,
+  .win .white (.node 21 5 none (.line 3) (.line 0) [])
+    0x0f7d0f7d037d0f7d0f7d0f7d0f7d0f7d0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff05ff000400300eff05ff0fff0fff0fff0eff057f0001057f0e800fff0fff0fff037d037d0f0110000f7d0f7d0f7d0f7d 4,
+  .win .white (.node 18 2 none (.line 3) (.line 1) [])
+    0x0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d0fff0fff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff0eff0030000405ff0fff0fff0fff0e80057f0001057f0eff0f7d0f7d0f7d0f7d10000f01037d037d 3,
+  .lost .white (.line 0) []
+    0x037d037d037d037d037d037d003010000fff0fff0fff0fff0eff002903ff0fff0fff0fff0fff0fff00280eff03ff00310fff0fff0fff0fff0fff0fff03ff00300fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 56,
+  .win .black (.node 39 22 none .knight (.knight 22) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f151f3d1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf01001f8f1fbb1f971fbf1fbf1fbf1fbf1f971f8f1f971fbb1fbf1fbf1fbf1fbf1f8f003f1f8e1fbf1fbf1fbf1fbf1fbf1f950c0108001fbb1fbf1fbf1fbf1fbf00401f0d1f391f3d1f3d1f3d1f3d1f3d 7,
+  .win .white (.node 26 50 none (.line 2) (.line 3) [])
+    0x0f7d0f7d0f7d0e7d057d1000057d000403ff03ff03ff03ff03ff0f8103ff03ff0fff0fff0fff0eff05ff000105ff0eff0fff0fff0fff05ff0eff00010eff05ff0fff0fff05ff0fff0fff00200fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d 58,
+  .win .white (.node 50 49 none (.line 1) (.line 5) [])
+    0x0f7d0f7d0f7d0f7d0e7d057d037d100003ff03ff03ff03ff03ff00200f8103ff0fff0fff0fff0fff0eff05ff03ff00020fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05fe0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 56,
+  .win .white (.node 40 33 none (.line 5) (.line 1) [])
+    0x0f7d0f7d0f7d057d0f7d0f7d0f7d0f7d0fff0fff0fff0fff05ff0eff0fff0eff0fff0fff0fff0fff0eff0031003000200fff0fff0fff0fff0fff10000f8103ff0fff0fff0fff0fff0e8005ff03ff05ff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05ff0fff0fff03ff0fff0f7d0f7d057d0f7d0f7d0f7d037d0f7d 34,
+  .win .black (.node 32 41 none (.line 4) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d08001f391f0d1f391fbf1fbf1fbf1fbf0c010a011f8f1f971fbf1fbf1fbf1fbf0c010040003f1f8f1fbf1fbf1fbf1fbf1fbb1f951f8f08001fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1f3d1f151f3d1f3d1f3d1f3d1f0d1f3d 42,
+  .win .black (.node 20 10 none .knight (.knight 10) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbb1fbf1fbf1fbf1fbf01001f961f8f08001fbb1f8f1f8f1f8f1f8f1f8f003f0c011f8f1f3d1f3d1f3d1f391f151f0d1f150040 0,
+  .lost .black (.line 3) []
+    0x1f3d1f3d1f3d1f3d1f151f3d1f3d1f3d003a1fbf1fbb1f971fbf1fbf1fbf1fbf1f9700400c011fbb1fbf1fbf1fbf1fbf1f8f08000c001fbf1fbf1fbf1fbf1fbf1f951f8f1f951fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f151f3d1f3d 46,
+  .win .white (.node 52 49 none (.line 1) (.line 5) [])
+    0x0f7d0f7d0f7d0f7d0e7d00200f7d100003ff03ff03ff0020000100010f8103ff0fff0fff0fff0fff0eff05ff03ff05ff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff057d0f7d0f7d0f7d0f7d0f7d037d0f7d 56,
+  .win .black (.node 53 61 none (.line 2) (.line 0) [])
+    0x1f0d1f0d003d00401f3d1f3d1f3d1f3d1fbb1f950c000a01003a1fbf1fbf1fbf1f971fbb1f8f1fbb0a011fbf1fbf1fbf1fbf1fbf1f8e1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 60,
+  .win .white (.node 1 0 none (.line 1) (.line 3) [])
+    0x057d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff00300fff0fff0fff0fff0fff05ff0fff00310fff0fff0fff0fff0fff0fff05ff00310fff0fff0fff0fff0fff0fff0eff057f10000f7d0f7d0f7d0f7d0030003100300f01 8,
+  .win .white (.node 48 49 none (.line 0) (.line 7) [])
+    0x0f7d0f7d0f7d0f7d0e7d1000037d057d0fff0fff0fff0fff003000310f8100200fff0fff0fff0fff0eff05ff03ff05ff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05fe0fff0fff0fff03fe0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 58,
+  .win .black (.node 62 55 none (.line 5) (.line 2) [])
+    0x1f0d08001f391f3d1f3d1f3d1f3d1f3d003f0c001fbb1fbf1fbf1fbf1fbf1fbf0c010c011f8a1fbf1fbf1fbf1fbf1fbf00400c011f931fbf1fbf1fbf1fbf1fbf1fbf1fbb1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1f3d1f3d1f3d1f3d1f3d1f151f151f3d 39,
+  .lost .white (.line 6) []
+    0x0f7d0f7d0f7d0f7d0f7d0030003100200fff0fff0fff0fff0fff0eff100000310fff0fff0fff0fff0fff0fff0eff03ff0fff0fff0fff0fff0fff00280fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0f7d0f7d0f7d0f7d0f7d0f7d0f7d037d 49,
+  .lost .black (.line 2) []
+    0x1f0d1f3d1f3d1f151f3d1f3d1f3d1f3d1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1f971fbb1fbf1fbf1fbf1fbf1fbf0c001f8f1f8f1f8f1f8f1f8f1f8f1f8f00400a001fbb1fbf1fbf1fbf1fbf1fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1fbf1f3d0c001f3d1f3d1f3d1f3d1f3d1f3d 31,
+  .lost .white (.line 0) []
+    0x037d003010000f7d0f7d0f7d0f7d0f7d05ff03ff00290fff0fff0fff0fff0fff0eff03ff0eff002900280fff0fff0fff0fff03ff0fff0fff00290fff0fff0fff0fff03ff0fff0fff0fff00280fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 61,
+  .lost .white (.line 3) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05fe0eff0fff0fff0fff0fff0fff0fff0002057f10000fff0fff0fff0fff0fff0fff003000300f7d0f7d0f7d0f7d0f7d0e7d057d037d 16,
+  .win .black (.node 24 16 none (.line 3) (.line 2) [])
+    0x1f3d1f3d1f151f3d1f3d1f3d1f3d1f0d1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbb1f9708001f8f1f8f1f8f1f8f1f8f1f8f1f8f003f1fbf1fbf1fbf1fbf1fbf1fbb0a0000401f3d1f3d1f3d1f3d1f3d1f3d00381f3d 8,
+  .win .white (.node 25 10 none .knight (.knight 10) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0eff0fff00040fff0fff0fff0fff0eff057f03fe00200eff03ff03ff03ff03ff03ff0f81003103ff0f7d0f7d0f7d0e7d057d037d057d1000 0,
+  .win .black (.node 5 14 none (.line 4) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f151fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbb1fbf003a1f971fbf1fbf1fbf1fbf0c0100401f971fbb1fbf1fbf1fbf1fbf0c00003f1f8f1f8f1f8f1f8f1f8f1f8f1f151f0d08001f391f3d1f3d1f3d1f3d 22,
+  .lost .black (.line 2) []
+    0x1f0d1f3d1f3d1f151f3d1f3d1f3d1f3d1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1f971fbb1fbf1fbf1fbf1fbf1fbf0c001f8f1f8f1f8f1f8f1f8f1f8f1f8f00400a0008001fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 31,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf003a00801f8f1f971fbb1f3d1f3d1f3d1f3d004008001f0d1f0d 3,
+  .win .white (.node 15 63 none (.line 2) (.line 0) [])
+    0x0f0110000f7d0f7d0f7d0f7d0f7d0f7d000100290eff0fff0fff0fff0fff0fff00010eff00200fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff037d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 62,
+  .win .white (.node 49 57 none (.line 2) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d037c037d0f0110000fff0fff0fff0fff0eff0029003005800fff0fff0fff0fff00280eff03ff0eff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 56,
+  .lost .white (.line 2) []
+    0x037d057d0e7d0f7d0f7d0f7d0f7d0f7d003003ff03ff03fe0fff0fff0fff0fff100000290eff0fff0fff0fff0fff0fff0fff0e8000290fff0fff0fff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 47,
+  .win .black (.node 13 4 none (.line 7) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf0a001fbb1fbf1fbb1f971fbf1fbf1fbf1fbb08001f8e1f97003a1fbf1fbf1f0d1f0d1f0d003d00401f3d1f3d1f3d 3,
+  .win .white (.node 33 9 none (.line 3) (.line 2) [])
+    0x057d0f7d0f7d0f7d0f7d0f7d037d0f7d0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff00200fff0fff0fff0fff0fff05ff0eff00010eff0fff0fff0fff0fff0eff057f0001057f0fff0fff0fff0fff0fff03fe0f8100300f7d0f7d0f7d0f7d0e7d057d1000057d 1,
+  .lost .white (.knight 22) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff002000040fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff10000031003100300f7d0f7d0f7d0f7d 7,
+  .win .black (.node 1 9 none (.line 2) (.line 5) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb0a001f8f00401f8f1f8f1f8f1f8f1f8f1f8f003f1f8f1f3d1f3d1f3d1f3d1f391f1508001f15 16,
+  .win .black (.node 40 8 none (.line 3) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1fbf1fbf1fbf00011fbf1fbf1fbf1fbf1fbf1fbf1fbb00011fbf1fbf1fbf1fbf1fbf01001f9600011f8f1f8f1f8f1f8f1f8f1f8f1f8f003f1f3d1f3d1f3d1f3d1f3d1f391f150040 0,
+  .win .white (.node 59 56 none (.line 1) (.line 6) [])
+    0x037d037d037d037d0020000100010f010fff0fff0fff0fff0fff0e80100000310fff0fff0fff0fff0fff0fff0eff00300fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 49,
+  .win .black (.node 42 40 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d0a0000381f3d1fbf1fbf1fbf1fbf1fbf1fbb0a0100401f8f1f8f1f8f1f8f1f8f0c000001003f1fbf1fbf1fbf1fbf1fbf1fbb1f951f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1f3d1f3d1f151f3d1f3d1f3d1f3d1f0d 48,
+  .win .black (.node 6 1 none (.line 1) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f9701001fbf1fbb1fbf1fbf1fbf1fbf1fbb1f971f8e1f971f0d0c000001000100010001003d0040 0,
+  .lost .black (.line 3) []
+    0x1f1500401f151f391f3d1f3d1f3d1f3d1f8f0c001f8f1f8f1f8f1f8f1f8f1f8f0a0001001f951fbb1fbf1fbf1fbf1fbf1fbb1fbf1fbb1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f15 62,
+  .win .white (.node 61 57 none (.line 1) (.line 4) [])
+    0x037d037d00200001000100010f01037d0fff0fff0fff0fff0eff05ff003110000fff0fff0fff0fff05ff0eff00300eff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05fe0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 48,
+  .win .white (.node 7 4 none (.line 1) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0eff0fff0eff0fff0fff0fff0fff0eff057f0030057e0e800fff0fff0030000100010f0110000f7d0f7d0f7d 3,
+  .win .white (.node 21 23 none (.line 0) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0f810001003000280fff0fff0fff0fff0031002900290fff0fff0fff0fff0fff10000f7d0f7d0f7d0f7d0f7d0f7d0f7d 7,
+  .win .white (.node 18 25 none (.line 6) (.line 4) [])
+    0x0f7d0f7d057d0f7d0f7d0f7d037d0f7d0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff0fff0eff057f03ff057f03ff03ff03ff03ff03ff03ff0f8103ff0fff0fff0fff0fff0eff002003ff10000fff0fff0fff0fff0020003100310eff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 16,
+  .win .black (.node 12 14 none (.line 0) (.line 2) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f01001fbf1fbf1fbf1fbf1fbf1f971f8f1f961fbb1fbf1fbf1fbf1fbf1f8f003f000108001f8f1f8f1f8f1f8f1f1500401f151f391f3d1f3d1f3d1f3d 6,
+  .win .white (.node 11 9 none (.line 1) (.line 0) [])
+    0x057d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0eff0fff0eff0fff0fff0fff0fff0eff057f03fe057f03ff03ff03ff03ff002000010f8110000f7d0f7d0f7d0f7d0004057d037d057d 8,
+  .win .white (.node 14 6 none (.line 3) (.line 1) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff000403ff0eff0fff0fff0fff0fff0fff057f003000300eff0fff0fff0fff0fff10000f01037d037d037d037d037d037d 7,
+  .win .black (.node 36 57 none (.line 6) (.line 0) [])
+    0x1f0d1f0d1f0d1f0d1f0d1f0d003d00401fbf1fbf1fbf1fbf1fbb00011f8f1f951fbf1fbf1fbf1fbf00011fbb1f8f1fbb1fbf1fbf1fbf08001fbf1fbf1f8e1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 56,
+  .win .black (.node 12 14 none (.line 0) (.line 2) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf01001f8f1fbb1fbf1fbf1fbf1fbf1fbf1f971f8f1f961fbb1fbf1fbf1fbf1fbf1f8f003f000108001f8f1f8f1f8f1f8f1f1500401f151f391f3d1f3d1f3d1f3d 6,
+  .win .black (.node 4 12 none (.line 2) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1f971fbb1fbf1fbb1f971fbf1fbf1fbf1fbb0c010c001f971fbb1fbf1fbf1fbf1fbf0040003f1f8f1f8f1f8f1f8f1f3d1f390c010c000c001f391f3d1f3d 13,
+  .lost .black (.line 1) [(967, (.node 5 14 none (.line 4) (.line 1) []))]
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8e1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf0a001fbf1fbf1fbf1fbb1f8f1fbb0a011fbf1fbf1fbf1fbf1f971f8f0a011fbb1fbf1fbf1fbf1fbf1fbf00011f8f1f8f1f8f1f8f1f8f1f8f00400c0108001f391f3d1f3d1f3d1f3d 7,
+  .win .white (.node 3 18 none .knight (.knight 18) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f810fff0fff0fff0fff0fff0fff0fff0f800f800fff0f7d0f7d003000310004003110000f7d 1,
+  .win .black (.node 28 49 none (.line 6) (.line 5) [])
+    0x1f3d1f3d1f3d1f3d1f391f151f0d00401f8f1f8f1f8f1f8f1f8f1f8f003f1f8f1fbf1fbf1fbf1fbf1fbb00011f8f1f951fbf1fbf1fbf1fbf000101001f8f1fbb1fbf1fbf1fbf08001fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1f151f3d1f3d1f3d1f3d1f3d1f0d1f3d 56,
+  .win .black (.node 48 40 none (.line 3) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d08001f0d1fbf1fbf1fbf1fbf1fbf1fbb1fbf0c001fbf1fbf1fbf1fbf1fbf1fbf0040003f1fbf1fbf1fbf1fbf1fbf1fbb0c010c001fbf1fbf1fbf1fbf1fbf1f971fbb1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1f3d1f3d1f151f3d1f3d1f3d1f3d1f3d 41,
+  .win .white (.node 55 47 none (.line 3) (.line 2) [])
+    0x037d0e7d057d0f7d0f7d0f7d0f7d0f7d0030057f0eff0fff0fff0fff0fff0fff0f8103ff03ff03fe0fff0fff0fff0fff100000290eff0fff0fff0fff0fff0fff0fff0e8000290fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 39,
+  .win .black (.node 41 57 none (.line 2) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d0040003d1f0d1fbf1fbf1fbf0c000c011f9500011f951fbf1fbf1fbf1fbf1f971fbb0c001fbb1fbf1fbf1fbf1f971fbf1fbf0c001fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 58,
+  .lost .black (.line 3) [(3581, (.node 54 55 none (.line 0) (.line 3) []))]
+    0x00401f151f3d1f3d1f3d1f3d1f3d1f3d0c000c0008001fbf1fbf1fbf1fbf1fbf1f8f1f951fbb1fbf1fbf1fbf1fbf1fbf1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f151f3d 63,
+  .win .black (.node 9 12 none (.line 0) (.line 2) [])
+    0x1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f00801fbb1fbf1fbf1f8f1f8f1f8f003f0001000108001f8f1f3d1f391f1500401f151f391f3d1f3d 4,
+  .lost .black (.line 0) [(4014, (.node 63 62 none (.line 1) (.line 0) [])), (4014, (.node 63 62 none (.line 1) (.line 0) []))]
+    0x0c000c0100401f3d1f3d1f3d1f3d1f3d1f851f851fbf1fbb1fbf1fbf1fbf1fbf1f8b1fbb08001fbf1fbf1fbf1fbf1fbf1f8f0c001fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 61,
+  .win .white (.node 38 11 none (.line 7) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d037d0f7d0f7d0f7d0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff00200fff0fff03ff0fff0fff05ff0fff0fff00010eff03ff0eff05ff0fff0fff0fff0eff000103ff057f0eff0fff03ff03ff03ff03ff0f8103ff03ff03ff0f7d0f7d0004057d1000057d0e7d0f7d 3,
+  .win .white (.node 27 25 none (.line 1) (.line 0) [])
+    0x0f7d0f7d057d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0eff0fff0eff0fff0fff0fff0fff0eff057f0030057f03ff03ff03ff03ff003000010f8110000fff0fff0fff0fff0eff05ff03ff05800fff0fff0fff0fff05ff0eff03ff0eff0f7d0f7d0f7d057d0f7d0f7d037d0f7d 24,
+  .win .black (.node 3 1 none (.line 1) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf01001fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f1f971f3d1f3d1f3d0c000c000001003d0040 0,
+  .win .black (.node 11 9 none (.line 1) (.line 4) [])
+    0x1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb1fbf1fbb1fbf1fbf1fbf1fbf1fbb1f971f8e1f971fbf0c000c010c0108000001003f1f8f1f3d1f3d1f3d1f3d1f391f151f0d0040 0,
+  .lost .black (.knight 18) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0c010c001f3d1f3d0c000c010c010c0100401f3d 1,
+  .win .white (.node 9 8 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d037d0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff00280fff0fff03ff0fff0fff0fff0fff0fff00290eff03ff0fff0fff0fff0fff0fff0eff002903ff03ff03ff03ff03ff03ff03ff00300f810f7d0f7d0f7d0f7d0f7d0e7d05001000 0,
+  .win .black (.node 10 17 none (.line 6) (.line 0) [])
+    0x1f3d1f151f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1f971fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1f971fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1f971fbb0c011fbb1fbf1fbf1fbf1fbf1fbb1f970c011f971fbf1fbf1fbf1fbf1fbf1f8e003f00401fbf1fbf1fbf1fbf1fbb08001f8f1f951f3d1f3d1f3d1f3d1f151f391f0d1f39 16,
+  .win .white (.node 11 15 none (.line 0) (.line 2) [])
+    0x037d0f7d0f7d0f7d0f7d0f7d0f7d0f7d03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff00280fff0fff0fff0fff03ff0eff00290fff0fff0fff0fff0fff03ff00290eff0fff0fff0fff0fff0fff0f81000100010001002003ff03ff03ff1000057d0e7d0f7d0f7d0f7d0f7d0f7d 7,
+  .lost .white (.line 4) []
+    0x0f7d0f7d057d0f7d0f7d0f7d037d0f7d0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff0fff0eff057f03ff057f03ff03ff03ff03ff03ff03ff002003ff0fff0fff0fff0fff0eff002803ff10000fff0fff0fff0fff0fff0eff03ff0e800f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 16,
+  .win .white (.node 62 63 none (.line 0) (.line 2) [])
+    0x0f01003000300f7d0f7d0f7d0f7d0f7d100005fe0eff0fff0fff0fff0fff0fff0fff00310fff0fff0fff0fff0fff0fff0fff00310fff0fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 55,
+  .lost .black (.line 0) []
+    0x1f3d1f3d1f0d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb0a001f8f0016003a1fbf1fbf1fbf1f0d1f0d0c0000401f3d1f3d1f3d1f3d 4,
+  .win .white (.node 14 30 none (.line 2) (.line 7) [])
+    0x0f7d0f7d0f7d0f7d0f7d057d0f7d0f7d0fff0fff0fff0fff05ff0fff0fff0fff0eff00300eff05ff0fff0fff0fff0fff10000031057f0eff0fff0fff0fff0fff03ff0f8103ff03ff03ff03ff03ff03ff05ff000105ff0eff0fff0fff0fff0fff0eff00200eff05fe0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 39,
+  .win .black (.node 61 54 none (.line 5) (.line 7) [])
+    0x00400c010a000c001f3d1f3d1f3d1f3d003e003f1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .black (.node 44 53 none (.line 4) (.line 3) [])
+    0x1f391f1500401f151f391f3d1f3d1f3d1f8f1f8f003f1f8e1fbf1fbf1fbf1fbf1fbb1f950c0108001fbb1fbf1fbf1fbf1f971fbb0c011fbb1f971fbf1fbf1fbf1fbf1fbf0c011fbf1fbf1f971fbf1fbf1fbf1fbf0c001fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 61,
+  .win .white (.node 42 58 none (.line 2) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f01003110000fff0fff0fff00300031000100210fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .lost .white (.line 1) []
+    0x00280f7d10000030037d037d037d037d0fff0eff05ff03ff05ff0eff0fff0fff0fff05ff0eff03ff000405ff0fff0fff05ff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0f7d0f7d0f7d037d0f7d0f7d0f7d0f7d 61,
+  .win .black (.node 28 22 none .knight (.knight 22) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f151f3d1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1f971f8f1f9701001fbf1fbf1fbf1fbf1f8f003f1f8f1f8e1fbf1fbf1fbf1fbf1f950c0108001fbb1fbf1fbf1fbf1fbf00401f0d1f391f3d1f3d1f3d1f3d1f3d 7,
+  .win .black (.node 11 8 none (.line 1) (.line 2) [])
+    0x1f3d1f151f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1f971fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1f971fbb0c011fbf1fbf1fbf1fbf1fbf1fbb1f970c011f8f1f8f1f8f1f8f080000010001003f1f3d1f3d1f3d1f3d1f3d1f391f150040 0,
+  .lost .black (.line 0) []
+    0x1f0d1f0d1f0d08000c0100401f3d1f3d1fbf1fbb1f911f851f851f910c010c001fbf1f971f931f8b1f8b1f931f971fbf1f971f971fbf1f8f1f8f1fbf1f971f971f971fbf1fbf1f8f1f8f1fbf1fbf1f971fbf1fbf1fbf1f8f1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f8f1f8f1fbf1fbf1fbf1f3d1f3d1f3d1f0d1f0d1f3d1f3d1f3d 58,
+  .win .black (.node 50 53 none (.line 0) (.line 3) [])
+    0x1f391f1500401f1501001f3d1f3d1f3d1f8f1f8f003f0001000108001f8f1f8f1fbb1f951f8f1f951fbb1fbf1fbf1fbf1f971fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971f3d1f3d1f0d1f3d1f3d1f3d1f3d1f3d 61,
+  .win .black (.node 55 52 none (.line 1) (.line 3) [])
+    0x1f3d1f391f1500401f1501001f3d1f3d080000010001003f1f8f1f8f1f8f1f8f1fbf1fbb1f951f8f1f951fbb1fbf1fbf1fbf1f971fbb1f8f1fbb1f971fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d 60,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf0c0108010c010c001f3d1f3d1f3d1f3d00400c010c001f3d 3,
+  .lost .black (.line 4) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1fbf1f961fbb0c011fbb1fbf1fbf1fbf1fbf1fbb1f970c011f971fbf1fbf1f8e1f8f1f8f1f8f08001f8f1f3d1f3d1f3d1f3d1f391f151f0d0040 0,
+  .win .white (.node 36 9 none (.line 7) (.line 0) [])
+    0x057d0f7d0f7d0f7d0f7d0f7d037d0f7d0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff00200fff0fff03ff0fff0fff0fff0fff0fff00010eff03ff0eff0fff0fff0fff0fff0004000103ff057f03ff03ff03ff03ff03ff03ff0f8110000f7d0f7d0f7d0f7d0e7d057d037d057d 8,
+  .win .white (.node 10 8 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00300eff0fff0fff0fff0fff0fff0fff0eff057f10000fff0fff0fff0fff0030002000010f810f7d0f7d0f7d0f7d0f7d0e7d057d037d 16,
+  .lost .white (.line 0) []
+    0x037d003010000f7d0f7d0f7d0f7d0f7d05ff03ff05ff0eff0fff0fff0fff0fff000403ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff00040fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 61,
+  .win .black (.node 51 54 none (.line 0) (.line 7) [])
+    0x00401f0d1f151f391f3d1f3d1f3d1f3d1f8f003f0001000108001f8f1f8f1f8f1f951f8f1f951fbb1fbf1fbf1fbf1fbf1fbb1f8f01001f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f15 63,
+  .win .black (.node 18 54 none (.line 4) (.line 3) [])
+    0x1f1500401f151f391f3d1f3d1f3d1f3d1f8f003f0c001fbf1fbf1fbf1fbf1fbf1f951f8e00011fbb1fbf1fbf1fbf1fbf1fbb1fbf1fbb00011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf00011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf08001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f15 62,
+  .win .black (.node 3 7 none (.line 0) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf003a0a011fbf1fbf1fbf1fbf1fbf00400a011fbb1fbf1fbf1fbf1fbf1fbf003d0001000100010c001f0d1f0d1f0d 15,
+  .win .black (.node 10 8 none (.line 1) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf0a001fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbb0a011f8f1f8f1f8f1f8f1f8f1f8f0c000001003f1f3d1f3d1f3d1f3d1f3d1f3900140040 0,
+  .lost .black (.line 6) []
+    0x1f3d1f0d1f3d1f3d1f3d1f151f3d1f3d1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1f971f8f1f971fbb1fbf1fbf1fbf1fbf1f8f080008001fbf1fbf1fbf1fbf1fbf004008011f941fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 23,
+  .win .white (.node 41 59 none (.line 4) (.line 1) [])
+    0x0f7d0f7d0f7d10000f01037d037d037d0fff0fff0eff002903ff00010eff0fff0fff0fff00200eff03ff0eff00200fff0fff0fff0fff0fff03fe0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 60,
+  .win .white (.node 11 15 none (.line 0) (.line 4) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d057d0f7d0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0eff05ff0fff0fff0fff0fff0fff0020057f0eff0fff0fff0fff0fff0fff0f81000100010001002003ff03ff03ff037d10000e7d0f7d0f7d0f7d0f7d0f7d 6,
+  .lost .white (.line 0) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d003010000fff0fff0fff0fff0fff0fff00210fff0fff0fff0fff0fff0fff002900200fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .win .black (.node 25 49 none (.line 2) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f391f151f0d1f151f8f1f8f1f8f1f8f1f8f1f8f003f00401fbf1fbf1fbf1fbf1fbb1f9500011f951fbf1fbf1fbf1fbf1f971fbb000101001fbf1fbf1fbf1f971fbf1fbf08001fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1f151f3d1f3d1f3d1f3d1f3d1f0d1f3d 48,
+  .win .white (.node 1 0 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff0fff0fff00290e800fff0fff0fff0fff0fff0fff0eff002910000f7d0f7d0f7d0f7d037c037d00300f01 8,
+  .win .white (.node 34 39 none (.line 0) (.line 2) [])
+    0x037d0f7d0f7d0f7d0f7d0f7d0f7d0f7d03ff0eff0fff0fff0fff0fff0fff0fff03ff00200eff0fff0fff0fff0fff0fff0f810001000100010001003003ff03ff100000310eff0fff0fff0fff0fff0fff0fff0eff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0f7d0f7d0f7d0f7d057d0f7d0f7d0f7d 31,
+  .lost .white (.line 4) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0eff00200fff0fff0fff0fff0fff03fe002900310fff0fff0fff0fff0fff002003ff003103ff03ff03ff03ff03ff037d10000e7d0f7d0f7d0f7d0f7d0f7d 6,
+  .lost .white (.line 0) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff00290fff0fff0fff0fff0fff0fff0fff0020002100310fff0f7d0f7d0f7d0f7d0f7d003010000f7d 1,
+  .lost .black (.line 7) []
+    0x1f390c010c0108001f3d1f3d1f3d1f3d00401f8f0a011fbb1fbf1fbf1fbf1fbf1f8f08001f8f1f8f1f8f1f8f1f8f1f8f1f951f8f1f951fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f151f3d 55,
+  .win .white (.node 42 58 none (.line 2) (.line 1) [])
+    0x0f7d0f7d0f7d0f7d10000f01037d037d0fff0fff0fff0eff0fff000105ff0eff0fff0fff0fff0fff002000300eff05ff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 59,
+  .lost .black (.line 1) []
+    0x1f3d1f3d00400c001f0d1f0d1f0d1f0d1fbf003a0a011f8f1f951fbb1fbf1fbf1fbf0a011fbb1f8e1fbb1f971fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 61,
+  .lost .black (.knight 41) []
+    0x1f3d1f3d1f3d1f3d0c000c010c0100401fbf1fbf1fbf1fbf0c000c010c011fbf1fbf1fbf1fbf1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 56,
+  .win .white (.node 37 23 none (.line 5) (.line 2) [])
+    0x037d0f7d0f7d0f7d0f7d057d057d0f7d03ff0fff0fff0fff05ff05ff0fff0fff03ff0fff0fff05ff05ff0fff0fff0fff03ff0eff002005ff0fff0fff0fff0fff03ff000104ff0fff0fff0fff0fff0fff0f81017f02ff03ff03ff03ff03ff03ff003101ff02ff03ff03ff03ff03ff03ff10000f7d00300f7d0f7d0f7d0f7d0f7d 7,
+  .win .black (.node 53 60 none (.line 6) (.line 0) [])
+    0x1f0d1f0d1f0d003d00401f3d1f3d1f3d1fbf1fbb08000c001f94003a1fbf1fbf1fbf1f971fbb1fbf1fbb1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 59,
+  .win .black (.node 15 31 none (.line 2) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f151f3d1f3d1f3d1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf003a1f971fbf1fbf1fbf1fbf1fbf00401f971fbb1fbf1fbf1fbf1fbf1fbf003f1f8f1f8f1f8f1f8f1f8f1f8f1f8f00010a001fbb1fbf1fbf1fbf1fbf1fbf08001fbb1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 39,
+  .win .black (.node 16 0 none (.line 3) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f971fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbb1fbb0c001fbf1fbf0c000c010c010c011f8600011f3d1f3d1f3d1f3d1f3d00400c01003d 2,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1fbf1fbf08000c011fbb1f971fbf1fbf1fbf1fbb1fbf0c011f971fbb1f3d1f3d1f3d1f3d00400c001f0d1f0d 3,
+  .win .white (.node 48 49 none (.line 0) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0e7d00281000057d03ff03ff03ff03ff03ff03ff0f8100300fff0fff0fff0fff0eff05ff000405ff0fff0fff0fff0fff05ff0eff0fff0eff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff057d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 57,
+  .win .white (.node 11 9 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff00280fff0fff03ff0fff0fff0fff0fff0fff00290eff03ff0eff0fff0fff0fff0fff0eff002903ff057f0fff0fff0fff03fe002000010f8103ff0f7d0f7d0f7d0f7d0e7d057d1000057d 1,
+  .lost .white (.line 2) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d037d0fff0fff0fff0fff0fff0fff0eff03ff0fff0fff0fff0fff0fff0eff002803ff03ff03ff03ff03ff03ff03ff03ff00200fff0fff0fff0fff0fff002805ff10000fff0fff0fff0fff0fff05ff0eff0fff0fff0fff0fff0fff05ff0fff0fff0fff0f7d0f7d0f7d057d0f7d0f7d0f7d0f7d 24,
+  .win .black (.node 58 51 none (.line 5) (.line 1) [])
+    0x1f3d1f3d00381f151f0d08001f391f3d1fbf1fbf1fbf0040003f1f8f1f8f1f8f1fbf1fbf1fbb0c010c001f951fbb1fbf1fbf1fbf1f971fbb1fbf1fbb1f971fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 52,
+  .win .black (.node 57 33 none (.line 3) (.line 0) [])
+    0x1f3d1f3d1f3d1f151f3d1f3d08001f3d1fbf1fbf1fbf1fbf1f971fbb00011fbb1fbf1fbf1fbf1fbf1fbb1f9700011f971f8f1f8f1f8f1f8f1f8f1f8f003f00401fbf1fbf1fbf1fbf01001f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1f3d1f3d1f151f3d1f3d1f3d1f0d1f3d 32,
+  .lost .black (.line 0) []
+    0x1f3d1f3d1f3d1f3d1f0d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1f9701001f8f1fbb1f970a001fbf1fbf1fbb1f971f8f1f971fbf1fbf1f0d1f0d1f0d1f0d0c0000401f3d1f3d 2,
+  .win .white (.node 63 62 none (.line 1) (.line 0) [])
+    0x00200f0110000f7d0f7d0f7d0f7d0f7d05ff03ff00280fff0fff0fff0fff0fff0eff03ff0eff0fff00290fff0fff0fff0fff03ff0fff0fff0fff00280fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 61,
+  .win .black (.node 33 49 none (.line 2) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f391f151f0d1f151fbf1fbf1fbf1fbf1fbf1f8e003f00401fbf1fbf1fbf1fbf1fbb1f9500010a001fbf1fbf1fbf1fbf1f961fbb08001fbb1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d 48,
+  .win .black (.node 20 10 none .knight (.knight 10) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f961fbb1f8f1fbb1fbf1fbf1fbf1fbf01001f971f8f08001fbb1f8f1f8f1f8f1f8f1f8f003f0c011f8f1f3d1f3d1f3d1f391f151f0d1f150040 0,
+  .lost .black (.line 1) [(3821, (.node 58 59 none (.line 0) (.line 1) [])), (3821, (.node 58 59 none (.line 0) (.line 1) []))]
+    0x1f3d1f3d00400c010c010c001f0d1f0d1fbf1fbb0c010c010c001f801f911fbb1fbf1f971fbb1f8b1fbb1fbb1fbb1f971f971f971fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d 61,
+  .lost .black (.line 6) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d0c001fbf1fbf1fbf1fbf1fbf1fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1fbf1fbf0c010a001fbf1fbf1fbf1fbf1fbf1fbf00400c011fbf1fbf1fbf1fbf1fbf1fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1fbf1f3d0c001f3d1f3d1f3d1f3d1f3d1f3d 31,
+  .win .black (.node 39 22 none .knight (.knight 22) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f151f3d1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf01001f8f1fbb1f971fbf1fbf1fbf1fbf1f971f8f1f971fbb1fbf1fbf1fbf1fbf1f8f003f1f8f1f8e1fbf1fbf1fbf1fbf1f950c0108001fbb1fbf1fbf1fbf1fbf00401f0d1f391f3d1f3d1f3d1f3d1f3d 7,
+  .lost .black (.line 0) [(69, (.node 6 1 none (.line 1) (.line 0) [])), (69, (.node 6 1 none (.line 1) (.line 0) []))]
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f9701001f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f1f971f0d0c001f3d1f0d1f0d1f0d0c000040 0,
+  .win .white (.node 31 13 none (.line 7) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff03fe0fff0fff05ff0fff0fff00200eff03ff0eff05ff0fff0fff0fff0eff000103ff057f0eff0fff0fff0fff003000310f8103ff03ff03ff03ff03ff0e7d057d1000057d0e7d0f7d0f7d0f7d 5,
+  .win .white (.node 45 40 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0e7d037d0fff0fff0fff0fff0fff0eff002003ff03ff03ff003000010001000100010f810fff0fff0fff0fff0fff0eff003110000fff0fff0fff0fff0fff05ff0eff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0f7d0f7d057d0f7d0f7d0f7d0f7d0f7d 32,
+  .lost .white (.line 6) []
+    0x0f7d0f7d0f7d0f7d037d0f7d0f7d0f7d0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff05ff0fff0fff00200eff03ff0eff05ff0fff0fff0fff0031002903ff057f0eff0fff03ff03ff003103ff002003ff03ff03ff0f7d0f7d0e7d1000037d057d0e7d0f7d 4,
+  .win .black (.node 45 47 none (.line 0) (.line 3) [])
+    0x0040003c1f3d1f3d1f3d1f3d1f3d1f3d0c010a011fbf1fbf1fbf1fbf1fbf1fbf003f00010c001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .black (.node 47 37 none .knight (.knight 37) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d0c001fbf1fbf1fbf1fbf1fbf1fbf1fbf01001fbf1fbf1fbf1fbf1fbf1fbf1fbf0c011fbf003f1fbf1fbf1fbf1fbf1fbf00401fbf08001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 31,
+  .win .black (.node 4 7 none (.line 0) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf0a011fbf1fbf1fbf1fbf1fbf003a0a011fbf1fbf1fbf1fbf1fbf00400a011fbb1fbf1fbf1fbf1fbf1fbf003d000100010c001f0d1f0d1f0d1f0d 15,
+  .win .white (.node 24 18 none .knight (.knight 18) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff00040fff0fff0fff0fff0fff0f810fff00310fff0fff0fff0fff0fff00200fff10000f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 8,
+  .win .black (.node 61 54 none (.line 5) (.line 7) [])
+    0x00401f0d08001f391f3d1f3d1f3d1f3d1f8f003f0c010c010c010c001fbf1fbf1f951f8f1f951fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8e1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f15 63,
+  .win .black (.node 53 61 none (.line 2) (.line 0) [])
+    0x1f0d1f0d003d00401f3d1f3d1f3d1f3d1fbb1f950c000a01003a1fbf1fbf1fbf1f971fbb1f8f1fbb0a011fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf0a001fbf1fbf1fbf1fbf1f8e1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 60,
+  .win .black (.node 55 52 none (.line 1) (.line 3) [])
+    0x1f3d1f391f1500401f151f391f3d1f3d080000010001003f1f8f1f8f1f8f1f8f1fbf1fbb0a001f8f1f951fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1f961fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d 60,
+  .win .black (.node 62 55 none (.line 5) (.line 2) [])
+    0x1f0d08001f391f3d1f3d1f3d1f3d1f3d003f0c001fbb1fbf1fbf1fbf1fbf1fbf0c010c011f8b1f8f1f8e1fbf1fbf1fbf00400c011f931fbf1fbf1fbf1fbf1fbf1fbf1fbb1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1f3d1f3d1f3d1f3d1f3d1f151f151f3d 39,
+  .win .black (.node 37 55 none (.line 4) (.line 3) [])
+    0x00401f151f391f3d1f3d1f3d1f3d1f3d003f1f8f1f8f1f8f1f8f1f8f1f8f1f8f1f8f000101001fbf1fbf1fbf1fbf1fbf1f8f1fbb08001fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f961fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .black (.node 30 54 none (.line 2) (.line 7) [])
+    0x00401f3d08001f391f3d1f3d1f3d1f3d1f8f003f1f8f1f8f1f8f1f8f1f8f1f8f1f9500011f951fbb1fbf1fbf1fbf1fbf1fbb00011fbb1f971fbf1fbf1fbf1fbf1fbf08001fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f15 63,
+  .win .black (.node 46 62 none (.line 2) (.line 0) [])
+    0x1f0d003d00401f3d1f3d1f3d1f3d1f3d1f9500010a01003a1fbf1fbf1fbf1fbf1fbb0c001fbb0a011fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf0a011fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf0a001fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 61,
+  .win .black (.node 49 48 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f390a0000401fbf1fbf1f8e1f8f1f8f1f8f0c00003f1fbf1fbf1fbf1fbf1fbf1fbb0c001f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d 56,
+  .win .black (.node 47 39 none (.line 3) (.line 2) [])
+    0x1f3d1f3d1f3d1f151f3d1f3d1f3d1f3d0c001fbb1f971fbf1fbf1fbf1fbf1fbf0c001f971fbb1fbf1fbf1fbf1fbf1fbf003f1f8f1f8f1f8f1f8f1f8f1f8f1f8f00401f951fbb1fbf1fbf1fbf1fbf1fbf1fbf0c011f971fbf1fbf1fbf1fbf1fbf1fbf0c001fbf1f971fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f151f3d1f3d1f3d 31,
+  .win .black (.node 28 1 none (.line 7) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf08001fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf00011fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb00011f8f1f971f3d0c000c010c010c010c01003d0040 0,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf0a001fbb1fbf1fbb1f971fbf1fbf0c001fbb0a011f8e1f971fbb1fbf1f3d1f3d1f3d00400c001f0d1f0d1f0d 4,
+  .win .white (.node 14 15 none (.line 0) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05fe0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0e8005ff0fff0fff0fff0fff0fff1000057f0eff0fff0fff0fff0fff0fff0f81003003ff03ff03ff03ff03ff03ff037d057d00040f7d0f7d0f7d0f7d0f7d 23,
+  .win .black (.node 20 60 none (.line 2) (.line 0) [])
+    0x1f0d1f0d1f0d003d00401f3d1f3d1f3d1fbf1fbb1f9500010a011fbb1fbf1fbf1fbf1f971fbb00011fbb08001fbf1fbf1f971fbf1fbf00011fbf1fbf1fbf1fbf1fbf1fbf1fbf00011fbf1fbf1fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d 59,
+  .win .black (.node 49 57 none (.line 2) (.line 0) [])
+    0x1f3d1f3d1f3d1f0c1f0d1f0d003d00401fbf1fbf1fbf1fbf1fbb0a000c0000141fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d 56,
+  .win .black (.node 46 1 none (.line 7) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf08001fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf00011fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf00011fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf00011fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb00011f8f0a001f0d1f0d1f0d1f0d1f0d1f0d003d0040 0,
+  .win .white (.node 36 15 none (.line 5) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d057d0f7d0fff0fff0fff0fff0fff05ff0fff0fff00300fff0fff0fff05ff0fff0fff0fff00310fff0fff00200fff0fff0fff0fff00310eff00010fff0fff0fff0fff0fff003100010eff0fff0fff0fff0fff0fff0f8103ff03ff03ff03ff03ff03ff03ff1000057d0e7d0f7d0f7d0f7d0f7d0f7d 7,
+  .lost .white (.line 6) [(3063, (.node 53 46 none (.line 5) (.line 1) []))]
+    0x0e7d00200e7d057d0f7d0f7d0f7d0f7d1000003100200eff0fff0fff0fff0fff0fff0f8103ff03ff03ff03ff03ff03ff05ff03ff05fe0eff0fff0fff0fff0fff0eff03ff0eff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 55,
+  .lost .white (.line 4) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff0fff00310fff0fff0fff0fff0fff0fff0fff00310fff0fff0fff0fff0fff00280fff00310fff0fff0fff0fff0fff0fff002900310f7d0f7d0f7d0f7d0f7d00300f7d1000 0,
+  .win .white (.node 36 12 none (.line 3) (.line 2) [])
+    0x0f7d0f7d0f7d037d0f7d0f7d0f7d0f7d0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff05ff05ff0fff0fff00200fff0fff05ff0fff0fff05ff0eff00010eff05ff0fff0fff0fff0eff057f0001057f0eff0fff0fff03ff03ff03ff0f8103ff03ff03ff03ff0f7d0004057d1000057d0e7d0f7d0f7d 4,
+  .lost .white (.line 1) []
+    0x0f7d0f7d0f7d0f7d10000030037d037d0fff00300031003105ff03ff00280eff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d 59,
+  .lost .white (.line 0) []
+    0x0f7d0f7d0f7d037c037d002010000f7d0fff0fff0fff0eff002803ff05ff0e800fff0fff0fff0fff0eff03ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d 57,
+  .lost .white (.line 0) []
+    0x0f7d0f7d0f7d037d0f7d0f7d0f7d0f7d0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff05ff05ff0fff0fff03ff0fff0fff05ff0fff0fff05ff000403ff002805ff0fff0fff0fff0eff057f03ff057f0eff0fff0fff037d037d037d003010000f7d0f7d0f7d 3,
+  .win .black (.node 30 6 none (.line 3) (.line 1) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf0c001fbf1fbf1f971fbf1fbf1fbf1fbb00011fbb1f971fbf1fbf1fbf1fbf001600011f971fbb1fbf1fbf1fbf1fbf0040003d0c010c001f3d1f3d1f3d1f3d 7,
+  .win .black (.node 61 56 none (.line 1) (.line 2) [])
+    0x1f3d1f0c0c000001000100010001003d1fbf1fbf1fbf1fbf1fbf1fbb0a0100401fbf1fbf1fbf1fbf1fbf08001fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .lost .white (.knight 42) []
+    0x0f7d0f7d0f7d00300031003110000f7d0fff0fff0fff0030003100310fff0fff0fff0fff0fff0fff0fff00040fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 57,
+  .win .black (.node 35 14 none (.line 5) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f151fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1f8e1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf08001fbf1fbf1fbf1fbb1f8f1fbb00011fbf1fbf1fbf1fbf1f971f8f00011fbb1fbf1fbf1fbf1fbf0040003f1f8f1f8f1f8f1f8f1f8f1f8f1f150c001f151f391f3d1f3d1f3d1f3d 15,
+  .win .black (.node 36 15 none (.line 5) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f151f3d1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf08001fbf1fbf1fbf1fbf1f8e1fbb00011fbf1fbf1fbf1fbf1fbf1f8f00011fbb1fbf1fbf1fbf1fbf1fbf003f0c010c010c001fbf1fbf1fbf1fbf00401f151f391f3d1f3d1f3d1f3d1f3d 7,
+  .lost .white (.knight 21) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00040fff0fff0fff0fff0fff0030003100310fff0fff0fff0fff0fff00300031003110000f7d0f7d0f7d0f7d 4,
+  .win .white (.node 29 38 none (.line 4) (.line 1) [])
+    0x0f7d0f7d0f7d0f7d057d0f7d0f7d0f7d0eff00300eff05ff0fff0fff0fff0fff057f0031057f0eff0fff0fff0fff0fff10000f8103fe0fff0fff0fff0fff0fff05ff03fe00200eff0fff0fff0fff0fff0eff0fff0eff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d057d0f7d0f7d 39,
+  .win .black (.node 51 55 none (.line 0) (.line 3) [])
+    0x00401f151f391f3d1f3d1f3d1f3d1f3d003f0001000100010c001f8f1f8f1f8f1f8f1f9501001fbf1fbf1fbf1fbf1fbf1f8f1fbb1f961fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .black (.node 52 49 none (.line 1) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f391f150c001f151f8f1f8f1f8f080000010001003f00401fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8e1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .win .black (.node 54 30 none (.line 3) (.line 1) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf08001fbf1fbf0a001fbf1fbf1fbf1fbb00011fbb0a011fbf1fbf1fbf1fbf1f9700010a011fbb1fbf1fbf1fbf1fbf0040003f1f8f1f8f1f8f1f8f1f8f1f8f1f951f8f1f951fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1f971fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f151f3d1f3d1f3d 31,
+  .win .black (.node 12 10 none (.line 1) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb1fbf01001f971fbf1fbf1fbf1fbb1f971f8e1f971fbb1f8f1f8f1f8f08000001003f1f8f1f8f1f3d1f3d1f3d1f391f1500401f151f39 2,
+  .win .white (.node 34 41 none (.line 6) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d057d0e7d037d0e7d0fff0fff0fff0fff0eff057f03ff057f03ff03ff03ff03ff03ff03ff0f8110000fff0fff0fff0fff0eff002003ff05ff0fff0fff0fff0fff05ff000403ff0eff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03fe0fff0f7d057d0f7d0f7d0f7d0f7d0f7d0f7d 40,
+  .win .white (.node 25 32 none (.line 6) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d057d0f7d0f7d0f7d0fff0fff0fff0fff0fff05ff0e800fff0fff0fff0fff0fff0fff0eff057f100003ff03ff03ff03ff03ff03ff03ff0f810fff0fff0fff0fff0fff0eff002003ff0fff0fff0fff0fff0fff00290eff03ff0fff0fff0fff0fff00280fff0fff03ff0f7d0f7d0f7d0f7d0f7d0f7d0f7d037d 40,
+  .win .white (.node 12 8 none (.line 1) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d037d0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0eff03ff0fff0fff0fff0fff0fff0eff057e03ff0fff0fff003000200001000100010f810f7d0f7d0f7d0f7d0f7d0e7d057d1000 0,
+  .win .black (.node 52 49 none (.line 1) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f391f151f0d1f151f8f1f8f1f8f080000010001003f00401fbf1fbf1fbf1fbf1fbb0a011f8f1f951fbf1fbf1fbf1fbf0a001fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f8e1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .win .black (.node 25 32 none (.line 6) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f151f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1f97003a1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f9700401f8f1f8f1f8f1f8f1f8f1f8f1f8f003f1fbf1fbf1fbf1fbf1fbf1fbb08001f8f1fbf1fbf1fbf1fbf1fbf0a011fbb1f8f1fbf1fbf1fbf1fbf0a001fbf1fbf1f8f1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d 40,
+  .win .white (.node 42 58 none (.line 2) (.line 0) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f01003110000fff0fff0fff0fff0fff000100290fff0fff0fff0fff0fff0fff00300fff0fff0fff0fff0fff0fff00280fff00040fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .win .white (.node 36 38 none (.line 0) (.line 1) [])
+    0x0f7d037d0f7d0f7d057d0f7d0f7d0f7d0eff03ff0eff05ff0fff0fff0fff0fff057f03ff057f0eff0fff0fff0fff0fff10000f810001002003ff03ff03fe0fff05ff03ff00290eff0fff0fff0fff0fff0eff03ff0eff00280fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 39,
+  .lost .black (.line 0) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1f971fbb0c001fbb1f971fbf1fbf1fbf1fbb1f970c011f971fbb0c001fbf1fbf1f0d1f0d080000401f3d1f3d1f3d1f3d 4,
+  .lost .black (.line 3) [(1530, (.node 15 23 none (.line 2) (.line 3) [])), (1530, (.node 15 23 none (.line 2) (.line 3) []))]
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf003a1f971fbf1fbf1fbf1fbf1fbf00401f931fbb1fbf1fbf1fbf1fbf1fbf0c010c001fbb1fbf1fbf1fbf1fbf1fbf08001f851f8b1f8f1f8f1f8f1f8f1f8f1f0d1f111f111f3d1f3d1f3d1f3d1f3d 31,
+  .win .white (.node 23 51 none (.line 6) (.line 7) [])
+    0x0f7d0f7d0e7d1000037d057d0e7d0f7d0fff0fff003000310f8103ff03ff03ff0fff0fff0eff000103ff05ff0eff0fff0fff0fff00010eff03ff0eff05ff0fff0fff00010fff0fff03ff0fff0fff05ff00200fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0f7d0f7d0f7d0f7d037d0f7d0f7d0f7d 60,
+  .win .white (.node 36 38 none (.line 0) (.line 1) [])
+    0x0f7d037d0f7d0f7d057d0f7d0f7d0f7d0eff03ff0eff05ff0fff0fff0fff0fff057f03ff057f0eff0fff0fff0fff0fff10000f810001002003ff03ff03ff03ff05ff03ff00290eff0fff0fff0fff0fff0eff03ff0eff00280fff0fff0fff0fff0fff03fe0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 39,
+  .win .black (.node 44 50 none .knight (.knight 50) [])
+    0x1f3d1f3d1f3d1f391f151f0d1f1500401fbf1fbf1fbf1fbf1f8e003f0c011f8f1fbf1fbf1fbf01001f951f8f08001fbb1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d 56,
+  .win .white (.node 52 48 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0e7d057d100003ff03ff03ff00200001000100010f810fff0fff0fff0fff0fff0eff002903fe0fff0fff0fff0fff0fff00280eff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 56,
+  .win .white (.node 53 54 none (.line 0) (.line 6) [])
+    0x057d037d057d0e7d0f7d0f7d0f7d0f7d03ff0f81002003ff03ff03ff03ff03ff100003ff00280eff0fff0fff0fff0fff0eff03ff0eff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 47,
+  .win .white (.node 19 3 none (.line 3) (.line 1) [])
+    0x0f7d0f7d0f7d0f7d037d0f7d0f7d0f7d0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff05ff0fff0fff05ff0eff0030000405ff0fff0fff0fff0e80057f0001057f0eff0fff0f7d0f7d0f7d10000f01037d037d037d 4,
+  .win .black (.node 35 56 none (.line 6) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d0040003d1fbf1fbf1fbf1fbf1fbf1fbb00010c011fbf1fbf1fbf1fbf1fbf00010a010c011fbf1fbf1fbf1fbf08001fbf1fbf08001fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d 57,
+  .win .black (.node 42 24 none (.line 7) (.line 2) [])
+    0x1f3d1f3d1f3d1f151f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf08001fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbb00010c001f8f1f8f1f8f1f8f1f8f1f8f1f8f003f1fbf1fbf1fbf1fbf1fbf1fbb1f9500401fbf1fbf1fbf1fbf1fbf1f97003a1fbf1f3d1f3d1f3d1f3d1f151f3d1f3d1f3d 16,
+  .win .black (.node 12 10 none (.line 1) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb1fbf1fbb1f971fbf1fbf1fbf1fbb1f971f8e1f9701001f8f1f8f1f8f08000001003f1f8f1f8f1f3d1f3d1f3d1f391f1500401f151f39 2,
+  .lost .black (.line 7) []
+    0x1f3d1f3d1f3d1f3d1f3d003800401f0d1fbf1fbf1fbf1fbf1f8e1f8f1f8f08001fbf1fbf1fbf1fbf1fbf1fbb0a001f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d 57,
+  .win .black (.node 47 39 none (.line 3) (.line 2) [])
+    0x1f0d1f3d1f3d1f151f151f3d1f3d1f3d1f8f1fbb1f971f971fbf1fbf1fbf1fbf0c001f931f931fbf1fbf1fbf1fbf1fbf003f1f871f8b1f8f1f8f1f8f1f8f1f8f0c011f851f8b1f8f1f8f1f8e1fbf1fbf00401fbf08001fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 23,
+  .win .white (.node 35 41 none .knight (.knight 41) [])
+    0x0f7d0f7d0f7d0f7d0f7d0e7d037d10000fff0fff0fff0fff0eff00200031057f03ff03ff03ff03ff03ff03ff0f8103ff0fff0fff0fff0fff000405ff03ff05ff0fff0fff0fff0fff05fe0eff03ff0eff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 56,
+  .win .white (.node 55 47 none (.line 3) (.line 2) [])
+    0x037d0e7d057d0f7d0f7d0f7d0f7d0f7d0030057f0eff0fff0fff0fff0fff0fff0f8103ff03ff03ff03fe0fff0fff0fff100000290eff0fff0fff0fff0fff0fff0fff0e8000290fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 39,
+  .lost .white (.line 0) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05ff05ff0fff0fff00280fff0fff05ff0fff0fff05ff000403ff002905ff0fff0fff0fff0eff057f03ff057f0eff0fff0fff037d037d037d003010000f7d0f7d0f7d 3,
+  .lost .black (.line 1) [(3583, (.node 61 62 none (.line 0) (.line 6) [])), (4023, (.node 61 62 none (.line 0) (.line 1) [])), (4023, (.node 61 62 none (.line 0) (.line 1) []))]
+    0x0040000108001f0d1f0d1f0d1f0d1f0d1fbb0c011f851f911fbb1fbf1fbf1fbf1f930c001f8b1f931f971fbf1fbf1fbf1fbf1fbf1f8e1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .white (.node 54 52 none (.line 1) (.line 3) [])
+    0x0f7d0e7d057d1000057d0e7d0f7d0f7d03ff002000010f8103ff03ff03fe0fff0fff0eff05ff03fe00280eff0fff0fff0fff05ff0eff0fff0eff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 60,
+  .lost .white (.line 6) [(73, (.node 16 0 none (.line 3) (.line 1) []))]
+    0x057d0f7d057d0f7d0f7d0f7d0f7d0f7d0fff05ff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff05ff0eff0fff0fff0fff0fff0fff05ff0eff057f002003ff03ff03ff03ff03ff01ff002100200fff0fff0fff0fff0fff0eff100000010f7d0f7d0f7d0f7d0f7d0f7d0e7d0301 9,
+  .win .black (.node 39 29 none .knight (.knight 29) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d0c001fbf1fbf1fbf1fbf1fbf1fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1fbf1fbf01000c001fbf1fbf1fbf1fbf1fbf1fbf0c010c01003f1fbf1fbf1fbf1fbf1fbf00401fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 23,
+  .win .black (.node 1 0 none (.line 1) (.line 3) [])
+    0x1f151f151f3d1f3d1f3d1f3d1f3d1f3d1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf0c001fbf1fbf1fbf1fbf1f971f971fbf0c011fbf1fbf1fbf1fbf1fbf1f971f970c011fbf1fbf1fbf1fbf1fbf1fbf1f931f9300401f8f1f8f1f8f1f8f1f8f1f8b1f870c011f0d1f0d1f0d1f0d1f0d1f090800003d 16,
+  .win .black (.node 11 9 none (.line 1) (.line 4) [])
+    0x1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb1f8e1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f1f971fbf0c000c010c0108000001003f1f8f1f3d1f3d1f3d1f3d1f391f151f0d0040 0,
+  .win .black (.node 33 49 none (.line 2) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f390a001f0d1f151fbf1fbf1fbf1fbf1fbf1f8e003f00401fbf1fbf1fbf1fbf1fbb1f9500011f951fbf1fbf1fbf1fbf1f971fbb08001fbb1fbf1fbf1fbf1f971fbf1fbf1f8e1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d 48,
+  .lost .black (.line 2) []
+    0x1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f8f1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f8f0a001fbb1fbf1fbf1fbf1fbf1fbf0c001f8f1f8f1f8f1f8f1f8f1f8f1f8f00401f951fbb1fbf1fbf1fbf1fbf1fbf1fbf0c011f971fbf1fbf1fbf1fbf1fbf1fbf0c011fbf1f971fbf1fbf1fbf1fbf1f3d0c001f3d1f3d1f151f3d1f3d1f3d 31,
+  .lost .black (.line 4) []
+    0x1f3d1f3d1f3d1f151f3d1f3d1f0d1f3d1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f1f971fbf1fbf1f8e1f8f1f8f1f8f08001f8f1fbf1fbf1fbf1fbf1fbb1f950c0100401fbf1fbf1fbf1fbf1f961fbb0c001fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 24,
+  .win .white (.node 23 29 none .knight (.knight 29) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff10000fff0fff0fff0fff0fff0fff0fff003100310f810fff0fff0fff0fff0fff000400310fff0fff0fff0fff0fff0fff003000300fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 39,
+  .win .white (.node 9 33 none (.line 2) (.line 0) [])
+    0x0f7d0f7d0f7d057d0f7d0f7d037d0f7d0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff0fff0eff057f03ff057f03ff03ff03ff03ff03ff03ff0f8110000fff0fff0fff0fff000405ff000105ff0fff0fff0fff0fff05ff0eff00010eff0fff0fff0fff05ff0fff0fff00200fff0f7d0f7d057d0f7d0f7d0f7d037d0f7d 32,
+  .win .white (.node 11 8 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff0fff0fff0fff0fff00290e800fff0fff0fff0fff0fff0fff0eff0029100003ff03ff03ff03ff0030000100010f810f7d0f7d0f7d0f7d0f7d0e7d057d037d 16,
+  .lost .white (.line 6) [(3063, (.node 62 46 none (.line 3) (.line 1) []))]
+    0x0e7d00200e7d0f7d0f7d0f7d0f7d0f7d1000000100200eff0fff0fff0fff0fff0fff0f8103ff03ff03ff03ff03ff03ff05ff03ff05fe0eff0fff0fff0fff0fff0eff03ff0eff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 55,
+  .win .black (.node 51 49 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f391f1500401f151f8f1f8f1f8f1f8f08000001003f1f8f1fbf1fbf1fbf1fbf1fbb1f951f8e1f951fbf1fbf1fbf1fbf1f9701001fbf1fbb1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d 57,
+  .win .black (.node 10 17 none (.line 6) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f961fbb0c001fbb1fbf1fbf1fbf1fbf1fbb1f970c011f971fbf1fbf1f8e1f8f1f8f1f8f003f00401fbf1fbf1fbf1fbf1fbb08001f8f1f951f3d1f3d1f3d1f3d1f151f391f0d1f39 16,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf0c001fbb08001fbb1f971fbf1fbf1fbf1fbb1f970c011f971fbb1fbf1fbf1f3d1f3d00400c001f0d1f0d1f0d1f0d 5,
+  .win .white (.node 21 23 none (.line 0) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff00280fff0fff0fff0fff00300fff00290fff0fff0fff0fff0f81000100300fff0fff0fff0fff0fff003100210fff0fff0fff0fff0fff0fff10000f7d0f7d0f7d0f7d0f7d0f7d0f7d 7,
+  .win .white (.node 18 17 none (.line 1) (.line 5) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0020003100310eff0fff0fff0fff0fff0eff002903ff100003ff03ff03ff03ff03ff00200f8103ff0fff0fff0fff0fff0eff05ff03ff05ff0f7d0f7d0f7d0f7d057d0e7d037d0e7d 24,
+  .lost .white (.line 3) []
+    0x0f7d0f7d0f7d0f7d057d0f7d00300f7d0fff0fff0fff0fff0fff05ff00310fff0fff0fff0fff0fff0fff0eff057f100003ff03ff03ff03ff03ff03ff03ff00300fff0fff0fff0fff0fff0eff002903ff0fff0fff0fff0fff0fff00280eff03ff0fff0fff0fff0fff0fff0fff0fff03ff0f7d0f7d0f7d0f7d0f7d0f7d0f7d037d 40,
+  .win .black (.node 15 6 none (.line 7) (.line 0) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbb0a001fbf1fbf1fbf1fbf08001f8f0a011fbb1fbf1fbf1fbf1fbf1f0d003d00401f3d0a001f3d1f3d1f3d 5,
+  .lost .black (.line 2) []
+    0x1f3d1f3d1f3d1f151f3d1f3d1f3d1f0d1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbb1f971f8f1f8f1f8f1f8f1f8f1f8f1f8f1f8f0c001fbf1fbf1fbf1fbf1fbf1fbb0a0100401fbf1fbf1fbf1fbf1fbf0a011fbb1fbf1f3d1f3d1f3d1f3d0a001f3d0c001f3d 16,
+  .win .white (.node 22 23 none (.line 0) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d057d0f7d0f7d0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0e8005ff0fff0fff0fff0fff0fff1000057f0eff0fff0fff0fff0fff0fff0f81003003ff03fe0fff0fff0fff0fff03ff05ff00040fff0fff0fff0fff0fff037d0e7d057d0f7d0f7d0f7d0f7d0f7d 31,
+  .win .white (.node 36 15 none (.line 5) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d057d0f7d0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff00200fff0fff0fff0fff03fe0eff00010fff0fff0fff0fff0fff03ff00010eff0fff0fff0fff0fff0fff0f810031003100300fff0fff0fff0fff1000057d0e7d0f7d0f7d0f7d0f7d0f7d 7,
+  .win .white (.node 0 8 none (.line 2) (.line 3) [])
+    0x0f7d057d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0eff0fff0fff0fff0fff0fff0fff0028057f10000fff0fff0fff0fff0fff002000310f810f7d0f7d0f7d0f7d0f7d0e7d057d0030 16,
+  .lost .white (.knight 46) []
+    0x100000310031003100300f7d0f7d0f7d0f800f800fff0fff0fff0fff0fff0fff0fff00040fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 63,
+  .win .black (.node 17 9 none (.line 3) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf08001f8f1fbb1fbf1fbf1fbf1fbf1fbb1fbf0c001f971fbf1fbf1fbf1fbf1fbf0040003f1f8f1f3d1f3d1f3d1f3d1f390c010c001f15 10,
+  .lost .black (.line 0) []
+    0x1f3d1f3d1f3d1f0c1f0d0c0000401f3d1fbf1fbf1fbf1fbb1f951f8f0a01003a1fbf1fbf1fbf1f971fbb1f8f1fbb0a001fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d 57,
+  .win .white (.node 34 61 none (.line 4) (.line 1) [])
+    0x100000310f01037d037d037d037d037d04ff003001fe00010eff0fff0fff0fff0eff0eff0eff0eff00010fff0fff0fff0fff0fff0fff0fff0fff00200fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 63,
+  .win .white (.node 4 22 none (.line 4) (.line 1) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d057d0f7d0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff000403ff0eff05ff0fff0fff0fff0fff057f03ff057f0eff0fff0fff0fff0fff10000f8103fe0fff0fff0fff0fff0fff05ff03ff00010eff0fff0fff0fff0fff0e7d037d0e7d00200f7d0f7d0f7d0f7d 23,
+  .lost .white (.line 4) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff03fe0eff00200fff0fff0fff0fff0fff03ff002900310fff0fff0fff0fff0fff002003ff003103ff03ff03ff03ff03ff037d10000e7d0f7d0f7d0f7d0f7d0f7d 6,
+  .lost .white (.line 0) []
+    0x037d037d037d037d037d003010000f7d0fff0fff0fff0eff05ff03ff05ff0e800fff0fff0fff05fe000403ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d 57,
+  .lost .black (.line 3) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf00400c011fbf1fbf1fbf1fbf1fbf1fbf0c0008011fbf1fbf1fbf1fbf1fbf1fbf1fbf08000a011fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 47,
+  .lost .black (.line 4) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f961fbf1fbf0c001fbf1fbf1fbf1fbf1fbf1f971fbb0c011fbb1fbf1fbf1fbf1fbf1fbb1f970c011f971fbf1fbf1f8e1f8f1f8f1f8f08001f8f1f3d1f3d1f3d1f3d1f391f151f0d0040 0,
+  .win .white (.node 20 13 none (.line 5) (.line 2) [])
+    0x0f7d0f7d037d0f7d0f7d0f7d0f7d0f7d0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff00280eff03ff0eff05fe0fff0fff0fff0eff002903ff00200eff0fff0fff0fff03ff03ff0f8103fe0fff0fff0fff0fff0e7d057d1000057d0e7d0f7d0f7d0f7d 5,
+  .lost .black (.line 0) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1f971fbb08001fbb1f971fbf1fbf1fbf1fbb1f970c011f971fbb0c001fbf1fbf1f0d1f0d0c0000401f3d1f3d1f3d1f3d 4,
+  .win .white (.node 51 55 none (.line 0) (.line 3) [])
+    0x1000057d00040f7d0f7d0f7d0f7d0f7d0f81000100010001002003ff03ff03ff03ff05ff0eff0fff0fff0fff0fff0fff03ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff037d0f7d0f7d0f7d0f7d0f7d057d0f7d 63,
+  .win .white (.node 54 6 none (.line 3) (.line 0) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d0fff00300fff0fff0fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0eff00010eff00200fff0fff0fff0fff057f000100290eff0fff0fff0fff0fff037d0f0110000f7d0f7d0f7d0f7d0f7d 5,
+  .win .black (.node 36 15 none (.line 5) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f151f3d1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf08001fbf1fbf1fbf1fbf1fbf1fbb00011fbf1fbf1fbf1fbf1fbf100000011fbb1fbf1fbf1fbf1fbf1fbf003f1f8f1f8f1f8f1f8f1f8f1f8f1f8f00401f151f391f3d1f3d1f3d1f3d1f3d 7,
+  .win .black (.node 59 57 none (.line 1) (.line 0) [])
+    0x1f3d1f3d1f3d0c000c000001003d00401fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1f971fbf1fbf01001fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 56,
+  .lost .black (.line 2) [(391, (.node 15 7 none (.line 3) (.line 0) []))]
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8e1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbb0a001fbf1fbf1fbf1fbf1fbf0c0008010c010c001fbf1fbf1fbf1fbf00401f3d1f3d1f3d1f3d1f3d1f3d1f3d 7,
+  .win .black (.node 20 38 none (.line 4) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbb1f8e1fbb0a001fbf1fbf1fbf1fbf1f971f8f0a011fbb1fbf1fbf1fbf1fbf0040003f1f8f1f8f1f8f1f8f1f8f1f8f1f951f8f00011fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb08001fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f151f3d1f3d 39,
+  .win .black (.node 15 29 none (.line 6) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbb003f1fbf1fbf1fbf1fbf1fbf004000010a001fbf1fbf1fbf1fbf1fbf0a001f871f8b1f8f1f8f1f8f1f8f1f8f0c001f051f091f0d1f0d1f0d1f0d1f0d 23,
+  .win .black (.node 45 61 none (.line 2) (.line 1) [])
+    0x1f3d0040003d1f0d1f0d1f0d1f0d1f0d003a1f9500011f951fbb1fbf1fbf1fbf1f971fbb08001fbb1f971fbf1fbf1fbf1fbf1fbf0c001fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 62,
+  .win .black (.node 42 58 none (.line 2) (.line 0) [])
+    0x1f0d1f0d1f0d1f0d1f0d003d00401f3d1fbf1fbf1fbf1fbb1f9500011f95003a1fbf1fbf1fbf1f971fbb08001fbb1f971fbf1fbf1f971fbf1fbf0c001fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 57,
+  .win .white (.node 63 62 none (.line 1) (.line 0) [])
+    0x00300f0110000f7d0f7d0f7d0f7d0f7d05ff03ff00290fff0fff0fff0fff0fff0eff03ff0eff002900280fff0fff0fff0fff03ff0fff0fff00290fff0fff0fff0fff03ff0fff0fff0fff00280fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d 61,
+  .win .white (.node 46 38 none (.line 3) (.line 0) [])
+    0x0f7d037d0f7d0f7d057d0f7d0f7d0f7d0eff03ff0eff05ff0fff0fff0fff0fff0030003000310eff0fff0fff0fff0fff03ff0f8110000fff0fff0fff0fff0fff05ff003000310eff0fff0fff0fff0fff0eff0fff0eff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d057d0f7d0f7d 37,
+  .win .white (.node 26 8 none (.line 7) (.line 2) [])
+    0x0f7d057d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff00200eff0fff0fff0fff0fff0fff0fff0eff000100400fff0fff0fff0fff0fff0fff03fe0f810f7d0f7d0f7d0f7d0f7d0e7d057d1000 0,
+  .win .black (.node 19 5 none (.line 5) (.line 1) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbf1f8f1fbf1fbf1fbf1fbf1f971f971fbf1f8f1fbf1fbf1fbf1f971f971fbf1fbf1f8f0a001fbf1f971f971fbf1fbf1f930a011f8b1f9308001fbf1fbf1fbf1f931f871f8700011fbb1fbf1fbf1fbf00400c01003d1f0d1f0d1f0d1f0d1f0d 7,
+  .win .black (.node 52 25 none (.line 7) (.line 0) [])
+    0x1f3d1f3d1f151f3d1f3d1f3d1f0d1f3d1fbf1fbf1fbf08001fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf00011fbb1f8f1fbb1fbf1fbf1fbf1fbf010000011f8f1f971f8f1f8f1f8f1f8f1f8f1f8f003f00401fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1f3d1f3d1f3d1f151f3d1f3d1f0d1f3d 24,
+  .lost .black (.line 1) [(3735, (.node 57 58 none (.line 0) (.line 1) [])), (3735, (.node 57 58 none (.line 0) (.line 1) []))]
+    0x1f3d1f3d1f3d1f3d0040000108001f0d1fbf1fbf1fbf003a1f930c001f851f911fbf1fbf1fbf1f971fbb1fbb1f8b1f931fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d 59,
+  .win .white (.node 30 12 none (.line 7) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05ff05ff0fff0fff0fff0fff0fff05ff0fff0fff00200eff0fff0eff05ff0fff0fff0fff0eff000103fe057f0eff0fff0fff03ff03ff03ff0f8103fe0fff0fff0fff0f7d0e7d057d100000280e7d0f7d0f7d 4,
+  .win .white (.node 38 39 none (.line 0) (.line 2) [])
+    0x037d0f7d0f7d057d0f7d0f7d0f7d0f7d03ff0eff05ff0fff0fff0fff0fff0fff03ff057f0eff0fff0fff0fff0fff0fff0f810030003100200fff0fff0fff0fff1000058000290fff0fff0fff0fff0fff0fff0eff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 31,
+  .win .white (.node 49 25 none (.line 3) (.line 0) [])
+    0x0f7d0f7d057d0f7d0f7d0f7d037d0f7d0fff0fff0fff05ff0fff0fff00200fff0fff0fff0fff0fff05ff0eff00010eff0fff0fff0fff0fff0eff057f0001057f03ff03ff03ff03ff03ff03ff0f8110000fff0fff0fff0fff0eff05ff03ff05ff0fff0fff0fff0fff05ff0eff03ff00040f7d0f7d0f7d057d0f7d0f7d037d0f7d 24,
+  .lost .white (.line 1) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff00200eff0fff002805ff0fff0fff0fff0eff00290fff057f0eff0fff0fff0fff0f7d10000030037d037d037d037d037d 6,
+  .win .black (.node 61 54 none (.line 5) (.line 7) [])
+    0x00401f0d0a001f391f3d1f3d1f3d1f3d1f8f003f0c010c001fbf1fbf1fbf1fbf1f951f8f01001fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .black (.node 35 14 none (.line 5) (.line 4) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f961fbf1fbf1fbf1f8f1fbf1fbf08001fbf1fbf1fbf1fbb1f8f1fbb00011fbf1fbf1fbf1fbf1f971f8f00011fbb1fbf1fbf1fbf1fbf1f8f003f0c010c001fbf1fbf1fbf1fbf1f151f0d00401f391f3d1f3d1f3d1f3d 5,
+  .win .white (.node 23 5 none (.line 7) (.line 0) [])
+    0x0f7d0f7d037d037d0f7d0f7d0f7d0f7d0fff0fff03ff03ff0fff0fff0fff0fff0fff0fff03ff03ff0fff0fff0fff0fff0fff0fff03ff03ff0fff0fff0fff0fff05ff0fff03ff03ff0fff0fff0fff0fff002004ff02ff02ff00200fff0fff0fff0eff0001017f017f0fff0eff0fff0fff037d037d0f01003110000f7d0f7d0f7d 3,
+  .win .white (.node 17 8 none (.line 7) (.line 2) [])
+    0x0f7d057d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff00040fff0fff0fff0fff0fff0fff0eff002003fe0fff0fff03fe03ff03ff03ff03ff0f810f7d0f7d0f7d0f7d0f7d0e7d057d1000 0,
+  .win .black (.node 37 55 none (.line 4) (.line 3) [])
+    0x00401f151f391f3d1f3d1f3d1f3d1f3d003f0c010c010c010c001fbf1fbf1fbf1f8f00011fbb1fbf1fbf1fbf1fbf1fbf1f8f1fbb08001fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f961fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .white (.node 25 57 none (.line 2) (.line 0) [])
+    0x0f7d037c037d037d037d037d0f0110000fff0fff0fff0fff0eff0028000105ff0fff0fff0fff0fff0fff0eff00010eff0fff0fff0fff0fff0fff0fff00010fff0fff0fff0fff0fff0fff0fff00200fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 56,
+  .win .white (.node 49 48 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d00040500100003ff03ff03ff03ff03ff03ff00300f810fff0fff0fff0fff0fff0eff05ff03ff0fff0fff0fff0fff0fff05ff0eff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0fff03ff0f7d057d0f7d0f7d0f7d0f7d0f7d037d 56,
+  .win .white (.node 59 38 none (.line 5) (.line 7) [])
+    0x0f7d037d0f7d0f7d00200f7d0f7d0f7d0eff03ff0eff00010fff0fff0fff0fff1000002100010eff0fff0fff0fff0fff03ff0f8100200fff0fff0fff0fff0fff05ff03ff05ff0eff0fff0fff0fff0fff0eff03ff0eff05ff0fff0fff0fff0fff0fff03ff0fff0fff05ff0fff0fff0fff0f7d037d0f7d0f7d0f7d057d0f7d0f7d 47,
+  .win .black (.node 46 62 none (.line 2) (.line 1) [])
+    0x0040003d1f0d1f0d1f0d1f0d1f0d1f0d001400010a011fbb1fbf1fbf1fbf1fbf1fbb0c001fbb0a001fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .win .black (.node 20 10 none .knight (.knight 10) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f961fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf01001f971f8f08001fbb1f8f1f8f1f8f1f8f1f8f003f0c011f8f1f3d1f3d1f3d1f391f151f0d1f150040 0,
+  .lost .black (.line 0) []
+    0x1f3d1f151f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb1fbf1fbb1fbf1fbf1fbf1fbf1fbb1f971f8e1f971fbf1fbf1fbf1fbf1fbf1f8e080000401fbf1fbf1fbf1fbf1fbb1f951f8f1f951f3d1f3d1f3d1f3d1f151f391f0d0100 16,
+  .win .white (.node 60 59 none (.line 1) (.line 0) [])
+    0x037d037d037d00300f0110000f7d0f7d0fff0fff0eff05ff03ff05ff0e800fff0fff0fff05ff000403ff0eff05ff0fff0fff05ff0fff0fff03fe0fff0fff05ff05ff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 58,
+  .win .white (.node 59 57 none (.line 1) (.line 0) [])
+    0x0f7d0f7d0f7d037c002000010f0110000fff0fff0fff0fff0eff002903ff05ff0fff0fff0fff0fff00290eff03ff0eff0fff0fff0fff00290fff0fff03ff0fff0fff0fff00280fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 56,
+  .win .black (.node 33 50 none .knight (.knight 50) [])
+    0x1f3d1f3d1f3d1f391f151f0d1f1500401f8f1f8f1f8f1f8f1f8f003f0c011f8f1fbf1fbf1fbf1fbb1f941f8f08001fbb1fbf1fbf1fbf1fbf1fbb1f8f01001fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d 56,
+  .win .black (.node 21 17 none (.line 1) (.line 0) [])
+    0x1f3d1f151f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbb0c001fbb1fbf1fbf1fbf1fbf1fbb1f970c011f971f8f1f8f0800000100010001003f00401fbf1fbf1fbf1fbf1fbb1f951f8f1f951f3d1f3d1f3d1f3d1f151f391f0d1f39 16,
+  .lost .black (.line 1) []
+    0x0a001f3d00400c001f0d1f0d1f0d1f0d1fbf1fbb0a011f8f1f951fbb1fbf1fbf1fbf0a011fbb1f8f1fbb1f971fbf1fbf0a001fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d 61,
+  .win .black (.node 44 60 none (.line 2) (.line 1) [])
+    0x1f3d1f3d0040003d1f0d1f0d1f0d1f0d1fbf003a0a0000011f951fbb1fbf1fbf1fbf1fbf1fbb08001fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d 61,
+  .win .black (.node 44 51 none (.line 6) (.line 3) [])
+    0x1f3d1f3d1f390a0000401f151f391f3d1f8f1f8f1f8f1f8f003f1f8f1f8f1f8f1fbf1fbf1fbb08001f8f1f951fbb1fbf1fbf1fbf1f971fbb1f8f1fbb1f971fbf1fbf1f961fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8e1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 59,
+  .win .black (.node 57 41 none (.line 3) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f151f3908001f391fbf1fbf1fbf1fbf1fbb1f9700011f971fbf1fbf1fbf1fbf1fbf1f8e003f00401fbf1fbf1fbf1fbf1fbb1f951f8f1f951fbf1fbf1fbf1fbf1f971fbb1f8f01001fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1f3d1f151f3d1f3d1f3d1f3d1f0d1f3d 40,
+  .win .black (.node 45 53 none (.line 2) (.line 3) [])
+    0x1f391f1500401f151f391f3d1f3d1f3d1f8f1f8f003f1f8e1fbf1fbf1fbf1fbf1fbb1f9508001f951fbb1fbf1fbf1fbf1f971fbb0c011fbb1f971fbf1fbf1fbf1fbf1fbf0c011fbf1fbf1f971fbf1fbf1fbf1fbf0c011fbf1fbf1fbf1f971fbf1fbf1fbf0c001fbf1fbf1fbf1fbf1f971f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 61,
+  .win .black (.node 22 6 none (.line 3) (.line 0) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbf1f8f1fbf1fbf1fbf1fbf1f971f971fbf1f8f1fbf1fbf1fbf1f971f971fbf1fbf1f8f1f8e1fbf1f971f971fbf1fbf1f930c001f8b1f931f971fbf1fbf1fbf0c0000010c010c011fbb1fbf1fbf1fbf1f0d003d0c0100401f3d1f3d1f3d1f3d 4,
+  .win .white (.node 31 13 none (.line 7) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff03fe0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff05ff0fff0fff00200eff03ff0eff05ff0fff0fff0fff0eff000103ff057f0eff0fff0fff0fff003000310f8103ff03ff03ff03ff03ff0e7d057d1000057d0e7d0f7d0f7d0f7d 5,
+  .lost .white (.line 1) []
+    0x00280f7d10000020037d037d037d037d0fff0eff05ff003105ff0eff0fff0fff0fff05ff0eff00300eff05ff0fff0fff05ff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 61,
+  .lost .white (.line 2) [(399, (.node 23 14 none (.line 7) (.line 2) []))]
+    0x037d037d0f7d0f7d0f7d057d0f7d0f7d03ff03ff0fff0fff05ff0fff0fff0fff03ff03ff0fff05ff0fff0fff0fff0fff03ff02ff05ff0fff0fff0fff0fff0fff02ff017f0eff0fff0fff0fff0fff0fff0020003100200eff0fff0fff0fff0fff1000058102ff03ff03ff03ff03ff03ff057d0e7d057d0e7d0f7d0f7d0f7d0f7d 15,
+  .win .black (.node 17 8 none (.line 7) (.line 2) [])
+    0x1f3d1f151f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1f971fbf1fbf1fbf1fbf0c001fbf1fbf1fbf1f971fbf1fbf1fbf0c011fbf1fbf1fbf1fbf1f971fbf1fbf0c011fbf1fbf1fbf1fbf1fbf1f971fbb0c011fbf1fbf1fbf1fbf1fbf1fbb08000c011fbf1fbf1fbf1fbf1f8e1f8f1f8f003f1f3d1f3d1f3d1f3d1f3d1f391f150040 0,
+  .win .white (.node 28 10 none (.line 7) (.line 2) [])
+    0x0f7d0f7d0f7d0f7d0f7d037d0f7d0f7d05ff0fff0fff0fff0fff03ff0fff0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff00200eff03ff0eff05ff0fff0fff0fff0eff000103ff057f0eff0fff0fff0fff0fff03fe0f8103ff03ff0f7d0f7d0f7d0004057d1000057d0e7d 2,
+  .win .black (.node 56 58 none (.line 0) (.line 2) [])
+    0x1f0d1f0d1f0d1f0d1f0d003d000108001fbf1fbf1fbf1fbb0a0000401f951fbb1fbf1fbf1fbf1fbf1fbb1fbf1fbb1f971fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 50,
+  .win .black (.node 28 1 none (.line 7) (.line 0) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf08001fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf00011fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb00011f8f00801f0d1f0d1f0d1f0d1f0d1f0d003d0040 0,
+  .lost .white (.line 1) []
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff00280eff03fe0eff05ff0fff0fff00300eff002903ff057f0eff0fff0f7d0f7d0f7d10000030037d037d037d 4,
+  .win .black (.node 33 50 none .knight (.knight 50) [])
+    0x1f3d1f3d1f3d1f391f151f0d1f1500401f8f1f8f1f8f1f8f1f8f003f0c011f8f1fbf1fbf1fbf1fbb1f951f8f08001fbb1fbf1fbf1fbf1f961fbb1f8f01001fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f0d1f3d1f3d 56,
+  .win .black (.node 22 6 none (.line 3) (.line 0) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f971fbf1f8f1fbf1fbf1fbf1fbf1f971f971fbf1f8f1fbf1fbf1fbf1f971f971fbf1fbf1f8f1fbf1fbf1f971f971fbf1fbf1f930c001f8a1f931f971fbf1fbf1fbf0c0000010c010c011fbb1fbf1fbf1fbf1f0d003d0c0100401f3d1f3d1f3d1f3d 4,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f0d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf0a001fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf0a011fbb1f8f1fbb1fbf1fbf1fbf1fbf003a0a011f8f1f961fbb1fbf1fbf1f3d1f3d00400c001f0d1f0d1f0d1f0d 5,
+  .win .white (.node 33 25 none (.line 3) (.line 0) [])
+    0x0f7d0f7d057d0f7d0f7d0f7d037d0f7d0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff0fff0eff057f0030057f0fff0fff0fff0fff0fff00040f8110000fff0fff0fff0fff0eff002803ff05ff0fff0fff0fff0fff0fff0eff03ff0eff0f7d0f7d0f7d0f7d0f7d0f7d037d0f7d 24,
+  .win .white (.node 0 8 none (.line 2) (.line 3) [])
+    0x0f7d057d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff00280fff0fff0fff0fff0fff05ff0eff0fff0fff0fff0fff0fff0fff0eff057f10000fff0fff0fff0fff0fff002000310f810f7d0f7d0f7d0f7d0f7d0e7d057d0030 16,
+  .lost .black (.line 6) []
+    0x1f0d08001f0c1f3d1f3d1f3d1f3d1f3d00401f8f0a011fbb1fbf1fbf1fbf1fbf1fbb0c010c0108001fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f3d 55,
+  .lost .white (.line 3) [(1026, (.node 8 16 none (.line 2) (.line 3) [])), (1026, (.node 8 16 none (.line 2) (.line 3) []))]
+    0x0f7d0f7d057d057d0f7d0f7d0f7d0f7d0fff0fff0fff05ff05ff0fff0fff0fff0fff0fff0fff0fff05ff05ff0eff0fff0fff0fff0fff0fff0fff04ff003110000fff0fff0fff0fff0fff02fe003100310fff0fff0fff0fff0fff0eff0030003103ff03ff03ff03ff03ff02ff00ff00300f7d0f7d0f7d0f7d0f7d0e7d047d037d 32,
+  .win .black (.node 49 48 none (.line 1) (.line 3) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f390a0000401fbf1f8e1f8f1f8f1f8f1f8f0c00003f1fbf1fbf1fbf1fbf1fbf1fbb0c001f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f0d 56,
+  .win .white (.node 34 61 none (.line 4) (.line 1) [])
+    0x100000310f01037d037d037d037d037d04ff01ff01ff00010eff0fff0fff0fff04ff002802ff04ff00010fff0fff0fff0fff0fff03ff0fff05ff00200fff0fff0fff0fff03ff0fff0fff05ff05ff0fff0fff0fff03ff0fff0fff0fff05ff05ff0fff0fff03ff0fff0fff0fff0fff05ff0f7d0f7d037d0f7d0f7d0f7d0f7d0f7d 63,
+  .win .white (.node 6 15 none (.line 4) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff0fff0fff0fff0fff05fe0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0eff05ff0fff0fff0fff0fff0fff1000057f00290fff0fff0fff0fff0fff0f810031003100200fff0fff0fff0fff037d00200e7d0f7d0f7d0f7d0f7d0f7d 23,
+  .win .black (.node 36 54 none (.line 4) (.line 5) [])
+    0x1f151f0d00401f391f3d1f3d1f3d1f3d1f8f003f0c010c0108001fbf1fbf1fbf1f951f8f00011fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb08001fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f15 61,
+  .lost .black (.line 1) [(346, (.node 4 5 none (.line 0) (.line 1) [])), (346, (.node 4 5 none (.line 0) (.line 1) []))]
+    0x1f3d1f0d1f3d1f0d1f3d1f3d1f3d1f3d1fbf1f8f1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f8f1fbf1f8f1fbf1fbf1fbf1f971fbf1f8f1fbf1f8f1fbf1fbf1f971f971fbf1f8f1fbf1f8f1fbf1fbf1f971fbf1f931f8b1fbb1f8b1f931f971fbf1fbf1f930c010c001f831f931fbb1fbf1fbf00400c010c010c001f0d1f0c1f3d1f3d 7,
+  .lost .black (.line 3) [(3901, (.node 53 61 none (.line 2) (.line 0) []))]
+    0x1f0d1f0d00401f3d1f3d1f3d1f3d1f3d1fbb0c000c0008011fbb1fbf1fbf1fbf1fbf1fbb1f8f1fbb0a011fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf0a011fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf0a001fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f0d1f3d1f3d1f3d1f3d1f3d 61,
+  .win .black (.node 51 55 none (.line 0) (.line 3) [])
+    0x00401f151f391f3d1f3d1f3d1f3d1f3d003f0001000100010c001f8f1f8f1f8f1f8f1f9501001fbf1fbf1fbf1fbf1fbf1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f961fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 63,
+  .lost .black (.line 3) []
+    0x1f3d1f3d1f3d1f3d1f3d1f391f1500401fbf1fbf1fbf1fbf0c0008010c010c001fbf1fbf1fbf1fbf0a001fbb1f951f8f1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1f3d1f151f3d1f3d1f3d1f3d1f3d1f0d 56,
+  .win .white (.node 11 9 none (.line 1) (.line 0) [])
+    0x057d0f7d0f7d0f7d0f7d0f7d0f7d0f7d0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff03fe0fff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff0fff0eff057f03ff057f03ff03ff03ff03ff002000010f8110000f7d0f7d0f7d0f7d0004057d037d057d 8,
+  .win .white (.node 47 31 none (.line 3) (.line 2) [])
+    0x037d0f7d0f7d0f7d057d0f7d0f7d0f7d03ff0fff0fff05ff0fff0fff0fff0fff00300eff05ff0fff0fff0fff0fff0fff0001057f0eff0fff0fff0fff0fff0fff0f8103ff03ff03ff03ff03ff03ff03ff100000290eff0fff0fff0fff0fff0fff0fff0e8000290fff0fff0fff0fff0fff0f7d0f7d0f7d00280f7d0f7d0f7d0f7d 23,
+  .win .black (.node 30 14 none (.line 3) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f151fbf0c001fbf1fbf1fbf1fbf1f971fbf1fbf0c011fbf1fbf1fbf1f971fbf1fbf1fbf0c011fbf1fbf1f971fbf1fbf1fbf1fbb08001fbb1f971fbf1fbf1fbf1fbf1f9700011f971fbb1fbf1fbf1fbf1fbf0040003f1f8f1f8f1f8e1fbf1fbf1fbf1f151f0d1f151f391f3d1f3d1f3d1f3d 15,
+  .win .black (.node 48 57 none (.line 4) (.line 1) [])
+    0x1f3d1f3d1f3d1f3d1f3d0040003d1f0d1fbf1fbf1fbf1fbf003a1f951f8f08001fbf1fbf1fbf1fbf1f9701001f8f1fbb1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbf1f8f1fbf1f971fbf1fbf1fbf1fbf1fbf1f8f1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f0d1f3d 58,
+  .win .white (.node 49 48 none (.line 1) (.line 3) [])
+    0x0f7d0f7d0f7d0f7d0f7d0e7d057d100003ff03ff03ff03ff03ff002900300f810fff0fff0fff0fff00290eff002803ff0fff0fff0fff00280fff0fff0eff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0f7d0f7d0f7d0f7d0f7d0f7d0f7d037d 56,
+  .win .white (.node 15 6 none (.line 7) (.line 0) [])
+    0x0f7d037d0f7d0f7d0f7d0f7d0f7d0f7d0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff04ff02ff0eff0eff00200fff0fff0fff0020017f017e047f0eff0fff0fff0fff037d0f01003110000f7d0f7d0f7d0f7d 4,
+  .win .black (.node 49 51 none (.line 0) (.line 3) [])
+    0x1f3d1f3d1f391f1500401f151f391f3d1f8f1f8f1f8f1f8f003f000108001f8f1fbf1fbf1fbb1f951f8e1f951fbb1fbf1fbf1fbf1f971fbb1fbf01001f971fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 59,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f0d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1f9701001fbf0a001fbb1f8f1fbb1f971fbf1fbf1fbf1fbb0a011f8f1f971fbb1fbf1f3d1f3d1f3d00400c001f0d1f0d1f0d 4,
+  .lost .black (.line 2) []
+    0x1f0d1f3d1f3d1f151f3d1f3d1f3d1f3d1f8f1fbb1f971fbf1fbf1fbf1fbf1fbf1f8f1f9701001fbf1fbf1fbf1fbf1fbf0c001f8f1f8f1f8f1f8f1f8f1f8f1f8f00401f951fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbb1f971fbf1fbf1fbf1fbf1fbf0a001fbf1fbf1f971fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f151f3d1f3d1f3d 31,
+  .win .black (.node 12 15 none (.line 0) (.line 2) [])
+    0x1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbb1fbf1fbf1fbf1fbf1fbf1fbf1f8f1f961fbb1fbf1fbf1fbf1fbf1fbf003f0001000108001f8f1f8f1f8f1f8f00401f1501001f3d1f3d1f3d1f3d1f3d 7,
+  .lost .white (.line 2) []
+    0x0f7d057d0f7d0f7d0f7d0f7d037d0f7d0fff0fff05ff0fff0fff0fff03ff0fff0fff0fff0fff05ff0fff0fff03ff0fff0fff0fff0fff0fff05ff0eff03ff0eff0fff0fff0fff0fff0eff057f03ff057f0fff0fff0fff0fff0fff0030002003ff0fff0fff0fff0fff0eff0031100005ff0f7d0f7d0f7d0f7d057d0e7d0f7d0e00 9,
+  .win .black (.node 50 48 none (.line 1) (.line 2) [])
+    0x1f3d1f3d1f3d1f3d1f3d1f391f151f0d1fbf1fbf1fbf1fbf08000c000001003f1fbf1fbf1fbf1fbf1fbf0a01001400401fbf1fbf1fbf1fbf1fbf1fbf1fbb1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d 40,
+  .win .black (.node 42 58 none (.line 2) (.line 0) [])
+    0x1f3d1f3d1f0c1f0d1f0d003d0c0100401fbf1fbf1fbf1fbb0c0000010c011f911fbf1fbf1fbf1fbf1f930c001f8b1f931fbf1fbf1fbf1f971fbf1f8f1f8f1fbf1fbf1fbf1f971fbf1fbf1f8f1f8f1fbf1fbf1f971fbf1fbf1fbf1f8f1f8f1fbf1f971fbf1fbf1fbf1fbf1f8f1f8f1fbf1f3d1f3d1f3d1f3d1f3d1f0d1f0d1f3d 56,
+  .win .black (.node 30 14 none (.line 3) (.line 1) [])
+    0x1f3d1f0d1f3d1f3d1f3d1f3d1f3d1f151fbf1f8f1fbf1fbf1fbf1fbf1f971fbf1fbf1f8f1fbf1fbf1fbf1f971fbf1fbf1fbf1f8f1fbf1fbf1f971fbf1fbf1fbf1fbb08001fbb1f971fbf1fbf1fbf1fbf1f9700011f971fbb1fbf1fbf1fbf1fbf0040003f10001fbf1fbf1fbf1fbf1fbf1f151f0d1f151f391f3d1f3d1f3d1f3d 15,
+  .lost .black (.line 1) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971f971fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1f971fbb08001fbb1f971fbf1fbf1fbf1fbb1f970c011f971fbb1fbf1fbf0a001f3d00400c001f0d1f0d1f0d1f0d 5,
+  .lost .black (.line 0) []
+    0x1f3d1f3d1f3d1f3d1f3d1f3d1f151f3d1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbb1fbf1fbb1f971fbf1fbf1fbf1fbf1f970c000c011fbb1fbf1fbf1fbf1fbf1f8f0c0000401fbf1fbf1fbf1fbf1fbf1f951f8f1fbf1fbb1fbf1fbf1fbf1fbf1f391f0d08001f3d1f3d1f3d1f3d1f3d 21,
+  .win .white (.node 37 61 none (.line 2) (.line 1) [])
+    0x0f7d10000f01037d037d037d037d037d0eff0029000105ff0eff0fff0fff0fff00200eff00010eff05ff0fff0fff0fff0fff0fff00300fff0fff05fe0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0fff0fff03ff0fff0fff0fff0fff0fff0f7d0f7d037d0f7d0f7d0f7d0f7d0f7d 62,
+  .win .white (.node 39 53 none (.line 6) (.line 3) [])
+    0x0e7d057d1000057d0e7d0f7d0f7d0f7d03ff03ff0f8103ff03ff03ff03ff03ff0004000103ff05ff0eff0fff0fff0fff00200eff03fe0eff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0fff0fff0fff0fff0fff0fff0fff0fff05ff0f7d0f7d0f7d0f7d0f7d0f7d0f7d0f7d 61,
+  .win .black (.node 11 9 none (.line 1) (.line 4) [])
+    0x1f151f3d1f3d1f3d1f3d1f3d1f3d1f3d1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f971fbf1fbf1f8e1fbf1fbf1fbf1fbf1fbf1f971fbb1f8f1fbb1fbf1fbf1fbf1fbf1fbb1f971f8f1f971fbf0c000c010c0108000001003f1f8f1f3d1f3d1f3d1f3d1f391f151f0d0040 0,
+  .win .black (.node 31 15 none (.line 3) (.line 4) [])
+    0x1f0d1f3d1f3d1f3d1f3d1f3d1f3d1f3d1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf1f8f1fbf1fbf1fbf1fbf1fbf1fbf1fbf08001fbb08001fbf1fbf1fbf1fbf1fbf00010a010c011fbf1fbf1fbf1fbf1fbf003f1f8f0c011f8f1f8f1f8f1f8f1f8f1f0d00401f391f3d1f3d1f3d1f3d1f3d 6]
+
+theorem lib3_ok : lib3.all Entry.ok = true := by decide +kernel
+
+end Chess.Box
