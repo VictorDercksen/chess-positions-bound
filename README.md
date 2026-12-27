@@ -73,7 +73,7 @@ what is only estimated.
 
     lake build            # about 5 hours, about 5 GB of memory and 9 GB of disk; needs elan, no other dependencies
     lake build ChessBound.R5Special  # only the bound 1.40 * 10^45, about 35 minutes
-    lake build ChessSolve  # certificates for the values of positions, about 2 minutes
+    lake build ChessSolve  # certificates for the values of positions, about 3 minutes
     lake exe perft        # rule tests
 
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.

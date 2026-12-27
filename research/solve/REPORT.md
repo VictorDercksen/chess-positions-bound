@@ -15,14 +15,33 @@ The game: rules of `ChessBound/Rules.lean`, no move counters, infinite play is a
 | `library_sound` | 3000 boxes with accepted certificates |
 | `Bare.not_wins` | A side cannot lose to a bare king |
 | `corner_draw`, `mate_possible` | White Kd6, pawn a6, Black Kb8, White to move: a draw, but not a dead position |
+| `enclosedW_sound`, `enclosedB_sound` | 928 boxes for each side to move: an enclosed king is mated by a knight |
 | `pos1` to `pos100` | 100 positions of the uniform sample with a forced mate |
 
-Build: `lake build ChessSolve`, about 2 minutes. It does not need the counting proofs.
+Build: `lake build ChessSolve`, about 3 minutes. It does not need the counting proofs.
+
+The independent checker nanoda accepted `box_sound`, `Entry.sound`, `Bare.not_wins`, `Wins.length_lt`, `WinsD.wins`, `corner_draw`, `mate_possible`, `pos1`, `pos2`, `library_sound`, `enclosedW_sound` and `enclosedB_sound` with everything they depend on, without type errors.
 
 ## Boxes
 A box gives every square a set of allowed contents (13 bits). All 64 sets are packed into one number of 1024 bits, so the Lean kernel works on them with its fast integer operations. The checker walks a strategy tree in which every move of the winner gives check, and tests that every legal reply on every board of the box is answered. The king of the losing side is fixed. The king of the winner may stand on any allowed square; then the theorem needs the condition that the winner's moves are legal (`Side`). Castling rights and, with the winner to move, en passant targets are arbitrary.
 
 Time in the kernel: 100 fixed positions (441 nodes) in about 15 s, so about 35 ms per node; 500 boxes in 9 to 30 s depending on load. The first checker needed one second or more per node. The goal of 10 ms is not reached.
+
+## A counted set of reachable positions with a known winner
+**At least 5417549923913785740315630938075290 (5.4e33) reachable positions have a known winner.** Three parts with different standing:
+
+| Part | Standing |
+|---|---|
+| The winner of every position in the 1856 boxes | proved in Lean |
+| The positions counted are reachable, because they belong to the set V0 | proof on paper with computer checks, confirmed by an independent check (`research/lower`, `research/check_lower`), not in Lean |
+| The number of positions of V0 in the boxes | exact integers from one program (`count.cpp`), tested by sampling, not in Lean |
+
+The set: positions of V0 (28 men, no pawns, kings enclosed on a1 and a8) in which the side to move mates with a knight on c7 or b6 (or the mirror image), with some further conditions that keep the boxes simple, and the V0 condition on the window f1-h4. White to move: 1218414680037683203311608533020807 with the mate on c7 and 1490360281919209666846206936016838 on b6. The mirror image doubles the sum.
+
+Tests: 15 million random members of V0 from a separate sampler. Found 24073 and 29007, expected 23832 and 29151 (1.6 and -0.8 standard deviations). Of a first 10834 members, a mate search confirmed all, and each lies in exactly one box; 298581 sampled positions outside the set lie in no box.
+An earlier version counted positions in which b6 holds a white man, so that the knight cannot go there. The mate search found this; it is corrected.
+
+Open: a second counting program. The larger set V1 (1.06e40) would give more, but its data file `classV1.txt` is not in this repository.
 
 ## Results by sampling (not proved)
 Uniform samples of Tromp, legality by Osterlund, weights 1/multiplicity, errors 95%.
@@ -35,13 +54,14 @@ Uniform samples of Tromp, legality by Osterlund, weights 1/multiplicity, errors 
 | The same with proof-number search, all moves, 10000 expansions (10000 positions) | 56.7% +- 1.0% |
 
 The 325 covered test positions were compared with a separate search program: all have the mate.
+A budget ten times larger solved 6 of 300 open positions, so more of the same search adds only about 1%.
 Stockfish 18 with 2 million nodes per position reports a mate, or the game has ended, in 65% of 200 positions. So 75% by mates alone needs much more search per position than assumed in the first plan.
 
 ## A bug found by Lean
 The first library had 3000 boxes, of which Lean rejected 75. The generator ignored that a square on the line of a check can hold a second attacker, which a pawn can capture. After the correction all 3000 boxes of the new library were accepted.
 
 ## Files here
-`box.hpp` solver on boxes; `lib.cpp` grows boxes from sample positions; `filter.cpp`, `cover.cpp` test and measure; `libx.cpp`, `export.cpp` write Lean files; `mate.cpp` mate search by checks; `pns.cpp` proof-number search; `verify.py` independent check of strategy trees with python-chess; `sf.py` comparison with Stockfish. The programs are not trusted. Input: lines of `Texel.out.94903` (to build) and `Texel.out.95544` (to test) marked legal, first 6 fields, from Tromp's ChessPositionRanking.
+`box.hpp` solver on boxes; `lib.cpp` grows boxes from sample positions; `filter.cpp`, `cover.cpp` test and measure; `libx.cpp`, `export.cpp` write Lean files; `mate.cpp` mate search by checks; `pns.cpp` proof-number search; `verify.py` independent check of strategy trees with python-chess; `sf.py` comparison with Stockfish; `count.cpp`, `sampv0.cpp`, `boxes.py`, `inbox.cpp`, `lean.py` the counted set. The programs are not trusted. Input: lines of `Texel.out.94903` (to build) and `Texel.out.95544` (to test) marked legal, first 6 fields, from Tromp's ChessPositionRanking.
 
 ## Ideas taken from others
 - Reusing a proof for all positions that agree on a relevant part of the board: relevance zones in Go solving, Shih, Wu, Wei, Wu (AAAI 2022, arXiv:2112.02563) and Lin et al. (arXiv:2510.00689). A box is a finer version: a set of contents for every square.
