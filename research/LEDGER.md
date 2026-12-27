@@ -94,3 +94,5 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - V1 CHECKED (tracks/check_v1): confirmed with corrections. At least 10578061751927670000000000000000000000000 (1.0578e40) positions are reachable. The proof text had a gap
   (symmetry of the final corners), repaired by a computed walk. The count was recomputed exactly for 5 of 31 configurations; the rest is supported by sampling. Not in Lean.
   MILESTONE M1 (a proved lower bound above 1e40, on paper with computer checks) is reached.
+- R5 CHECKS COMPLETE (27 December): full `lake build` from an empty clone (467 jobs, 5 h 38 min with other jobs running, exit 0), and nanoda 0.4.31 accepts
+  `reachable_card_joint` in 101 parts (tracks/nanoda; closing.txt: CLOSED, only the three standard axioms left). No single nanoda run sees the whole proof; the joining rests on ledger.py.

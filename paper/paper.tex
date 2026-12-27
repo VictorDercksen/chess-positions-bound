@@ -477,7 +477,7 @@ Kronecker substitution \cite{harvey}: a polynomial with small coefficients is pa
 that a product such as \eqref{eq:pawns} becomes a few integer multiplications. The tables for $A_n$ and
 $T$, and the table $c$ of \cref{sec:safe}, are stored as literals and verified by the kernel. In
 \cref{sec:safe} the polynomials have coefficients of 160 bits, in \cref{sec:joint} of 176 bits, and terms that violate the
-limits on material are removed with a bit mask. The complete build takes about five hours (sum of the times of the single files) on a machine with two cores and
+limits on material are removed with a bit mask. The complete build, one file at a time, takes about five and a half hours on a machine with two cores and
 needs about 5\,GB of memory. The evaluations for the 64 squares in \cref{sec:joint} account for about three hours of this.
 
 \section{Checks outside the proof}\label{sec:checks}
@@ -496,8 +496,10 @@ without using the Lean code, and returns the same integer. It does not cover \cr
 program with floating point arithmetic gives $1.36664\times10^{45}$ for \eqref{eq:safeplain}, in agreement with
 the exact value.
 \item The type checker nanoda \cite{nanoda}, which is written in Rust and is independent of Lean's own kernel,
-accepts the exported proof of the bound $1.40\times10^{45}$ of \cref{sec:special}, 6836 declarations in all. The same check for
-\cref{thm:main} has not been completed yet.
+accepts \cref{thm:main}. The complete export is too large for one run, so we divided the proof into 101 parts. In each part, theorems proved in
+other parts are assumed with their exact statements. A separate program verifies that all parts agree in their definitions and statements,
+that each assumption is proved in another part, that there is no circle, and that only the three standard axioms remain. As a control, nanoda rejects a
+part in which one computed value is lowered by 1. For the bound $1.40\times10^{45}$ of \cref{sec:special} one run was enough.
 \end{itemize}
 
 \section{What remains}\label{sec:remains}

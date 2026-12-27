@@ -1,0 +1,101 @@
+final ChessBound.R5Final --check=ChessBound.R5Final -- Chess.reachable_card_joint
+lib00 Init.Prelude Init.WF Init.Data.Nat.Basic Init.SimpLemmas Init.Data.Nat.Bitwise.Basic Init.Data.Nat.Div.Basic Init.Core Init.Data.Order.PackageFactories Init.Data.Order.Lemmas Init.Classical Init.Data.Order.Classes Init.Data.Fin.Package Init.Data.Fin.Lemmas Init.PropLemmas Init.Data.Order.Factories Init.Data.Order.FactoriesExtra Init.Data.Order.ClassesExtra Init.Data.Nat.Compare Init.Data.Ord.Basic Init.Data.Fin.MinMax Init.Data.Nat.Order Init.Data.Nat.MinMax Init.Data.Fin.Basic Init.ByCases Init.Data.Int.Basic Init.Omega.Logic Init.Omega.Constraint Init.Data.Int.Order Init.Data.Int.Lemmas Init.Omega.Int Init.Omega.LinearCombo Init.Omega.IntList Init.Data.List.Basic Init.GetElem Init.Omega.Coeffs Init.Data.Nat.Gcd Init.Data.Int.DivMod.Bootstrap Init.Data.Nat.Dvd Init.Data.Int.DivMod.Basic Init.Data.NeZero Init.Data.List.Lemmas Init.Data.Bool Init.Data.List.Nat.Range Init.Data.List.Range Init.Data.Nat.Lemmas Init.Data.List.FinRange Init.Data.List.OfFn Init.Data.Fin.Fold Init.GrindInstances.Ring.Nat Init.Data.Option.Lemmas Init.Data.List.Perm Init.Data.List.Count Init.Data.Option.Basic Init.Data.Int.Package Init.Data.Int.Compare Init.Data.Prod Init.Data.Order.Ord Init.Data.Order.LemmasExtra Init.Data.BEq Init.Data.List.Erase Init.Data.List.TakeDrop Init.Data.Option.Instances Init.Data.List.Pairwise Init.Data.List.Sublist Init.Data.Nat.Simproc Init.Data.List.Control Init.Control.Lawful.Basic Init.Data.List.BasicAux Init.SizeOf Init.Data.Nat.Package Init.Data.List.Nat.Pairwise Init.Data.List.Zip Init.Ext Init.Data.AC Init.Data.List.Nat.TakeDrop Init.Data.Nat.Bitwise.Lemmas Init.Data.Nat.Internal.Linear Init.Data.Int.Pow Init.Data.Nat.Mod Init.Data.List.Find --check= --roots=groups/lib00.txt --
+lib01 ChessBound.CountBasic ChessBound.CountPeel ChessBound.Rules ChessBound.Inv ChessBound.CountSide ChessBound.CountMat --check= --roots=groups/lib01.txt --
+lib02 ChessBound.CountBoard ChessBound.CountPat ChessBound.CountEval ChessBound.CountMask ChessBound.R5Digit --check= --roots=groups/lib02.txt --
+lib03 ChessBound.R5Cell ChessBound.R5File --check= --roots=groups/lib03.txt --
+lib04 ChessBound.R5Vec ChessBound.R5Step ChessBound.KInv ChessBound.KAuto ChessBound.R5Pawn ChessBound.R5Fast ChessBound.R5Geo ChessBound.R5Eval ChessBound.R5Quick ChessBound.R5Scale ChessBound.R5Mask ChessBound.CountPos --check= --roots=groups/lib04.txt --
+lib05 ChessBound.CountKing ChessBound.CountShape ChessBound.CountWeight ChessBound.CountSafe ChessBound.CountCode ChessBound.R5Path ChessBound.R5Board --check= --roots=groups/lib05.txt --
+lib06 ChessBound.R5Lines ChessBound.R5Shape ChessBound.InvariantCount ChessBound.InvariantFacing --check= --roots=groups/lib06.txt --
+lib07 ChessBound.InvariantGeom ChessBound.InvariantShape ChessBound.Invariant ChessBound.CheckNear ChessBound.KInvLocal --check= --roots=groups/lib07.txt --
+lib08 ChessBound.KInvariant ChessBound.CheckSpec ChessBound.R5Hits ChessBound.R5Facts --check= --roots=groups/lib08.txt --
+lib09 ChessBound.R5Count ChessBound.CountSafeCard --check= --roots=groups/lib09.txt --
+lib10 ChessBound.R5Card ChessBound.R5Sym ChessBound.R5SymK ChessBound.R5Total ChessBound.R5Ops ChessBound.R5Num --check= --roots=groups/lib10.txt --
+lib11 ChessBound.R5Tab0 ChessBound.R5Tab1 --check= --roots=groups/lib11.txt --
+lib12 ChessBound.R5Tab2 --check= --roots=groups/lib12.txt --
+lib13 ChessBound.R5Tab3 --check= --roots=groups/lib13.txt --
+lib14 ChessBound.R5Tab4 --check= --roots=groups/lib14.txt --
+lib15 ChessBound.R5Tab5 --check= --roots=groups/lib15.txt --
+lib16 ChessBound.R5Tab6 --check= --roots=groups/lib16.txt --
+lib17 ChessBound.R5Tab7 --check= --roots=groups/lib17.txt --
+lib18 ChessBound.CountLetter ChessBound.CountLV ChessBound.CountFast ChessBound.CountCC --check= --roots=groups/lib18.txt --
+lib19 ChessBound.CountLVFast ChessBound.R5TableSplit ChessBound.R5TableClass ChessBound.R5TableSum --check= --roots=groups/lib19.txt --
+lib20 ChessBound.R5TableKer ChessBound.R5TablePD0 ChessBound.R5TablePD1 ChessBound.R5TablePD2 ChessBound.R5TablePD3 --check= --roots=groups/lib20.txt --
+lib21 ChessBound.R5TablePD4 ChessBound.R5TablePD5 ChessBound.R5TablePD6 ChessBound.R5TablePD7 ChessBound.R5TablePD ChessBound.R5TableC0 ChessBound.R5TableC1 --check= --roots=groups/lib21.txt --
+lib22 ChessBound.R5TableC2 ChessBound.R5TableC3 ChessBound.R5TableC4 ChessBound.R5TableC5 --check= --roots=groups/lib22.txt --
+lib23 ChessBound.R5TableC6 ChessBound.R5TableC7 ChessBound.R5TableC8 --check= --roots=groups/lib23.txt --
+lib24 ChessBound.R5TableC9 ChessBound.R5TableC10 ChessBound.R5TableC11 --check= --roots=groups/lib24.txt --
+lib25 ChessBound.R5TableC12 ChessBound.R5TableC13 --check= --roots=groups/lib25.txt --
+lib26 ChessBound.R5TableC14 ChessBound.R5TableC15 --check= --roots=groups/lib26.txt --
+lib27 ChessBound.R5TableC16 ChessBound.R5TableC17 ChessBound.R5TableC18 --check= --roots=groups/lib27.txt --
+lib28 ChessBound.R5TableC19 ChessBound.R5TableC20 ChessBound.R5TableC21 ChessBound.R5TableC22 ChessBound.R5TableC23 ChessBound.R5TableC24 --check= --roots=groups/lib28.txt --
+lib29 ChessBound.R5TableC25 ChessBound.R5TableC26 ChessBound.R5TableC27 ChessBound.R5TableC28 ChessBound.R5TableC29 ChessBound.R5TableC30 ChessBound.R5TableSide ChessBound.R5TableSideK --check= --roots=groups/lib29.txt --
+lib30 ChessBound.R5TableChkS ChessBound.R5TableCol ChessBound.R5Table --check= --roots=groups/lib30.txt --
+lib31 ChessBound.R5TableBad ChessBound.R5TableBadS --check= --roots=groups/lib31.txt --
+lib32 ChessBound.R5TableBadK ChessBound.R5TableEnd ChessBound.CountRung1 --check= --roots=groups/lib32.txt --
+lib33 ChessBound.CountPack ChessBound.CountCol ChessBound.CountGeo ChessBound.CountLet0 ChessBound.CountLet1 ChessBound.CountLet2 ChessBound.CountLet3 ChessBound.CountRung2 --check= --roots=groups/lib33.txt --
+lib34 ChessBound.R5SpecialLocal ChessBound.R5SpecialMask ChessBound.R5SpecialEp ChessBound.R5SpecialPack ChessBound.R5SpecialMat ChessBound.R5SpecialPat ChessBound.R5SpecialEval --check= --roots=groups/lib34.txt --
+lib35 ChessBound.R5SpecialCastle ChessBound.R5SpecialSum ChessBound.R5SpecialNum0 ChessBound.R5SpecialNum1 ChessBound.R5SpecialNum2 ChessBound.R5SpecialNum3 ChessBound.R5SpecialRest ChessBound.R5Special --check= --roots=groups/lib35.txt --
+sq00 ChessBound.R5Sq00 --check=ChessBound.R5Sq00 -- Chess.R5.sq00
+sq01 ChessBound.R5Sq01 --check=ChessBound.R5Sq01 -- Chess.R5.sq01
+sq02 ChessBound.R5Sq02 --check=ChessBound.R5Sq02 -- Chess.R5.sq02
+sq03 ChessBound.R5Sq03 --check=ChessBound.R5Sq03 -- Chess.R5.sq03
+sq04 ChessBound.R5Sq04 --check=ChessBound.R5Sq04 -- Chess.R5.sq04
+sq05 ChessBound.R5Sq05 --check=ChessBound.R5Sq05 -- Chess.R5.sq05
+sq06 ChessBound.R5Sq06 --check=ChessBound.R5Sq06 -- Chess.R5.sq06
+sq07 ChessBound.R5Sq07 --check=ChessBound.R5Sq07 -- Chess.R5.sq07
+sq10 ChessBound.R5Sq10 --check=ChessBound.R5Sq10 -- Chess.R5.sq10
+sq11 ChessBound.R5Sq11 --check=ChessBound.R5Sq11 -- Chess.R5.sq11
+sq12 ChessBound.R5Sq12 --check=ChessBound.R5Sq12 -- Chess.R5.sq12
+sq13 ChessBound.R5Sq13 --check=ChessBound.R5Sq13 -- Chess.R5.sq13
+sq14 ChessBound.R5Sq14 --check=ChessBound.R5Sq14 -- Chess.R5.sq14
+sq15 ChessBound.R5Sq15 --check=ChessBound.R5Sq15 -- Chess.R5.sq15
+sq16 ChessBound.R5Sq16 --check=ChessBound.R5Sq16 -- Chess.R5.sq16
+sq17 ChessBound.R5Sq17 --check=ChessBound.R5Sq17 -- Chess.R5.sq17
+sq20 ChessBound.R5Sq20 --check=ChessBound.R5Sq20 -- Chess.R5.sq20
+sq21 ChessBound.R5Sq21 --check=ChessBound.R5Sq21 -- Chess.R5.sq21
+sq22 ChessBound.R5Sq22 --check=ChessBound.R5Sq22 -- Chess.R5.sq22
+sq23 ChessBound.R5Sq23 --check=ChessBound.R5Sq23 -- Chess.R5.sq23
+sq24 ChessBound.R5Sq24 --check=ChessBound.R5Sq24 -- Chess.R5.sq24
+sq25 ChessBound.R5Sq25 --check=ChessBound.R5Sq25 -- Chess.R5.sq25
+sq26 ChessBound.R5Sq26 --check=ChessBound.R5Sq26 -- Chess.R5.sq26
+sq27 ChessBound.R5Sq27 --check=ChessBound.R5Sq27 -- Chess.R5.sq27
+sq30 ChessBound.R5Sq30 --check=ChessBound.R5Sq30 -- Chess.R5.sq30
+sq31 ChessBound.R5Sq31 --check=ChessBound.R5Sq31 -- Chess.R5.sq31
+sq32 ChessBound.R5Sq32 --check=ChessBound.R5Sq32 -- Chess.R5.sq32
+sq33 ChessBound.R5Sq33 --check=ChessBound.R5Sq33 -- Chess.R5.sq33
+sq34 ChessBound.R5Sq34 --check=ChessBound.R5Sq34 -- Chess.R5.sq34
+sq35 ChessBound.R5Sq35 --check=ChessBound.R5Sq35 -- Chess.R5.sq35
+sq36 ChessBound.R5Sq36 --check=ChessBound.R5Sq36 -- Chess.R5.sq36
+sq37 ChessBound.R5Sq37 --check=ChessBound.R5Sq37 -- Chess.R5.sq37
+sq40 ChessBound.R5Sq40 --check=ChessBound.R5Sq40 -- Chess.R5.sq40
+sq41 ChessBound.R5Sq41 --check=ChessBound.R5Sq41 -- Chess.R5.sq41
+sq42 ChessBound.R5Sq42 --check=ChessBound.R5Sq42 -- Chess.R5.sq42
+sq43 ChessBound.R5Sq43 --check=ChessBound.R5Sq43 -- Chess.R5.sq43
+sq44 ChessBound.R5Sq44 --check=ChessBound.R5Sq44 -- Chess.R5.sq44
+sq45 ChessBound.R5Sq45 --check=ChessBound.R5Sq45 -- Chess.R5.sq45
+sq46 ChessBound.R5Sq46 --check=ChessBound.R5Sq46 -- Chess.R5.sq46
+sq47 ChessBound.R5Sq47 --check=ChessBound.R5Sq47 -- Chess.R5.sq47
+sq50 ChessBound.R5Sq50 --check=ChessBound.R5Sq50 -- Chess.R5.sq50
+sq51 ChessBound.R5Sq51 --check=ChessBound.R5Sq51 -- Chess.R5.sq51
+sq52 ChessBound.R5Sq52 --check=ChessBound.R5Sq52 -- Chess.R5.sq52
+sq53 ChessBound.R5Sq53 --check=ChessBound.R5Sq53 -- Chess.R5.sq53
+sq54 ChessBound.R5Sq54 --check=ChessBound.R5Sq54 -- Chess.R5.sq54
+sq55 ChessBound.R5Sq55 --check=ChessBound.R5Sq55 -- Chess.R5.sq55
+sq56 ChessBound.R5Sq56 --check=ChessBound.R5Sq56 -- Chess.R5.sq56
+sq57 ChessBound.R5Sq57 --check=ChessBound.R5Sq57 -- Chess.R5.sq57
+sq60 ChessBound.R5Sq60 --check=ChessBound.R5Sq60 -- Chess.R5.sq60
+sq61 ChessBound.R5Sq61 --check=ChessBound.R5Sq61 -- Chess.R5.sq61
+sq62 ChessBound.R5Sq62 --check=ChessBound.R5Sq62 -- Chess.R5.sq62
+sq63 ChessBound.R5Sq63 --check=ChessBound.R5Sq63 -- Chess.R5.sq63
+sq64 ChessBound.R5Sq64 --check=ChessBound.R5Sq64 -- Chess.R5.sq64
+sq65 ChessBound.R5Sq65 --check=ChessBound.R5Sq65 -- Chess.R5.sq65
+sq66 ChessBound.R5Sq66 --check=ChessBound.R5Sq66 -- Chess.R5.sq66
+sq67 ChessBound.R5Sq67 --check=ChessBound.R5Sq67 -- Chess.R5.sq67
+sq70 ChessBound.R5Sq70 --check=ChessBound.R5Sq70 -- Chess.R5.sq70
+sq71 ChessBound.R5Sq71 --check=ChessBound.R5Sq71 -- Chess.R5.sq71
+sq72 ChessBound.R5Sq72 --check=ChessBound.R5Sq72 -- Chess.R5.sq72
+sq73 ChessBound.R5Sq73 --check=ChessBound.R5Sq73 -- Chess.R5.sq73
+sq74 ChessBound.R5Sq74 --check=ChessBound.R5Sq74 -- Chess.R5.sq74
+sq75 ChessBound.R5Sq75 --check=ChessBound.R5Sq75 -- Chess.R5.sq75
+sq76 ChessBound.R5Sq76 --check=ChessBound.R5Sq76 -- Chess.R5.sq76
+sq77 ChessBound.R5Sq77 --check=ChessBound.R5Sq77 -- Chess.R5.sq77
