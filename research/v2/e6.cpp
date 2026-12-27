@@ -1,0 +1,15 @@
+#include "sa.hpp"
+static u64 X[4];static inline u64 rot(u64 a,int k){return a<<k|a>>(64-k);}static inline u64 rn(){u64 r=rot(X[1]*5,7)*9,t=X[1]<<17;X[2]^=X[0];X[3]^=X[1];X[1]^=X[2];X[0]^=X[3];X[2]^=t;X[3]=rot(X[3],45);return r;}
+struct Pos{int b[64],k[2];u64 occ;};static int CAPB=4;
+static bool sample(Pos&P){int ka=rn()&63,kb=rn()&63;if(ka==kb||KA[ka]>>kb&1)return false;for(int&x:P.b)x=-1;u64 occ=0;int n=0;while(n<26){u64 r=rn();for(int q=0;q<6&&n<26;q++,r>>=9){int s=r&63;if(s==ka||s==kb||occ>>s&1)continue;occ|=1ull<<s;P.b[s]=r>>6&7;n++;}}P.occ=occ;P.k[0]=ka;P.k[1]=kb;
+ for(int i=0;i<2;i++){for(int e=0;e<8;e++)for(int j=0;j<RL_[P.k[i]][e];j++){int m=P.b[RAYS[P.k[i]][e][j]];if(m>=0){if((m>>2)!=i&&((m&3)==0||(m&3)==(e<4?1:2)))return false;break;}}for(u64 q=KNA[P.k[i]];q;q&=q-1)if(P.b[lz(q)]==(i?3:7))return false;}
+ int cn[2][5]={},nw=0;for(int s=0;s<64;s++)if(P.b[s]>=0){int m=P.b[s],q=m&3,co=m>>2;nw+=!co;cn[co][q==0?0:q==1?1:q==3?2:3+((s%8+s/8)&1)]++;}
+ if(nw<11||nw>15)return false;for(int i=0;i<2;i++)if(!(cn[i][0]>=1&&cn[i][1]>=2&&cn[i][2]>=2&&cn[i][3]>=1&&cn[i][4]>=1))return false;return cn[0][3]+cn[1][3]<=CAPB&&cn[0][4]+cn[1][4]<=CAPB;}
+int main(int c,char**v){ini();int N=atoi(v[1]);mt19937_64 s0(atoi(v[2]));for(auto&x:X)x=s0();if(c>3)CAPB=atoi(v[3]);auto in=[&](int s){return s%8>0&&s%8<7&&s/8>0&&s/8<7;};map<int,array<double,8>> H;
+ for(int it=0;it<N;){Pos P;if(!sample(P))continue;it++;int ds=max(abs(P.k[0]%8-P.k[1]%8),abs(P.k[0]/8-P.k[1]/8));int t=in(P.k[0])+in(P.k[1]);auto&h=H[t*10+(ds>=4)];h[0]++;
+  int d[2][8];u64 G=0,OP=0,op1[2][2]={};u64 KK=1ull<<P.k[0]|1ull<<P.k[1];for(int i=0;i<2;i++)for(int e=0;e<8;e++){d[i][e]=0;for(int j=0;j<RL_[P.k[i]][e];j++){u64 b=1ull<<RAYS[P.k[i]][e][j];if(b&KK)break;if(P.occ&b){d[i][e]=j+1;G|=b;break;}op1[i][e>=4]|=b;OP|=b;}}
+  vector<Reg> rs;regions(~(KK|G|OP|KNA[P.k[0]]|KNA[P.k[1]]),rs);if(rs.empty())continue;int bi=0;for(size_t i=1;i<rs.size();i++)if(pc(rs[i].R)>pc(rs[bi].R))bi=i;Reg&r=rs[bi];if(pc(r.R)<15)continue;h[1]++;
+  bool st=false;for(int w:r.w){int n=0,wh=0,bl=0,nf=0,db=0,lb=0;for(u64 m=WM[w]&P.occ;m;m&=m-1){int s=lz(m);n++;(P.b[s]<4?wh:bl)++;if((P.b[s]&3)!=3)nf++;}(void)db;(void)lb;if(n<=5&&wh&&bl&&nf)st=true;}if(!st)continue;h[2]++;
+  SA o;if(!stageA(P.k,d,G,OP,op1,r,o,20))continue;h[3]++;int n=pc(P.occ&o.E);if(n>pc(o.R)-8)continue;h[4]++;
+  int D=0,L=0,O_[2]={},N_[2]={},B_[2]={};for(u64 m=o.E&P.occ;m;m&=m-1){int s=lz(m),k=P.b[s]&3,co=P.b[s]>>2;if(k==2){(DK>>s&1?D:L)++;B_[co]++;}else if(k==3)N_[co]++;else O_[co]++;}if(D>3||L>3)continue;h[5]++;bool sup=O_[0]>=o.need[0]&&O_[1]>=o.need[1]&&O_[0]+N_[0]>o.need[0]&&O_[1]+N_[1]>o.need[1]&&O_[0]+O_[1]>o.need[0]+o.need[1];if(!sup)continue;h[6]++;}
+ double tot=0,win=0;for(auto&h:H){printf("interior %d dist>=4:%d share %.3f | region>=15 %.3f start %.3f closable %.3f capacity %.3f bishops<=3 %.3f supply %.3f\n",h.first/10,h.first%10,h.second[0]/N,h.second[1]/h.second[0],h.second[2]/h.second[0],h.second[3]/h.second[0],h.second[4]/h.second[0],h.second[5]/h.second[0],h.second[6]/h.second[0]);tot+=h.second[0];win+=h.second[6];}printf("all: %.3f\n",win/tot);}

@@ -1,0 +1,19 @@
+max own+locked 5 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 1, frozen+locked at most 9 a1e1 states 448 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 1, frozen+locked at most 9 a1f1 states 272 without a move for a colour 0 
+max own+locked 4 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 1, frozen+locked at most 8 a1g1 states 128 without a move for a colour 0 
+max own+locked 2 [all own but locked men: 0, not opened 0; inventory violations 0] locked at most 0, frozen+locked at most 6 a1h1 states 64 without a move for a colour 0 
+max own+locked 4 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 1, frozen+locked at most 8 a1h2 states 128 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 1, frozen+locked at most 9 a1h3 states 272 without a move for a colour 0 
+max own+locked 4 [all own but locked men: 0, not opened 0; inventory violations 0] locked at most 0, frozen+locked at most 8 a1h4 states 256 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 4, not opened 0; inventory violations 0] locked at most 3, frozen+locked at most 12 b1f1 states 1028 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 2, frozen+locked at most 10 b1g1 states 256 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 2, frozen+locked at most 10 b1h2 states 256 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 2, not opened 0; inventory violations 0] locked at most 2, frozen+locked at most 11 b1h3 states 544 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 1, frozen+locked at most 10 b1h4 states 512 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 1, not opened 0; inventory violations 0] locked at most 2, frozen+locked at most 10 b1b8 states 256 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 2, not opened 0; inventory violations 0] locked at most 2, frozen+locked at most 11 b1c8 states 544 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 3, not opened 0; inventory violations 0] locked at most 2, frozen+locked at most 12 c1h3 states 1156 without a move for a colour 0 
+max own+locked 5 [all own but locked men: 3, not opened 0; inventory violations 0] locked at most 2, frozen+locked at most 12 c1c8 states 1156 without a move for a colour 0 
+max own+locked 2 [all own but locked men: 0, not opened 0; inventory violations 0] locked at most 0, frozen+locked at most 6 a1h8 states 64 without a move for a colour 0 
+max own+locked 4 [all own but locked men: 0, not opened 0; inventory violations 0] locked at most 0, frozen+locked at most 10 d1h5 states 1024 without a move for a colour 0 
+ok 18 of 18

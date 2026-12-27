@@ -1,0 +1,54 @@
+raw pairs that lead to (a1,a8): 436
+a1e1 16 of 16; a1f1 16 of 16; a1g1 16 of 16; a1h1 8 of 8; a1h2 16 of 16; a1h3 16 of 16; a1h4 16 of 16; a1h5 16 of 16; a1h6 16 of 16; a1h7 16 of 16; a1h8 4 of 4; b1f1 16 of 16; b1g1 8 of 8; b1h2 16 of 16; b1h3 16 of 16; b1h4 16 of 16; b1a5 16 of 16; b1h5 16 of 16; b1a6 16 of 16; b1h6 16 of 16; b1b8 8 of 8; b1c8 16 of 16; b1d8 16 of 16; c1h3 16 of 16; c1h4 16 of 16; c1a5 16 of 16; c1h5 16 of 16; c1h6 8 of 8; c1c8 8 of 8; d1h4 16 of 16; d1h5 8 of 8; 
+mirror images: h1h8 1, a8a1 1, a1h1 1
+interior 0: classes 40, own men 20, walk to a1a8 31, both 20
+interior 1: classes 78, own men 1, walk to a1a8 29, both 1
+interior 2: classes 29, own men 0, walk to a1a8 5, both 0
+steps 366, classes with locked squares left 1
+  clear knight: 52
+  enc: 1018
+  fill behind : 5
+  knight to a2: 8
+  knight to a3: 1
+  knight to a5: 4
+  knight to a6: 3
+  knight to a7: 3
+  knight to b1: 7
+  knight to b2: 6
+  knight to b3: 1
+  knight to b5: 1
+  knight to b8: 3
+  knight to c1: 7
+  knight to c2: 5
+  knight to c3: 1
+  knight to c5: 1
+  knight to c6: 1
+  knight to c7: 1
+  knight to c8: 3
+  knight to d2: 1
+  knight to d5: 3
+  knight to d6: 3
+  knight to d7: 1
+  knight to e1: 1
+  knight to e2: 2
+  knight to e4: 1
+  knight to e7: 1
+  knight to f1: 3
+  knight to f2: 1
+  knight to f3: 1
+  knight to f4: 2
+  knight to f5: 4
+  knight to g1: 4
+  knight to g2: 1
+  knight to g5: 4
+  knight to g6: 3
+  knight to g7: 1
+  knight to h2: 5
+  knight to h3: 5
+  knight to h4: 5
+  knight to h5: 1
+  knight to h7: 1
+  new neighbou: 49
+  old neighbou: 102
+  regrow: 2
+classes with own men, nothing locked, same region, and all 16 images connected with (a1,a8): 18 of 18

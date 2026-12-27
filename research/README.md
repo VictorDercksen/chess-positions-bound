@@ -18,6 +18,7 @@ The files in `proto/` are timing prototypes without correctness proofs.
 | `lower/` | lower bounds from explicit constructions (paper proofs with computer checks): V0, 1.53e36, independently confirmed; V1, 1.057e40, confirmed with corrections |
 | `nanoda/` | check of the main theorem with a second type checker, in 101 parts. `ModExport.lean` is a modified copy of lean4export (Copyright 2025 Lean FRO, Apache License 2.0) |
 | `check_v1/` | independent check of V1 |
+| `v2/` | a larger lower bound without pawns, 7.45e40, with a simpler definition; not independently checked yet. The files `vecB_i.txt` (inputs of the count, large) are not included; `enumX.cpp` writes them |
 | `cegar/` | a rule for reachability that is always sound, tested on small boards: exact on most of them, not on all |
 | `check_lower/` | independent check of V0: confirmed, with corrections to the written proof |
 | `special/` | castling and en passant positions (used in the proved bound 1.4003e45) |

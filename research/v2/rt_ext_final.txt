@@ -1,0 +1,5 @@
+alternating table 2437, outside tempo table 2685 contents
+bO: outside-tempo family 981 of 1275, self 1; meeting a white man: tests 209934, pair at once 209934, fail 0, of these with a valid partner on the new strip 0
+bD: outside-tempo family 981 of 1230, self 1; meeting a white man: tests 209934, pair at once 205364, fail 4455, of these with a valid partner on the new strip 0
+bL: outside-tempo family 981 of 1230, self 1; meeting a white man: tests 209934, pair at once 205364, fail 4455, of these with a valid partner on the new strip 0
+bN: outside-tempo family 981 of 1275, self 1; meeting a white man: tests 209934, pair at once 209682, fail 252, of these with a valid partner on the new strip 0
