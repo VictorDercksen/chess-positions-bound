@@ -1,0 +1,4 @@
+#define main main_p
+#include "plan.cpp"
+#undef main
+int main(){initg();L3::init();D=allDom();load("../lower/classV1.txt");for(int id:{35,38,69}){auto&c=CF[id];int a=c.a,b=c.b;u64 T=1ull<<RAY[a][RI[a][1]].s[1]|1ull<<RAY[b][RI[b][3]].s[1];EFF=1;Node N=evalNode(a,b,T,26-openNb(a,b));EFF=0;printf("conf %d reserved %s C1 %d: %s\n S %s starts",id,nms(T).c_str(),PC(N.C1),nms(N.C1).c_str(),nms(N.S).c_str());for(u64 w:N.W){int lo=__builtin_ctzll(w),hi=63-__builtin_clzll(w);printf(" %s%s",nm(lo).c_str(),nm(hi).c_str());}puts("");int nd=0,na=0,nb=0,nc=0;for(auto&d:D)for(auto&e:D){if((dm(d)|dm(e))&~N.C1||dm(d)&dm(e))continue;nd++;if(nd>400)break;const Node Q=node(a,b,dm(d)|dm(e));if(!Q.ok||Q.dead)continue;na++;vector<u64> w;if(!common(N,Q,w))continue;nb++;if(room(N.C1,dm(d)|dm(e),-1,w,N.nf-2))nc++;}printf(" pairs %d good nodes %d common window %d room %d (free men %d)\n",nd,na,nb,nc,N.nf);fflush(stdout);}}

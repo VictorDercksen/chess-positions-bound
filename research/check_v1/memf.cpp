@@ -1,0 +1,3 @@
+// membership of boards (64 characters) read from stdin
+#include "my.hpp"
+int main(){initg();load("../lower/classV1.txt");char l[300];map<string,int> h;map<int,int> cf;while(fgets(l,300,stdin)){int b[64];for(int s=0;s<64;s++)b[s]=strchr(".QRBNK...qrbnk",l[s])-".QRBNK...qrbnk";int kw=0,kb=0;for(int s=0;s<64;s++){if(b[s]==5)kw=s;if(b[s]==13)kb=s;}int r=-1;bool f=false;if(classF(b))for(int g=0;g<8&&!f;g++)for(int cs=0;cs<2&&!f;cs++){int a=symsq(g,cs?kb:kw),c=symsq(g,cs?kw:kb);if(!isStart(a,c))continue;f=true;int o[64];transform(b,g,cs,o);int id=-1;if(memNorm(o,a,c,&id)==1)r=id;}char fn[50]="";sscanf(l+64,"%49s",fn);h[string(fn)+(r>=0?" member":" no")]++;if(r>=0)cf[r]++;}for(auto&x:h)printf("%s %d\n",x.first.c_str(),x.second);printf("configurations hit %zu\n",cf.size());}

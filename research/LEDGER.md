@@ -91,3 +91,6 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - H cannot be counted on 8x8. Order of events matters: order-free cage rules leave 14 to 20 percent of the cage errors on two boards.
 - 8x8 public data, 0 of 106307 legal rejected: cage rule P takes Inv from 1.2020e45 to 1.1671e45; T6 plus four corner prohibitions alone 1.1840e45.
   C 8.067 -> 7.882e44; TB + C 5.834 -> 5.731e44; with the backward tree 4.967e44 (no known count).
+- V1 CHECKED (tracks/check_v1): confirmed with corrections. At least 10578061751927670000000000000000000000000 (1.0578e40) positions are reachable. The proof text had a gap
+  (symmetry of the final corners), repaired by a computed walk. The count was recomputed exactly for 5 of 31 configurations; the rest is supported by sampling. Not in Lean.
+  MILESTONE M1 (a proved lower bound above 1e40, on paper with computer checks) is reached.

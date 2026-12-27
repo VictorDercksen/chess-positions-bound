@@ -1,0 +1,2 @@
+#include "node.hpp"
+int main(){initg();L3::init();int a=1,b=59;u64 T=1ull<<3|1ull<<43;int nf=26-openNb(a,b);u64 fix=1ull<<a|1ull<<b|NB[a]|NB[b],F0=~fix&~T,K=KN[a]|KN[b];for(int tie:{0,12}){L3::TIE=tie;L3::Sys S;u64 C1;bool g=findRegion(F0&~K,nf,C1,S);printf("tie %d nf %d F0 %d cand %d region %d C1 %d: %s starts %zu\n",tie,nf,PC(F0),PC(F0&~K),g,PC(C1),nms(C1).c_str(),starts(S).size());mt19937 rg(3);for(int n=nf;n>8;n--){bool ok=false;vector<int> o;for(int m=0;m<30&&!ok;m++){o.clear();L3::budget=100;ok=L3::park(S,o,n,m,rg);}printf(" park %d: %d\n",n,ok);if(ok)break;}}}

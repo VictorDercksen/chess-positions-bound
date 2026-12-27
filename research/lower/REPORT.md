@@ -173,3 +173,14 @@ So 10^43 needs pawns, 10^44 needs positions in check as well or the 27 men class
 4. **Checks.** Lemma U: if in q the side to move is in check by one man m, and m has a square from which it did not attack the king (a quiet move back, or a promotion or capture undone), and the position before is in V2, then q is reachable. This maps each check position to a member of V2, no new geometry. Expected: factor about 2.4, from 5e43 to about 1.2e44.
 5. **27 men** (5 captures, more capture schemes, slack one) and material without the full base set. Expected: another 5e43 to 1e44.
 Milestones: 10^41 by step 1 alone, 10^43 by steps 1 to 3, 10^44 only if steps 1 to 4 all succeed with little loss. The expected sizes are CONJECTURED.
+
+## 11. Corrections after the independent check of V1 (added by the lead, 27 December; details in tracks/check_v1/REPORT.md)
+Verdict: confirmed with corrections; the set V1 and the number are unchanged.
+1. Phases E3 and F: "(a1, a8) up to symmetry" is not enough, because the initial position is not symmetric. Section 3 gives only White's king on a1 and Black's on a8. Repair (COMPUTED by the referee):
+   one king walks from a1 to h1 while the other stays on a8. With reversal and the symmetries of the board this connects all 8 ordered pairs of corners on a common side.
+2. The definition in 6.1 needs the file format of classV1.txt and the condition that BOTH sides have a tempo man.
+3. The empty window (no man in it) was skipped by rl.hpp; the referee's check includes it.
+4. After the step b1 to c1 the corner a1 is an ordinary square only when the king has reached d1.
+5. Phase D: for tempo lines c3/f5 and d3/f5 with a king on h7 some men have to be parked on squares of S first.
+6. The valid log for the tempo links is links4_conf.log.
+Exact counts by the referee for 5 of the 31 configurations are above the values used here; for the others only sampling supports the count.

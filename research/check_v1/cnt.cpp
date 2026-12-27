@@ -1,0 +1,49 @@
+// Own exact count of one configuration (all integers mod 2^128, true value < 2^128 before the factor 2*orbit). No Bonferroni cut, no minimum over material, nothing left out.
+#include "my.hpp"
+#include <unordered_map>
+#include <cmath>
+#include <ctime>
+typedef unsigned __int128 U;typedef __int128 I;
+static string str(U x){if(!x)return "0";string s;while(x){s+=char('0'+(int)(x%10));x/=10;}reverse(s.begin(),s.end());return s;}
+static U Cb[70][70];static const int QN[2]={0,1};
+static int nid(int q,int r,int n){return max(q,0)*9+max(r,0)*3+max(n,0);} // needs q0..1 r0..2 n0..2
+struct S{int k[2],v[2],d[2],l[2];};
+static u64 enc(const S&s){u64 x=0;for(int i=0;i<2;i++)x=x<<4|s.k[i],x=x<<5|s.v[i],x=x<<3|s.d[i],x=x<<3|s.l[i];return x;}
+static S dec(u64 x){S s;for(int i=1;i>=0;i--){s.l[i]=x&7;x>>=3;s.d[i]=x&7;x>>=3;s.v[i]=x&31;x>>=5;s.k[i]=x&15;x>>=4;}return s;}
+static int red(int v,int kd){int q=v/9,r=v/3%3,n=v%3;if(kd==1)q=max(0,q-1);if(kd==2)r=max(0,r-1);if(kd==4)n=max(0,n-1);return nid(q,r,n);}
+static bool add(S&s,int col,int kd,int sq){if(kd==3){if(dark(sq)){s.d[col]++;return s.d[0]+s.d[1]<=4;}s.l[col]++;return s.l[0]+s.l[1]<=4;}s.k[col]++;s.v[col]=red(s.v[col],kd);return true;}
+typedef unordered_map<u64,I> Poly;
+static vector<array<int,3>> OM;static int omId(const Row&r){array<int,3> a{r.u,r.u1,r.u1?r.acc:11};for(size_t i=0;i<OM.size();i++)if(OM[i]==a)return i;OM.push_back(a);return OM.size()-1;}
+struct GK{int om,X,dk,lt,kf;u64 sig;bool operator<(const GK&o)const{return tie(om,X,dk,lt,kf,sig)<tie(o.om,o.X,o.dk,o.lt,o.kf,o.sig);}};
+static map<GK,Poly> sideG(const Conf&c,const vector<const Conf*>&ear,int w){int k=w?c.b:c.a,o=w?c.a:c.b,n=nr[k];map<GK,Poly> G;u64 boxo=1ull<<o|NB[o];{for(int q=0;q<nr[o];q++)for(int t=0;t<c.L[1-w][q];t++)boxo|=1ull<<RAY[o][RI[o][q]].s[t];}
+ vector<int> code(n);// 1: adjacent nonline, 2: adjacent own line piece (next square irrelevant), 3: same, next empty, 4: same, next occupied; 10+j line piece at j, 20+j other at j, 30 empty
+ auto accept=[&](const Conf&e,Row&out)->bool{string s;int g=-1;for(int i=0;i<n;i++){int L=e.L[w][i],len=RAY[k][RI[k][i]].n,x=code[i];if(x==30){if(L<len)return false;s+='8';}else if(x<10){s+='0';if(x==3&&L>=2&&g<0)g=i;}else{int j=x%10;if(j>L)return false;if(x<20){s+='0';if(g<0)g=i;}else s+=char('0'+j);}}if(g<0)return false;s+='/';s+=char('0'+g);auto it=e.T[w].find(s);if(it==e.T[w].end())return false;out=it->second;return true;};
+ function<void(int)> rec=[&](int i){if(i<n){const Ray&y=RAY[k][RI[k][i]];int L=c.L[w][i];bool rel=false;if(y.n>=2){if(L>=2)rel=true;for(auto e:ear)if(e->L[w][i]>=2)rel=true;}code[i]=1;rec(i+1);if(rel){if(L<2&&((c.C0|boxo)>>y.s[1]&1)){puts("next square in C0 or in the other box: not supported");exit(1);}code[i]=3;rec(i+1);code[i]=4;rec(i+1);}else{code[i]=2;rec(i+1);}for(int j=2;j<=L;j++){code[i]=10+j;rec(i+1);code[i]=20+j;rec(i+1);}if(L==y.n){code[i]=30;rec(i+1);}return;}
+  Row r;if(!accept(c,r))return;GK g;g.om=omId(r);g.X=__builtin_popcountll(r.X);g.sig=0;for(size_t e=0;e<ear.size();e++){Row z;if(accept(*ear[e],z))g.sig|=1ull<<e;}
+  u64 used=0;S s0{};s0.v[0]=s0.v[1]=nid(1,2,2);Poly P;P[enc(s0)]=1;auto mul=[&](int sq,vector<pair<int,int>> op){Poly N;for(auto&t:P)for(auto&x:op){if(x.second==4&&((KN[c.a]>>sq&1&&x.first==1)||(KN[c.b]>>sq&1&&x.first==0)))continue;S s=dec(t.first);if(add(s,x.first,x.second,sq))N[enc(s)]+=t.second;}P.swap(N);};
+  for(int i=0;i<n;i++){const Ray&y=RAY[k][RI[k][i]];int lp=y.d%2?3:2,np=y.d%2?2:3,x=code[i];vector<pair<int,int>> line={{w,1},{w,lp}},non={{w,4},{w,np},{1-w,4},{1-w,np}},any;for(int cc=0;cc<2;cc++)for(int kd=1;kd<=4;kd++)any.push_back({cc,kd});
+   if(x==30){for(int t=0;t<y.n;t++)used|=1ull<<y.s[t];}else if(x==1||x==2){used|=1ull<<y.s[0];mul(y.s[0],x==1?non:line);}else if(x==3||x==4){used|=1ull<<y.s[0]|1ull<<y.s[1];mul(y.s[0],line);if(x==4)mul(y.s[1],any);}else{int j=x%10;for(int t=0;t<j;t++)used|=1ull<<y.s[t];mul(y.s[j-1],x<20?line:non);}}
+  g.dk=__builtin_popcountll(used&DARK);g.lt=__builtin_popcountll(used&~DARK);g.kf=__builtin_popcountll(KN[o]&~used);if(used&KN[k])abort();auto&H=G[g];for(auto&t:P)H[t.first]+=t.second;};
+ rec(0);return G;}
+static U WO[27][27];// words of length n over Q,R,N meeting needs v (index v<18 -> second index)
+int main(int ac,char**av){initg();load("../lower/classV1.txt");for(int n=0;n<70;n++){Cb[n][0]=1;for(int k=1;k<70;k++)Cb[n][k]=n?Cb[n-1][k-1]+Cb[n-1][k]:0;}for(int n=0;n<27;n++)for(int v=0;v<18;v++){U t=0;for(int q=v/9;q<=n;q++)for(int r=v/3%3;q+r<=n;r++)if(n-q-r>=v%3)t+=Cb[n][q]*Cb[n-q][r];WO[n][v]=t;}
+ for(int ai=1;ai<ac;ai++){clock_t t0=clock();const Conf&c=CF[atoi(av[ai])];vector<const Conf*> ear;for(int j=0;j<c.id;j++)if(CF[j].a==c.a&&CF[j].b==c.b)ear.push_back(&CF[j]);OM.clear();if(KN[c.a]&KN[c.b])abort();
+  auto GA=sideG(c,ear,0),GB=sideG(c,ear,1);size_t na=0,nb=0;for(auto&g:GA)na+=g.second.size();for(auto&g:GB)nb+=g.second.size();
+  bool Kad=!dark(c.a),Kbd=!dark(c.b);long terms=0;typedef array<int,7> MK;map<MK,vector<pair<const Poly*,const Poly*>>> M0;
+  for(auto&x:GA)for(auto&y:GB){if(x.first.sig&y.first.sig)continue;M0[{x.first.om,y.first.om,x.first.X+y.first.X,x.first.dk+y.first.dk,x.first.lt+y.first.lt,y.first.kf,x.first.kf}].push_back({&x.second,&y.second});}
+  // C0 position sets
+  int nd=__builtin_popcountll(c.C0&DARK),nl=__builtin_popcountll(c.C0&~DARK);typedef map<array<int,3>,U> P3;auto reg=[&](int d,int l,bool onlybad){P3 p;for(int x=0;x<=4&&x<=d;x++)for(int y=0;y<=4&&y<=l;y++)for(int z=0;x+y+z<=d+l;z++){if(onlybad&&x+y+z<=5&&x<=3&&y<=3)continue;p[{z,x,y}]=Cb[d][x]*Cb[l][y]*Cb[d+l-x-y][z];}return p;};auto conv=[&](P3&a,const P3&b){P3 r;for(auto&s:a)for(auto&t:b){array<int,3> k{s.first[0]+t.first[0],s.first[1]+t.first[1],s.first[2]+t.first[2]};if(k[1]<=4&&k[2]<=4)r[k]+=s.second*t.second;}a.swap(r);};
+  P3 good=reg(nd,nl,false),bad;bad[{0,0,0}]=1;int d1=0,l1=0;for(u64 w:c.W){int a=__builtin_popcountll(w&DARK),b=__builtin_popcountll(w&~DARK);conv(bad,reg(a,b,true));d1+=a;l1+=b;}conv(bad,reg(nd-d1,nl-l1,false));static U P0[41][5][5];memset(P0,0,sizeof P0);for(auto&t:good){U v=t.second-(bad.count(t.first)?bad[t.first]:0);if(t.first[0]<=40)P0[t.first[0]][t.first[1]][t.first[2]]=v;}
+  int D0=__builtin_popcountll(~c.C0&~(1ull<<c.a|1ull<<c.b)&DARK),L0=__builtin_popcountll(~c.C0&~(1ull<<c.a|1ull<<c.b)&~DARK);
+  // UW[om][v][z][T]: words of length T, first z letters (in C0) satisfy the filling condition, needs v in total
+  vector<vector<array<array<U,16>,16>>> UW(OM.size(),vector<array<array<U,16>,16>>(18));for(size_t om=0;om<OM.size();om++)for(int v=0;v<18;v++)for(int z=0;z<16;z++)for(int T=0;T<16;T++){U t=0;if(z<=T)for(int q=0;q<=z;q++)for(int r=0;q+r<=z;r++)if(fillsOK(q,r,z-q-r,OM[om][0],OM[om][1],OM[om][2]))t+=Cb[z][q]*Cb[z-q][r]*WO[T-z][nid(v/9-q,v/3%3-r,v%3-(z-q-r))];UW[om][v][z][T]=t;}
+  int mm=(c.a==1)?12:11;U tot=0;long ns=0;
+  fprintf(stderr,"conf %d keys %zu states a %zu b %zu\n",c.id,M0.size(),na,nb);static vector<U> HV(324*256*25);static vector<unsigned> HS(324*256*25,0);static unsigned stamp=0;static U Pos[41][27][5][5];map<array<int,5>,int> dummy;
+  for(auto it=M0.begin();it!=M0.end();){auto b0=it;array<int,3> g0{it->first[0],it->first[1],it->first[2]};map<pair<int,int>,Poly> M;size_t held=0;int cap=c.A0-g0[2];auto&UA=UW[g0[0]];auto&UB=UW[g0[1]];auto flush=[&](){for(auto&m:M){int fd=D0-m.first.first,fl=L0-m.first.second;if(fd<0||fl<0)continue;stamp++;
+    memset(Pos,0,sizeof Pos);for(int z=0;z<=min(cap,26);z++)for(int T=z;T<=26;T++)for(int D=0;D<5;D++)for(int L=0;L<5;L++){U t=0;int o=T-z;for(int x=0;x<=D;x++)for(int y=0;y<=L&&z+x+y<=cap;y++){int ed=D-x,el=L-y;if(ed>fd||el>fl||fd+fl-ed-el<o)continue;t+=P0[z][x][y]*Cb[fd][ed]*Cb[fl][el]*Cb[fd+fl-ed-el][o];}Pos[z][T][D][L]=t;}
+    auto H=[&](int va,int vb,int TA,int TB,int D,int L)->U{int key=((((va*18+vb)*16+TA)*16+TB)*5+D)*5+L;if(HS[key]==stamp)return HV[key];U t=0;for(int za=0;za<=TA;za++)if(UA[va][za][TA])for(int zb=0;zb<=TB&&za+zb<=cap;zb++)if(UB[vb][zb][TB])t+=UA[va][za][TA]*UB[vb][zb][TB]*Cb[za+zb][za]*Cb[TA+TB-za-zb][TA-za]*Pos[za+zb][TA+TB][D][L];HS[key]=stamp;return HV[key]=t;};
+    for(auto&p:m.second){if(!p.second)continue;S s=dec(p.first);ns++;U v=0;int d0=s.d[0]+s.d[1],l0=s.l[0]+s.l[1];for(int D=0;D+d0<=4;D++)for(int L=0;L+l0<=4;L++)for(int da=0;da<=D;da++){if(s.d[0]+da<1||s.d[1]+D-da<1)continue;for(int la=0;la<=L;la++){if(s.l[0]+la<1||s.l[1]+L-la<1)continue;int ba=s.k[0]+s.d[0]+s.l[0]+da+la,bb=s.k[1]+s.d[1]+s.l[1]+D-da+L-la;U w=0;for(int nA=mm;nA<=26-mm;nA++){int TA=nA-ba,TB=26-nA-bb;if(TA<0||TB<0||TA>15||TB>15)continue;w+=H(s.v[0],s.v[1],TA,TB,D,L);}v+=Cb[D][da]*Cb[L][la]*w;}}tot+=v*(U)p.second;}Poly().swap(m.second);}M.clear();held=0;};
+   for(;it!=M0.end()&&it->first[0]==g0[0]&&it->first[1]==g0[1]&&it->first[2]==g0[2];++it){if(cap<0)continue;auto&m0=*it;Poly P;for(auto&pr:m0.second)for(auto&p:*pr.first){S s=dec(p.first);for(auto&q:*pr.second){S t=dec(q.first);S r;for(int i=0;i<2;i++){r.k[i]=s.k[i]+t.k[i];int a=s.v[i],b=t.v[i];r.v[i]=nid(a/9+b/9-1,a/3%3+b/3%3-2,a%3+b%3-2);r.d[i]=s.d[i]+t.d[i];r.l[i]=s.l[i]+t.l[i];}if(r.d[0]+r.d[1]>4||r.l[0]+r.l[1]>4||r.k[0]>15||r.k[1]>15)continue;P[enc(r)]+=p.second*q.second;terms++;}}
+    int ka=m0.first[5],kb=m0.first[6];for(int i=0;i<=ka;i++)for(int j=0;j<=kb;j++){auto&Q=M[{m0.first[3]+(Kad?i:0)+(Kbd?j:0),m0.first[4]+(Kad?0:i)+(Kbd?0:j)}];I f=(I)(Cb[ka][i]*Cb[kb][j])*((i+j)&1?-1:1);for(auto&p:P){S s=dec(p.first);s.k[1]+=i;s.k[0]+=j;if(s.k[0]>15||s.k[1]>15)continue;for(int t=0;t<i;t++)s.v[1]=red(s.v[1],4);for(int t=0;t<j;t++)s.v[0]=red(s.v[0],4);Q[enc(s)]+=p.second*f;}}held=0;for(auto&q:M)held+=q.second.size();if(held>9000000)flush();}
+   flush();}
+  U full=tot*(U)(2*c.orb);printf("conf %d %s%s exact %s (one king pair, one side to move: %s, %.6e; times 2*orbit(%d) = %.9e) terms %ld states %ld  %.0fs\n",c.id,"","",(double)tot*2*c.orb<3.3e38?str(full).c_str():"see product",str(tot).c_str(),(double)tot,c.orb,(double)tot*2*c.orb,terms,ns,(clock()-t0)/1e6);fflush(stdout);}}

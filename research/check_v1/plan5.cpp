@@ -1,0 +1,14 @@
+// explicit two-phase plans for classes whose kings both start next to a closed corner: first segment to a node with all exchanges, turn, second segment to two corners
+#define main main_p
+#include "plan.cpp"
+#undef main
+static vector<array<int,4>> mk(vector<pair<int,int>> v){vector<array<int,4>> p;for(size_t i=0;i+1<v.size();i++)p.push_back({v[i].first,v[i].second,v[i+1].first,v[i+1].second});return p;}
+static bool startOK(int a,int b,const TP&u0,TP&st){u64 fx=NB[a]|NB[b]|1ull<<a|1ull<<b;auto cand=pairsFor(fx,700);cand.insert(cand.begin(),u0);if(a==3){vector<TP> f{{Dom{0,8},Dom{44,45}},{Dom{32,40},Dom{44,45}},{Dom{44,45},Dom{56,57}},{Dom{0,1},Dom{55,63}},{Dom{48,56},Dom{55,63}}};cand.insert(cand.begin(),f.begin(),f.end());}for(auto&t:cand){Node M=node(a,b,tm(t));if(!M.ok||M.dead||!allExch(M)||!change(a,b,t,u0))continue;bool h[2]={0,0};for(int w=0;w<2;w++)for(auto&d:D)if(!h[w]&&!(dm(d)&~M.C1)){Node Q=node(a,b,dm(d)|dm(t[1-w]));vector<u64> cw;if(Q.ok&&!Q.dead&&common(M,Q,cw)&&room(M.C1&(Q.C1|Q.S),dm(d),-1,cw,M.nf))h[w]=1;}if(h[0]&&h[1]){st=t;return true;}}return false;}
+static bool turnOK(int a,int b,TP cur,vector<array<int,4>> p2,vector<TP>&u2,TP&mid){auto cand=pairsFor(NB[a]|NB[b]|1ull<<a|1ull<<b,60);cand.insert(cand.begin(),cur);for(auto&t:cand){Node M=node(a,b,tm(t));if(!M.ok||M.dead||!allExch(M)||!change(a,b,cur,t))continue;if(runPath(a,b,p2,u2,&t)){mid=t;return true;}}return false;}
+int main(int ac,char**av){initg();L3::init();D=allDom();string c=av[1];int a=sq(c.substr(0,2).c_str()),b=sq(c.substr(2,2).c_str());vector<pair<int,int>> v1,v2;v1={{1,b},{2,b},{3,b}};v2={{3,b},{2,b},{1,b},{0,b}};
+ if(b==55)for(int y=5;y>=0;y--)v2.push_back({0,y*8+7});   // h7 -> h1, king a on a1
+ if(b==62)for(int x=5;x>=0;x--)v2.push_back({0,56+x});    // g8 -> a8, king a on a1
+ if(a==3){v1={{3,39},{4,39},{4,47},{5,47},{6,47},{7,47},{7,55},{7,63}};v2={{7,63}};}
+ vector<TP> u1,u2;TP st,mid;bool ok=runPath(a,b,mk(v1),u1);printf("%s segment 1: %d\n",av[1],ok);fflush(stdout);if(!ok)return 1;ok=startOK(a,b,u1[0],st);printf(" start node %d\n",ok);fflush(stdout);if(!ok)return 1;ok=turnOK(v1.back().first,v1.back().second,u1.back(),mk(v2),u2,mid);printf(" turn at %s%s and segment 2: %d\n",nm(v1.back().first).c_str(),nm(b).c_str(),ok);fflush(stdout);if(!ok)return 1;
+ if(u2.empty())u2.push_back(mid);int ea=v2.back().first,eb=v2.back().second;auto opp=[&](int k,int o)->Dom{int f=k&7,r=k>>3;if(f==(o&7)){int F=7-f,G=F?6:1;return {r*8+F,r*8+G};}int R=7-r,G=R?6:1;return {R*8+f,G*8+f};};TP en{opp(ea,eb),opp(eb,ea)};Node E=node(ea,eb,tm(en));bool eg=E.ok&&!E.dead&&change(ea,eb,u2.back(),en)&&allExch(E);if(!eg){printf(" end fails\n");return 1;}
+ printf("%s start %s| two segments, turn %s end %s%s tempo %s\n",av[1],nms(tm(st)).c_str(),nms(tm(mid)).c_str(),nm(ea).c_str(),nm(eb).c_str(),nms(tm(en)).c_str());}

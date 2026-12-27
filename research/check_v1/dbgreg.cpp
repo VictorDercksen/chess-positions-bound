@@ -1,0 +1,6 @@
+#include "c0reg_lib.hpp"
+int main(int ac,char**av){for(int i=0;i<64;i++)if((i%8+i/8)%2==0)DARK|=1ULL<<i;load();mkwins();vector<C> v;ifstream f("../lower/classV1.txt");string l;
+ while(getline(f,l)){istringstream is(l);string t;is>>t;if(t=="CLASS"){C c;int o;is>>c.a>>c.b>>o>>c.C0>>c.A0;c.id=v.size();v.push_back(c);}else if(t=="W"){B x;while(is>>x)v.back().w.push_back(x);}else if(t=="ORD"){int x;while(is>>x)v.back().ord.push_back(x);}}
+ for(int k=1;k<ac;k++){auto&c=v[atoi(av[k])];int n=c.A0;CD=CL=4;CN=n;Sys S=build(c.C0);int w0=-1;for(size_t w=0;w<W.size();w++)if(W[w].m==c.w[0])w0=w;comp(S,w0);printf("conf %d cover %d/%d windows %zu ord:",c.id,P(S.cover&c.C0),P(c.C0),S.id.size());for(int s:c.ord)printf(" %s",nm(s).c_str());puts("");
+  vector<int> ord;Sys T=S;B R1=c.C0;for(int s:c.ord){B R2=R1&~(1ULL<<s);setcaps(ord,s,n);Sys S2=build(R2);bool g=false;int bc=0;for(size_t w=0;w<W.size()&&!g;w++){if(!comp(S2,w))continue;bc=max(bc,P(S2.cover&R2));if((S2.cover&R2)==R2&&(CURR=R1,setcaps(ord,-1,n),stepok(T,S2,s,ord,n)))g=true;}
+   setcaps(ord,s,n);printf("  %s: caps %d %d %d windows %zu cover %d/%d %s\n",nm(s).c_str(),CD,CL,CN,S2.id.size(),bc,P(R2),g?"ok":"FAIL");if(!g)break;ord.push_back(s);T=S2;R1=R2;}}}
