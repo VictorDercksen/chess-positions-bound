@@ -230,8 +230,9 @@ def addAll : CommandElabM Unit := do
   let hy := fun (cl d c b : Nat) (a : Expr) =>
     (isTrue (mkApp5 (c0 ``admB) (lit cl) a (lit b) (lit c) (lit d)), le (mkApp (c0 ``ln) (listE natT [a, lit b, lit c, lit d])) (lit 16))
   let imp := fun (cl d c b : Nat) (a : Expr) =>
-    let (x, y) := hy cl d c b a
-    Expr.forallE `h x (.forallE `h' y (blkP cl d c b a) .default) .default
+    let x := (hy cl d c b a).1
+    let y := (hy cl d c b (a.liftLooseBVars 0 1)).2
+    Expr.forallE `h x (.forallE `h' y (blkP cl d c b (a.liftLooseBVars 0 2)) .default) .default
   for cl in List.range 3 do
     for d in List.range 10 do
       let mut t100 : Array Expr := #[]

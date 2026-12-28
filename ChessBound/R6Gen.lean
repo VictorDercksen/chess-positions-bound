@@ -94,11 +94,13 @@ def apN (n : Name) (named : List (Name × Expr)) (ex : List Expr) : CommandElabM
   let mut ex := ex
   while t.isForall do
     let .forallE x _ b _ := t | break
-    let a ← match named.find? (fun y => y.1 == x.eraseMacroScopes) with
-      | some y => pure y.2
+    -- without further arguments the application stays partial
+    let some (a, r) := (match named.find? (fun y => y.1 == x.eraseMacroScopes) with
+      | some y => some (y.2, ex)
       | none => match ex with
-        | a :: l => ex := l; pure a
-        | [] => throwError "{n}: argument {x}"
+        | a :: l => some (a, l)
+        | [] => none) | break
+    ex := r
     e := .app e a; t := b
   unless ex.isEmpty do throwError "{n}: too many arguments"
   return e
