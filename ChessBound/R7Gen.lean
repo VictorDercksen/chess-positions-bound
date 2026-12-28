@@ -1,4 +1,5 @@
 import ChessBound.R7Pair
+import ChessBound.R7Pairs
 import ChessBound.R6Gen
 /-!
 # Programs that write the evaluation with states of the lines of `D`'s king
@@ -317,6 +318,8 @@ def addTab7 (X : String) (d : Nat) : CommandElabM Unit := do
 /-! ## Values at the end -/
 
 def machOf (td : Nat) : String := if td < 3 then "E" else "I"
+/-- The smaller machines for two checkers. -/
+def machP (td : Nat) : String := machOf td ++ "s"
 
 def topV (m : M7) (g td : Nat) (mk := false) : Array (Array Nat) :=
   let F := (((if mk then mT6 else fT6).getD g []).getD td []).toArray
@@ -326,7 +329,8 @@ def packV (v : Array Nat) : Nat := (List.range 28).foldl (fun s n => s + (v[n]! 
 
 /-- Values at the end for a group of the type of `M`'s king and a type of `D`'s king. -/
 def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
-  let m ← m7 (machOf td)
+  let X := if mk then machP td else machOf td
+  let m ← m7 X
   let t0 ← IO.monoMsNow
   let c := m.top.size; let n := depth c
   let v := topV m g td mk
@@ -340,6 +344,17 @@ def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
   let p := natLam `t (mkApp2 (c0 ``topB7) (mkApp4 (c0 ``P.get) p5 (lit n) (e7 (nm ++ "T")) (.bvar 0))
     (.proj ``Prod 0 (.proj ``Prod 0 (.proj ``Prod 0 (mkApp4 (c0 ``P.get) p3T (lit n) (e7 (nm ++ "V")) (.bvar 0))))))
   belowE7 (nm ++ "_c") p c 32
+  -- the numbers contain the factors and the values of the certificate
+  let L := c0 (if mk then ``mT6 else ``fT6)
+  let C := fun (s : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ Name.mkSimple s)
+  let q := natLam `t (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 28)) (natLam `i
+    (mkApp2 (c0 ``Nat.ble) (mul (mkApp4 (c0 ``facL) L (lit g) (lit td) (.bvar 0)) (mul (.app (C "sg") (.bvar 0))
+        (mkApp3 (c0 ``dig) (lit 80) (mkApp4 (c0 ``P.get) natT (lit n) (C "L8") (.bvar 1)) (.bvar 0))))
+      (mul (lit 64) (mkApp4 (c0 ``P.get) natT (lit 5) (mkApp4 (c0 ``P.get) p5 (lit n) (e7 (nm ++ "T")) (.bvar 1)) (.bvar 0))))))
+  belowE7 (nm ++ "_o") q (2 ^ n) 64
+  addT (c7 (nm ++ "_ok")) (mkAppN (c0 ``topOK) #[mkApp3 (c0 ``facL) L (lit g) (lit td), C "sg", lit 80, lit 6, lit n, C "L8", e7 (nm ++ "T")])
+    (← apN ``topOK.of [(`L, L), (`g, lit g), (`td, lit td), (`sg, C "sg"), (`w, lit 80), (`lam, lit 6), (`n, lit n), (`N, lit (2 ^ n)), (`V, C "L8"), (`T, e7 (nm ++ "T"))]
+      [rflB, rflB, e7 (nm ++ "_o")])
   logT s!"values at the end {g}{td}" t0
 
 end Chess.R7.Gen

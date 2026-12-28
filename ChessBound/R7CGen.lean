@@ -120,6 +120,11 @@ def addMach : CommandElabM Unit := do
     let c := cntL m d; let n := depth c
     addE (c6 s!"Bt{d}") (pT brT n) (treeE brT (fun i => brE 28 m.fn[d]![i]!) (brE 28 m.fn[d]![0]!) c n 0 1)
   addE (c6 "BM") (c0 ``Mch) (mkAppN (c0 ``mkB) ((Array.range 8).map (fun d => lit (depth (cntL m d))) ++ (Array.range 8).map fun d => e6 s!"Bt{d}"))
+  let n8 := depth m.top.size
+  addE (c6 "L8") (pT natT n8) (treeE natT (fun i => lit (pk31 m.top[i]!)) (lit (pk31 m.top[0]!)) m.top.size n8 0 1)
+  addE (c6 "sg") (.forallE `n natT natT .default) (.app (c0 ``sgL) (lnE m.sig.toList))
+  addE (c6 "OK") (.sort .zero) (mkAppN (c0 ``Mach7) #[cst (← tagRef.get), lit KK, e6 "sg", lit w, lit n8, e6 "L8", e6 "BM",
+    lit (2 ^ (7 * m.sb + m.ua)), lit (2 ^ m.f1)])
 
 def addBase : CommandElabM Unit := do
   let m ← md; let mc ← mach
@@ -129,8 +134,6 @@ def addBase : CommandElabM Unit := do
     #[2,3,4,5,6,7].map fun d => nmE s!"Rows{d}"))
   let n8 := depth m.top.size
   addE (c6 "U8") (pT natT 10) (treeE natT (fun i => lit (pk31 m.u[i]!)) (lit (pk31 m.u[0]!)) mc.top.size 10 0 1)
-  addE (c6 "L8") (pT natT n8) (treeE natT (fun i => lit (pk31 m.top[i]!)) (lit (pk31 m.top[0]!)) m.top.size n8 0 1)
-  addE (c6 "sg") (.forallE `n natT natT .default) (.app (c0 ``sgL) (lnE m.sig.toList))
   logT "tables" t0
   belowE6 "u8a" (natLam `t (mkApp3 (c0 ``topB) (lit w) (bigM m) (mkApp4 (c0 ``P.get) natT (lit 10) (e6 "U8") (.bvar 0))))
     mc.top.size 256
@@ -578,7 +581,7 @@ def addAll : CommandElabM Unit := do
   stp 1 6 (cntL m 2) 1 (2 ^ m.f1) E6 1 AE "rel6'"
   stp 0 7 (cntL m 1) (2 ^ m.sb) 1 E6 (2 ^ m.f1) one "rel7"
   let n8 := lit (depth m.top.size)
-  addT (c6 "mach") (mkAppN (c0 ``Mach7) #[cst X, lit KK, e6 "sg", lit w, n8, e6 "L8", e6 "BM", lit (2 ^ m.sb * E6), lit (2 ^ m.f1)])
+  addT (c6 "mach") (e6 "OK")
     (← apN ``Mach7.of [(`c, cst X), (`K, lit KK), (`sg, e6 "sg"), (`w, lit w), (`n, n8), (`V, e6 "L8"), (`B, e6 "BM"), (`E, lit (2 ^ m.sb * E6)), (`E', lit (2 ^ m.f1)),
       (`T, nmE "Tb0")] [e6 "rel8", rflB, rflB])
   logT "machine" t0

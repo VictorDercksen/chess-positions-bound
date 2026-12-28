@@ -182,12 +182,11 @@ def joinE (p m : Expr) (V H e : Expr) (l : List (List Nat × Expr)) : CommandEla
     return (L, h)
 
 /-- File `d = 7 - k` for all blocks. -/
-def stepP (X nam : String) (F R df dr : Nat) (flE topE : Expr) (af : AF) (v : Vb) (low : Bool) : CommandElabM Vb := do
+def stepP (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF) (v : Vb) (low : Bool) : CommandElabM Vb := do
   let m ← m7 X
   let d := 7 - v.k
   let c := cnt7 m d; let c' := cnt7 m (d+1); let n := depth c; let n' := depth c'
   let A := af.A
-  let f0 := fileP F R df dr d A
   let f := f0.base
   let fN := s!"{nam}_f{d}"
   addE (c7 fN) frT (frE f)
@@ -286,8 +285,10 @@ def storeB (X nam : String) (topE flE : Expr) (v : Vb) : CommandElabM Vb := do
   let d := 8 - v.k
   let c := cnt7 m d; let n := depth c
   let mut Qn : List Expr := []
-  for b in List.range v.Qs.length do
-    let l3 := fun (i : Nat) => mk8E natT ((Array.range 8).map fun j => lit v.V[i]![8 * b + j]!)
+  let nb := v.Qs.length
+  let lv := packLeaves (v.V.flatMap fun x => (Array.range (8 * nb)).map fun j => x.getD j 0)
+  for b in List.range nb do
+    let l3 := fun (i : Nat) => mk8E natT ((Array.range 8).map fun j => lv[8 * nb * i + 8 * b + j]!)
     addE (c7 s!"{nam}_{b}") (ptrT n) (treeE p3T l3 (l3 0) c n 0 1)
     Qn := Qn ++ [e7 s!"{nam}_{b}"]
     addT (c7 s!"{nam}_{b}_c") (isTrue (mkApp3 (c0 ``Chess.R7.eq8) (lit n) v.Qs[b]! (e7 s!"{nam}_{b}"))) rflB
@@ -322,7 +323,7 @@ def addPairP (DK F R df dr bad lim : Nat) : CommandElabM Unit := do
   for k in List.range 8 do
     let d := 7 - k
     let low := d ≥ 2 && acc + au[d]!.A.cd.length ≥ lim
-    v ← stepP X nam F R df dr flE topE au[d]! v low
+    v ← stepP X nam (fileP F R df dr d au[d]!.A) flE topE au[d]! v low
     logT s!"pair {F}{R} {df}{dr}, file {d}, states {v.L.length}, evaluations {au[d]!.A.cd.length}" t0
     acc := acc + au[d]!.A.cd.length
     if low then

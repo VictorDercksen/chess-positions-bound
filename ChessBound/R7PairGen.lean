@@ -2,7 +2,7 @@ import ChessBound.R7Gen
 /-! # Programs that write the evaluation of pairs of kings, at most one checker -/
 
 namespace Chess.R7.Gen
-open Lean Elab Command Meta Chess Chess.R5 Chess.R6 Chess.R7 Chess.R5.Gen Chess.R6.Gen
+open Lean Elab Command Meta Chess Chess.Count Chess.R5 Chess.R6 Chess.R7 Chess.R5.Gen Chess.R6.Gen
 
 def fileE7 (DK F R df dr td : Nat) : Expr := mkAppN (c0 ``fileS) #[lit DK, lit F, lit R, lit df, lit dr, lit td]
 def frT : Expr := c0 ``Fr
@@ -47,7 +47,8 @@ def store (X nam : String) (topE flE : Expr) (v : Vc) : CommandElabM Vc := do
   let d := 8 - v.k
   let c := cnt7 m d; let n := depth c
   let z := lit 0
-  let l3 := fun (i : Nat) => mk8E natT (#[lit v.V[i]![0]!] ++ Array.replicate 7 z)
+  let lv := packLeaves (v.V.map fun x => x[0]!)
+  let l3 := fun (i : Nat) => mk8E natT (#[lv[i]!] ++ Array.replicate 7 z)
   addE (c7 nam) (pT p3T n) (treeE p3T l3 (l3 0) c n 0 1)
   addT (c7 (nam ++ "_c")) (isTrue (mkApp3 (c0 ``Chess.R7.eq0) (lit n) v.Q (e7 nam))) rflB
   let H := hcE X topE flE v.k
@@ -60,7 +61,8 @@ def store8 (X nam : String) (topE flE : Expr) (v : Vc) : CommandElabM Vc := do
   let m ← m7 X
   let d := 8 - v.k
   let c := cnt7 m d; let n := depth c
-  let l3 := fun (i : Nat) => mk8E natT ((Array.range 8).map fun j => lit v.V[i]![j]!)
+  let lv := packLeaves (v.V.flatMap fun x => (Array.range 8).map fun j => x[j]!)
+  let l3 := fun (i : Nat) => mk8E natT ((Array.range 8).map fun j => lv[8 * i + j]!)
   addE (c7 nam) (pT p3T n) (treeE p3T l3 (l3 0) c n 0 1)
   addT (c7 (nam ++ "_c")) (isTrue (mkApp3 (c0 ``Chess.R7.eq8) (lit n) v.Q (e7 nam))) rflB
   let H := hcE X topE flE v.k
@@ -105,71 +107,5 @@ def addPairT (DK F R df dr bad : Nat) : CommandElabM Unit := do
   let x := mkApp (c0 ``dsum7) (mkApp4 (c0 ``V8) (lit (depth c)) v.Q (lit j) (lit 0))
   addT (c7 (nam ++ "_v")) (isTrue (mkApp2 (c0 ``Nat.beq) x (lit val))) rflB
   logT s!"pair {F}{R} {df}{dr}, value {val}, factor 2^{Nat.log2 v.en}, checked" t0
-
-/-- Files without lines of `D`'s king, for one type of his square; index = file. -/
-def addShared (DK F R td lo : Nat) : CommandElabM (Array (Option Vc)) := do
-  let g := grp6 (ktyp F R); let X := machOf td
-  let flE := fileE7 DK F R 100 0 td
-  let nam := s!"S{F}{R}_t{td}"
-  let topE := mkApp2 (c0 ``topG) (lit (depth (← m7 X).top.size)) (e7 s!"top{g}{td}T")
-  let mut v ← topVc X g td flE
-  let mut out : Array (Option Vc) := (Array.replicate 9 none).set! 8 (some v)
-  for k in List.range (8 - lo) do
-    let d := 7 - k
-    v ← stepS X nam flE topE (fileS DK F R 100 0 td) [0] v
-    v ← store X s!"{nam}_V{d}" topE flE v
-    out := out.set! d (some v)
-  return out
-
-/-- One pair of a square, from the shared vectors; `num`: compute the numbers of the vectors that are stored. -/
-def addPairS (DK F R df dr : Nat) (sh : Array (Option Vc)) : CommandElabM Nat := do
-  let td := ktyp df dr; let g := grp6 (ktyp F R); let X := machOf td
-  let m ← m7 X
-  let flE := fileE7 DK F R df dr td
-  let nam := s!"S{F}{R}_{df}{dr}"
-  let topE := mkApp2 (c0 ``topG) (lit (depth m.top.size)) (e7 s!"top{g}{td}T")
-  let b := min 8 (df + DK + 1)
-  let some v0 := sh[b]! | throwError "no shared vector"
-  let c := cnt7 m b
-  let h ← apN ``VecS.congrB [(`p, c0 ``Pb7), (`m, lit c), (`L, lnE [0]), (`V, mkApp2 (c0 ``V8) (lit (depth c)) v0.Q), (`B, e7 s!"{X}_BM"), (`top, topE),
-    (`fl, fileE7 DK F R 100 0 td), (`fl', flE), (`k, lit v0.k), (`e, v0.e)] [v0.h, rflB]
-  let mut v := { v0 with h }
-  let mut acc := 0
-  for k in List.range b do
-    let d := b - 1 - k
-    let L := states DK df dr d
-    v ← stepS X nam flE topE (fileS DK F R df dr td) L v
-    acc := acc + L.length
-    if d ≥ 2 && (acc ≥ 12 || acc ≥ 8 && d == df) then
-      acc := 0
-      v ← store8 X s!"{nam}_V{d}" topE flE v
-  let j := v.L.headD 0
-  let val := dsN7 v.V[0]![j]!
-  let c := cnt7 m 0
-  let x := mkApp (c0 ``dsum7) (mkApp4 (c0 ``V8) (lit (depth c)) v.Q (lit j) (lit 0))
-  addT (c7 (nam ++ "_v")) (isTrue (mkApp2 (c0 ``Nat.beq) x (lit val))) rflB
-  let f7 ← apN ``VecS.fin [(`p, c0 ``Pb7), (`m, lit c), (`L, lnE v.L), (`V, mkApp2 (c0 ``V8) (lit (depth c)) v.Q), (`H, hcE X topE flE 8), (`e, v.e), (`v, lit val), (`j, lit j)]
-    [v.h, mkApp2 (c0 ``Nat.le_of_ble_eq_true) (lit 1) (lit c) |> (.app · rflB), memE j v.L,
-      mkApp3 (c0 ``Nat.eq_of_beq_eq_true) x (lit val) (e7 (nam ++ "_v"))]
-  addI (c7 nam) f7
-  logT s!"pair {F}{R} {df}{dr}, value {val}, factor 2^{Nat.log2 v.en}, checked" (← IO.monoMsNow)
-  return val
-where
-  memE (j : Nat) (L : List Nat) : Expr :=
-    mkApp3 (mkConst ``List.Mem.head [0]) natT (lit j) (lnE (L.drop 1))
-
-def addSquareS (DK F R : Nat) : CommandElabM Unit := do
-  let t0 ← IO.monoMsNow
-  for td in List.range 6 do
-    let kds := (List.range 32).filter fun i => ktyp (i / 8) (i % 8) == td && !adjK F R (i / 8) (i % 8)
-    unless kds.isEmpty do
-      let lo := kds.foldl (fun a i => min a (min 8 (i / 8 + DK + 1))) 8
-      let sh ← addShared DK F R td lo
-      logT s!"shared {td}" t0
-      for i in kds do
-        discard <| addPairS DK F R (i / 8) (i % 8) sh
-        logT s!"  pair {i / 8}{i % 8} done" t0
-
-elab "r7_square " f:num r:num : command => addSquareS 4 f.getNat r.getNat
 
 end Chess.R7.Gen
