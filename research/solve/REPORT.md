@@ -87,9 +87,19 @@ Stockfish 18 with 2 million nodes per position reports a mate, or the game has e
 ## A complete small game: 5x5 chess (not finished)
 Gardner's 5x5 chess has been known as a draw since 2013 (arXiv:1307.7118), partly by engine output and judgement. We search for a full certificate: for each side a closed set of positions in which it never loses.
 
-Done: after 1.a3 Nc3 White never loses. The set has 164792 positions. A separate program checked all of them and all 224082 replies, and a sample of 20000 agrees with the library pyffish. The tables it uses (at most 5 men) passed closure checks on 713641360 and 204839110 positions (the two colourings). This is checked by programs, not in Lean, and it is an easy branch, because Black gives up a knight.
+Done so far, each with a closed set that a separate program checked completely:
 
-Open: the other six replies to 1.a3, and all seven first moves for Black's half. The value of the start position is not proved here. Details in `mini/README.md`.
+| Claim | Positions in the set |
+|---|---|
+| After 1.a3 Nc3 White never loses | 164792 |
+| After 1.a3 Nxa3 White never loses | 635978 |
+| After 1.Na3 Black never loses | 765772 |
+| After 1.Nc3 Black never loses | 994736 |
+| After 1.b3 Black never loses | 2614991 |
+
+The tables used (at most 5 men) passed closure checks on 713641360 and 204839110 positions (the two colourings). Samples of 20000 positions from four of the sets agree with the library pyffish. All this is checked by programs, not in Lean. In the four knight branches a knight is given up at once, so they are easy.
+
+Open: five of the seven replies to 1.a3, and four of the seven first moves for Black's half. The value of the start position is not proved here. Details in `mini/README.md`.
 
 ## A bug found by Lean
 The first library had 3000 boxes, of which Lean rejected 75. The generator ignored that a square on the line of a check can hold a second attacker, which a pawn can capture. After the correction all 3000 boxes of the new library were accepted.

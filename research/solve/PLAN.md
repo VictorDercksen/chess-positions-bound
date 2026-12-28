@@ -33,7 +33,7 @@ Othello has about 1e28 positions, and its solution searched about 1.5e18 (arXiv:
 | S1 | A fast certificate checker, proved against the rules | about 15 to 35 ms per node, goal 10 ms |
 | S2 | Census: a stronger prover, and draw certificates | 56.7% decided by forced mates; first draw proved |
 | S3 | One certificate for many positions (boxes), and a proved lower bound on the number of reachable positions with known value | 3000 boxes proved; about 2.8e42 legal positions covered, estimated by sampling. Counted: 7.8e36 reachable positions with a known winner (winner in Lean, reachability on paper, count by program) |
-| S4 | A complete small board: Gardner 5x5 chess, about 9e18 positions, known draw since 2013 (arXiv:1307.7118), as a certificate that a separate program checks, later in Lean | search running; one opening branch complete (after 1.a3 Nc3 White never loses, 164792 positions) |
+| S4 | A complete small board: Gardner 5x5 chess, about 9e18 positions, known draw since 2013 (arXiv:1307.7118), as a certificate that a separate program checks, later in Lean | search running; five opening branches complete, the largest with 2614991 positions |
 | S5 | The initial position: "White does not lose" and "Black does not lose" as separate goals | no known route |
 
 ## Milestones
@@ -43,7 +43,7 @@ Othello has about 1e28 positions, and its solution searched about 1.5e18 (arXiv:
 4. A first draw certificate for a position that is not dead. **Done.**
 5. A library of boxes that covers 1% of all legal positions. Now 0.57%.
 6. A count of reachable positions with a known winner. 5.4e33 from the set V0, then **7.8e36** from the set V1 of track E1. Next: above 1e38, with more configurations of V1 and more mate patterns.
-7. The small board. Started: solver, tables and an independent checker; one of the seven replies to 1.a3 is settled for White, none of the seven first moves for Black. Programs and data in `mini/`.
+7. The small board. Started: solver, tables and an independent checker; two of the seven replies to 1.a3 are settled for White, three of the seven first moves for Black. Programs and data in `mini/`.
 8. Either half of the initial position. Open, no known route.
 
 The targets are goals, not forecasts.
