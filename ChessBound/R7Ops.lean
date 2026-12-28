@@ -76,10 +76,10 @@ noncomputable def uETG (M : Nat → Nat) (f : Fr) (A : Nat → Nat → Nat) (j :
 
 noncomputable def rndG (s x : Nat) : Nat := ld (sr (ad x (Nat.mul rp7 (2 ^ s - 1))) s) (Nat.mul rpL (2 ^ (W - s) - 1))
 
-/-- The states `L` of a file; the arguments are a tree, first the state, then the type. -/
-noncomputable def GG (M : Nat → Nat) (f : Fr) (s : Nat) (a b : Nat) (x : P (P Nat 4) a) (L : List (Option Nat)) : P Nat b :=
+/-- The states `L` of a file; the arguments are a tree, first the place `σ j` of the state `j` behind the file, then the type. -/
+noncomputable def GG (M : Nat → Nat) (f : Fr) (s : Nat) (a b : Nat) (σ : Nat → Nat) (x : P (P Nat 4) a) (L : List (Option Nat)) : P Nat b :=
   trP b (fun i => match L.getD i none with
-    | some j => rndG ad sr ld s (uETG ad ml sr sl ld M f (fun τ j => (x.get j).get τ) j)
+    | some j => rndG ad sr ld s (uETG ad ml sr sl ld M f (fun τ j => (x.get (σ j)).get τ) j)
     | none => 0)
 end
 
@@ -159,11 +159,11 @@ theorem trP_get (b : Nat) (f : Nat → Nat) (i : Nat) (h : i < 2 ^ b) : (trP b f
       congr 1; omega
 
 /-- The function `G` computes the states `L` of the file `f`: entry `i` of the result is state `L i`. -/
-def GOK (f : Fr) (s a b : Nat) (L : List (Option Nat)) (G : P (P Nat 4) a → P Nat b) : Prop :=
-  ∀ x, ∀ i < 2 ^ b, ∀ j, L.getD i none = some j → (G x).get i = rnd7 s (uET MM f (fun τ j => (x.get j).get τ) j)
+def GOK (f : Fr) (s a b : Nat) (σ : Nat → Nat) (L : List (Option Nat)) (G : P (P Nat 4) a → P Nat b) : Prop :=
+  ∀ x, ∀ i < 2 ^ b, ∀ j, L.getD i none = some j → (G x).get i = rnd7 s (uET MM f (fun τ j => (x.get (σ j)).get τ) j)
 
-theorem GOK.of {f : Fr} {s a b : Nat} {L : List (Option Nat)} {G : P (P Nat 4) a → P Nat b}
-    (h : ∀ x, G x = GG Nat.add Nat.mul Nat.shiftRight Nat.shiftLeft Nat.land MM f s a b x L) : GOK f s a b L G := by
+theorem GOK.of {f : Fr} {s a b : Nat} {σ : Nat → Nat} {L : List (Option Nat)} {G : P (P Nat 4) a → P Nat b}
+    (h : ∀ x, G x = GG Nat.add Nat.mul Nat.shiftRight Nat.shiftLeft Nat.land MM f s a b σ x L) : GOK f s a b σ L G := by
   intro x i hi j hj
   rw [h]
   unfold GG
