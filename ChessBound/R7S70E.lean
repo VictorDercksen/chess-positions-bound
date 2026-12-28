@@ -1,6 +1,6 @@
 import ChessBound.R7RunGen
 import ChessBound.R7NumE
-import ChessBound.R7NumEs
+import ChessBound.R7NumEt
 import ChessBound.R7Top00
 import ChessBound.R7Top01
 import ChessBound.R7Top02

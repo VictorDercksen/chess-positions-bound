@@ -15,13 +15,13 @@ def w(n,imp,doc,body):
     done.append(n); print(n)
 for p in glob.glob(O+'R7S[0-9]*.lean')+glob.glob(O+'R7P[0-9]*.lean'): os.remove(p)
 kd=[(f,r) for f in range(4) for r in range(8)]
-for X in ('E','I','Es','Is'): w('R7Num'+X,['R7Gen','R7Bt'+X],f'Machine {X}: steps written out',f'run_cmd do for k in List.range 8 do Chess.R7.Gen.addTab7 "{X}" (7 - k)\n')
+for X in ('E','I','Es','Is','Et','It'): w('R7Num'+X,['R7Gen','R7Bt'+X],f'Machine {X}: steps written out',f'run_cmd do for k in List.range 8 do Chess.R7.Gen.addTab7 "{X}" (7 - k)\n')
 for g in range(3):
     for t in range(6):
         d=f"group {g} of the squares of M's king, type {t} of D's king"
         w(f'R7Top{g}{t}',['R7Gen','R7Bt'+mac(t)],'Values at the end, '+d,f'run_cmd Chess.R7.Gen.addTop7 {g} {t}\n')
-        w(f'R7Sop{g}{t}',['R7Gen','R7Bt'+mac(t)+'s'],'Values at the end for the bad shapes, '+d,f'run_cmd Chess.R7.Gen.addTopS {g} {t}\n')
-        w(f'R7Mop{g}{t}',['R7Gen','R7Bt'+mac(t)+'s'],'Values at the end for two checkers, '+d,f'run_cmd Chess.R7.Gen.addTopM {g} {t}\n')
+        w(f'R7Sop{g}{t}',['R7Gen','R7Bt'+mac(t)+'t'],'Values at the end for the bad shapes, '+d,f'run_cmd Chess.R7.Gen.addTopS {g} {t}\n')
+        w(f'R7Mop{g}{t}',['R7Gen','R7Bt'+mac(t)+'s','R7Bt'+mac(t)+'t'],'Values at the end for two checkers, '+d,f'run_cmd Chess.R7.Gen.addTopM {g} {t}\n')
 for X in ('Es','Is'):
     for a in range(3):
         for b in range(3):
@@ -34,12 +34,12 @@ for F in range(8):
         g=grp(F,R); mods=[]
         for m,ts in (('E',(0,1,2)),('I',(3,4,5))):
             n=f'R7S{F}{R}{m}'; mods.append(n)
-            w(n,['R7RunGen','R7Num'+m,'R7Num'+m+'s']+[f'R7{x}{g}{t}' for x in ('Top','Sop') for t in ts],f"M's king on {F}{R}, D's king of the types {ts}, at most one checker",f'r7_s1 {F} {R} '+' '.join(map(str,ts))+'\n')
+            w(n,['R7RunGen','R7Num'+m,'R7Num'+m+'t']+[f'R7{x}{g}{t}' for x in ('Top','Sop') for t in ts],f"M's king on {F}{R}, D's king of the types {ts}, at most one checker",f'r7_s1 {F} {R} '+' '.join(map(str,ts))+'\n')
         for t in range(6):
             k=[x for x in kd if ktyp(*x)==t and not adj(F,R,*x)]
             if k:
                 n=f'R7P{F}{R}t{t}'; mods.append(n)
-                w(n,['R7RunGen','R7Num'+mac(t)+'s',f'R7Mop{g}{t}']+[f'R7Au{a}{b}' for a,b in k],f"M's king on {F}{R}, D's king of type {t}, two checkers",f'r7_s2 {F} {R} '+' '.join(str(8*a+b) for a,b in k)+'\n')
+                w(n,['R7RunGen','R7Num'+mac(t)+'s','R7Num'+mac(t)+'t',f'R7Mop{g}{t}']+[f'R7Au{a}{b}' for a,b in k],f"M's king on {F}{R}, D's king of type {t}, two checkers",f'r7_s2 {F} {R} '+' '.join(str(8*a+b) for a,b in k)+'\n')
         w(f'R7Sq{F}{R}',['R7Hyp']+mods,f"M's king on {F}{R}: all squares of D's king",f'r7_sq {F} {R}\n')
 nr=lambda i:(i&1)+(i>>1&1)
 rk=lambda i,q:([(7,q)] if i&1 else [])+([(0,q)] if i&2 else [])

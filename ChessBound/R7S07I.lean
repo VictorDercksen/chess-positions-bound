@@ -1,6 +1,6 @@
 import ChessBound.R7RunGen
 import ChessBound.R7NumI
-import ChessBound.R7NumIs
+import ChessBound.R7NumIt
 import ChessBound.R7Top03
 import ChessBound.R7Top04
 import ChessBound.R7Top05

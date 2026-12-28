@@ -1,5 +1,6 @@
 import ChessBound.R7RunGen
 import ChessBound.R7NumEs
+import ChessBound.R7NumEt
 import ChessBound.R7Mop22
 import ChessBound.R7Au04
 set_option maxRecDepth 100000

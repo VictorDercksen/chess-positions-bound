@@ -293,6 +293,8 @@ def addTab7 (X : String) (d : Nat) : CommandElabM Unit := do
 def machOf (td : Nat) : String := if td < 3 then "E" else "I"
 /-- The smaller machines for two checkers. -/
 def machP (td : Nat) : String := machOf td ++ "s"
+/-- The smallest machines for the surplus and the old term. -/
+def machT (td : Nat) : String := machOf td ++ "t"
 
 /-- A choice of factors: a list, or the surplus of a list over another one; with their names. -/
 inductive Ph
@@ -350,15 +352,15 @@ def addTopL (X nm : String) (φ : Ph) (g td : Nat) : CommandElabM Unit := do
 
 /-- Good shapes, at most one checker: `top`. -/
 def addTop7 (g td : Nat) : CommandElabM Unit := addTopL (machOf td) s!"top{g}{td}" phX g td
-/-- Small machine, bad shapes, at most one checker: surplus `stop`, old term `btop`. -/
+/-- Smallest machine, bad shapes, at most one checker: surplus `stop`, old term `btop`. -/
 def addTopS (g td : Nat) : CommandElabM Unit := do
-  addTopL (machP td) s!"stop{g}{td}" phXS g td
-  addTopL (machP td) s!"btop{g}{td}" phXB g td
-/-- Small machine, two checkers: patterns `mtop`, surplus `xtop`, old term `ytop`. -/
+  addTopL (machT td) s!"stop{g}{td}" phXS g td
+  addTopL (machT td) s!"btop{g}{td}" phXB g td
+/-- Two checkers: patterns `mtop` with the small machine, surplus `xtop`, old term `ytop`. -/
 def addTopM (g td : Nat) : CommandElabM Unit := do
   addTopL (machP td) s!"mtop{g}{td}" phM g td
-  addTopL (machP td) s!"xtop{g}{td}" phMS g td
-  addTopL (machP td) s!"ytop{g}{td}" phMB g td
+  addTopL (machT td) s!"xtop{g}{td}" phMS g td
+  addTopL (machT td) s!"ytop{g}{td}" phMB g td
 def phR (X : String) : Ph := .fac (cfg X).r (cfg X).rv
 /-- For castling: `nw` rooks of `M`, `nb` rooks of `D` on given squares. -/
 def addTopR (X : String) (nw nb : Nat) : CommandElabM Unit := addTopL X s!"rtop{X}{nw}{nb}" (phR X) nw nb

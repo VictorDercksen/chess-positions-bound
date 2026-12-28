@@ -1,5 +1,6 @@
 import ChessBound.R7RunGen
 import ChessBound.R7NumIs
+import ChessBound.R7NumIt
 import ChessBound.R7Mop03
 import ChessBound.R7Au16
 /-! M's king on 00, D's king of type 3, two checkers (generated, checked by the kernel). -/

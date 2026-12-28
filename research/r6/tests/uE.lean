@@ -1,7 +1,7 @@
 import ChessBound.R7RunGen
 import ChessBound.R7NumE
 import ChessBound.R7Top22
-import ChessBound.R7NumEs
+import ChessBound.R7NumEt
 import ChessBound.R7Sop22
 set_option maxRecDepth 100000
 set_option Elab.async false
