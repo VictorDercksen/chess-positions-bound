@@ -7,7 +7,7 @@ The number of letterings of a list of officers is computed by a recursion over t
 remains are officers with a class at `D`'s king only and free ones; for these the numbers are in a table (`R6ExBase`).
 
 One number has a digit of 80 bits for every pair (class vector `i` at `D`'s king, number `F0` of free officers on squares of color 0):
-position `150 * F0 + index of i`. Color 0 is the color of `D`'s king. A state `(q, r, n, d, l)` is the start of the count of promoted men of `D`.
+position `675 * F0 + index of i`. Color 0 is the color of `D`'s king. A state `(q, r, n, d, l)` is the start of the count of promoted men of `D`.
 -/
 
 namespace Chess.R5.T.Ex
@@ -16,7 +16,7 @@ open Count
 set_option exponentiation.threshold 1000000
 set_option maxRecDepth 100000
 
-/-- Class vectors at `D`'s king on the edge: orthogonal of color 0 and 1, diagonal (color 0), knight (color 1). -/
+/-- Class vectors at `D`'s king: orthogonal of color 0 and 1, diagonal (color 0), knight (color 1). -/
 structure Iv where
   o0 : Nat
   o1 : Nat
@@ -26,10 +26,10 @@ structure Iv where
 
 def Iv.s (i : Iv) : Nat := i.o0 + i.o1 + i.g + i.h
 
-/-- All 150 vectors, by size. -/
+/-- All 675 vectors, by size. -/
 def Is : List Iv :=
-  (List.range 10).flatMap fun s => ((List.range 4).flatMap fun a => (List.range (4 - a)).flatMap fun b => (List.range 3).flatMap fun g =>
-    (List.range 5).map fun h => (⟨a, b, g, h⟩ : Iv)).filter fun i => Nat.beq i.s s
+  (List.range 17).flatMap fun s => ((List.range 5).flatMap fun a => (List.range (5 - a)).flatMap fun b => (List.range 5).flatMap fun g =>
+    (List.range 9).map fun h => (⟨a, b, g, h⟩ : Iv)).filter fun i => Nat.beq i.s s
 
 /-- Base of the digits. -/
 abbrev Bx : Nat := 1208925819614629174706176
@@ -66,8 +66,8 @@ noncomputable def Kt.n (k : Kt) : Kt := Kt.rec .dead (fun _ _ _ n _ _ _ _ _ _ _ 
 noncomputable def Kt.b0 (k : Kt) : Kt := Kt.rec .dead (fun _ _ _ _ b _ _ _ _ _ _ => b) k
 noncomputable def Kt.b1 (k : Kt) : Kt := Kt.rec .dead (fun _ _ _ _ _ b _ _ _ _ _ => b) k
 
-/-- 150 digits of 80 bits. -/
-abbrev sh : Nat := 12000
+/-- 675 digits of 80 bits. -/
+abbrev sh : Nat := 54000
 
 /-- Officers with a class at `M`'s king: class and color (`true`: color 0). -/
 noncomputable def RR (js : List (Fl × Bool)) : Kt → Mc → Nat :=
