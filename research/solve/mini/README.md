@@ -11,7 +11,7 @@ Move counts from the start position (7, 53, 506, 4775, 52512) agree with the lib
 | Claim | Certificate | Checks |
 |---|---|---|
 | After 1.a3 Nc3 White never loses | `data/a3-Nc3.txt.gz`, 164792 positions with White to move, each with one move | `check.cpp`: all positions and all 224082 replies. `ffcheck.py` with pyffish: 20000 random positions of the set |
-| The table positions (at most 5 men) that are safe for White form a closed set | tables rebuilt with the programs below | `check.cpp tables w`: 713641360 positions, 0 failures |
+| The table positions (at most 5 men) that are safe for one side form a closed set | tables rebuilt with the programs below | `check.cpp tables w`: 713641360 positions, 0 failures. `check.cpp tables b`: 204839110 positions, 0 failures. Both runs are needed for either side, because the 5-men files give White the extra man and the other case is read by turning the board |
 
 These are program checks, not Lean proofs. In this branch Black leaves a knight to be taken, so it is one of the easy ones.
 
@@ -25,7 +25,7 @@ Line: position, side to move, from, to, promotion (0 none, 1 N, 2 B, 3 R, 4 Q); 
     g++ -O3 -march=native -std=c++17 solve5.cpp -o solve5 -lpthread
     LA=200 ./solve5 w 6 120 100000 out.txt checkpoint.bin "rnbqk/ppppp/P4/1PPPP/RNBQK b"
     g++ -O3 -march=native -std=c++17 check.cpp -o check                       # shares no code with the search
-    ./check tables w tb.bin t5
+    ./check tables w tb.bin t5 && ./check tables b tb.bin t5
     ./check set w tb.bin t5 out.txt "r1bqk/ppppp/P1n2/1PPPP/RNBQK w"
 
 `TRUST=1` replays the moves of a checkpoint without searching.
