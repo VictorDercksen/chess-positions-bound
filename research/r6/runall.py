@@ -95,7 +95,7 @@ class Job:
             os.replace(s.o+'.tmp',s.o); save(s.m); c=cls(s.m); q=peaks.get(c,[0,0])
             peaks[c]=[max(q[0],s.pa),max(q[1],s.pk)]; json.dump(peaks,open(PK+'.t','w')); os.replace(PK+'.t',PK)
         s.lk.close(); return ok
-run=[]; bad=set(); tries={}; young=0; freeT=0
+run=[]; bad=set(); tries={}; wait={}; young=0; freeT=0
 def stop(*_):
     for j in run: j.p.kill()
     log('stopped by a signal'); os._exit(1)
@@ -134,9 +134,14 @@ while True:
         if f.f_bavail*f.f_frsize/1e9<2:
             if not run: log('stopped, less than 2 GB free'); sys.exit(1)
         else:
-            act={j.m for j in run}; T=set(todo)
+            act={j.m for j in run}; T=set(todo); first=None
             for m in todo:
-                if m in act or any(i in T for i in imp[m]) or not room(m): continue
+                if m in act or any(i in T for i in imp[m]): continue
+                if not room(m):
+                    # the first ready module must not wait for ever: after 5 minutes nothing overtakes it
+                    if first is None: first=m; wait.setdefault(m,time.time())
+                    if first==m and time.time()-wait[m]>300: break
+                    continue
                 l=lock(m)
                 if l is None: continue
                 d=json.load(open(ST)) if os.path.exists(ST) else {}
