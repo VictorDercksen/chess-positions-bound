@@ -48,10 +48,10 @@ theorem rows_all : ∀ nw ≤ 2, ∀ nb ≤ 2, 0 < nw + nb → Rows (tDr nb) tlU
   | 0, _, 0, _ => exact absurd h0 (by decide)
 
 theorem tab3E : Tab3W 0 3 rkE (R6.c6N 0) := tab3_of (by decide) (fun td _ h => ⟨ite_eq_left h, by
-  funext n a b f; rw [c6_eq, c6_eq, ite_eq_left h, ite_eq_left (by decide)]⟩) mOk dOk rows_all
+  funext n a b f; rw [Cf.c6_eq, Cf.c6_eq, ite_eq_left h, ite_eq_left (by decide)]⟩) mOk dOk rows_all
 
 theorem tab3I : Tab3W 3 6 rkI (R6.c6N 3) := tab3_of (by decide) (fun td h _ => ⟨ite_eq_right (by omega), by
-  funext n a b f; rw [c6_eq, c6_eq, ite_eq_right (by omega), ite_eq_right (by decide)]⟩) mOk dOk rows_all
+  funext n a b f; rw [Cf.c6_eq, Cf.c6_eq, ite_eq_right (by omega), ite_eq_right (by decide)]⟩) mOk dOk rows_all
 
 end Chess.R5.T.Typ.Cr
 
