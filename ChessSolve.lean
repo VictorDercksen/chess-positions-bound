@@ -8,3 +8,4 @@ import ChessSolve.Library
 import ChessSolve.Enclosed
 import ChessSolve.QueenMate
 import ChessSolve.Solver
+import ChessSolve.Closed
