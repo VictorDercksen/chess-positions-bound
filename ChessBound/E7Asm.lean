@@ -85,7 +85,25 @@ def addFinalE : CommandElabM Unit := do
   addT (c7 "esq") (.forallE `h (c0 ``HyE) ty .default) (.lam `h (c0 ``HyE) pf .default)
   logInfo m!"en passant without rights {4 * (L.map List.sum).sum}, with rights {epR}"
 
+/-- `count7E : Hy → HyE → ∃ f : reachable positions → Fin N, injective`, from the squares of `R7Count` and `esq`. -/
+def addCount : CommandElabM Unit := do
+  let mut L : List (List Nat) := []
+  for i in List.range 64 do L := L ++ [← listOf (c7 s!"sq_{i / 8}{i % 8}")]
+  let mut Le : List (List Nat) := []
+  for i in List.range 64 do Le := Le ++ [← listOf (c7 s!"esq_{i / 8}{i % 8}")]
+  let C ← casTab
+  let N := 4 * (L.map List.sum).sum + NsE C Le
+  let P := natLam `i (mkApp4 (c0 ``SqN) (lit 4) (mkApp2 (c0 ``Nat.div) (.bvar 0) (lit 8)) (mkApp2 (c0 ``Nat.mod) (.bvar 0) (lit 8))
+    (mkApp4 (mkConst ``List.getD [0]) (lT natT) (e7 "sqL") (.bvar 0) (listE natT [])))
+  let mut pf := mkApp (c0 ``lt_zero) P
+  for i in List.range 64 do
+    pf := mkApp4 (c0 ``lt_snoc) P (lit i) pf (.app (e7 s!"sq_{i / 8}{i % 8}") (.bvar 1))
+  let e ← apN ``final7E [(`L, e7 "sqL"), (`C, e7 "casL"), (`Le, e7 "esqL"), (`N, lit N)] [pf, .app (e7 "cas") (.bvar 1), .app (e7 "esq") (.bvar 0), rflB]
+  addI (c7 "count7E") (.lam `h (c0 `Chess.R7.Hy) (.lam `he (c0 ``HyE) e .default) .default)
+  logInfo m!"total {N}: pairs {4 * (L.map List.sum).sum}, castling {2 * castN (cvL C)}, en passant {epR + 4 * (Le.map List.sum).sum}"
+
 elab "e7_sq " f:num r:num : command => addSqEA f.getNat r.getNat
 elab "e7_final" : command => addFinalE
+elab "e7_count" : command => addCount
 
 end Chess.R7.Ep.Gen
