@@ -96,13 +96,15 @@ Done so far, each with a closed set that a separate program checked completely:
 |---|---|
 | After 1.a3 Nc3 White never loses | 164792 |
 | After 1.a3 Nxa3 White never loses | 635978 |
+| After 1.a3 d3 White never loses | 958294 |
+| After 1.a3 e3 White never loses | 674852 |
 | After 1.Na3 Black never loses | 765772 |
 | After 1.Nc3 Black never loses | 994736 |
 | After 1.b3 Black never loses | 2614991 |
 
-The tables used (at most 5 men) passed closure checks on 713641360 and 204839110 positions (the two colourings). Samples of 20000 positions from four of the sets agree with the library pyffish. All this is checked by programs, not in Lean. In the four knight branches a knight is given up at once, so they are easy.
+The tables used (at most 5 men) passed closure checks on 713641360 and 204839110 positions (the two colourings). Samples of 20000 positions from six of the seven sets agree with the library pyffish. All this is checked by programs, not in Lean. In the four knight branches a knight is given up at once, so they are easy.
 
-Open: five of the seven replies to 1.a3, and four of the seven first moves for Black's half. The value of the start position is not proved here. Details in `mini/README.md`.
+Open: three of the seven replies to 1.a3 (bxa3, b3 and c3), and four of the seven first moves for Black's half. The value of the start position is not proved here. Details in `mini/README.md`.
 
 ## A bug found by Lean
 The first library had 3000 boxes, of which Lean rejected 75. The generator ignored that a square on the line of a check can hold a second attacker, which a pawn can capture. After the correction all boxes of the new library were accepted.
