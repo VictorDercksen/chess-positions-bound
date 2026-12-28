@@ -28,7 +28,7 @@ Line: position, side to move, from, to, promotion (0 none, 1 N, 2 B, 3 R, 4 Q); 
     g++ -O3 -march=native -std=c++17 mktb.cpp -o mktb && ./mktb               # at most 4 men, 43 MB
     g++ -O3 -march=native -std=c++17 mk5.cpp -o mk5 && (./mk5 0 & ./mk5 1)     # 3 men against 2, 366 MB, about 10 minutes
     g++ -O3 -march=native -std=c++17 solve5.cpp -o solve5 -lpthread
-    LA=200 ./solve5 w 6 120 100000 out.txt checkpoint.bin "rnbqk/ppppp/P4/1PPPP/RNBQK b"
+    AX=2 FOC=400000 OM=15 OT=80 LA=200 ./solve5 w 4 250 1000000 out.txt checkpoint.bin "rnbqk/ppppp/P4/1PPPP/RNBQK b"   # OM=99 without Fairy-Stockfish
     g++ -O3 -march=native -std=c++17 check.cpp -o check                       # shares no code with the search
     ./check tables w tb.bin t5 && ./check tables b tb.bin t5
     ./check set w tb.bin t5 out.txt "r1bqk/ppppp/P1n2/1PPPP/RNBQK w"
@@ -42,5 +42,7 @@ Line: position, side to move, from, to, promotion (0 none, 1 N, 2 B, 3 R, 4 Q); 
 4. Every choice gets a bounded amount of work, and the reply that is worst for S is tried first. Before that, only 1.6% of the explored positions were still in use.
 5. For positions with many men the search may ask Fairy-Stockfish for advice (`OM`, `OT`; the path is set in the source). It gives 0.00 for the start position at depth 47. This is advice only and not part of any proof.
 6. A cost model fitted to the work (engine calls) of 64071 settled positions: each enemy knight, bishop, rook or queen multiplies the work by 1.6 to 2.0, each enemy pawn by 1.2. It explains only about 24% of the variance. Preferring exchanges saved about a quarter of the work on a test batch of 16 positions.
+
+7. A shallow search is better: depth 4 instead of 6 finished a test batch of 16 positions in 18 s instead of 45 s, with sets about 15% larger.
 
 The output of the checker for every branch is in `checks/`.

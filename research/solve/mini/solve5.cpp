@@ -42,9 +42,9 @@ static Hook*HK;
 
 // ---- advice from Fairy-Stockfish (variant gardner) for positions with many men. Advice only; the checker decides.
 #include <unistd.h>
-struct Advice{int n;Mv m[4];int sc[4];};static unordered_map<U,Advice> AD;static int OM=99,OT=150;static FILE*fo=0,*fi=0;static U asked=0;static string AF;
+struct Advice{int n;Mv m[4];int sc[4];};static unordered_map<U,Advice> AD;static int OM=99,OT=150;static FILE*fo=0,*fi=0;static U asked=0;static long FOC=0;static int AX=getenv("AX")?atoi(getenv("AX")):3;static string AF;
 static void ostart(){int a[2],b[2];if(pipe(a)||pipe(b))exit(5);if(!fork()){dup2(a[0],0);dup2(b[1],1);close(a[1]);close(b[0]);execl("/home/claude/ref/ffish/src/stockfish","stockfish",(char*)0);_exit(1);}close(a[0]);close(b[1]);fo=fdopen(a[1],"w");fi=fdopen(b[0],"r");fprintf(fo,"setoption name UCI_Variant value gardner\nsetoption name Use NNUE value false\nsetoption name Hash value 256\nsetoption name MultiPV value 5\nisready\n");fflush(fo);char l[9999];while(fgets(l,9999,fi))if(!strncmp(l,"readyok",7))break;}
-static const Advice&ask(const Pos&x,U key){auto it=AD.find(key);if(it!=AD.end())return it->second;if(!fo)ostart();asked++;fprintf(fo,"position fen %s - - 0 1\ngo movetime %d\n",fen(x).c_str(),OT);fflush(fo);struct V{int sc;vector<string> pv;};map<int,V> v;char l[9999];while(fgets(l,9999,fi)){if(!strncmp(l,"bestmove",8))break;istringstream i(l);string t;int k=0;V z{0,{}};bool pv=false;while(i>>t){if(pv){z.pv.push_back(t);continue;}if(t=="multipv")i>>k;else if(t=="score"){string u;int c;i>>u>>c;z.sc=u=="cp"?c:c>0?30000-c:-30000-c;}else if(t=="pv")pv=true;}if(k&&pv)v[k]=z;}
+static const Advice&ask(const Pos&x,U key){auto it=AD.find(key);if(it!=AD.end())return it->second;if(!fo)ostart();asked++;fprintf(fo,"position fen %s - - 0 1\ngo movetime %d\n",fen(x).c_str(),TB::men(x)>=17?5*OT:TB::men(x)>=16?2*OT:OT);fflush(fo);struct V{int sc;vector<string> pv;};map<int,V> v;char l[9999];while(fgets(l,9999,fi)){if(!strncmp(l,"bestmove",8))break;istringstream i(l);string t;int k=0;V z{0,{}};bool pv=false;while(i>>t){if(pv){z.pv.push_back(t);continue;}if(t=="multipv")i>>k;else if(t=="score"){string u;int c;i>>u>>c;z.sc=u=="cp"?c:c>0?30000-c:-30000-c;}else if(t=="pv")pv=true;}if(k&&pv)v[k]=z;}
  Advice A;A.n=0;int best=-99999;for(auto&q:v)best=max(best,q.second.sc);vector<tuple<double,int,Mv>> w;for(auto&q:v){int c=q.second.sc;if(c<(best>300?max(300,best-600):best-45))continue;if(c<-250)continue;Pos p=x;Mv f{-1,0,0,0};int d=0;for(auto&m:q.second.pv){if(d++>=10)break;Mv z[200];int n=gen(p,z),g=-1;int a=m[0]-'a'+5*(m[1]-'1'),b=m[2]-'a'+5*(m[3]-'1');int pr=m.size()>4?(m[4]=='n'?1:m[4]=='b'?2:m[4]=='r'?3:4):0;for(int j=0;j<n;j++)if(z[j].s==a&&z[j].d==b&&z[j].pr==pr)g=j;if(g<0)break;if(d==1)f=z[g];p=mk(p,z[g]);}if(f.s<0)continue;w.push_back({Hook::cost(p)*100.0/max(1,LA)-0.3*min(c,1500),c,f});}
  sort(w.begin(),w.end(),[](auto&a,auto&b){return get<0>(a)<get<0>(b);});for(auto&q:w)if(A.n<4){A.sc[A.n]=get<1>(q);A.m[A.n++]=get<2>(q);}
  if(!AF.empty()){static ofstream o(AF,ios::binary|ios::app);o.write((char*)&key,8);o.write((char*)&A,sizeof A);if(asked%50==0)o.flush();}return AD[key]=A;}
@@ -54,7 +54,7 @@ static bool replies(const Pos&y,HH hy,vector<RP>&r,int&nw,bool all=false){Mv l[2
 static unordered_map<U,Mv> hint;
 static int node(const Pos&c,U h){int f=H.get(h);if(f>=0)return f;f=N_.size();N_.push_back({pk(c),0,-1,0,0,0});H.put(h,f);return f;}
 static bool same(Mv a,Mv b){return a.s==b.s&&a.d==b.d&&a.pr==b.pr;}
-static int depth=0,maxdepth=0;static vector<int> path;
+static int depth=0,maxdepth=0;static void autosave();static vector<int> path;
 // try to settle position i with at most B units of work (one unit is one engine call). true if it has a move now
 static bool settle(int i,long B){
  if(N_[i].st==1||N_[i].st==3)return true;if(N_[i].st==2)return false;
@@ -63,13 +63,13 @@ static bool settle(int i,long B){
  struct C{int j,nw,sc;};vector<C> cs;vector<RP> R;for(int j=0;j<n;j++){int nw;if(!replies(y[j],upd(hx,x,l[j]),R,nw))continue;if(!nw){N_[i].s=l[j].s;N_[i].d=l[j].d;N_[i].pr=l[j].pr;N_[i].st=1;return true;}cs.push_back({j,nw,0});}
  if(cs.empty()){N_[i].st=2;lost++;return false;}
  if(B<=0||B<=N_[i].fb)return false;
- U w0=work;int mn=TB::men(x);auto left=[&](){return B-(long)(work-w0);};auto fail=[&](){fails++;N_[i].st=0;N_[i].fb=max<long>(N_[i].fb,B);return false;};
+ if((work&255)==0)autosave();U w0=work;int mn=TB::men(x);auto left=[&](){return B-(long)(work-w0);};auto fail=[&](){fails++;N_[i].st=0;N_[i].fb=max<long>(N_[i].fb,B);return false;};
  depth++;path.push_back(i);struct G{~G(){depth--;path.pop_back();}}g;maxdepth=max(maxdepth,depth);if(depth>50000)return fail();
- N_[i].st=3;
+ N_[i].st=3;bool foc=false;
  auto it=hint.find(hx.k());vector<C> t;
  static bool TR=getenv("TRUST");if(it!=hint.end()&&(TR?!N_[i].fb||mn<=12:mn<min(OM,16))){for(auto&c:cs)if(same(l[c.j],it->second))t.push_back(c);if(!t.empty())hinted++;}
- if(t.empty()&&mn>=OM){work++;const Advice&A=ask(x,hx.k());for(int q=0;q<A.n;q++)for(auto&c:cs)if(same(l[c.j],A.m[q]))t.push_back(c);}
- else if(t.empty()||(mn>=11&&!TR)){work++;int D=DEP+(mn>=18?6:mn>=17?5:mn>=15?4:mn>=13?3:mn>=11?1:0),bs=0;
+ if(t.empty()&&(mn>=OM||(FOC&&AD.count(hx.k())))){work++;const Advice&A=ask(x,hx.k());int nq=FOC?(N_[i].fb>=FOC?2:1):A.n;for(int q=0;q<A.n&&(int)t.size()<nq;q++)for(auto&c:cs)if(same(l[c.j],A.m[q]))t.push_back(c);foc=FOC>0;}
+ else if(t.empty()||(mn>=11&&!TR)){work++;int D=DEP+(mn>=18?6:mn>=17?5:mn>=15?AX+1:mn>=13?AX:mn>=11?AX/2:0),bs=0;
   for(int d=2;d<=D;d++){bs=HK->go(x,hx,d,-32000,32000,0);if(bs>20000||bs<-20000)break;}
   if(bs<-20000){N_[i].st=0;return fail();}
   Mv q=HK->tt[hx.a&HK->mask].m;int off=HK->cost(x);
@@ -81,14 +81,17 @@ static bool settle(int i,long B){
  int k=t.size();for(int rd=(k==1?2:0);rd<3;rd++)for(int q=0;q<k;q++){long L=left();if(L<=0)return fail();long b=rd==0?max(2L,(q==0?B/8:B/(8*k))):rd==1?(q==0?B/2:B/(4*k)):L;b=min(b,L);U w1=work;int j=t[q].j,nw;HH hy=upd(hx,x,l[j]);vector<RP> r;if(!replies(y[j],hy,r,nw))continue;
    // the reply that is worst for S comes first, so that bad choices are given up early
    if(r.size()>1)for(auto&c:r){c.f=H.get(c.h);c.sc=HK->go(c.x,h2(c.x),mn>=11?4:2,-32000,32000,1);if(c.f>=0&&N_[c.f].fb)c.sc-=300;}sort(r.begin(),r.end(),[](const RP&a,const RP&b){return a.sc<b.sc;});
-   bool ok=true;for(auto&c:r){if(!settle(node(c.x,c.h),b-(long)(work-w1))){ok=false;break;}}
+   bool ok=true;if(foc){// one move only: settle every reply, easy ones first, and keep what closes
+    reverse(r.begin(),r.end());long part=max(50L,b/3);for(auto&c:r){long L2=b-(long)(work-w1);if(L2<=0){ok=false;break;}if(!settle(node(c.x,c.h),min(part,L2))){ok=false;if(N_[H.get(c.h)].st==2)break;}}}
+   else for(auto&c:r){if(!settle(node(c.x,c.h),b-(long)(work-w1))){ok=false;break;}}
    if(ok){N_[i].s=l[j].s;N_[i].d=l[j].d;N_[i].pr=l[j].pr;N_[i].st=1;return true;}
    if(k==1)break;}
  return fail();}
 static void save(const string&f){ofstream o(f+".tmp",ios::binary);for(auto&n:N_)if(n.st==1){U h=h2(un(n.x)).k();o.write((char*)&h,8);o.write((char*)&n.s,4);}o.close();rename((f+".tmp").c_str(),f.c_str());}
+static string ASF;static void autosave(){static time_t l=time(0);time_t t=time(0);if(t-l<600||ASF.empty())return;l=t;save(ASF);fprintf(stderr,"saved, work %llu nodes %zu\n",(long long)work,N_.size());}
 static volatile int sig=0;static time_t t0;
 static void pr(const char*w){fprintf(stderr,"%lds %s asked %llu work %llu nodes %zu lost %llu fails %llu hinted %llu depth %d max %d\n",time(0)-t0,w,(long long)asked,(long long)work,N_.size(),(long long)lost,(long long)fails,(long long)hinted,depth,maxdepth);}
-static int run(int a,char**v){init();zinit();for(int s=0;s<25;s++)for(int k=0;k<12;k++)ZM[s][k]=Z[ms(s)][k];S=v[1][0]=='b';DEP=atoi(v[2]);TH=atoi(v[3]);long B0=atol(v[4]);string out=v[5],cp=v[6];if(getenv("LA"))LA=atoi(getenv("LA"));if(getenv("OM"))OM=atoi(getenv("OM"));if(getenv("OT"))OT=atoi(getenv("OT"));AF=string("adv_")+v[1]+".bin";{ifstream f(AF,ios::binary);U k;Advice A;while(f.read((char*)&k,8)&&f.read((char*)&A,sizeof A))AD[k]=A;}Pos r=parse(a>7?v[7]:START);
+static int run(int a,char**v){init();zinit();for(int s=0;s<25;s++)for(int k=0;k<12;k++)ZM[s][k]=Z[ms(s)][k];S=v[1][0]=='b';DEP=atoi(v[2]);TH=atoi(v[3]);long B0=atol(v[4]);string out=v[5],cp=v[6];ASF=cp;if(getenv("LA"))LA=atoi(getenv("LA"));if(getenv("OM"))OM=atoi(getenv("OM"));if(getenv("OT"))OT=atoi(getenv("OT"));if(getenv("FOC"))FOC=atol(getenv("FOC"));AF=string("adv_")+v[1]+".bin";{ifstream f(AF,ios::binary);U k;Advice A;while(f.read((char*)&k,8)&&f.read((char*)&A,sizeof A))AD[k]=A;}Pos r=parse(a>7?v[7]:START);
  tb.layout(2);{ifstream f("tb.bin",ios::binary);for(auto&q:tb.v)f.read((char*)q.data(),q.size());if(!f)return puts("no tb.bin"),1;}for(size_t c=0;c<T5.cf.size();c++){ifstream f("t5/"+to_string(c),ios::binary);T5.v[c].resize((TB5::NN+3)/4);f.read((char*)T5.v[c].data(),T5.v[c].size());if(!f)return puts("missing table"),1;}
  {ifstream f(cp,ios::binary);U h;Mv m;while(f.read((char*)&h,8)&&f.read((char*)&m,4)){int st=m.pr;m.pr=m.k;m.k=0;if(st==1)hint[h]=m;}fprintf(stderr,"checkpoint: %zu moves\n",hint.size());}
  if(getenv("BOOK")){ifstream f(getenv("BOOK"));string l;int c=0;while(getline(f,l)){if(l.size()<10||l[0]=='#')continue;size_t q=l.rfind(' ');string m=l.substr(q+1);Pos p=parse(l.substr(0,q));if(p.t!=S)continue;HH h=h2(p);int a=m[0]-'a'+5*(m[1]-'1'),b=m[2]-'a'+5*(m[3]-'1');if(h.b<h.a){a=ms(a);b=ms(b);}hint[h.k()]={(int8_t)a,(int8_t)b,0,0};c++;}fprintf(stderr,"book: %d moves\n",c);}
