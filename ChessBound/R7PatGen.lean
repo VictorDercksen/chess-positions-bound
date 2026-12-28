@@ -333,6 +333,12 @@ def addPairP (DK F R df dr bad lim : Nat) : CommandElabM Unit := do
   let c := cnt7 m 0
   let x := mkApp (c0 ``dsum7) (mkApp4 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs) (lit 0) (lit 0))
   addT (c7 (nam ++ "_v")) (isTrue (mkApp2 (c0 ``Nat.beq) x (lit val))) rflB
+  -- the bound for the sum over all lines of `M`'s king
+  let f7 ← apN ``VecS.fin [(`p, mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)), (`m, lit c), (`L, lnE v.L), (`V, mkApp2 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs)),
+    (`H, hcE X topE flE 8), (`e, v.e), (`v, lit val), (`j, lit 0)]
+    [v.h, .app (mkApp2 (c0 ``Nat.le_of_ble_eq_true) (lit 1) (lit c)) rflB, mkApp3 (mkConst ``List.Mem.head [0]) natT (lit 0) (lnE (v.L.drop 1)),
+      mkApp3 (c0 ``Nat.eq_of_beq_eq_true) x (lit val) (e7 (nam ++ "_v"))]
+  addI (c7 nam) f7
   logT s!"pair {F}{R} {df}{dr}, value {val}, factor 2^{Nat.log2 v.en}, checked" t0
 
 end Chess.R7.Gen
