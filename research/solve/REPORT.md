@@ -1,6 +1,6 @@
 # Stage S: values of chess positions
 
-State on 28 December 2026. Working notes by Claude (Anthropic) at the request of Victor Dercksen, not peer reviewed. Plan: `PLAN.md`.
+State on 29 December 2026. Working notes by Claude (Anthropic) at the request of Victor Dercksen, not peer reviewed. Plan: `PLAN.md`.
 
 ## Proved in Lean (`ChessSolve/`, standard axioms only)
 The game: rules of `ChessBound/Rules.lean`, no move counters, infinite play is a draw. `Wins c p` means that `c` can force mate from `p`.
@@ -17,6 +17,7 @@ The game: rules of `ChessBound/Rules.lean`, no move counters, infinite play is a
 | `corner_draw`, `mate_possible` | White Kd6, pawn a6, Black Kb8, White to move: a draw, but not a dead position |
 | `enclosedW_sound`, `enclosedB_sound` | 928 boxes for each side to move: an enclosed king is mated by a knight |
 | `queen_mate` | A protected queen next to a cornered king, which only the king could take, is mate |
+| `accept_sound`, `solve_sound` | For every position and every strategy tree: if the checker accepts the tree, the named side has a forced win and the other side has not |
 | `pos1` to `pos100` | 100 positions of the uniform sample with a forced mate |
 
 Build: `lake build ChessSolve`, about 10 minutes with `LEAN_NUM_THREADS=1` on a busy machine. It does not need the counting proofs.
@@ -69,6 +70,17 @@ Tests: 15 million random members of V0 from a separate sampler. Found 24073 and 
 An earlier version counted positions in which b6 holds a white man, so that the knight cannot go there. The mate search found this; it is corrected.
 
 Open: a second counting program. 
+
+## A checker for every position
+`ChessSolve/Solver.lean` has a checker `solve` that takes any position and any strategy tree, with checking and quiet moves. `solve_sound` says that its answer is right for every position and every tree. It is compiled (`lake build solvecheck`), so its answers rest on the Lean compiler and on the small program that reads the file (`SolveCheck.lean`), besides the kernel.
+
+**Result: 5669 of 10000 random legal positions (56.7% +- 1.0%) have a proved winner.** The sample is from Tromp's uniform sample. The strategy trees come from an untrusted search (`pns2.cpp`) and are in `census/sample10000.txt.xz`. The checker accepted all 5669 in 15 seconds. Run: `xz -dc research/solve/census/sample10000.txt.xz | .lake/build/bin/solvecheck -q`.
+
+The share is an estimate for all legal positions; the winner in each of the 5669 positions is proved.
+
+The first version needed 1.2 s for 400 positions, the present one 0.19 s. `Fast.lean` and `FastPos.lean` replace the rules by code with tables and arrays that is proved equal to them.
+
+Next: a search guided by Stockfish (`gp.cpp`) for the other 43%. In a first test it solved 6 of 33 of them in 20 seconds each, and the checker accepted all 6. In about 70% of 200 undecided positions Stockfish sees an advantage of 5 pawns or more, or a mate.
 
 ## Results by sampling (not proved)
 Uniform samples of Tromp, legality by Osterlund, weights 1/multiplicity, errors 95%.
