@@ -94,3 +94,10 @@ block ck005_00, 7 checks: 511 ms
 block ck005_07, 7 checks: 1072 ms
 block ck005_14, 7 checks: 1609 ms
 block ck005_21, 9 checks: 2225 ms
+block ck005_30, 10 checks: 244878 ms
+block ck005_40, 10 checks: 245498 ms
+block ck005_50, 18 checks: 246570 ms
+block ck005_69, 8 checks: 247229 ms
+block ck005_80, 9 checks: 247923 ms
+block ck005_92, 5 checks: 248328 ms
+class 0, types 0 5 done: 248328 ms
