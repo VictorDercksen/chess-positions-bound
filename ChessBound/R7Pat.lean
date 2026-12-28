@@ -1,4 +1,4 @@
-import ChessBound.R7Geo
+import ChessBound.R7Shp
 /-!
 # The files of a board with a double check pattern
 
@@ -16,18 +16,18 @@ def cellE2 (df dr f r : Nat) : Nat := match dcls df dr f r with | .n => 1 | .h =
 /-- Weight of an officer that is not marked, with the factor of its cell, times 8. -/
 def ofW2 (df dr f r : Nat) (m : Fl) : Nat := cellE2 df dr f r * (wM m * wD2 (dcls df dr f r)) / 64
 
-/-- The terms of a cell for the inner state `j` with the forced contents `c`. -/
-def cellQ (F R df dr f r c j : Nat) : List Tm :=
-  let e := cellE2 df dr f r
+/-- The terms of a cell for the state `j` with the forced contents `c`, factor `e`, weights `W` by the class at `M`'s king. -/
+def cell1 (F R df dr f r e : Nat) (W : Fl → Nat) (c j : Nat) : List Tm :=
   if f = F ∧ r = R then (if c = 0 then [.km j] else [])
   else if f = df ∧ r = dr then (if c = 0 then [.kd j] else [])
-  else
-    let p := if absd f F = 1 ∧ r = R + 1 then Tm.wp e j else .pn e j
-    match c with
-    | 0 => .em e j :: .of (ofW2 df dr f r (if kmN F R f r then .h else .n)) (ofW2 df dr f r .o) j :: (if pawnRk r then [p] else [])
+  else match c with
+    | 0 => .em e j :: mnT F R df dr e f r W j
     | 1 => [.of (8 * e) (8 * e) j]
-    | 4 => if pawnRk r then [p] else []
+    | 4 => if pawnRk r then [if absd f F = 1 ∧ r = R + 1 then .wp e j else .pn e j] else []
     | _ => [.em e j]
+
+/-- The same with the weights for two checkers. -/
+def cellQ (F R df dr f r c j : Nat) : List Tm := cell1 F R df dr f r (cellE2 df dr f r) (ofW2 df dr f r) c j
 
 /-- The part of an automaton for a file. -/
 structure Au where
