@@ -19,14 +19,14 @@ variable (u : Nat → Nat → Sh) (DK df dr : Nat)
 /-- The line `t` of `D`'s king is in the state before the cell `(f, r)`: it goes on within the distance, and it is open. -/
 def lvC (f r t : Nat) : Bool :=
   if f = df then decide (t = 0) && (if r ≤ dr then Nat.ble 1 r && Nat.blt (dr - r) DK else Nat.blt r 8 && Nat.ble (r - dr) DK)
-  else if df < f then (if passed dr t (f - df) r then exL DK df dr true t (f - df + 1) else exL DK df dr true t (f - df))
-  else (if passed dr t (df - f) r then exL DK df dr false t (df - f) else exL DK df dr false t (df - f + 1))
+  else if df < f then (if passed dr t (f - df) r then lnX DK df dr true t (f - df + 1) else lnX DK df dr true t (f - df))
+  else (if passed dr t (df - f) r then lnX DK df dr false t (df - f) else lnX DK df dr false t (df - f + 1))
 
 /-- The state before the cell `(f, r)`. -/
 def kb (f r t : Nat) : Bool := lvC DK df dr f r t && bet u df dr f r t
 
 /-- The line `t` in the state before file `f`. -/
-def lvF (f t : Nat) : Bool := if f ≤ df then exL DK df dr false t (df + 1 - f) else exL DK df dr true t (f - df)
+def lvF (f t : Nat) : Bool := if f ≤ df then lnX DK df dr false t (df + 1 - f) else lnX DK df dr true t (f - df)
 def kF (f t : Nat) : Bool := lvF DK df dr f t && bord u df dr f t
 
 variable {u DK df dr}
@@ -39,7 +39,7 @@ theorem liveL_eq (f : Nat) : liveL DK df dr f = enc (lvF DK df dr f) := by
     rw [show List.range 3 = [0, 1, 2] from rfl]
     simp only [List.filter_cons, List.filter_nil]
     cases g 0 <;> cases g 1 <;> cases g 2 <;> rfl
-  have e := this fun t => if f ≤ df then exL DK df dr false t (df + 1 - f) else exL DK df dr true t (f - df)
+  have e := this fun t => if f ≤ df then lnX DK df dr false t (df + 1 - f) else lnX DK df dr true t (f - df)
   exact e
 
 /-- States of a file. -/
@@ -73,14 +73,14 @@ theorem kF_right : enc (kF u DK df dr (df + 1)) = liveL DK df dr (df + 1) := by
 theorem kF_zero : enc (kF u DK df dr 0) = 0 := by
   have : ∀ t, kF u DK df dr 0 t = false := by
     intro t
-    unfold kF lvF exL
+    unfold kF lvF lnX
     rw [ite_eq_left (Nat.zero_le _)]
     have : Nat.ble (df + 1 - 0) df = false := Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega
     simp only [Bool.false_eq_true, ite_false, this, Bool.and_false, Bool.false_and]
   unfold enc; rw [this, this, this]; rfl
 
-theorem rk_none_exL {δ : Bool} {t i : Nat} (h : rk dr t i = none) : exL DK df dr δ t i = false := by
-  unfold exL
+theorem rk_none_lnX {δ : Bool} {t i : Nat} (h : rk dr t i = none) : lnX DK df dr δ t i = false := by
+  unfold lnX
   match t with
   | 0 =>
     simp only [rk] at h; split at h
@@ -96,11 +96,11 @@ theorem rk_none_exL {δ : Bool} {t i : Nat} (h : rk dr t i = none) : exL DK df d
       have : Nat.blt (dr + i) 8 = false := Bool.eq_false_iff.2 fun h => h1 (Nat.le_of_ble_eq_true h)
       simp [this]
 
-theorem exL_succ {δ : Bool} {t i : Nat} (h : exL DK df dr δ t i = false) : exL DK df dr δ t (i + 1) = false := by
+theorem lnX_succ {δ : Bool} {t i : Nat} (h : lnX DK df dr δ t i = false) : lnX DK df dr δ t (i + 1) = false := by
   apply Bool.eq_false_iff.2
   intro h1
   apply Bool.eq_false_iff.1 h
-  unfold exL at h1 ⊢
+  unfold lnX at h1 ⊢
   simp only [Bool.and_eq_true] at h1 ⊢
   obtain ⟨⟨h2, h3⟩, h4⟩ := h1
   have h2 := Nat.le_of_ble_eq_true h2
@@ -124,13 +124,13 @@ theorem kb_zero {f : Nat} (hf : f ≠ df) (t : Nat) : kb u DK df dr f 0 t = kF u
   · rw [ite_eq_left h1, ite_eq_right (by omega : ¬ f ≤ df)]
     unfold passed
     cases hk : rk dr t (f - df) with
-    | none => simp only [ite_true]; rw [rk_none_exL hk, exL_succ (rk_none_exL hk)]
+    | none => simp only [ite_true]; rw [rk_none_lnX hk, lnX_succ (rk_none_lnX hk)]
     | some y => simp
   · rw [ite_eq_right h1, ite_eq_left (by omega : f ≤ df)]
     unfold passed
     cases hk : rk dr t (df - f) with
     | none =>
-      simp only [ite_true]; rw [rk_none_exL hk, show df + 1 - f = df - f + 1 by omega, exL_succ (rk_none_exL hk)]
+      simp only [ite_true]; rw [rk_none_lnX hk, show df + 1 - f = df - f + 1 by omega, lnX_succ (rk_none_lnX hk)]
     | some y => simp [show df + 1 - f = df - f + 1 by omega]
 
 theorem kb_eight (hdr : dr < 8) {f : Nat} (hf : f ≠ df) {t : Nat} (ht : t < 3) : kb u DK df dr f 8 t = kF u DK df dr (f + 1) t := by
@@ -301,8 +301,8 @@ theorem kd_step (hdr : dr < 8) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f
         intro r t
         unfold kb lvC
         rw [ite_eq_right hF]
-        have e : ∀ δ i, DK < i → exL DK df dr δ t i = false := by
-          intro δ i hi; unfold exL
+        have e : ∀ δ i, DK < i → lnX DK df dr δ t i = false := by
+          intro δ i hi; unfold lnX
           rw [show Nat.ble i DK = false from Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega]; simp
         unfold absd at h0
         by_cases h1 : df < f
@@ -364,9 +364,9 @@ theorem kd_step (hdr : dr < 8) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f
           | h => exact (hm.2 hc).elim
           | o => rw [hc] at ho; cases ho
           | g => rw [hc] at ho; cases ho
-        have hex : ∀ δ, (if δ then df < f else f < df) → exL DK df dr δ t (absd f df) = true := by
+        have hex : ∀ δ, (if δ then df < f else f < df) → lnX DK df dr δ t (absd f df) = true := by
           intro δ hδ
-          unfold exL
+          unfold lnX
           simp only [Bool.and_eq_true]
           refine ⟨⟨Nat.ble_eq_true_of_le (by omega), ?_⟩, ?_⟩
           · cases δ with
@@ -392,11 +392,11 @@ theorem kd_step (hdr : dr < 8) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f
             unfold kb lvC; rw [ite_eq_right hF, ite_eq_left h3, ea, p0, hb.1]
             simp only [Bool.false_eq_true, ite_false]
             rw [hex true (by simpa using h3)]; simp
-          have b : kb u DK df dr f (r + 1) t = (exL DK df dr true t (absd f df + 1) && (opn u df dr true t (absd f df - 1) && decide (u f r = .e))) := by
+          have b : kb u DK df dr f (r + 1) t = (lnX DK df dr true t (absd f df + 1) && (opn u df dr true t (absd f df - 1) && decide (u f r = .e))) := by
             unfold kb lvC; rw [ite_eq_right hF, ite_eq_left h3, ea, p1, hb.2, ite_eq_left rfl]
           refine ⟨opn u df dr true t (absd f df - 1), by rw [bitB_enc ht, a], by rw [hd]; exact hm.1, hdn _ hm.1, ?_, ?_⟩
           · intro h4; rw [b, a, h4] at ho; simp only [Bool.toNat_true, Nat.one_mul] at ho
-            cases hx : (exL DK df dr true t (absd f df + 1) && (true && decide (u f r = .e))) with
+            cases hx : (lnX DK df dr true t (absd f df + 1) && (true && decide (u f r = .e))) with
             | false => rw [hx] at ho; simp only [Bool.toNat_false, Nat.zero_mul, Nat.add_zero] at ho; omega
             | true =>
               have hq := bitB_enc ht (kb u DK df dr f r)
@@ -409,7 +409,7 @@ theorem kd_step (hdr : dr < 8) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f
               · exact h5
           · rw [b, a] at ho
             generalize opn u df dr true t (absd f df - 1) = o at ho ⊢
-            generalize exL DK df dr true t (absd f df + 1) = nx at ho ⊢
+            generalize lnX DK df dr true t (absd f df + 1) = nx at ho ⊢
             by_cases hu : u f r = .e <;> cases o <;> cases nx <;> simp [hu] at ho ⊢ <;> omega
         · rw [ite_eq_right h3]
           dsimp only
@@ -420,15 +420,15 @@ theorem kd_step (hdr : dr < 8) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f
           have a : kb u DK df dr f (r + 1) t = opn u df dr false t (absd f df - 1) := by
             unfold kb lvC; rw [ite_eq_right hF, ite_eq_right (by omega : ¬ df < f), ea, p1, hb.1, ite_eq_left rfl,
               hex false (by simpa using h3)]; simp
-          have b : kb u DK df dr f r t = (exL DK df dr false t (absd f df + 1) && (opn u df dr false t (absd f df - 1) && decide (u f r = .e))) := by
+          have b : kb u DK df dr f r t = (lnX DK df dr false t (absd f df + 1) && (opn u df dr false t (absd f df - 1) && decide (u f r = .e))) := by
             unfold kb lvC; rw [ite_eq_right hF, ite_eq_right (by omega : ¬ df < f), ea, p0, hb.2]
             simp only [Bool.false_eq_true, ite_false]
           refine ⟨opn u df dr false t (absd f df - 1), ?_, by rw [hd]; exact hm.1, hdn _ hm.1, ?_⟩
           · rw [bitB_enc ht, b]
-            cases opn u df dr false t (absd f df - 1) <;> cases exL DK df dr false t (absd f df + 1) <;> simp
+            cases opn u df dr false t (absd f df - 1) <;> cases lnX DK df dr false t (absd f df + 1) <;> simp
           · rw [b, a] at ho
             generalize opn u df dr false t (absd f df - 1) = o at ho ⊢
-            generalize exL DK df dr false t (absd f df + 1) = nx at ho ⊢
+            generalize lnX DK df dr false t (absd f df + 1) = nx at ho ⊢
             by_cases hu : u f r = .e <;> cases o <;> cases nx <;> simp [hu] at ho ⊢ <;> omega
 
 theorem ofW_line {e td : Nat} {d : Fl} (h : lnC d = true) (m : Fl) : ofW e td m d = ofW e td m .o := by

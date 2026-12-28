@@ -19,13 +19,13 @@ def kmP (F R f r : Nat) : Km :=
 def kmN (F R f r : Nat) : Bool := absd f F * absd r R == 2
 
 /-- Does the line `t` of the king at `(df, dr)` have a square at distance `i` to the right or to the left, `1 ≤ i ≤ DK`? -/
-def exL (DK df dr : Nat) (right : Bool) (t i : Nat) : Bool :=
+def lnX (DK df dr : Nat) (right : Bool) (t i : Nat) : Bool :=
   Nat.ble i DK && (if right then Nat.blt (df + i) 8 else Nat.ble i df) &&
     (match t with | 0 => Nat.ble i dr | 1 => true | _ => Nat.blt (dr + i) 8)
 
 /-- The lines in the state before file `f`. -/
 def liveL (DK df dr f : Nat) : Nat :=
-  ((List.range 3).filter fun t => if f ≤ df then exL DK df dr false t (df + 1 - f) else exL DK df dr true t (f - df)).foldl
+  ((List.range 3).filter fun t => if f ≤ df then lnX DK df dr false t (df + 1 - f) else lnX DK df dr true t (f - df)).foldl
     (fun a t => a + 2 ^ t) 0
 
 /-- Position of a square at `D`'s king: on no line; on a line to the right or above, to the left or below, with the bit of the line and
@@ -41,7 +41,7 @@ def kdP (DK df dr f r : Nat) : Kp :=
     else .lt 1 (Nat.blt (dr - r) DK && Nat.ble 1 r)
   else if DK < absd f df then .no
   else match lineOf df dr f r with
-    | some t => if df < f then .rt (2 ^ t) (exL DK df dr true t (absd f df + 1)) else .lt (2 ^ t) (exL DK df dr false t (absd f df + 1))
+    | some t => if df < f then .rt (2 ^ t) (lnX DK df dr true t (absd f df + 1)) else .lt (2 ^ t) (lnX DK df dr false t (absd f df + 1))
     | none => .no
 
 /-- Factor of a cell on a line of `D`'s king and a knight's move away: the weights become nearly whole numbers. -/
