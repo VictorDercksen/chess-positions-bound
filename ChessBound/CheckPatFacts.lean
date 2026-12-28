@@ -8,7 +8,7 @@ squares are different squares, the source square of the last move is an empty sq
 the mirror symmetry, the numbers of patterns; and `S1`, `S2` without lists of checkers.
 -/
 
-namespace Chess
+namespace Chess.DC
 
 theorem mem_pats {DK : Nat} {K : Sq} {q : Pat} : q ∈ pats DK K ↔ q ∈ allPats K ∧ q.near DK K = true :=
   List.mem_filter
@@ -212,4 +212,11 @@ theorem patNum_sum : ((patNum3.map List.sum).sum, (patNum4.map List.sum).sum, (p
 
 theorem patNum_half : (patNum3.map fun l => (l.take 4).sum).sum = 971 := by decide
 
-end Chess
+/-! ## All rules for reachable positions together -/
+
+/-- What the next upper bound uses of a reachable position. -/
+theorem reachable_rules (DK : Nat) {p : Position} (h : Reachable p) :
+    Inv p ∧ KInv p ∧ (S1 DK p ∨ S2 DK p) :=
+  ⟨reachable_inv h, reachable_kinv h, reachable_S1_or_S2 DK h⟩
+
+end Chess.DC

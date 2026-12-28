@@ -1,5 +1,5 @@
 import ChessBound.CheckPat
-open Chess
+open Chess Chess.DC
 /-! `pats DK`: the list of patterns, one line `K ty x y | empty squares` each (squares 8 * file + rank as in patrule.cpp).
 `check DK`: 1 or 0 for each FEN on stdin, `ExactCheck DK` evaluated with the patterns precomputed for the 64 squares. -/
 def parseB (s : String) : Option (Array (Option Piece)) := do

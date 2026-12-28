@@ -17,7 +17,7 @@ square is one of the empty squares between `K` and `x`, and
 with sliders at distance at most `DK`. The squares between the king and the two men are empty (`Pat.empty`).
 -/
 
-namespace Chess
+namespace Chess.DC
 
 /-- The same rank seen from the other side of the board. -/
 def flipR (s : Sq) : Sq := ⟨8 * (7 - s.val / 8) + s.val % 8, by omega⟩
@@ -149,4 +149,4 @@ def ExactCheck (DK : Nat) (p : Position) : Prop :=
 
 instance (n : Nat) (p : Position) : Decidable (ExactCheck n p) := inferInstanceAs (Decidable (_ = _))
 
-end Chess
+end Chess.DC

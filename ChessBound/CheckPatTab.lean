@@ -6,7 +6,7 @@ import ChessBound.CheckPat
 `4096 * type + 64 * x + y` (types 0 to 7 in the order of `PTy`). `allPats_eq`: the table is correct.
 -/
 
-namespace Chess
+namespace Chess.DC
 
 def tyCode : PTy → Nat
   | .kO => 0 | .kD => 1 | .bO => 2 | .rD => 3 | .pO => 4 | .prO => 5 | .prD => 6 | .ep => 7
@@ -487,4 +487,4 @@ theorem allPats_eq (K : Sq) : allPats K = (patTab.getD K.val []).map Pat.dec := 
   have : Pat.dec ∘ Pat.code = id := funext Pat.dec_code
   rw [this, List.map_id]
 
-end Chess
+end Chess.DC

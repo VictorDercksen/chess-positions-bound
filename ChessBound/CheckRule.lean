@@ -7,7 +7,7 @@ import ChessBound.CheckExact
 (`S2`). Sliders further away than `DK` are ignored in both; `DK` is arbitrary.
 -/
 
-namespace Chess
+namespace Chess.DC
 
 theorem seen_seen (c : Color) (b : Board) : seen c (seen c b) = b := by
   funext s; unfold seen; rw [side_side]
@@ -293,7 +293,7 @@ theorem king_unique {b : Board} {c : Color} (h : num b c .king = 1) {k k' : Sq}
   rw [List.mem_singleton] at m1 m2
   rw [m1, m2]
 
-theorem BoardInv.king_one {b : Board} (h : BoardInv b) (c : Color) : num b c .king = 1 := by
+theorem _root_.Chess.BoardInv.king_one {b : Board} (h : BoardInv b) (c : Color) : num b c .king = 1 := by
   cases c
   · exact h.whiteKing
   · exact h.blackKing
@@ -319,4 +319,4 @@ theorem reachable_S1_or_S2_three {p : Position} (h : Reachable p) : S1 3 p ∨ S
 theorem reachable_S1_or_S2_five {p : Position} (h : Reachable p) : S1 5 p ∨ S2 5 p :=
   reachable_S1_or_S2 5 h
 
-end Chess
+end Chess.DC

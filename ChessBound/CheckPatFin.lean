@@ -7,7 +7,7 @@ Everything here is evaluated by the kernel on the numbers in `patTab`. The state
 `CheckPatFacts.lean`.
 -/
 
-namespace Chess
+namespace Chess.DC
 
 /-! ## Squares as numbers, for fast evaluation -/
 
@@ -234,4 +234,4 @@ def patNum7 : List (List Nat) :=
 
 theorem num_seven : (List.finRange 8).map (rowNum 7) = patNum7 := by decide +kernel
 
-end Chess
+end Chess.DC

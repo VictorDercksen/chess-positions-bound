@@ -8,7 +8,7 @@ of the empty squares between the king and the discovered slider. All geometry is
 from the side that gives check (`seen`), where its pawns move towards rank 7.
 -/
 
-namespace Chess
+namespace Chess.DC
 
 /-! ## The board seen from one side -/
 
@@ -64,7 +64,7 @@ theorem dirS_mul (c : Color) (n : Int) (d : Int × Int) :
     dirS c (n * d.1, n * d.2) = (n * (dirS c d).1, n * (dirS c d).2) := by
   simp only [dirS, Int.mul_left_comm]
 
-theorem LineAt.seen {b : Board} {k x : Sq} {d : Int × Int} {n : Int} (c : Color)
+theorem _root_.Chess.LineAt.seen {b : Board} {k x : Sq} {d : Int × Int} {n : Int} (c : Color)
     (h : LineAt b k x d n) : LineAt (seen c b) (side c k) (side c x) (dirS c d) n := by
   refine ⟨h.1, ?_, ?_⟩
   · rw [← dirS_mul]; exact shift_side.2 h.2.1
@@ -72,20 +72,20 @@ theorem LineAt.seen {b : Board} {k x : Sq} {d : Int × Int} {n : Int} (c : Color
     rw [← side_side c u, ← dirS_mul, shift_side] at hu
     exact h.2.2 j h1 h2 _ hu
 
-theorem Slid.seen {kd : Kind} {d : Int × Int} (c : Color) (h : Slid kd d) : Slid kd (dirS c d) :=
+theorem _root_.Chess.Slid.seen {kd : Kind} {d : Int × Int} (c : Color) (h : Slid kd d) : Slid kd (dirS c d) :=
   h.imp (fun h => ⟨h.1, dirS_rook c d h.2⟩) (fun h => ⟨h.1, dirS_bishop c d h.2⟩)
 
 theorem dirS_dirS (c : Color) (d : Int × Int) : dirS c (dirS c d) = d := by
   cases c <;> simp [dirS, fwd]
 
-theorem Via.seen {b : Board} {c : Color} {k s x : Sq} (h : Via b c k s x) :
+theorem _root_.Chess.Via.seen {b : Board} {c : Color} {k s x : Sq} (h : Via b c k s x) :
     Via (seen c b) c (side c k) (side c s) (side c x) := by
   obtain ⟨kd, d, n, j, a1, a2, a3, a4, a5, a6⟩ := h
   refine ⟨kd, dirS c d, n, j, by rw [seen_side]; exact a1, a2.seen c, a3.seen c, a4, a5, ?_⟩
   rw [← dirS_mul]; exact shift_side.2 a6
 
 /-- Hits are seen as those of White: pawns stand below the king. -/
-theorem Hits.seen {b : Board} {c : Color} {k x : Sq} {kd : Kind} (h : Hits b c k x kd) :
+theorem _root_.Chess.Hits.seen {b : Board} {c : Color} {k x : Sq} {kd : Kind} (h : Hits b c k x kd) :
     Hits (seen c b) .white (side c k) (side c x) kd := by
   rcases h with ⟨h, d, hd, h1⟩ | ⟨h, d, hd, h1⟩ | ⟨h, h1⟩ | ⟨d, n, h, h1⟩
   · exact .inl ⟨h, _, dirS_knight c d hd, shift_side.2 h1⟩
@@ -485,4 +485,4 @@ theorem found_ep {C : Sq} (hx : Via B c K S X) (hy : Via B c K C Y) (hne : X ≠
 
 end
 
-end Chess
+end Chess.DC
