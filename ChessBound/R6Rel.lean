@@ -144,19 +144,20 @@ theorem coef_sum (l : List (Nat × Nat)) (p : Nat) (X : Nat → Nat) :
 def flatA (A : Nat → List (Nat × Nat)) (l : List (Nat × Nat)) : List (Nat × Nat) :=
   l.flatMap fun z => (A z.2).map fun y => (z.1 * y.1, y.2)
 
-/-- `l` is at most `f` times `l'`, coefficient by coefficient. -/
-def cmpL (p f : Nat) (l l' : List (Nat × Nat)) : Bool :=
-  l.all (fun y => Nat.blt y.2 p) && (List.range p).all fun j => Nat.ble (coef l j) (f * coef l' j)
+/-- `g` times `l` is at most `f` times `l'`, coefficient by coefficient. -/
+def cmpL (p g f : Nat) (l l' : List (Nat × Nat)) : Bool :=
+  l.all (fun y => Nat.blt y.2 p) && (List.range p).all fun j => Nat.ble (g * coef l j) (f * coef l' j)
 
-theorem cmpL_ok {p f : Nat} {l l' : List (Nat × Nat)} (h : cmpL p f l l' = true) (X : Nat → Nat) :
-    S l (fun y => y.1 * X y.2) ≤ f * S l' fun y => y.1 * X y.2 := by
+theorem cmpL_ok {p g f : Nat} {l l' : List (Nat × Nat)} (h : cmpL p g f l l' = true) (X : Nat → Nat) :
+    g * S l (fun y => y.1 * X y.2) ≤ f * S l' fun y => y.1 * X y.2 := by
   simp only [cmpL, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   have h1 : S l (fun y => y.1 * X y.2) = S l fun y => if y.2 < p then y.1 * X y.2 else 0 :=
     S_congr fun y hy => (ite_eq_left (show y.2 < p from Nat.le_of_ble_eq_true (h.1 y hy))).symm
   rw [h1, ← coef_sum]
-  have h2 : S (List.range p) (fun j => coef l j * X j) ≤ S (List.range p) fun j => f * (coef l' j * X j) :=
+  rw [← S_mul_left]
+  have h2 : S (List.range p) (fun j => g * (coef l j * X j)) ≤ S (List.range p) fun j => f * (coef l' j * X j) :=
     S_mono fun j hj => by
-      rw [← Nat.mul_assoc]
+      rw [← Nat.mul_assoc, ← Nat.mul_assoc]
       exact Nat.mul_le_mul_right _ (Nat.le_of_ble_eq_true (h.2 j (List.mem_range.1 hj)))
   refine Nat.le_trans h2 ?_
   rw [S_mul_left, coef_sum]
@@ -167,10 +168,10 @@ theorem cmpL_ok {p f : Nat} {l l' : List (Nat × Nat)} (h : cmpL p f l l' = true
 
 /-- One file with exact states: the functions before it are the states. -/
 theorem Rel.step {H : PS → Nat → Nat} (hH : ∀ π, π.dead → ∀ i, H π i = 0) {B : Mch} {top : Nat → Nat → Nat}
-    {k m n n' p f E E' : Nat} {T T' : Tab} {rows : P Row n} {rr : P Nat n} {rr' : P Nat n'} {A : Nat → List (Nat × Nat)}
+    {k m n n' p g f E E' : Nat} {T T' : Tab} {rows : P Row n} {rr : P Nat n} {rr' : P Nat n'} {A : Nat → List (Nat × Nat)}
     (h : Rel H B top k T' A E E') (hT : TabOK (7 - k) m T T' rows rr rr')
-    (hB : ∀ t < m, ∀ τ < 10, cmpL p f (flatA A (selR (rows.get t) τ)) (B (7 - k) t τ) = true) :
-    Rel H B top (k + 1) T (fun t => [(1, t)]) E (E' * f) := by
+    (hB : ∀ t < m, ∀ τ < 10, cmpL p g f (flatA A (selR (rows.get t) τ)) (B (7 - k) t τ) = true) :
+    Rel H B top (k + 1) T (fun t => [(1, t)]) (g * E) (E' * f) := by
   intro F hF π t ht κ hκ i
   cases κ with
   | nil => exact hκ.elim
@@ -180,7 +181,8 @@ theorem Rel.step {H : PS → Nat → Nat} (hH : ∀ π, π.dead → ∀ i, H π 
     have h3 := tw_le h2 (fun ρ => E * UU H k ρ κ i) (fun t => E' * S (A t) fun z => z.1 * CC B top k z.2 κ i)
       (fun ρ hρ => by simp only [UU_dead hH k ρ hρ, Nat.mul_zero]) (fun ρ t h4 => h F hF ρ t h4 κ hκ.2 i) τ
     rw [S_mul_left] at h3
-    refine Nat.le_trans h3 ?_
+    rw [Nat.mul_assoc]
+    refine Nat.le_trans (Nat.mul_le_mul_left g h3) ?_
     have h5 := cmpL_ok (hB t h1 τ (spB_lt hκ.1)) fun r => CC B top k r κ i
     have h6 : S (flatA A (selR (rows.get t) τ)) (fun y => y.1 * CC B top k y.2 κ i) =
         S (selR (rows.get t) τ) fun z => z.1 * S (A z.2) fun y => y.1 * CC B top k y.2 κ i := by
@@ -190,9 +192,9 @@ theorem Rel.step {H : PS → Nat → Nat} (hH : ∀ π, π.dead → ∀ i, H π 
       rw [S_map, ← S_mul_left]
       apply S_congr; intro y _; exact Nat.mul_assoc _ _ _
     rw [h6] at h5
-    calc S (selR (rows.get t) τ) (fun z => z.1 * (E' * S (A z.2) fun y => y.1 * CC B top k y.2 κ i))
-        = E' * S (selR (rows.get t) τ) fun z => z.1 * S (A z.2) fun y => y.1 * CC B top k y.2 κ i := by
-          rw [← S_mul_left]; apply S_congr; intro z _; ac_rfl
+    calc g * S (selR (rows.get t) τ) (fun z => z.1 * (E' * S (A z.2) fun y => y.1 * CC B top k y.2 κ i))
+        = E' * (g * S (selR (rows.get t) τ) fun z => z.1 * S (A z.2) fun y => y.1 * CC B top k y.2 κ i) := by
+          rw [← S_mul_left, ← S_mul_left, ← S_mul_left]; apply S_congr; intro z _; ac_rfl
       _ ≤ E' * (f * S (B (7 - k) t τ) fun y => y.1 * CC B top k y.2 κ i) := Nat.mul_le_mul_left _ h5
       _ = _ := by rw [Nat.mul_assoc]
 
@@ -208,14 +210,14 @@ def Blk (UB B : Mch) (u v : Nat → Nat → Nat) (A : Nat → List (Nat × Nat))
 def AOK (A : Nat → List (Nat × Nat)) (sa m p : Nat) : Prop :=
   ∀ t < m, S (A t) (fun y => y.1) ≤ 2 ^ sa ∧ ∀ y ∈ A t, y.2 < p
 
-theorem Blk.of {w k m p n n' q cK M s sa : Nat} {UB B : Mch} {u v : Nat → Nat → Nat} {A : Nat → List (Nat × Nat)}
+theorem Blk.of {w k m p n n' q cK M s sa ua : Nat} {UB B : Mch} {u v : Nat → Nat → Nat} {A : Nat → List (Nat × Nat)}
     {N N' : Nat → Nat} (hw : 1 ≤ w) (hU : MAll UB 0 N k) (hu : ∀ t < N 0, ∀ n, u t n ≤ M) (hC : MAll B s N' k)
-    (hv : ∀ t < N' 0, ∀ n, v t n ≤ M) (hm : N k = m) (hp : N' k = p) (hA : AOK A sa m p) {VU : P Nat n} {VC : P Nat n'}
+    (hv : ∀ t < N' 0, ∀ n, v t n ≤ M) (hm : N k = m) (hp : N' k = p) (hA : AOK A sa m p) (hua : ua ≤ sa) {VU : P Nat n} {VC : P Nat n'}
     {pre : List Nat} {K : List (List Nat)} (h1 : Pk w m VU (LL 0 UB u k) pre K) (h2 : Pk w p VC (LL s B v k) pre K)
     (hK : KB q cK K = true) (hq : preB (w - 1) M sa q cK k pre = true) {Hg : Nat}
     (hH : Dg w Hg fun i => if i < 31 * K.length then 2 ^ (w - 1) else 0)
-    (h : ∀ t < m, Nat.beq (Nat.land (Nat.sub (Nat.add (sm VC (A t)) Hg) (Nat.mul (2 ^ sa) (VU.get t))) Hg) Hg = true) :
-    Blk UB B u v A s sa k m pre K := by
+    (h : ∀ t < m, Nat.beq (Nat.land (Nat.sub (Nat.add (sm VC (A t)) Hg) (Nat.mul (2 ^ ua) (VU.get t))) Hg) Hg = true) :
+    Blk UB B u v A s ua k m pre K := by
   subst hm hp
   simp only [preB, Bool.and_eq_true, List.all_eq_true] at hq
   obtain ⟨⟨p1, p3⟩, p4⟩ := hq
@@ -243,16 +245,16 @@ theorem Blk.of {w k m p n n' q cK M s sa : Nat} {UB B : Mch} {u v : Nat → Nat 
       rw [S_mul_right, Nat.mul_comm]
       exact Nat.mul_le_mul_left _ a1
     · simp only [hi, ite_false, Nat.mul_zero, S_zero]; exact Nat.two_pow_pos _
-  have g2 : ∀ i, 2 ^ sa * (if i < 31 * K.length then LL 0 UB u k t (pre ++ K.getD (i / 31) []) (i % 31) else 0) < 2 ^ (w - 1) := by
+  have g2 : ∀ i, 2 ^ ua * (if i < 31 * K.length then LL 0 UB u k t (pre ++ K.getD (i / 31) []) (i % 31) else 0) < 2 ^ (w - 1) := by
     intro i
     by_cases hi : i < 31 * K.length
     · simp only [hi, ite_true]
       refine Nat.lt_of_le_of_lt ?_ p4
       rw [Nat.mul_comm]
-      exact Nat.mul_le_mul_right _ (bd 0 UB u N hU hu t ht _ (by omega) _)
+      exact Nat.mul_le_mul (bd 0 UB u N hU hu t ht _ (by omega) _) (Nat.pow_le_pow_right (by decide) hua)
     · simp only [hi, ite_false, Nat.mul_zero]; exact Nat.two_pow_pos _
   have d1 := Dg.sm hw VC (fun r i => if i < 31 * K.length then LL s B v k r (pre ++ K.getD (i / 31) []) (i % 31) else 0) (A t) (fun y hy => h2 y.2 (a2 y hy)) fun i => Nat.lt_of_lt_of_le (g1 i) hww
-  have d2 := (h1 t ht).mul' hw (2 ^ sa) fun i => Nat.lt_of_lt_of_le (g2 i) hww
+  have d2 := (h1 t ht).mul' hw (2 ^ ua) fun i => Nat.lt_of_lt_of_le (g2 i) hww
   have := cmp_digits hw d2 d1 hH g2 g1 (fun i hi => by simp only [show ¬ i < 31 * K.length by omega, ite_false, Nat.mul_zero])
     (h t ht) (31 * j + n)
   have e1 : 31 * j + n < 31 * K.length := by omega
