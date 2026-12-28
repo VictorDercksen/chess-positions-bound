@@ -162,9 +162,10 @@ theorem NG_base (w : Nat → List Cc → Nat) {κ : Ky} (hκ : κ.ok) (hM : κ.M
 
 /-! ## `T0` with binomial coefficients -/
 
-/-- Letters of `M` from a table by the numbers of the classes. -/
+/-- Letters of `M` from a table by the numbers of the classes. Classes of the wrong color do not occur; they are counted as free. -/
 def wt (tb : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (E : Nat) (X : List Cc) : Nat :=
-  tb (X.count (.o, true)) (X.count (.o, false)) (X.count (.g, true)) (X.count (.h, false)) (X.count (.n, true)) (X.count (.n, false)) E
+  tb (X.count (.o, true)) (X.count (.o, false)) (X.count (.g, true)) (X.count (.h, false)) (X.count (.n, true) + X.count (.h, true))
+    (X.count (.n, false) + X.count (.g, false)) E
 
 theorem wt_perm (tb : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (E : Nat) {X X' : List Cc} (h : X.Perm X') : wt tb E X = wt tb E X' := by
   unfold wt; simp only [h.count_eq]
