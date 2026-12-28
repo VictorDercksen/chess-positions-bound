@@ -1,6 +1,7 @@
 import ChessBound.R7PatGen
 import ChessBound.R7Pairs
 import ChessBound.R7Castle
+import ChessBound.R7Asm
 /-!
 # Programs that write the pairs of kings
 
@@ -372,6 +373,169 @@ def addCas (i j lo n : Nat) : CommandElabM Unit := do
     let z ← bestZ [2, 3, 4] (fun z => famR i j F R td z) (fun z => (1, z)) (nR i) (nR j) df dr
     discard <| addS3 i j F R df dr z
 
+/-! ## Assembly -/
+
+/-- The bound in the type `... → CardLE P v` of a theorem. -/
+def valOf (n : Name) : CommandElabM Nat := do
+  let some ci := (← getEnv).find? n | throwError "no {n}"
+  let mut t := ci.type
+  while t.isForall do t := t.bindingBody!
+  match t.appArg! with
+  | .lit (.natVal v) => return v
+  | _ => throwError "value of {n}"
+
+/-- Numerals without `OfNat`. -/
+def rawN (e : Expr) : Expr := e.replace fun e => if e.isAppOfArity ``OfNat.ofNat 3 then some e.appFn!.appArg! else none
+
+/-- Proof of a hypothesis of a generated theorem from `h : Hy`, chosen by its type. -/
+def hyE (h : Expr) (ty : Expr) : CommandElabM Expr := do
+  let some ci := (← getEnv).find? `Chess.R7.Hy.mk | throwError "no Hy"
+  let mut t := ci.type; let mut i := 0
+  while t.isForall do
+    if rawN t.bindingDomain! == ty then return .proj `Chess.R7.Hy i h
+    t := t.bindingBody!; i := i + 1
+  throwError "hypothesis {ty}"
+
+/-- Applies the generated theorem `n` to `h : Hy`. -/
+def useHy (h : Expr) (n : Name) : CommandElabM Expr := do
+  let some ci := (← getEnv).find? n | throwError "no {n}"
+  let mut t := ci.type; let mut e := c0 n
+  while t.isForall do
+    e := .app e (← hyE h t.bindingDomain!)
+    t := t.bindingBody!
+  return e
+
+/-- `sq_F R : Hy → SqN 4 F R [...]`. -/
+def addSq (F R : Nat) : CommandElabM Unit := do
+  let h := Expr.bvar 0
+  let mut cs : List Nat := []
+  let mut ps : List (Expr ⊕ (Expr × Expr × Nat × Nat)) := []
+  for i in List.range 32 do
+    let df := i / 8; let dr := i % 8
+    if adjK F R df dr then
+      cs := cs ++ [0]; ps := ps ++ [.inl rflB]
+    else
+      let n1 := c7 s!"s1_{F}{R}_{df}{dr}"; let n2 := c7 s!"s2_{F}{R}_{df}{dr}"
+      let v1 ← valOf n1; let v2 ← valOf n2
+      cs := cs ++ [v1 + v2]; ps := ps ++ [.inr (← useHy h n1, ← useHy h n2, v1, v2)]
+  let csE := lnE cs
+  let P := mkApp4 (c0 ``Pa) (lit 4) (lit F) (lit R) csE
+  let mut pf := mkApp (c0 ``lt_zero) P
+  for (p, i) in ps.zipIdx do
+    let df := lit (i / 8); let dr := lit (i % 8); let c := lit (cs[i]!)
+    let A := isTrue (mkApp4 (c0 ``adjK) (lit F) (lit R) df dr)
+    let B := mkApp6 (c0 ``PairN) (lit 4) (lit F) (lit R) df dr c
+    let q ← match p with
+      | .inl e => pure (mkApp3 (c0 ``Or.inl) A B e)
+      | .inr (a, b, v1, v2) => do
+        let r ← apN ``pairN_mk [(`DK, lit 4), (`F, lit F), (`R, lit R), (`df, df), (`dr, dr), (`c1, lit v1), (`c2, lit v2), (`c, c)] [a, b, rflB]
+        pure (mkApp3 (c0 ``Or.inr) A B r)
+    pf := mkApp4 (c0 ``lt_snoc) P (lit i) pf q
+  let Hy := c0 `Chess.R7.Hy
+  addT (c7 s!"sq_{F}{R}") (.forallE `h Hy (mkApp4 (c0 ``SqN) (lit 4) (lit F) (lit R) csE) .default)
+    (.lam `h Hy (← apN ``SqN.of [(`DK, lit 4), (`F, lit F), (`R, lit R), (`cs, csE)] [pf]) .default)
+  logT s!"sq_{F}{R} {cs.foldl (· + ·) 0}" 0
+
+/-- Table of the values for castling. -/
+def casTab : CommandElabM (List (List Nat)) := do
+  let mut out : List (List Nat) := []
+  for i in List.range 4 do for j in List.range 4 do
+    let mut l : Array Nat := Array.replicate (if (i == 0) != (j == 0) then 64 else if i + j == 0 then 0 else 1) 0
+    if i + j != 0 then
+      for (F, R, df, dr) in casPairs i j do
+        l := l.set! ((if i == 0 then 8 * F + R else 0) + if j == 0 then 8 * df + dr else 0) (← valOf (c7 s!"s3_{i}{j}_{F}{R}_{df}{dr}"))
+    out := out ++ [l.toList]
+  return out
+
+/-- `cas : Hy → CasOK (cvL casL)`. -/
+def addCasOK : CommandElabM Unit := do
+  let L ← casTab
+  addE (c7 "casL") (lT (lT natT)) (llE L)
+  let v := mkApp (c0 ``cvL) (e7 "casL")
+  let ord := [0, 1, 2, 3]
+  let riT := mkApp2 (mkConst ``Prod [0, 0]) (c0 ``Bool) (c0 ``Bool)
+  let ne := fun (a b : Expr) => mkApp3 (mkConst ``Ne [1]) riT a b
+  let hyp := fun (x y : Expr) => mkApp2 (c0 ``Or) (ne x (c0 ``no2)) (ne y (c0 ``no2))
+  -- chain over a list; `P` takes the element
+  let chain := fun (α P : Expr) (xs : List (Expr × Expr)) => Id.run do
+    let mut pf := mkApp2 (c0 ``all_nil) α P
+    let mut l := listE α []
+    for (a, p) in xs.reverse do
+      pf := mkApp6 (c0 ``all_cons) α P a l p pf
+      l := mkApp3 (mkConst ``List.cons [0]) α a l
+    return pf
+  let ptE := fun (p : Nat × Nat) => pairE p
+  let P1 := Expr.lam `x riT (.forallE `y riT (.forallE `hy (mkApp5 (mkConst ``Membership.mem [0, 0]) riT (mkApp (mkConst ``List [0]) riT)
+      (mkApp (mkConst ``List.instMembership [0]) riT) (c0 ``all2) (.bvar 0))
+    (.forallE `h (hyp (.bvar 2) (.bvar 1)) (mkApp3 (c0 ``CaP) v (.bvar 3) (.bvar 2)) .default) .default) .default) .default
+  let mut r1 : List (Expr × Expr) := []
+  for i in ord do
+    let xi := riE i
+    let P2 := Expr.lam `y riT (.forallE `h (hyp xi (.bvar 0)) (mkApp3 (c0 ``CaP) v xi (.bvar 1)) .default) .default
+    let mut r2 : List (Expr × Expr) := []
+    for j in ord do
+      let yj := riE j
+      let mks := rS (riN i) 0 ++ rS (riN j) 7
+      let body ← if i + j == 0 then
+          -- excluded
+          pure (mkApp2 (mkConst ``absurd [0]) (hyp xi yj) (mkApp3 (c0 ``CaP) v xi yj) |>.app (.bvar 0) |>.app
+            (mkApp2 (c0 ``no_no) xi (rfE riT xi)))
+        else do
+          let leaf := fun (p q : Nat × Nat) => do
+            let A := isTrue (mkApp4 (c0 ``adjK) (lit p.1) (lit p.2) (lit q.1) (lit q.2))
+            let c := (L[4 * i + j]!)[(if i == 0 then 8 * p.1 + p.2 else 0) + if j == 0 then 8 * q.1 + q.2 else 0]!
+            let B := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosR) #[rsE i 0, rsE j 7, lit p.1, lit p.2, lit q.1, lit q.2]) (lit c)
+            if adjK p.1 p.2 q.1 q.2 then pure (mkApp3 (c0 ``Or.inl) A B rflB)
+            else if mks.contains p || mks.contains q then
+              pure (mkApp3 (c0 ``Or.inr) A B (mkAppN (c0 ``posR_none) #[rsE i 0, rsE j 7, lit p.1, lit p.2, lit q.1, lit q.2, lit c, rflB]))
+            else pure (mkApp3 (c0 ``Or.inr) A B (← useHy (.bvar 1) (c7 s!"s3_{i}{j}_{p.1}{p.2}_{q.1}{q.2}")))
+          let fst := fun (e : Expr) => Expr.proj ``Prod 0 e; let snd := fun (e : Expr) => Expr.proj ``Prod 1 e
+          let Pq := fun (p0 : Expr) => let p := p0.liftLooseBVars 0 1; Expr.lam `q ptT (mkApp2 (c0 ``Or) (isTrue (mkApp4 (c0 ``adjK) (fst p) (snd p) (fst (.bvar 0)) (snd (.bvar 0))))
+            (mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosR) #[rsE i 0, rsE j 7, fst p, snd p, fst (.bvar 0), snd (.bvar 0)])
+              (mkAppN v #[xi, yj, fst p, snd p, fst (.bvar 0), snd (.bvar 0)]))) .default
+          let ksq := kS (riN j) 7
+          let Pp := Expr.lam `p ptT (.forallE `q ptT (.forallE `hq (mkApp5 (mkConst ``Membership.mem [0, 0]) ptT (lT ptT)
+              (mkApp (mkConst ``List.instMembership [0]) ptT) (mkApp2 (c0 ``kS) yj (lit 7)) (.bvar 0))
+            ((mkApp ((Pq (.bvar 2))) (.bvar 1)).headBeta) .default) .default) .default
+          let rs ← (kS (riN i) 0).mapM fun p => do
+            let qs ← ksq.mapM fun q => return (ptE q, ← leaf p q)
+            return (ptE p, chain ptT (Pq (ptE p)) qs)
+          pure (chain ptT Pp rs)
+      r2 := r2 ++ [(yj, Expr.lam `hh (hyp xi yj) body .default)]
+    r1 := r1 ++ [(xi, chain riT P2 r2)]
+  let pf := mkApp2 (c0 ``CasOK.of) v (chain riT P1 r1)
+  let Hy := c0 `Chess.R7.Hy
+  addT (c7 "cas") (.forallE `h Hy (mkApp (c0 ``CasOK) v) .default) (.lam `h Hy pf .default)
+  logT "castling" 0
+
+/-- `count7 : Hy → ∃ f : reachable positions → Fin N, injective`. -/
+def addFinal : CommandElabM Unit := do
+  let mut L : List (List Nat) := []
+  for i in List.range 64 do
+    let some ci := (← getEnv).find? (c7 s!"sq_{i / 8}{i % 8}") | throwError "no square {i}"
+    let mut t := ci.type
+    while t.isForall do t := t.bindingBody!
+    let mut l := t.appArg!; let mut a : List Nat := []
+    while l.isAppOf ``List.cons do
+      let .lit (.natVal v) := l.getAppArgs[1]! | throwError "value"
+      a := a ++ [v]; l := l.getAppArgs[2]!
+    L := L ++ [a]
+  let C ← casTab
+  let N := 4 * (L.map List.sum).sum + (2 * castN (cvL C) + epN7)
+  addE (c7 "sqL") (lT (lT natT)) (llE L)
+  let h := Expr.bvar 0
+  let nil := listE natT []
+  let P := natLam `i (mkApp4 (c0 ``SqN) (lit 4) (mkApp2 (c0 ``Nat.div) (.bvar 0) (lit 8)) (mkApp2 (c0 ``Nat.mod) (.bvar 0) (lit 8))
+    (mkApp4 (mkConst ``List.getD [0]) (lT natT) (e7 "sqL") (.bvar 0) nil))
+  let mut pf := mkApp (c0 ``lt_zero) P
+  for i in List.range 64 do
+    pf := mkApp4 (c0 ``lt_snoc) P (lit i) pf (.app (e7 s!"sq_{i / 8}{i % 8}") h)
+  let e ← apN ``final7 [(`L, e7 "sqL"), (`C, e7 "casL"), (`N, lit N)] [pf, .app (e7 "cas") h, rflB]
+  let e := Expr.lam `h (c0 `Chess.R7.Hy) e .default
+  addI (c7 "count7") e
+  logT s!"total {N}" 0
+  logInfo m!"total {N}: pairs {4 * (L.map List.sum).sum}, castling {2 * castN (cvL C)}, en passant {epN7}"
+
 elab "r7_s1 " f:num r:num : command => addSqS 4 f.getNat r.getNat [3, 4, 5]
 /-- Only one pair, for tests. -/
 elab "r7_s1_test " f:num r:num a:num b:num : command => addSqS 4 f.getNat r.getNat [ktyp a.getNat b.getNat] [8 * a.getNat + b.getNat]
@@ -382,5 +546,9 @@ elab "r7_s2 " f:num r:num ks:num+ : command => addSqP 4 f.getNat r.getNat (ks.to
 elab "r7_rtop " x:str a:num b:num : command => addTopR x.getString a.getNat b.getNat
 /-- Castling: rights of `M` and `D`, first pair, number of pairs. -/
 elab "r7_cas " i:num j:num lo:num n:num : command => addCas i.getNat j.getNat lo.getNat n.getNat
+
+elab "r7_sq " f:num r:num : command => addSq f.getNat r.getNat
+elab "r7_casok" : command => addCasOK
+elab "r7_final" : command => addFinal
 
 end Chess.R7.Gen
