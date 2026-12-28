@@ -3,4 +3,4 @@ import ChessBound.R7BtIs
 /-! Values at the end for two checkers, group 2 of the squares of M's king, type 5 of D's king (generated, checked by the kernel). -/
 set_option maxRecDepth 100000
 set_option Elab.async false
-run_cmd Chess.R7.Gen.addTop7 2 5 true
+run_cmd Chess.R7.Gen.addTopM 2 5
