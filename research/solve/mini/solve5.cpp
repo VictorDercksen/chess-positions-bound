@@ -8,7 +8,7 @@
 #include <csignal>
 #include "tb5.hpp"
 typedef unsigned __int128 K1;
-static int S,DEP,TH;static double LM;static TB tb;static TB5 T5;static U ZM[25][12];
+static int S,DEP,TH,LA=100;static double LM;static TB tb;static TB5 T5;static U ZM[25][12];
 static int tv(const Pos&x){if(TB::men(x)<=4)return tb.get(x);if(__builtin_popcount(x.o[S])==1)return x.t==S?1:3;return T5.get(x);}
 static inline int ms(int s){return s+4-2*(s%5);}
 struct HH{U a,b;U k()const{return a<b?a:b;}};
@@ -21,13 +21,15 @@ static Pos un(K1 r){Pos x;memset(&x,0,sizeof x);x.t=S;for(int s=0;s<25;s++){int 
 struct Map{vector<U> k;vector<int> v;U m=0;size_t n=0;Map(){k.assign(1<<20,0);v.assign(1<<20,0);m=(1<<20)-1;}int get(U h)const{for(U i=h&m;;i=(i+1)&m){if(!k[i])return -1;if(k[i]==h)return v[i];}}
  void put(U h,int x){if(n*10>k.size()*7){vector<U> a;vector<int> b;a.swap(k);b.swap(v);k.assign(a.size()*2,0);v.assign(a.size()*2,0);m=k.size()-1;for(size_t i=0;i<a.size();i++)if(a[i]){U j=a[i]&m;while(k[j])j=(j+1)&m;k[j]=a[i];v[j]=b[i];}}U i=h&m;while(k[i])i=(i+1)&m;k[i]=h;v[i]=x;n++;}};
 #pragma pack(push,4)
-struct Node{K1 x;int par,bu;int8_t s,d,pr,st;};struct Ed{int p,nx;};struct Bu{int n,up,lv;};
+// st: 0 unsettled, 1 has a move, 2 lost, 3 being worked on. fb: largest work budget that failed
+struct Node{K1 x;int fb;int8_t s,d,pr,st;};
 #pragma pack(pop)
-static vector<Node> N_;static vector<Ed> ED;static vector<Bu> BU;static Map H;static vector<int> stk,rq;static U refd,soft,over,hooked,rech,hinted;
-static const int LV[8]={7,8,9,10,12,14,16,18};static const double LB[8]={3e3,8e3,2e4,5e4,1.5e5,4e5,1e6,3e6};
+static vector<Node> N_;static Map H;static U work=0,lost=0,fails=0,hinted=0;static int LMT=0;
 struct Hook{vector<TTE> tt;U mask;Hook(int lg):tt(1ull<<lg),mask((1ull<<lg)-1){}
- static int ev(const Pos&x){int e=Eng::ev(x);if(x.t!=S)e=-e;e+=-25*__builtin_popcount(x.o[S^1])-10*__builtin_popcount(x.o[S]);return x.t==S?e:-e;}
- int known(const Pos&x,HH h,int ply){B32 op=x.o[S^1];int g=0;if(!(op&(op-1)))g=1;else if(TB::men(x)<=5){int v=tv(x);g=(x.t==S?v!=1:v!=3)?1:-1;}else if(x.t==S){int f=H.get(h.k());if(f>=0)g=N_[f].st==2?-1:1;}if(!g)return 0;int s=g>0?25000-ply:-25000+ply;return x.t==S?s:-s;}
+ // cost model: every enemy piece makes the closed set about twice as large, own men hardly matter
+ static int cost(const Pos&x){int o=S^1;const B32*p=x.p[o];B32 occ=x.o[0]|x.o[1];B32 bl=p[P]&(o?occ<<5:occ>>5);return LA*(30*__builtin_popcount(p[P])+69*__builtin_popcount(p[N])+68*__builtin_popcount(p[B])+80*__builtin_popcount(p[R])+100*__builtin_popcount(p[Q])-28*__builtin_popcount(bl))/100;}
+ static int ev(const Pos&x){int e=Eng::ev(x);if(x.t!=S)e=-e;e-=cost(x);return x.t==S?e:-e;}
+ int known(const Pos&x,HH h,int ply){B32 op=x.o[S^1];int g=0;if(!(op&(op-1)))g=1;else if(TB::men(x)<=5){int v=tv(x);g=(x.t==S?v!=1:v!=3)?1:-1;}else if(x.t==S){int f=H.get(h.k());if(f>=0)g=N_[f].st==2?-1:N_[f].st?1:0;}if(!g)return 0;int s=g>0?25000-ply:-25000+ply;return x.t==S?s:-s;}
  int qs(const Pos&x,int a,int b){int e=ev(x);if(e>=b)return e;if(e>a)a=e;Mv l[200];int n=gen(x,l),sc[200],m=0;for(int i=0;i<n;i++)if((x.o[x.t^1]>>l[i].d&1)||l[i].pr==Q){sc[m]=Eng::ord(x,l[i]);l[m++]=l[i];}
   for(int i=0;i<m;i++){int j=i;for(int k=i+1;k<m;k++)if(sc[k]>sc[j])j=k;swap(l[i],l[j]);swap(sc[i],sc[j]);Pos y=mk(x,l[i]);if(chk(y,x.t))continue;int s=-qs(y,-b,-a);if(s>e){e=s;if(s>a){a=s;if(s>=b)return s;}}}return e;}
  int go(const Pos&x,HH h,int d,int a,int b,int ply){if(ply){int k=known(x,h,ply);if(k)return k;}if(d<=0)return qs(x,a,b);bool ic=chk(x,x.t);TTE&t=tt[h.a&mask];Mv hm{-1,0,0,0};if(t.k==h.a){hm=t.m;if(t.d>=d&&ply&&abs(t.s)<20000){int s=t.s;if(t.f==0||(t.f==1&&s>=b)||(t.f==2&&s<=a))return s;}}
@@ -37,32 +39,53 @@ struct Hook{vector<TTE> tt;U mask;Hook(int lg):tt(1ull<<lg),mask((1ull<<lg)-1){}
   if(!lg){if(!ic)return x.t==S?25000-ply:-25000+ply;return -30000+ply;}tt[h.a&mask]={h.a,(int16_t)best,(int8_t)d,(int8_t)(best>=b?1:best<=a0?2:0),bm};return best;}
 };
 static Hook*HK;
-struct RP{Pos x;U h;int f;};
-static bool replies(const Pos&y,HH hy,vector<RP>&r,int&nw){Mv l[200];Pos z[200];r.clear();nw=0;B32 opp=y.o[S^1];if(!(opp&(opp-1)))return true;if(TB::men(y)<=5)return tv(y)!=3;int n=legal(y,l,z);for(int i=0;i<n;i++){B32 o=z[i].o[S^1];if(!(o&(o-1)))continue;if(TB::men(z[i])<=5){if(tv(z[i])==1)return false;continue;}HH h=upd(hy,y,l[i]);int f=H.get(h.k());if(f>=0&&N_[f].st==2)return false;if(f<0)nw++;r.push_back({z[i],h.k(),f});if(h.b<h.a)r.back().x.t|=2;}return true;}
-static void refute(int i){if(N_[i].st==2)return;N_[i].st=2;refd++;for(int e=N_[i].par;e>=0;e=ED[e].nx){int p=ED[e].p;if(N_[p].st==1){N_[p].st=0;rq.push_back(p);}}}
-static unordered_map<U,Mv> hint;static unordered_set<U> bad;
-static int add(const RP&q,int par,int bu){int f=N_.size();Pos c=q.x;bool m=c.t&2;c.t=S;if(m)c=mir(c);int n=TB::men(c),lv=bu>=0?BU[bu].lv:8;while(lv>0&&n<=LV[lv-1]){lv--;BU.push_back({0,bu,lv});bu=BU.size()-1;}for(int b=bu;b>=0;b=BU[b].up)BU[b].n++;N_.push_back({pk(c),-1,bu,-1,0,0,0});H.put(q.h,f);if(!bad.empty()&&bad.count(q.h)){N_[f].st=2;}else stk.push_back(f);(void)par;return f;}
-static void expand(int i){Pos x=un(N_[i].x);HH hx=h2(x);Mv l[200];Pos y[200];int n=legal(x,l,y);if(!n){if(chk(x,S))refute(i);else N_[i].st=1;return;}
- static vector<vector<RP>> R(200);int nw[200],ok[200];int any=0,b=-1;for(int j=0;j<n;j++){ok[j]=replies(y[j],upd(hx,x,l[j]),R[j],nw[j]);any+=ok[j];if(ok[j]&&!nw[j]){b=j;break;}}
- if(b<0&&!any){refute(i);return;}
- if(b<0&&!hint.empty()){auto it=hint.find(hx.k());if(it!=hint.end()){for(int j=0;j<n;j++)if(ok[j]&&l[j].s==it->second.s&&l[j].d==it->second.d&&l[j].pr==it->second.pr){b=j;hinted++;}}}
- if(b<0){double fr=0;for(int q=N_[i].bu;q>=0;q=BU[q].up)fr=max(fr,BU[q].n/(LB[BU[q].lv]*LM));if(fr>1){over++;refute(i);return;}int mn=TB::men(x),D=DEP+max(fr>.5?3:fr>.2?2:fr>.05?1:0,mn>=17?5:mn>=15?4:mn>=13?3:mn>=11?1:0),bs=0,s0=N_[i].st;
-  for(int d=2;d<=D;d++){N_[i].st=2;bs=HK->go(x,hx,d,-32000,32000,0);N_[i].st=s0;if(bs>20000||bs<-20000)break;}
-  if(bs>20000)hooked++;if(bs<-TH-25*__builtin_popcount(x.o[S^1])-10*__builtin_popcount(x.o[S])){soft++;refute(i);return;}
-  Mv q=HK->tt[hx.a&HK->mask].m;for(int j=0;j<n;j++)if(ok[j]&&l[j].s==q.s&&l[j].d==q.d&&l[j].pr==q.pr)b=j;if(b<0){soft++;refute(i);return;}}
- N_[i].s=l[b].s;N_[i].d=l[b].d;N_[i].pr=l[b].pr;N_[i].st=1;bool dead=false;for(auto&c:R[b]){int f=c.f;if(f<0)f=H.get(c.h);if(f<0)f=add(c,i,N_[i].bu);ED.push_back({i,N_[f].par});N_[f].par=ED.size()-1;dead|=N_[f].st==2;}
- if(dead){N_[i].st=0;rq.push_back(i);}}
-static void save(const string&f){ofstream o(f+".tmp",ios::binary);for(auto&n:N_)if(n.st){U h=h2(un(n.x)).k();o.write((char*)&h,8);o.write((char*)&n.s,4);}o.close();rename((f+".tmp").c_str(),f.c_str());}
-static volatile int sig=0;
-static void chain(){if(stk.empty())return;vector<int> c;int i=stk.back();while(i>=0){c.push_back(i);int p=-1;for(int e=N_[i].par;e>=0;e=ED[e].nx)p=ED[e].p;if(p>=i)break;i=p;}reverse(c.begin(),c.end());fprintf(stderr,"current line, %zu long\n",c.size());for(size_t j=0;j<c.size()&&j<30;j++){Node&n=N_[c[j]];fprintf(stderr,"  #%d (+%zu) %s move %c%d%c%d st %d ev %d\n",c[j],N_.size()-c[j],fen(un(n.x)).c_str(),'a'+n.s%5,n.s/5+1,'a'+n.d%5,n.d/5+1,n.st,Eng::ev(un(n.x)));}}
-int main(int a,char**v){signal(SIGUSR1,[](int){sig=1;});init();zinit();for(int s=0;s<25;s++)for(int k=0;k<12;k++)ZM[s][k]=Z[ms(s)][k];S=v[1][0]=='b';DEP=atoi(v[2]);TH=atoi(v[3]);LM=atof(v[4]);string out=v[5],cp=v[6];Pos r=parse(a>7?v[7]:START);
+struct RP{Pos x;U h;int f;int sc;};
+// all replies that still need work; false if one is lost
+static bool replies(const Pos&y,HH hy,vector<RP>&r,int&nw,bool all=false){Mv l[200];Pos z[200];r.clear();nw=0;B32 opp=y.o[S^1];if(!(opp&(opp-1)))return true;if(TB::men(y)<=5)return tv(y)!=3;int n=legal(y,l,z);for(int i=0;i<n;i++){B32 o=z[i].o[S^1];if(!(o&(o-1)))continue;if(TB::men(z[i])<=5){if(tv(z[i])==1)return false;continue;}HH h=upd(hy,y,l[i]);int f=H.get(h.k());if(f>=0&&N_[f].st==2)return false;bool op=f<0||N_[f].st==0;if(op)nw++;if(op||all){r.push_back({z[i],h.k(),f,0});if(h.b<h.a)r.back().x=mir(z[i]);}}return true;}
+static unordered_map<U,Mv> hint;
+static int node(const Pos&c,U h){int f=H.get(h);if(f>=0)return f;f=N_.size();N_.push_back({pk(c),0,-1,0,0,0});H.put(h,f);return f;}
+static bool same(Mv a,Mv b){return a.s==b.s&&a.d==b.d&&a.pr==b.pr;}
+static int depth=0,maxdepth=0;static vector<int> path;
+// try to settle position i with at most B units of work (one unit is one engine call). true if it has a move now
+static bool settle(int i,long B){
+ if(N_[i].st==1||N_[i].st==3)return true;if(N_[i].st==2)return false;
+ Pos x=un(N_[i].x);HH hx=h2(x);Mv l[200];Pos y[200];int n=legal(x,l,y);
+ if(!n){if(chk(x,S)){N_[i].st=2;lost++;return false;}N_[i].st=1;N_[i].s=-1;return true;}
+ struct C{int j,nw,sc;};vector<C> cs;vector<RP> R;for(int j=0;j<n;j++){int nw;if(!replies(y[j],upd(hx,x,l[j]),R,nw))continue;if(!nw){N_[i].s=l[j].s;N_[i].d=l[j].d;N_[i].pr=l[j].pr;N_[i].st=1;return true;}cs.push_back({j,nw,0});}
+ if(cs.empty()){N_[i].st=2;lost++;return false;}
+ if(B<=0||B<=N_[i].fb)return false;
+ U w0=work;int mn=TB::men(x);auto left=[&](){return B-(long)(work-w0);};auto fail=[&](){fails++;N_[i].st=0;N_[i].fb=max<long>(N_[i].fb,B);return false;};
+ depth++;path.push_back(i);struct G{~G(){depth--;path.pop_back();}}g;maxdepth=max(maxdepth,depth);if(depth>50000)return fail();
+ N_[i].st=3;
+ auto it=hint.find(hx.k());vector<C> t;
+ static bool TR=getenv("TRUST");if(it!=hint.end()&&(TR||mn<=15)){for(auto&c:cs)if(same(l[c.j],it->second))t.push_back(c);if(!t.empty())hinted++;}
+ if(t.empty()||(mn>=11&&!TR)){work++;int D=DEP+(mn>=18?6:mn>=17?5:mn>=15?4:mn>=13?3:mn>=11?1:0),bs=0;
+  for(int d=2;d<=D;d++){bs=HK->go(x,hx,d,-32000,32000,0);if(bs>20000||bs<-20000)break;}
+  if(bs<-20000){N_[i].st=0;return fail();}
+  Mv q=HK->tt[hx.a&HK->mask].m;int off=HK->cost(x);
+  if(t.empty()&&bs<-TH-off)return fail();
+  int K=mn>=14?3:2,mg=mn>=14?70:80;for(auto&c:cs)if(same(l[c.j],q)&&(t.empty()||t[0].j!=c.j))t.push_back(c);
+  // other moves that are nearly as good
+  int al=max(-TH-off,bs>1000?bs-400:bs-mg);if(bs<20000&&(int)t.size()<K){vector<C> o;for(auto&c:cs){bool in=false;for(auto&z:t)in|=z.j==c.j;if(in)continue;int s=-HK->go(y[c.j],upd(hx,x,l[c.j]),max(2,D-2),-al-1,-al+1,1);if(s>=al){c.sc=c.nw;o.push_back(c);}}stable_sort(o.begin(),o.end(),[](const C&a,const C&b){return a.sc<b.sc;});for(auto&c:o)if((int)t.size()<K)t.push_back(c);}}
+ if(t.empty())return fail();
+ int k=t.size();for(int rd=(k==1?2:0);rd<3;rd++)for(int q=0;q<k;q++){long L=left();if(L<=0)return fail();long b=rd==0?max(2L,(q==0?B/8:B/(8*k))):rd==1?(q==0?B/2:B/(4*k)):L;b=min(b,L);U w1=work;int j=t[q].j,nw;HH hy=upd(hx,x,l[j]);vector<RP> r;if(!replies(y[j],hy,r,nw))continue;
+   // the reply that is worst for S comes first, so that bad choices are given up early
+   if(r.size()>1)for(auto&c:r){c.f=H.get(c.h);c.sc=HK->go(c.x,h2(c.x),mn>=11?4:2,-32000,32000,1);if(c.f>=0&&N_[c.f].fb)c.sc-=300;}sort(r.begin(),r.end(),[](const RP&a,const RP&b){return a.sc<b.sc;});
+   bool ok=true;for(auto&c:r){if(!settle(node(c.x,c.h),b-(long)(work-w1))){ok=false;break;}}
+   if(ok){N_[i].s=l[j].s;N_[i].d=l[j].d;N_[i].pr=l[j].pr;N_[i].st=1;return true;}
+   if(k==1)break;}
+ return fail();}
+static void save(const string&f){ofstream o(f+".tmp",ios::binary);for(auto&n:N_)if(n.st==1){U h=h2(un(n.x)).k();o.write((char*)&h,8);o.write((char*)&n.s,4);}o.close();rename((f+".tmp").c_str(),f.c_str());}
+static volatile int sig=0;static time_t t0;
+static void pr(const char*w){fprintf(stderr,"%lds %s work %llu nodes %zu lost %llu fails %llu hinted %llu depth %d max %d\n",time(0)-t0,w,(long long)work,N_.size(),(long long)lost,(long long)fails,(long long)hinted,depth,maxdepth);}
+static int run(int a,char**v){init();zinit();for(int s=0;s<25;s++)for(int k=0;k<12;k++)ZM[s][k]=Z[ms(s)][k];S=v[1][0]=='b';DEP=atoi(v[2]);TH=atoi(v[3]);long B0=atol(v[4]);string out=v[5],cp=v[6];if(getenv("LA"))LA=atoi(getenv("LA"));Pos r=parse(a>7?v[7]:START);
  tb.layout(2);{ifstream f("tb.bin",ios::binary);for(auto&q:tb.v)f.read((char*)q.data(),q.size());if(!f)return puts("no tb.bin"),1;}for(size_t c=0;c<T5.cf.size();c++){ifstream f("t5/"+to_string(c),ios::binary);T5.v[c].resize((TB5::NN+3)/4);f.read((char*)T5.v[c].data(),T5.v[c].size());if(!f)return puts("missing table"),1;}
- {ifstream f(cp,ios::binary);U h;Mv m;bool kb=!getenv("FORGET");while(f.read((char*)&h,8)&&f.read((char*)&m,4)){int st=m.pr;m.pr=m.k;m.k=0;if(st==2){if(kb)bad.insert(h);}else hint[h]=m;}fprintf(stderr,"checkpoint: %zu moves, %zu refuted\n",hint.size(),bad.size());}
- HK=new Hook(22);vector<RP> root;{HH h=h2(r);if(r.t==S)root.push_back({r,h.k(),-1});else{Mv l[200];Pos y[200];int n=legal(r,l,y);for(int i=0;i<n;i++){h=h2(y[i]);root.push_back({y[i],h.k(),-1});}}for(auto&q:root){HH g=h2(q.x);if(g.b<g.a)q.x.t|=2;add(q,-1,-1);}}
- size_t nr=N_.size();U it=0;time_t t0=time(0),tc=t0,tp=t0;auto pr=[&](){size_t big=0;for(auto&n:N_)big+=n.bu<0||BU[n.bu].lv>0;fprintf(stderr,"%lds nodes %zu open %zu refuted %llu soft %llu over %llu hooked %llu hinted %llu edges %zu men>7 %zu stack:",time(0)-t0,N_.size(),stk.size(),(long long)refd,(long long)soft,(long long)over,(long long)hooked,(long long)hinted,ED.size(),big);for(size_t j=0;j<stk.size()&&j<14;j++)fprintf(stderr," %d",stk[j]);fprintf(stderr,"\n");};
- while(!stk.empty()||!rq.empty()){int i;if(!rq.empty()){i=rq.back();rq.pop_back();rech++;}else{i=stk.back();stk.pop_back();}if(N_[i].st!=0)continue;expand(i);
-  if((++it&255)==0){if(sig){sig=0;chain();}time_t t=time(0);if(t-tp>=60){tp=t;pr();}if(t-tc>=900){tc=t;save(cp);}}
-  for(size_t k=0;k<nr;k++)if(N_[k].st==2){printf("REFUTED root %zu %s; nodes %zu\n",k,fen(un(N_[k].x)).c_str(),N_.size());save(cp);return 1;}}
- pr();save(cp);vector<char> s(N_.size());vector<int> q;for(size_t k=0;k<nr;k++){s[k]=1;q.push_back(k);}for(size_t h=0;h<q.size();h++){Node&n=N_[q[h]];if(n.st!=1)return puts("BAD"),2;if(n.s<0)continue;Pos x=un(n.x),y;Mv l[200];Pos z[200];int c=legal(x,l,z),j=0;while(j<c&&!(l[j].s==n.s&&l[j].d==n.d&&l[j].pr==n.pr))j++;if(j==c)return puts("BAD move"),2;y=z[j];vector<RP> R;int w;if(!replies(y,h2(y),R,w)||w)return puts("BAD2"),2;for(auto&c:R)if(!s[c.f]){s[c.f]=1;q.push_back(c.f);}}
- printf("SAFE set closed: %zu positions (of %zu visited), refuted %llu, %lds\n",q.size(),N_.size(),(long long)refd,time(0)-t0);{ofstream o(out);for(int i:q){Node&n=N_[i];o<<fen(un(n.x))<<" "<<(int)n.s<<" "<<(int)n.d<<" "<<(int)n.pr<<"\n";}}
-}
+ {ifstream f(cp,ios::binary);U h;Mv m;while(f.read((char*)&h,8)&&f.read((char*)&m,4)){int st=m.pr;m.pr=m.k;m.k=0;if(st==1)hint[h]=m;}fprintf(stderr,"checkpoint: %zu moves\n",hint.size());}
+ HK=new Hook(22);vector<int> root;auto ar=[&](const Pos&p){HH h=h2(p);root.push_back(node(h.b<h.a?mir(p):p,h.k()));};if(r.t==S)ar(r);else{Mv l[200];Pos y[200];int n=legal(r,l,y);for(int i=0;i<n;i++)ar(y[i]);}
+ t0=time(0);long BM=getenv("BM")?atol(getenv("BM")):1L<<60;for(long B=B0;;B*=2){if(B>BM){printf("OPEN work %llu %lds\n",(long long)work,time(0)-t0);return 1;}bool all=true;for(int i:root){bool ok=settle(i,B);char w[99];sprintf(w,"budget %ld root %s %s",B,fen(un(N_[i].x)).c_str(),ok?"settled":"open");pr(w);all&=ok;}save(cp);if(!all)continue;
+  // follow the chosen moves; settle what was left open
+  for(int pass=0;;pass++){vector<char> s(N_.size());vector<int> q=root;for(int i:q)s[i]=1;size_t bad=0,un2=0;for(size_t h=0;h<q.size();h++){int i=q[h];if(N_[i].st!=1){bad++;if(!settle(i,B)){un2++;continue;}s.resize(N_.size());}Node n=N_[i];if(n.s<0)continue;Pos x=un(n.x);Mv l[200];Pos z[200];int c=legal(x,l,z),j=0;while(j<c&&!same(l[j],{n.s,n.d,0,n.pr}))j++;vector<RP> R;int w;if(j==c)return puts("BAD move"),2;if(!replies(z[j],upd(h2(x),x,l[j]),R,w,true)){N_[i].st=0;bad++;h--;continue;}for(auto&c:R){int f=node(c.x,c.h);if(f>=(int)s.size())s.resize(f+1);if(!s[f]){s[f]=1;q.push_back(f);}}}
+   char w[99];sprintf(w,"pass %d: reached %zu, repaired %zu, still open %zu",pass,q.size(),bad,un2);pr(w);save(cp);if(!bad){printf("SAFE set closed: %zu positions (of %zu visited), work %llu, %lds\n",q.size(),N_.size(),(long long)work,time(0)-t0);ofstream o(out);for(int i:q){Node&n=N_[i];o<<fen(un(n.x))<<" "<<(int)n.s<<" "<<(int)n.d<<" "<<(int)n.pr<<"\n";}return 0;}if(un2)break;}}}
+#include <pthread.h>
+static int ga;static char**gv;static int rc;
+int main(int a,char**v){ga=a;gv=v;setvbuf(stdout,0,_IOLBF,0);pthread_attr_t t;pthread_attr_init(&t);pthread_attr_setstacksize(&t,1500ull<<20);pthread_t h;if(pthread_create(&h,&t,[](void*)->void*{rc=run(ga,gv);return 0;},0))return puts("no thread"),1;pthread_join(h,0);return rc;}

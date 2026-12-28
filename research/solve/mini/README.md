@@ -1,21 +1,38 @@
-# 5x5 chess (Gardner minichess): a checkable draw certificate
+# 5x5 chess (Gardner minichess): towards a checkable draw certificate
 
-Status: **in progress, nothing is proved here yet.** The searches for both sides are still running.
+**Not finished. The value of the start position is not proved here.** One opening branch is complete.
 
-The value (draw) was published by Mhalla and Prost in 2013 (arXiv 1307.7118). That proof rests partly on engine
-output and on judging final positions by eye. The aim here is a complete certificate that a separate program checks.
+The value (draw) was published by Mhalla and Prost in 2013 (arXiv 1307.7118). That proof rests partly on engine output and on judging final positions by eye. The aim here is a complete certificate that a separate program checks.
 
 Rules: ordinary chess on 5x5, no double pawn step, no castling, no en passant. Infinite play is a draw.
-Move counts from the start position (7, 53, 506, 4775, 52512) agree with the independent library pyffish.
+Move counts from the start position (7, 53, 506, 4775, 52512) agree with the library pyffish.
 
-A certificate for side S is a set of positions with S to move, each with one move. After that move every reply leads
-back into the set, or to a table position S does not lose, or to a bare enemy king. S is never mated in the set.
-So S never loses. One certificate for each side together prove a draw.
+## What is checked
+| Claim | Certificate | Checks |
+|---|---|---|
+| After 1.a3 Nc3 White never loses | `data/a3-Nc3.txt.gz`, 164792 positions with White to move, each with one move | `check.cpp`: all positions and all 224082 replies. `ffcheck.py` with pyffish: 20000 random positions of the set |
+| The table positions (at most 5 men) that are safe for White form a closed set | tables rebuilt with the programs below | `check.cpp tables w`: 713641360 positions, 0 failures |
 
-    g++ -O3 -march=native -std=c++17 mktb.cpp -o mktb && ./mktb          # tables, at most 4 men, 43 MB
-    g++ -O3 -march=native -std=c++17 mk5.cpp -o mk5 && ./mk5 0 & ./mk5 1  # tables, 3 men against 2, 366 MB
-    g++ -O3 -march=native -std=c++17 solve5.cpp -o solve5 && ./ladder.sh w
-    g++ -O3 -march=native -std=c++17 check.cpp -o check                  # shares no code with the search
+These are program checks, not Lean proofs. In this branch Black leaves a knight to be taken, so it is one of the easy ones.
 
-`check.cpp` reads the 4-men tables only. It does not support the 5-men tables yet, so it cannot check the
-current runs until that is added.
+## Form of a certificate
+A set of positions with side S to move, each with one move. After that move every reply leads back into the set, or to a table position S does not lose, or to a bare enemy king. S is never mated in the set, so S never loses. One certificate for each side, from the start position, together prove a draw. Positions are stored up to left-right reflection.
+Line: position, side to move, from, to, promotion (0 none, 1 N, 2 B, 3 R, 4 Q); squares 0 = a1, 1 = b1, 5 = a2.
+
+## Run
+    g++ -O3 -march=native -std=c++17 mktb.cpp -o mktb && ./mktb               # at most 4 men, 43 MB
+    g++ -O3 -march=native -std=c++17 mk5.cpp -o mk5 && (./mk5 0 & ./mk5 1)     # 3 men against 2, 366 MB, about 10 minutes
+    g++ -O3 -march=native -std=c++17 solve5.cpp -o solve5 -lpthread
+    LA=200 ./solve5 w 6 120 100000 out.txt checkpoint.bin "rnbqk/ppppp/P4/1PPPP/RNBQK b"
+    g++ -O3 -march=native -std=c++17 check.cpp -o check                       # shares no code with the search
+    ./check tables w tb.bin t5
+    ./check set w tb.bin t5 out.txt "r1bqk/ppppp/P1n2/1PPPP/RNBQK w"
+
+`TRUST=1` replays the moves of a checkpoint without searching.
+
+## What made the search work
+1. Positions are assumed safe until refuted, so repetitions need no special care. Giving up too early can only make the search fail. The checker does not rely on this.
+2. The search treats positions already in the set as goals, so a line ends as soon as it can be forced back into the set.
+3. Tables for 5 men: before that, 92% of the set had 5 or 6 men.
+4. Every choice gets a bounded amount of work, and the reply that is worst for S is tried first. Before that, only 1.6% of the explored positions were still in use.
+5. A cost model fitted to 64071 settled positions: each enemy piece makes the set about 1.6 to 2 times as large, own men hardly matter. Preferring exchanges saved about a quarter of the work on a test batch of 16 positions.

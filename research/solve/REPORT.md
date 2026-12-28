@@ -84,6 +84,13 @@ The 325 covered test positions were compared with a separate search program: all
 A budget ten times larger solved 6 of 300 open positions, so more of the same search adds only about 1%.
 Stockfish 18 with 2 million nodes per position reports a mate, or the game has ended, in 65% of 200 positions. So 75% by mates alone needs much more search per position than assumed in the first plan.
 
+## A complete small game: 5x5 chess (not finished)
+Gardner's 5x5 chess has been known as a draw since 2013 (arXiv:1307.7118), partly by engine output and judgement. We search for a full certificate: for each side a closed set of positions in which it never loses.
+
+Done: after 1.a3 Nc3 White never loses. The set has 164792 positions. A separate program checked all of them and all 224082 replies, and a sample of 20000 agrees with the library pyffish. The tables it uses (at most 5 men) passed a closure check on 713641360 positions. This is checked by programs, not in Lean, and it is an easy branch, because Black gives up a knight.
+
+Open: the other six replies to 1.a3, and all seven first moves for Black's half. The value of the start position is not proved here. Details in `mini/README.md`.
+
 ## A bug found by Lean
 The first library had 3000 boxes, of which Lean rejected 75. The generator ignored that a square on the line of a check can hold a second attacker, which a pawn can capture. After the correction all 3000 boxes of the new library were accepted.
 
