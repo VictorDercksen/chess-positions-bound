@@ -180,18 +180,20 @@ def arg7 (sb : Nat) (V : Nat → Nat → Nat) (R : List (List (Nat × Nat))) (τ
 def leaf7 (M : Nat → Nat) (sb s : Nat) (f : Fr) (V : Nat → Nat → Nat) (R : List (List (Nat × Nat))) (j : Nat) : Nat :=
   rnd7 s (uET M f (arg7 sb V R) j)
 
-/-- The states `L` of the values `V j t`, `t < m`, bound `H t j` up to the factor `e`. -/
-def VecS (m : Nat) (L : List Nat) (V : Nat → Nat → Nat) (H : Nat → Fn) (e : Nat) : Prop :=
-  ∃ G : Nat → Fn, ∀ t < m, ∀ j ∈ L, Bd 28 (V j t) (G t j) (2 ^ Pb7) ∧ ∀ i, H t j i ≤ e * G t j i
+/-- The states `L` of the values `V j t`, `t < m`, bound `H t j` up to the factor `e`; the digits are at most `2 ^ p`. -/
+def VecP (p m : Nat) (L : List Nat) (V : Nat → Nat → Nat) (H : Nat → Fn) (e : Nat) : Prop :=
+  ∃ G : Nat → Fn, ∀ t < m, ∀ j ∈ L, Bd 28 (V j t) (G t j) (2 ^ p) ∧ ∀ i, H t j i ≤ e * G t j i
+
+abbrev VecS := VecP Pb7
 
 /-- Sizes in the data of a function. -/
 def szB7 (sb m' : Nat) (R : List (List (Nat × Nat))) : Bool :=
   (List.range 10).all fun τ => Nat.ble (S (R.getD τ []) fun y => y.1) (2 ^ (lenT τ + sb)) && (R.getD τ []).all fun z => Nat.blt z.2 m'
 
-/-- Conditions on a file: well formed, states behind it in `L'`, growth at most `2 ^ s`. -/
-def frB (f : Fr) (s : Nat) (L' : List Nat) : Bool :=
-  f.mx.isEmpty && f.ok && f.cs.all Cl.ok && f.out.all (fun o => match o with | some j => L'.contains j | none => true) && Nat.ble (f.gr + 1) (2 ^ s) &&
-    Nat.ble s 70
+/-- Conditions on a file: well formed, states behind it in `L'`, growth at most `2 ^ (s + δ)`. -/
+def frB (f : Fr) (s δ : Nat) (L' : List Nat) : Bool :=
+  f.mx.isEmpty && f.ok && f.cs.all Cl.ok && f.out.all (fun o => match o with | some j => L'.contains j | none => true) && Nat.ble (f.gr + 1) (2 ^ (s + δ)) &&
+    Nat.ble (s + δ) 70
 
 theorem arg7_ok {sb : Nat} (hsb : sb ≤ 40) {V : Nat → Nat → Nat} {G : Nat → Fn} {R : List (List (Nat × Nat))} {m' : Nat}
     (hR : szB7 sb m' R = true) {j : Nat} (hV : ∀ t < m', Bd 28 (V j t) (G t j) (2 ^ Pb7)) {τ : Nat} (hτ : τ < 10) :
@@ -215,10 +217,10 @@ theorem arg7_ok {sb : Nat} (hsb : sb ≤ 40) {V : Nat → Nat → Nat} {G : Nat 
     refine Nat.le_of_eq ?_
     congr 1; ac_rfl)
 
-theorem leaf7_ok {M : Nat → Nat} (hM : MaskOK M) {f : Fr} {s sb m' : Nat} {L' : List Nat} (hf : frB f s L' = true) (hsb : sb ≤ 40)
+theorem leaf7_ok {M : Nat → Nat} (hM : MaskOK M) {f : Fr} {s δ sb m' : Nat} {L' : List Nat} (hf : frB f s δ L' = true) (hsb : sb ≤ 40)
     {V : Nat → Nat → Nat} {G : Nat → Fn} {R : List (List (Nat × Nat))} (hR : szB7 sb m' R = true)
     (hV : ∀ t < m', ∀ j ∈ L', Bd 28 (V j t) (G t j) (2 ^ Pb7)) (j : Nat) :
-    ∃ g, Bd 28 (leaf7 M sb s f V R j) g (2 ^ Pb7) ∧
+    ∃ g, Bd 28 (leaf7 M sb s f V R j) g (2 ^ (Pb7 + δ)) ∧
       ∀ i, ET7 f (fun τ j => smG (fun t => G t j) (R.getD τ [])) j i ≤ 2 ^ (sb + s) * g i := by
   simp only [frB, Bool.and_eq_true, List.all_eq_true] at hf
   obtain ⟨⟨⟨⟨⟨h0, _⟩, h2⟩, h3⟩, h4⟩, h5⟩ := hf
@@ -249,27 +251,30 @@ theorem leaf7_ok {M : Nat → Nat} (hM : MaskOK M) {f : Fr} {s sb m' : Nat} {L' 
     exact ET7_mono _ (fun τ hτ j hj i => (hA τ (by rcases hτ with h | ⟨_, _, h⟩ <;> omega) j (f.so_of hm hj)).2 i) j i
   have hW : (2 : Nat) ^ W = 2 ^ 70 * 2 ^ Pb7 * 2 := by
     rw [← Nat.pow_add, ← Nat.pow_succ]; congr 1; unfold W Pb7; rfl
-  have hs70 : (2 : Nat) ^ s ≤ 2 ^ 70 := Nat.pow_le_pow_right (by decide) h5
+  have hs70 : (2 : Nat) ^ (s + δ) ≤ 2 ^ 70 := Nat.pow_le_pow_right (by decide) h5
+  have hsd : (2 : Nat) ^ s ≤ 2 ^ 70 := Nat.pow_le_pow_right (by decide) (by omega)
   have hP : 1 ≤ 2 ^ Pb7 := Nat.two_pow_pos _
   have h70 : 2 ^ 70 ≤ 2 ^ 70 * 2 ^ Pb7 := Nat.le_mul_of_pos_right _ hP
-  have h6 : f.gr * 2 ^ Pb7 ≤ 2 ^ s * 2 ^ Pb7 := Nat.mul_le_mul_right _ (by omega)
-  have h7 : 2 ^ s * 2 ^ Pb7 ≤ 2 ^ 70 * 2 ^ Pb7 := Nat.mul_le_mul_right _ hs70
+  have h6 : f.gr * 2 ^ Pb7 ≤ 2 ^ (s + δ) * 2 ^ Pb7 := Nat.mul_le_mul_right _ (by omega)
+  have h7 : 2 ^ (s + δ) * 2 ^ Pb7 ≤ 2 ^ 70 * 2 ^ Pb7 := Nat.mul_le_mul_right _ hs70
+  have h10 : 2 ^ (s + δ) * 2 ^ Pb7 = 2 ^ s * 2 ^ (Pb7 + δ) := by
+    rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; omega
   have hb := uET_bd hM (by decide : 28 ≤ 39) hm h2 (fun τ h j hj => (hA τ h j hj).1) (by omega) j
-  obtain ⟨g, h8, h9⟩ := rnd_bd (s := s) (p := 2 ^ Pb7) (by unfold W; omega) hb (by omega) (by
+  obtain ⟨g, h8, h9⟩ := rnd_bd (s := s) (p := 2 ^ (Pb7 + δ)) (by unfold W; omega) hb (by omega) (by
     rw [Nat.mul_add, Nat.mul_one]; omega)
   refine ⟨g, h8, fun i => Nat.le_trans (hE i) ?_⟩
   rw [Nat.pow_add, Nat.mul_assoc]
   exact Nat.mul_le_mul_left _ (h9 i)
 
 /-- One step. `rows t` are the data of function `t` before the file, `V'` its values. -/
-theorem VecS.ET {M : Nat → Nat} (hM : MaskOK M) {sb s m m' e : Nat} {L L' : List Nat} {H : Nat → Fn}
+theorem VecS.ET {M : Nat → Nat} (hM : MaskOK M) {sb s δ m m' e : Nat} {L L' : List Nat} {H : Nat → Fn}
     {f : Fr} {rows : Nat → List (List (Nat × Nat))} {V V' : Nat → Nat → Nat}
-    (hR : ∀ t < m, szB7 sb m' (rows t) = true) (hsb : Nat.ble sb 40 = true) (hf : frB f s L' = true) (hV : VecS m' L' V H e)
+    (hR : ∀ t < m, szB7 sb m' (rows t) = true) (hsb : Nat.ble sb 40 = true) (hf : frB f s δ L' = true) (hV : VecS m' L' V H e)
     (hV' : ∀ t < m, ∀ j ∈ L, V' j t = leaf7 M sb s f V (rows t) j) :
-    VecS m L V' (fun t j i => ET7 f (fun τ j i => S ((rows t).getD τ []) fun z => z.1 * H z.2 j i) j i) (e * 2 ^ (sb + s)) := by
+    VecP (Pb7 + δ) m L V' (fun t j i => ET7 f (fun τ j i => S ((rows t).getD τ []) fun z => z.1 * H z.2 j i) j i) (e * 2 ^ (sb + s)) := by
   obtain ⟨G, hG⟩ := hV
   have hsb := Nat.le_of_ble_eq_true hsb
-  have key : ∀ t < m, ∀ j ∈ L, ∃ g, Bd 28 (V' j t) g (2 ^ Pb7) ∧
+  have key : ∀ t < m, ∀ j ∈ L, ∃ g, Bd 28 (V' j t) g (2 ^ (Pb7 + δ)) ∧
       ∀ i, ET7 f (fun τ j i => S ((rows t).getD τ []) fun z => z.1 * H z.2 j i) j i ≤ e * 2 ^ (sb + s) * g i := by
     intro t ht j hj
     obtain ⟨g, g1, g2⟩ := leaf7_ok hM hf hsb (hR t ht) (fun t ht j hj => (hG t ht j hj).1) j
@@ -321,12 +326,12 @@ theorem HC7_succ (B : Mch) (top : Nat → Nat → Nat) (fl : Nat → Fr) (k t j 
   exact this.symm
 
 /-- One file; `V` are the values of the combinations. -/
-theorem VecS.step {M : Nat → Nat} (hM : MaskOK M) {sb s k m m' e : Nat} {L L' : List Nat} {B : Mch} {top : Nat → Nat → Nat}
+theorem VecS.step {M : Nat → Nat} (hM : MaskOK M) {sb s δ k m m' e : Nat} {L L' : List Nat} {B : Mch} {top : Nat → Nat → Nat}
     {fl : Nat → Fr} {rows : Nat → List (List (Nat × Nat))} {V V' : Nat → Nat → Nat}
     (hB : ∀ t < m, B (7 - k) t = fun τ => (rows t).getD τ []) (hR : ∀ t < m, szB7 sb m' (rows t) = true) (hsb : Nat.ble sb 40 = true)
-    (hf : frB (fl (7 - k)).base s L' = true) (hV : VecS m' L' V (fun t => mixF (fl (7 - k)).mx (HC7 B top fl k t)) e)
+    (hf : frB (fl (7 - k)).base s δ L' = true) (hV : VecS m' L' V (fun t => mixF (fl (7 - k)).mx (HC7 B top fl k t)) e)
     (hV' : ∀ t < m, ∀ j ∈ L, V' j t = leaf7 M sb s (fl (7 - k)).base V (rows t) j) :
-    VecS m L V' (HC7 B top fl (k + 1)) (e * 2 ^ (sb + s)) := by
+    VecP (Pb7 + δ) m L V' (HC7 B top fl (k + 1)) (e * 2 ^ (sb + s)) := by
   obtain ⟨G, hG⟩ := VecS.ET hM hR hsb hf hV hV'
   refine ⟨G, fun t ht j hj => ⟨(hG t ht j hj).1, fun i => ?_⟩⟩
   rw [HC7_succ, hB t ht]
@@ -373,8 +378,8 @@ theorem VecS.mix {m s e : Nat} {L L' : List Nat} {V V' : Nat → Nat → Nat} {H
   simp only [ht, hj, and_self, dite_true]
   exact (key t ht j hj).choose_spec
 
-theorem VecS.append {m e : Nat} {L1 L2 : List Nat} {V : Nat → Nat → Nat} {H : Nat → Fn} (h1 : VecS m L1 V H e) (h2 : VecS m L2 V H e) :
-    VecS m (L1 ++ L2) V H e := by
+theorem VecS.append {p m e : Nat} {L1 L2 : List Nat} {V : Nat → Nat → Nat} {H : Nat → Fn} (h1 : VecP p m L1 V H e) (h2 : VecP p m L2 V H e) :
+    VecP p m (L1 ++ L2) V H e := by
   obtain ⟨G1, h1⟩ := h1
   obtain ⟨G2, h2⟩ := h2
   classical
@@ -390,10 +395,36 @@ theorem VecS.congr {m : Nat} {L : List Nat} {V : Nat → Nat → Nat} {B : Mch} 
     (h : VecS m L V (HC7 B top fl k) e) (hf : ∀ d < k, fl (7 - d) = fl' (7 - d)) : VecS m L V (HC7 B top fl' k) e := by
   rwa [← HC7_congr B top fl fl' k hf]
 
+/-- No digit of `x` has a bit from `Pb7` on. -/
+def loB (x : Nat) : Bool := Nat.beq (Nat.land (Nat.shiftRight x Pb7) (Nat.mul (rep Ln) (2 ^ (W - Pb7) - 1))) 0
+
+theorem loB_ok {r x m : Nat} {g : Nat → Nat} (h : Bd r x g m) (hx : loB x = true) : Bd r x g (2 ^ Pb7) := by
+  refine ⟨h.dg, fun i => ?_, h.z, h.hr⟩
+  have h2 := rep_dg Ln (2 ^ (W - Pb7) - 1) (by
+    have := Nat.pow_le_pow_right (by decide : 0 < 2) (Nat.sub_le W Pb7)
+    have := Nat.two_pow_pos (W - Pb7); omega)
+  have h3 := h.dg.sdiv (by unfold W Pb7; decide) h2
+  have h0 : x >>> Pb7 &&& Nat.mul (rep Ln) (2 ^ (W - Pb7) - 1) = 0 := Nat.eq_of_beq_eq_true hx
+  rw [h0] at h3
+  have hr := h.hr
+  by_cases hi : i < Ln
+  · have h4 := h3 i
+    simp only [hi, ite_true] at h4
+    rw [show dig W 0 i = 0 from Dg.zero W i] at h4
+    have := Nat.div_eq_zero_iff.1 h4.symm
+    have := Nat.two_pow_pos Pb7
+    omega
+  · rw [h.z i (by have : Ln = 320 := rfl; omega)]; exact Nat.zero_le _
+
+theorem VecP.low {p m e : Nat} {L : List Nat} {V : Nat → Nat → Nat} {H : Nat → Fn} (h : VecP p m L V H e)
+    (hl : ∀ t < m, ∀ j ∈ L, loB (V j t) = true) : VecS m L V H e := by
+  obtain ⟨G, hG⟩ := h
+  exact ⟨G, fun t ht j hj => ⟨loB_ok (hG t ht j hj).1 (hl t ht j hj), (hG t ht j hj).2⟩⟩
+
 /-- Sum of the first eight digits. -/
 def dsum7 (V : Nat) : Nat := S (List.range 8) fun i => dig W V i
 
-theorem VecS.fin {m : Nat} {L : List Nat} {V : Nat → Nat → Nat} {H : Nat → Fn} {e v : Nat} (h : VecS m L V H e) (hm : 0 < m) {j : Nat}
+theorem VecS.fin {p m : Nat} {L : List Nat} {V : Nat → Nat → Nat} {H : Nat → Fn} {e v : Nat} (h : VecP p m L V H e) (hm : 0 < m) {j : Nat}
     (hj : j ∈ L) (hv : dsum7 (V j 0) = v) : S (List.range 8) (fun i => H 0 j i) ≤ e * v := by
   obtain ⟨G, h⟩ := h
   have h := h 0 hm j hj

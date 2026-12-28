@@ -31,7 +31,7 @@ def lsB (L : List Nat) (Lo : List (Option Nat)) : Bool :=
 theorem T7.step {n n' : Nat} {B : Mch} {sb m m' : Nat} {rows : P BR n} {StA : (P Nat 3 → Nat) → P (P Nat 3) n' → P (P Nat 4) n}
     {Z : ZT n} (k : Nat) (hT : T7 B sb (7 - k) m m' rows StA Z) {top : Nat → Nat → Nat} {fl : Nat → Fr} {f : Fr} (hfl : fl (7 - k) = f)
     {L L' : List Nat} {Lo : List (Option Nat)} {s e : Nat} {G : P (P Nat 4) 3 → P Nat 3} {Q : P (P Nat 3) n'}
-    (hV : VecS m' L' (V8 Q) (HC7 B top fl k) e) (hG : GOK f s 3 3 (fun j => j) Lo G) (hf : frB f s L' = true)
+    (hV : VecS m' L' (V8 Q) (HC7 B top fl k) e) (hG : GOK f s 3 3 (fun j => j) Lo G) (hf : frB f s 0 L' = true)
     (hL : lsB L Lo = true) (hB : blB f [0, 1, 2, 3, 4, 5, 6, 7] Lo (fun j => j) [0, 1, 2, 3, 4, 5, 6, 7] = true) :
     VecS m L (V8 (nxt StA Z G Q)) (HC7 B top fl (k + 1)) (e * 2 ^ (sb + s)) := by
   subst hfl
@@ -40,7 +40,7 @@ theorem T7.step {n n' : Nat} {B : Mch} {sb m m' : Nat} {rows : P BR n} {StA : (P
     simp only [frB, Bool.and_eq_true] at hf; exact List.isEmpty_iff.1 hf.1.1.1.1.1
   have hb : (fl (7 - k)).base = fl (7 - k) := by
     unfold Fr.base; rw [← hm]
-  refine VecS.step (rows := fun t => (rows.get t).2) MM_ok (fun t _ => hT.B t) hT.R hT.s (by rw [hb]; exact hf) (by rw [hm]; exact hV)
+  refine VecS.step (δ := 0) (rows := fun t => (rows.get t).2) MM_ok (fun t _ => hT.B t) hT.R hT.s (by rw [hb]; exact hf) (by rw [hm]; exact hV)
     fun t _ j hj => ?_
   have h := hL j hj
   rw [Bool.and_eq_true] at h
@@ -64,14 +64,14 @@ def lbB (b : Nat) (L : List Nat) (Lo : List (Option Nat)) : Bool :=
 theorem T7.blk {n n' : Nat} {B : Mch} {sb m m' : Nat} {rows : P BR n} {StA : (P Nat 3 → Nat) → P (P Nat 3) n' → P (P Nat 4) n}
     {Z : ZT n} (k : Nat) (hT : T7 B sb (7 - k) m m' rows StA Z) {top : Nat → Nat → Nat} {fl : Nat → Fr} {f : Fr}
     (hfl : (fl (7 - k)).base = f) {mx : List (List (Nat × Nat))} (hmx : (fl (7 - k)).mx = mx)
-    {L L' : List Nat} {Lo : List (Option Nat)} {s e : Nat} {G : P (P Nat 4) 3 → P Nat 3} {V : Nat → Nat → Nat}
-    (hV : VecS m' L' V (fun t => mixF mx (HC7 B top fl k t)) e) {σ : Nat → Nat} (hG : GOK f s 3 3 σ Lo G) (hf : frB f s L' = true)
+    {L L' : List Nat} {Lo : List (Option Nat)} {s δ e : Nat} {G : P (P Nat 4) 3 → P Nat 3} {V : Nat → Nat → Nat}
+    (hV : VecS m' L' V (fun t => mixF mx (HC7 B top fl k t)) e) {σ : Nat → Nat} (hG : GOK f s 3 3 σ Lo G) (hf : frB f s δ L' = true)
     {g0 g1 g2 g3 g4 g5 g6 g7 : P Nat 3 → Nat} {Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7 : P (P Nat 3) n'} {c0 c1 c2 c3 c4 c5 c6 c7 : Nat}
     (hS : ∀ t, V c0 t = g0 (Q0.get t) ∧ V c1 t = g1 (Q1.get t) ∧ V c2 t = g2 (Q2.get t) ∧ V c3 t = g3 (Q3.get t) ∧
       V c4 t = g4 (Q4.get t) ∧ V c5 t = g5 (Q5.get t) ∧ V c6 t = g6 (Q6.get t) ∧ V c7 t = g7 (Q7.get t))
     {T : List Nat} (hB : blB f T Lo σ [c0, c1, c2, c3, c4, c5, c6, c7] = true) {Qs : List (P (P Nat 3) n)} (b : Nat)
     (hQ : Qs.getD b (zP n) = Z G (StA g0 Q0) (StA g1 Q1) (StA g2 Q2) (StA g3 Q3) (StA g4 Q4) (StA g5 Q5) (StA g6 Q6) (StA g7 Q7))
-    (hL : lbB b L Lo = true) : VecS m L (VB Qs) (HC7 B top fl (k + 1)) (e * 2 ^ (sb + s)) := by
+    (hL : lbB b L Lo = true) : VecP (Pb7 + δ) m L (VB Qs) (HC7 B top fl (k + 1)) (e * 2 ^ (sb + s)) := by
   subst hfl hmx
   rw [lbB, List.all_eq_true] at hL
   refine VecS.step (rows := fun t => (rows.get t).2) MM_ok (fun t _ => hT.B t) hT.R hT.s hf hV fun t _ j hj => ?_
@@ -166,6 +166,45 @@ theorem VecS.eq8 {n m : Nat} {L : List Nat} {Q Q' : P (P Nat 3) n} {H : Nat → 
 theorem Qs_nil {n : Nat} : ([] : List (P (P Nat 3) n)) = [] := rfl
 theorem Qs_cons {n : Nat} {Q Q' : P (P Nat 3) n} {l l' : List (P (P Nat 3) n)} (hq : eq8 Q Q' = true) (h : l = l') : Q :: l = Q' :: l' := by
   rw [eq8_eq hq, h]
+
+/-- No digit of an entry has a bit from `Pb7` on. -/
+def lo8 : {n : Nat} → P (P Nat 3) n → Bool
+  | 0, a => match loB a.1.1.1, loB a.1.1.2, loB a.1.2.1, loB a.1.2.2, loB a.2.1.1, loB a.2.1.2, loB a.2.2.1, loB a.2.2.2 with
+    | true, true, true, true, true, true, true, true => true
+    | _, _, _, _, _, _, _, _ => false
+  | _ + 1, a => match lo8 a.1 with | true => lo8 a.2 | false => false
+
+theorem lo8_get {n : Nat} {a : P (P Nat 3) n} (h : lo8 a = true) (t j : Nat) (hj : j < 8) : loB ((a.get t).get j) = true := by
+  induction n generalizing t with
+  | zero =>
+    unfold lo8 at h
+    split at h
+    · rename_i h0 h1 h2 h3 h4 h5 h6 h7
+      match j, hj with
+      | 0, _ => exact h0 | 1, _ => exact h4 | 2, _ => exact h2 | 3, _ => exact h6 | 4, _ => exact h1 | 5, _ => exact h5 | 6, _ => exact h3
+      | 7, _ => exact h7
+    · cases h
+  | succ n ih =>
+    have h1 : lo8 a.1 = true ∧ lo8 a.2 = true := by
+      unfold lo8 at h
+      cases h2 : lo8 a.1 with
+      | false => rw [h2] at h; cases h
+      | true => rw [h2] at h; exact ⟨rfl, h⟩
+    show loB ((match Nat.beq (Nat.mod t 2) 0 with | true => P.get a.1 (Nat.div t 2) | false => P.get a.2 (Nat.div t 2) : P Nat 3).get j) = true
+    split
+    · exact ih h1.1 _
+    · exact ih h1.2 _
+
+theorem VecP.eqs {p n m : Nat} {L : List Nat} {Qs Qs' : List (P (P Nat 3) n)} {H : Nat → Fn} {e e' : Nat} (h : VecP p m L (VB Qs) H e)
+    (hq : Qs = Qs') (hl : Qs'.all lo8 = true) (hL : (L.all fun j => Nat.blt (j / 8) Qs'.length) = true) (he : Nat.beq e e' = true) :
+    VecS m L (VB Qs') H e' := by
+  rw [← Nat.eq_of_beq_eq_true he]
+  subst hq
+  refine h.low fun t _ j hj => ?_
+  have h1 := Nat.le_of_ble_eq_true (List.all_eq_true.1 hL j hj)
+  unfold VB
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1]
+  exact lo8_get (List.all_eq_true.1 hl _ (List.getElem_mem h1)) t (j % 8) (by omega)
 
 theorem VecS.eqs {n m : Nat} {L : List Nat} {Qs Qs' : List (P (P Nat 3) n)} {H : Nat → Fn} {e e' : Nat} (h : VecS m L (VB Qs) H e)
     (hq : Qs = Qs') (he : Nat.beq e e' = true) : VecS m L (VB Qs') H e' := by

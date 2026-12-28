@@ -112,24 +112,34 @@ structure Vb where
   en : Nat
   V : Array (Array Nat)
   k : Nat
+  δ : Nat := 0
 
 def ptrT (n : Nat) : Expr := pT p3T n
 def qsE (n : Nat) (l : List Expr) : Expr := listE (ptrT n) l
 def p3 (i : Nat) : Expr := .lam `y p3T (pth 3 i (.bvar 0)) .default
 
-/-- One step with numbers for all states of a file: `V[t][j]` are the values of the combinations. -/
-def stepNB (m : M7) (d : Nat) (f : Fr) (L : List Nat) (s : Nat) (V : Array (Array Nat)) (N : Nat) : IO (Array (Array Nat)) := do
+/-- One step with numbers for all states of a file: `V[t][j]` are the values of the combinations. No rounding at the end. -/
+def stepNB (m : M7) (d : Nat) (f : Fr) (L : List Nat) (V : Array (Array Nat)) (N : Nat) : IO (Array (Array Nat)) := do
   let mk ← mskRef.get
-  let rb := rp m.sb; let hb := rh m.sb; let ps := rp s; let hs := rh s
+  let rb := rp m.sb; let hb := rh m.sb
   let nj := (V[0]!).size
   return m.fn[d]!.map fun fn =>
     let A := (Array.range nj).map fun j => fn.map fun l => ((l.foldl (fun s y => s + y.1 * V[y.2]![j]!) 0 + rb) >>> m.sb) &&& hb
     let r := runF opsN mk f (fun τ j => A[j]![τ]!) L
-    (L.zip r).foldl (fun a x => a.set! x.1 (((x.2 + ps) >>> s) &&& hs)) (Array.replicate N 0)
+    (L.zip r).foldl (fun a x => a.set! x.1 x.2) (Array.replicate N 0)
 
 def mixN (s : Nat) (mx : List (List (Nat × Nat))) (V : Array (Array Nat)) : Array (Array Nat) :=
   let ps := rp s; let hs := rh s
   V.map fun v => (mx.map fun l => ((l.foldl (fun a y => a + y.1 * v[y.2]!) 0 + ps) >>> s) &&& hs).toArray
+
+def rndA (s : Nat) (V : Array (Array Nat)) : Array (Array Nat) :=
+  let ps := rp s; let hs := rh s
+  V.map fun v => v.map fun x => ((x + ps) >>> s) &&& hs
+
+/-- Bits of the largest digit. -/
+def maxBits (V : Array (Array Nat)) : Nat :=
+  let o := V.foldl (fun a v => v.foldl (· ||| ·) a) 0
+  (List.range 224).foldl (fun a i => max a (let x := (o >>> (200 * i)) % 2 ^ 200; if x == 0 then 0 else Nat.log2 x + 1)) 0
 
 /-- Declares a function for combinations with its proof. -/
 def addX (nam : String) (s : Nat) (mx : List (List (Nat × Nat))) (Lo : List (Option Nat)) : CommandElabM Unit := do
@@ -159,20 +169,20 @@ def addX (nam : String) (s : Nat) (mx : List (List (Nat × Nat))) (Lo : List (Op
 def bits (n : Nat) : Nat := if n ≤ 1 then 0 else Nat.log2 (n - 1) + 1
 
 /-- Joins the blocks: `VecS m (L1 ++ ...) V H e`. -/
-def joinE (m : Expr) (V H e : Expr) (l : List (List Nat × Expr)) : CommandElabM (List Nat × Expr) := do
+def joinE (p m : Expr) (V H e : Expr) (l : List (List Nat × Expr)) : CommandElabM (List Nat × Expr) := do
   match l with
   | [] => throwError "no block"
   | x :: l =>
     let mut L := x.1; let mut h := x.2; let mut Le := lnE x.1
     for y in l do
       let L' := L ++ y.1
-      h ← apN ``VecS.append [(`m, m), (`e, e), (`L1, Le), (`L2, lnE y.1), (`V, V), (`H, H)] [h, y.2]
+      h ← apN ``VecS.append [(`p, p), (`m, m), (`e, e), (`L1, Le), (`L2, lnE y.1), (`V, V), (`H, H)] [h, y.2]
       L := L'; Le := mkApp6 (mkConst ``HAppend.hAppend [0, 0, 0]) (lT natT) (lT natT) (lT natT)
         (mkApp2 (mkConst ``instHAppendOfAppend [0]) (lT natT) (mkApp (mkConst ``List.instAppend [0]) natT)) Le (lnE y.1)
     return (L, h)
 
 /-- File `d = 7 - k` for all blocks. -/
-def stepP (X nam : String) (F R df dr : Nat) (flE topE : Expr) (af : AF) (v : Vb) : CommandElabM Vb := do
+def stepP (X nam : String) (F R df dr : Nat) (flE topE : Expr) (af : AF) (v : Vb) (low : Bool) : CommandElabM Vb := do
   let m ← m7 X
   let d := 7 - v.k
   let c := cnt7 m d; let c' := cnt7 m (d+1); let n := depth c; let n' := depth c'
@@ -215,10 +225,15 @@ def stepP (X nam : String) (F R df dr : Nat) (flE topE : Expr) (af : AF) (v : Vb
           rfE (ptrT n') Qn[b]!, rflB, rflB]
       hs := hs ++ [(Lb, hb)]
     let V' := mkApp2 (c0 ``VB) (lit n') (qsE n' Qn)
-    let (L1, h1) ← joinE (lit c') V' H (mulP e s) hs
+    let (L1, h1) ← joinE (c0 ``Pb7) (lit c') V' H (mulP e s) hs
     Qs := Qn; h := h1; L := L1; e := mulP e s; en := en * 2 ^ s; V := mixN s A.mx V
   -- the file
-  let s := Nat.log2 f.gr + 1
+  let L0 := af.bs.toList.flatMap fun B => B.Lo.filterMap id
+  let W ← stepNB m d f L0 V (8 * af.bs.size)
+  let s0 := Nat.log2 f.gr + 1
+  -- a stored vector gets as many bits as possible
+  let s := if low then min s0 (maxBits W - 128) else s0
+  let δ := s0 - s
   let mut Qn : List Expr := []
   for b in List.range af.bs.size do
     let B := af.bs[b]!
@@ -247,14 +262,14 @@ def stepP (X nam : String) (F R df dr : Nat) (flE topE : Expr) (af : AF) (v : Vb
     let hS := Expr.lam `t natT (andRfl (js.map ent)) .default
     let hb ← apN ``T7.blk ([(`n, lit n), (`n', lit n'), (`B, e7 s!"{X}_BM"), (`sb, lit m.sb), (`m, lit c), (`m', lit c'), (`rows, e7 s!"{X}_Bt{d}"),
       (`StA, e7 s!"{X}_A{d}"), (`Z, e7 s!"{X}_Z{d}"), (`k, lit v.k), (`top, topE), (`fl, flE), (`f, e7 fN), (`mx, mxE), (`L, lnE Lb), (`L', lnE L),
-      (`Lo, listE optT (B.Lo.map optE)), (`s, lit s), (`e, e), (`G, e7 gN), (`V, Vx), (`σ, σE), (`T, lnE B.T), (`Qs, qsE n Qn), (`b, lit b)]
+      (`Lo, listE optT (B.Lo.map optE)), (`s, lit s), (`δ, lit δ), (`e, e), (`G, e7 gN), (`V, Vx), (`σ, σE), (`T, lnE B.T), (`Qs, qsE n Qn), (`b, lit b)]
       ++ (List.range 8).flatMap fun i => [(Name.mkSimple s!"g{i}", p3 (js[i]! % 8)), (Name.mkSimple s!"Q{i}", Qs[js[i]! / 8]!), (Name.mkSimple s!"c{i}", lit js[i]!)])
       [e7 s!"{X}_T{d}", e7 (fN ++ "_eq"), rfE mxT mxE, h, e7 (gN ++ "_ok"), rflB, hS, rflB, rfE (ptrT n) Qn[b]!, rflB]
     hs := hs ++ [(Lb, hb)]
   let e' := mulP e (m.sb + s)
-  let (L1, h1) ← joinE (lit c) (mkApp2 (c0 ``VB) (lit n) (qsE n Qn)) H e' hs
-  let V' ← stepNB m d f L1 s V (8 * af.bs.size)
-  return Vb.mk Qn h1 L1 e' (en * 2 ^ (m.sb + s)) V' (v.k + 1)
+  let (L1, h1) ← joinE (mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit δ)) (lit c) (mkApp2 (c0 ``VB) (lit n) (qsE n Qn)) H e' hs
+  let V' := rndA s W
+  return Vb.mk Qn h1 L1 e' (en * 2 ^ (m.sb + s)) V' (v.k + 1) δ
 where
   andRfl : List Expr → Expr
     | [] => c0 ``True.intro
@@ -281,9 +296,9 @@ def storeB (X nam : String) (topE flE : Expr) (v : Vb) : CommandElabM Vb := do
     let b := v.Qs.length - 1 - i
     pf := mkAppN (c0 ``Qs_cons) #[lit n, v.Qs[b]!, Qn[b]!, qsE n (v.Qs.drop (b + 1)), qsE n (Qn.drop (b + 1)), e7 s!"{nam}_{b}_c", pf]
   let H := hcE X topE flE v.k
-  let h ← apN ``VecS.eqs [(`n, lit n), (`m, lit c), (`L, lnE v.L), (`Qs, qsE n v.Qs), (`Qs', qsE n Qn), (`H, H), (`e, v.e), (`e', lit v.en)] [v.h, pf, rflB]
+  let h ← apN ``VecP.eqs [(`p, mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)), (`n, lit n), (`m, lit c), (`L, lnE v.L), (`Qs, qsE n v.Qs), (`Qs', qsE n Qn), (`H, H), (`e, v.e), (`e', lit v.en)] [v.h, pf, rflB, rflB, rflB]
   addT (c7 (nam ++ "_ok")) (mkAppN (c0 ``VecS) #[lit c, lnE v.L, mkApp2 (c0 ``VB) (lit n) (qsE n Qn), H, lit v.en]) h
-  return { v with Qs := Qn, h := e7 (nam ++ "_ok"), e := lit v.en }
+  return { v with Qs := Qn, h := e7 (nam ++ "_ok"), e := lit v.en, δ := 0 }
 
 /-- Test: one pair, all files. -/
 def addPairP (DK F R df dr bad lim : Nat) : CommandElabM Unit := do
@@ -302,14 +317,15 @@ def addPairP (DK F R df dr bad lim : Nat) : CommandElabM Unit := do
   let h0 ← apN ``VecS.top [(`n, lit n), (`m, lit c), (`B, e7 s!"{X}_BM"), (`fl, flE), (`T, e7 (nm ++ "T")), (`Q, e7 (nm ++ "V"))] [e7 (nm ++ "_c")]
   let h1 ← apN ``VecS.toB [(`n, lit n), (`m, lit c), (`e, lit 1), (`Q, e7 (nm ++ "V")), (`H, hcE X topE flE 0)] [h0]
   let V0 := (topV m g td true).map fun v => #[packV v] ++ Array.replicate 7 0
-  let mut v : Vb := Vb.mk [e7 (nm ++ "V")] h1 [0] (lit 1) 1 V0 0
+  let mut v : Vb := Vb.mk [e7 (nm ++ "V")] h1 [0] (lit 1) 1 V0 0 0
   let mut acc := 0
   for k in List.range 8 do
     let d := 7 - k
-    v ← stepP X nam F R df dr flE topE au[d]! v
+    let low := d ≥ 2 && acc + au[d]!.A.cd.length ≥ lim
+    v ← stepP X nam F R df dr flE topE au[d]! v low
     logT s!"pair {F}{R} {df}{dr}, file {d}, states {v.L.length}, evaluations {au[d]!.A.cd.length}" t0
     acc := acc + au[d]!.A.cd.length
-    if d ≥ 2 && acc ≥ lim then
+    if low then
       acc := 0
       v ← storeB X s!"{nam}_V{d}" topE flE v
       logT s!"stored" t0
