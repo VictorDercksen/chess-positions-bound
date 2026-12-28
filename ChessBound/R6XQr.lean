@@ -41,7 +41,7 @@ mkRa "Q" 25 26
 /-- Every condition with an exact constant. -/
 theorem Q.all {n a b f : Nat} (hn : 19 ≤ n) (hn' : n ≤ 26) (ha : a ≤ 8) (hb : b ≤ 8) (hfa : f ≤ a) (hfb : f ≤ b) (h1 : n + a + b ≤ 30)
     (h2 : 2 * a + 2 * b + n ≤ 38 + f) (h3 : n ≤ 14 + (38 + f - (2 * a + 2 * b + n))) (h4 : Typ.Cf.exB n a b f = true) :
-    TPL (wt (tbW Q.WL 2 1)) 25 1 L2 prQ n (a, b, min (38 + f - (2 * a + 2 * b + n)) (16 - a - b), Typ.Cf.cE n a b f, Typ.Cf.cI n a b f) := by
+    TPL (Ex.wt (tbW Q.WL 2 1)) 25 1 L2 prQ n (a, b, min (38 + f - (2 * a + 2 * b + n)) (16 - a - b), Typ.Cf.cE n a b f, Typ.Cf.cI n a b f) := by
   match n, hn, hn' with
   | 19, _, _ => exact AllP_mem Q.Ra19 _ (tuC_ok tu19 ha hb hfa hfb h1 h2 h3 h4)
   | 20, _, _ => exact AllP_mem Q.Ra20 _ (tuC_ok tu20 ha hb hfa hfb h1 h2 h3 h4)

@@ -13,7 +13,7 @@ set_option Elab.async false
 
 '''
 E='\nend Chess.R5.T.Ex\n'
-for r in range(NP): open(D+f'R6X{s}p{r}.lean','w').write(hd([f'R6X{s}l','R6XCf'],'packed letters')+f'mkPs "{s}" {r} {NP}\n'+E)
+for r in range(NP): open(D+f'R6X{s}p{r}.lean','w').write(hd([f'R6X{s}l','R6XCf']+(['R6ExKu'] if s!='S' else []),'packed letters')+f'mkP{"s" if s=="S" else "c"} "{s}" {r} {NP}\n'+E)
 t=hd([f'R6X{s}p{r}' for r in range(NP)]+['R6ExKt'],'packed letters, all')+f'mkPL "{s}"\n\n'
 for x in range(16):
     t+=f'theorem {s}.pe{x} (x1 : Nat) (h : {x} + x1 < 16) : chkPV {s}.WL {K} {mu} CF (nth (nth {s}.PL [] {x}) [] x1) {x} x1 = true := by\n  match x1, h with\n'
@@ -31,11 +31,14 @@ theorem {s}.pz (x0 x1 : Nat) (h : 16 ≤ x0 + x1) : nth (nth {s}.PL [] x0) [] x1
 
 theorem {s}.PL_ok : PLok {s}.tb {s}.PL := fun _ hu _ h0 _ h1 x0 x1 _ hE => pwl2_ok CF_ok {s}.pe {s}.pz hu h0 h1 x0 x1 hE
 '''
+if s!='S':
+    t+=f'\nmkPM "{s}"\n'+''.join(f'theorem {s}.pm{x} : chkPM {s}.PL {s}.PM {x} = true := by decide +kernel\n' for x in range(16))
+    t+=f'theorem {s}.PM_ok : PMok {s}.PL {s}.PM := PM_of (by decide +kernel) fun x h => by\n  match x, h with\n'+''.join(f'  | {x}, _ => exact {s}.pm{x}\n' for x in range(16))+'  | n + 16, h => omega\n'
 open(D+f'R6X{s}p.lean','w').write(t+E)
 cnt=int(sys.argv[2]) if len(sys.argv)>2 else 1
 prev=f'R6X{s}p'
 for t in range(T+1):
-    open(D+f'R6X{s}t{t}.lean','w').write(hd([prev],f'nodes for {t} officers')+f'mkT "{s}" {T} {t}\n'+E); prev=f'R6X{s}t{t}'
+    open(D+f'R6X{s}t{t}.lean','w').write(hd([prev]+(['R6ExKv'] if s!='S' and t>15 else []),f'nodes for {t} officers')+f'mkT{"" if s=="S" else "x" if t<16 else "y"} "{s}" {T} {t}\n'+E); prev=f'R6X{s}t{t}'
 
 t=hd([f'R6X{s}l','R6ExMd'],'order of the letters of `M`')
 t+=f'theorem {s}.okL : okL {s}.WL = true := by decide +kernel\n'
@@ -64,7 +67,7 @@ o+=f"""
 /-- Every condition with an exact constant. -/
 theorem {s}.all {{n a b f : Nat}} (hn : 19 ≤ n) (hn' : n ≤ 26) (ha : a ≤ 8) (hb : b ≤ 8) (hfa : f ≤ a) (hfb : f ≤ b) (h1 : n + a + b ≤ 30)
     (h2 : 2 * a + 2 * b + n ≤ 38 + f) (h3 : n ≤ 14 + (38 + f - (2 * a + 2 * b + n))) (h4 : Typ.Cf.exB n a b f = true) :
-    TPL (wt (tbW {s}.WL {K} {mu})) {T} {mu} {LL} pr{s} n (a, b, min (38 + f - (2 * a + 2 * b + n)) (16 - a - b), Typ.Cf.cE n a b f, Typ.Cf.cI n a b f) := by
+    TPL (Ex.wt (tbW {s}.WL {K} {mu})) {T} {mu} {LL} pr{s} n (a, b, min (38 + f - (2 * a + 2 * b + n)) (16 - a - b), Typ.Cf.cE n a b f, Typ.Cf.cI n a b f) := by
   match n, hn, hn' with
 """+''.join(f'  | {n}, _, _ => exact AllP_mem {s}.Ra{n} _ (tuC_ok tu{n} ha hb hfa hfb h1 h2 h3 h4)\n' for n in range(19,27))+"  | n + 27, _, h => omega\n"
 open(D+f'R6X{s}r.lean','w').write(o+E); print(s,'row modules',len(mods)); open(f'/home/claude/r3/tracks/tableT6/modsR{s}.txt','w').write('\n'.join(mods+[f'R6X{s}m',f'R6X{s}r'])+'\n')
