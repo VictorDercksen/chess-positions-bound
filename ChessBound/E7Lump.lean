@@ -20,8 +20,38 @@ def ET7 (f : Fr) (Ψ : Nat → Fn) (j i : Nat) : Nat :=
     else gG f.cs (fun t => f.o fun j i => if t < 7 then Ψ t j i else 0)
       (fun k t => f.o fun j i => if f.cs.any Cl.sp = true ∧ k + t ≤ 5 then Ψ (xt k t) j i else 0) s i
 
+/-- Some cell for pawns stands below a cell with a white pawn only. -/
+def lowB : List Cl → Bool
+  | [] => false
+  | c :: cs => (c.pw && cs.any Cl.sp) || lowB cs
+
+/-- `gG_mono`; pawns below the fixed one are possible only if there are cells for them. -/
+theorem gG_monoL (cs : List Cl) (n : Nat) (hn : cs.countP Cl.pw ≤ n) {N N' : Nat → Fn} {X X' : Nat → Nat → Fn}
+    (hN : ∀ t ≤ n, ∀ j i, N t j i ≤ N' t j i) (hX : cs.any Cl.sp = true → ∀ k t, k + t + 1 ≤ n → (k = 0 ∨ lowB cs = true) → ∀ j i, X k t j i ≤ X' k t j i)
+    (j i : Nat) : gG cs N X j i ≤ gG cs N' X' j i := by
+  induction cs generalizing n N N' X X' j i with
+  | nil => exact hN 0 (Nat.zero_le _) j i
+  | cons c cs ih =>
+    rw [List.countP_cons] at hn
+    rw [List.any_cons] at hX
+    simp only [gG]
+    have hsp : c.sp = true → c.pw = true := by
+      intro h
+      obtain ⟨l, h1, h2⟩ := List.any_eq_true.1 h
+      obtain ⟨tm, h3, h4⟩ := List.any_eq_true.1 h2
+      exact List.any_eq_true.2 ⟨l, h1, List.any_eq_true.2 ⟨tm, h3, by cases tm <;> first | rfl | cases h4⟩⟩
+    refine dCl_mono c (ih n (by omega) hN fun h k t ht h1 => hX (by rw [h]; exact Bool.or_true _) k t ht (h1.imp id fun h2 => by
+      show ((c.pw && cs.any Cl.sp) || lowB cs) = true; rw [h2]; exact Bool.or_true _)) (fun hp => ?_) (fun hs => ?_) j i
+    · rw [hp] at hn
+      simp only [ite_true] at hn
+      exact ih (n - 1) (by omega) (fun t ht => hN (t + 1) (by omega)) fun h k t ht _ => hX (by rw [h]; exact Bool.or_true _) (k + 1) t (by omega)
+        (.inr (by show ((c.pw && cs.any Cl.sp) || lowB cs) = true; rw [hp, h]; rfl))
+    · rw [hsp hs] at hn
+      simp only [ite_true] at hn
+      exact ih (n - 1) (by omega) (fun t ht => hX (by rw [hs]; rfl) 0 t (by omega) (.inl rfl)) fun _ _ _ _ _ _ _ => Nat.le_refl _
+
 /-- The types that occur in a file. -/
-def okT7 (f : Fr) (τ : Nat) : Prop := τ < 7 ∨ (f.cs.any Cl.sp = true ∧ τ < 10)
+def okT7 (f : Fr) (τ : Nat) : Prop := τ < 7 ∨ (f.cs.any Cl.sp = true ∧ τ < 10 ∧ (τ = 9 → lowB f.cs = true))
 
 theorem ET7_mono (f : Fr) {Ψ Ψ' : Nat → Fn} (h : ∀ τ, okT7 f τ → ∀ j, f.st j → ∀ i, Ψ τ j i ≤ Ψ' τ j i) (j i : Nat) :
     ET7 f Ψ j i ≤ ET7 f Ψ' j i := by
@@ -31,18 +61,20 @@ theorem ET7_mono (f : Fr) {Ψ Ψ' : Nat → Fn} (h : ∀ τ, okT7 f τ → ∀ j
     split
     · exact h t (.inl (by assumption)) j ⟨s, hs⟩ i
     · exact Nat.le_refl _
-  have h8 : ∀ k t s i, f.o (fun j i => if f.cs.any Cl.sp = true ∧ k + t ≤ 5 then Ψ (xt k t) j i else 0) s i ≤
+  have h8 : ∀ k t, (k = 0 ∨ lowB f.cs = true) → ∀ s i, f.o (fun j i => if f.cs.any Cl.sp = true ∧ k + t ≤ 5 then Ψ (xt k t) j i else 0) s i ≤
       f.o (fun j i => if f.cs.any Cl.sp = true ∧ k + t ≤ 5 then Ψ' (xt k t) j i else 0) s i := by
-    intro k t s i
+    intro k t hk s i
     refine f.o_mono (fun s j hs i => ?_) s i
     split
     · rename_i h1
-      exact h _ (.inr ⟨h1.1, xt_lt h1.2⟩) j ⟨s, hs⟩ i
+      exact h _ (.inr ⟨h1.1, xt_lt h1.2, fun h9 => hk.resolve_left fun h0 => by
+        subst h0; revert h9; unfold xt; repeat' split
+        all_goals omega⟩) j ⟨s, hs⟩ i
     · exact Nat.le_refl _
   refine S_mono fun s _ => ?_
   split
-  · exact dOut_mono (fun i => gG_mono _ _ (Nat.le_refl _) (fun t _ j => dIn_mono (h7 t j)) (fun _ k t _ j => dIn_mono (h8 k t j)) s i) i
-  · exact gG_mono _ _ (Nat.le_refl _) (fun t _ => h7 t) (fun _ k t _ => h8 k t) s i
+  · exact dOut_mono (fun i => gG_monoL _ _ (Nat.le_refl _) (fun t _ j => dIn_mono (h7 t j)) (fun _ k t _ hk j => dIn_mono (h8 k t hk j)) s i) i
+  · exact gG_monoL _ _ (Nat.le_refl _) (fun t _ => h7 t) (fun _ k t _ hk => h8 k t hk) s i
 
 theorem S_ET7 {α : Type} (l : List α) (f : Fr) (Ψ : α → Nat → Fn) (j i : Nat) :
     S l (fun a => ET7 f (Ψ a) j i) = ET7 f (fun τ j i => S l fun a => Ψ a τ j i) j i := by

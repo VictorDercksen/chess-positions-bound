@@ -140,7 +140,7 @@ theorem leaf7_ok {M : Nat → Nat} (hM : MaskOK M) {f : Fr} {s δ sb m' : Nat} {
   have hE : ∀ i, ET7 f (fun τ j => smG (fun t => G t j) (R.getD τ [])) j i ≤ 2 ^ sb * ET7 f A j i := by
     intro i
     rw [← ET7_smul]
-    exact ET7_mono _ (fun τ hτ j hj i => (hA τ (by rcases hτ with h | ⟨_, h⟩ <;> omega) j (f.so_of hm hj)).2 i) j i
+    exact ET7_mono _ (fun τ hτ j hj i => (hA τ (by rcases hτ with h | ⟨_, h, _⟩ <;> omega) j (f.so_of hm hj)).2 i) j i
   have hW : (2 : Nat) ^ W = 2 ^ 70 * 2 ^ Pb7 * 2 := by
     rw [← Nat.pow_add, ← Nat.pow_succ]; congr 1; unfold W Pb7; rfl
   have hs70 : (2 : Nat) ^ (s + δ) ≤ 2 ^ 70 := Nat.pow_le_pow_right (by decide) h5
@@ -190,7 +190,7 @@ theorem VecS.ET {M : Nat → Nat} (hM : MaskOK M) {sb s δ m m' e : Nat} {L L' :
     unfold smG
     rw [← S_mul_left]
     refine S_mono fun y hy => ?_
-    have h7 := List.all_eq_true.1 (hR t ht) τ (List.mem_range.2 (by rcases hτ with h | ⟨_, h⟩ <;> omega))
+    have h7 := List.all_eq_true.1 (hR t ht) τ (List.mem_range.2 (by rcases hτ with h | ⟨_, h, _⟩ <;> omega))
     rw [Bool.and_eq_true, List.all_eq_true] at h7
     have h8 := Nat.le_of_ble_eq_true (h7.2 y hy)
     calc y.1 * H y.2 j i ≤ y.1 * (e * G y.2 j i) := Nat.mul_le_mul_left _ ((hG y.2 h8 j (hst j hj)).2 i)
