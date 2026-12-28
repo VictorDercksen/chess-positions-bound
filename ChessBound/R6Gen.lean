@@ -246,8 +246,8 @@ def addSizes : CommandElabM Unit := do
           addE (c6 s!"hg{N}") natT (lit (repW (31 * N) (2 ^ (w - 1))))
           addI (c6 s!"hg{N}_ok") (← apN ``hg_ok [(`w, lit w), (`L, mul (lit 31) (lit N)), (`x, e6 s!"hg{N}")] [rflB, rflB])
         let Kx := mkApp2 (c0 ``Kc) (lit cl) (lit c)
-        addT (c6 s!"kf{cl}_{c}") (mkApp3 (c0 ``KF) Kx (lit c) (lit N))
-          (mkAppN (c0 ``KF.mk) #[Kx, lit c, lit N, rflB, rfN (lit N), rflB])
+        addT (c6 s!"kf{cl}_{c}") (mkApp4 (c0 ``KF) (lit 2) Kx (lit c) (lit N))
+          (mkAppN (c0 ``KF.mk) #[lit 2, Kx, lit c, lit N, rflB, rfN (lit N), rflB])
   logT "sizes" t0
 
 /-! ## Steps written out -/

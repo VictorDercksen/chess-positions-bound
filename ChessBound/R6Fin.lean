@@ -278,8 +278,8 @@ def KS (cl : Nat) : List (List Nat) :=
 def Kc (cl c : Nat) : List (List Nat) := (KS cl).filter fun κ => Nat.ble (ln κ) c
 
 /-- What the steps need to know about a list `K`. -/
-structure KF (K : List (List Nat)) (cK N : Nat) : Prop where
-  b : KB 2 cK K = true
+structure KF (q : Nat) (K : List (List Nat)) (cK N : Nat) : Prop where
+  b : KB q cK K = true
   l : K.length = N
   h : Nat.ble N 49 = true
 
@@ -348,21 +348,21 @@ theorem lt10 {p : Nat → Prop} (h0 : p 0) (h1 : p 1) (h2 : p 2) (h3 : p 3) (h4 
 
 /-- `St` is one step of the exact machine. -/
 def UStep (w M : Nat) (UB : Mch) (u : Nat → Nat → Nat) (k m m' : Nat) {n n' : Nat} (τ : Nat) (St : P Nat n' → P Nat n) : Prop :=
-  ∀ (V : P Nat n') (pre : List Nat) (K : List (List Nat)) (cK N : Nat), KF K cK N → Pk w m' V (LL 0 UB u k) pre K →
-    preB w M 0 2 cK (k + 1) (τ :: pre) = true → Pk w m (St V) (LL 0 UB u (k + 1)) (τ :: pre) K
+  ∀ (V : P Nat n') (pre : List Nat) (K : List (List Nat)) (q cK N : Nat), KF q K cK N → Pk w m' V (LL 0 UB u k) pre K →
+    preB w M 0 q cK (k + 1) (τ :: pre) = true → Pk w m (St V) (LL 0 UB u (k + 1)) (τ :: pre) K
 
 theorem UStep.of {w M k m m' n n' τ : Nat} (hw : Nat.ble 1 w = true) {UB : Mch} {N : Nat → Nat} (hB : MAll UB 0 N 6)
     {u : Nat → Nat → Nat} (hv : ∀ t < N 0, ∀ n, u t n ≤ M) (hk : Nat.blt k 6 = true) (hm : N (k + 1) = m) (hm' : N k = m')
     {St : P Nat n' → P Nat n} {rows : P Row n} {f : P Nat n' → Row → Nat} (hf : ∀ V R, f V R = sm V (selR R τ))
     (hR : ∀ t, UB (7 - k) t = selR (rows.get t)) (hS : ∀ V, St V = P.map (f V) rows) : UStep w M UB u k m m' τ St := by
-  intro V pre K cK _ hK h hp
+  intro V pre K q cK _ hK h hp
   refine Pk.up (Nat.le_of_ble_eq_true hw) hB hv (Nat.le_of_ble_eq_true hk) hm hm' h hK.b hp fun t _ => ?_
   rw [hS, P.get_map, hf, hR]
 
 /-- `St` is one step of the compressed machine, rounded down. -/
 def LStep (w M s : Nat) (B : Mch) (v : Nat → Nat → Nat) (k m m' : Nat) {n n' : Nat} (τ : Nat) (St : P Nat n' → P Nat n) : Prop :=
-  ∀ (V : P Nat n') (pre : List Nat) (K : List (List Nat)) (cK N : Nat), KF K cK N → Pk w m' V (LL s B v k) pre K →
-    preB w M s 2 cK (k + 1) (τ :: pre) = true → Pk w m (St V) (LL s B v (k + 1)) (τ :: pre) K
+  ∀ (V : P Nat n') (pre : List Nat) (K : List (List Nat)) (q cK N : Nat), KF q K cK N → Pk w m' V (LL s B v k) pre K →
+    preB w M s q cK (k + 1) (τ :: pre) = true → Pk w m (St V) (LL s B v (k + 1)) (τ :: pre) K
 
 theorem LStep.of {w M s k m m' n n' τ msk : Nat} (hw : Nat.ble 1 w = true) (hs : Nat.ble s w = true) {B : Mch}
     {N : Nat → Nat} (hB : MAll B s N 6)
@@ -371,7 +371,7 @@ theorem LStep.of {w M s k m m' n n' τ msk : Nat} (hw : Nat.ble 1 w = true) (hs 
     {St : P Nat n' → P Nat n} {rows : P BR n} {f : P Nat n' → BR → Nat}
     (hf : ∀ V R, f V R = Nat.land (Nat.shiftRight (sm V (R.2.getD τ [])) s) msk)
     (hR : ∀ t, B (7 - k) t τ = (rows.get t).2.getD τ []) (hS : ∀ V, St V = P.map (f V) rows) : LStep w M s B v k m m' τ St := by
-  intro V pre K cK _ hK h hp
+  intro V pre K q cK _ hK h hp
   have hL : Nat.ble (31 * K.length) 1519 = true := by
     have := Nat.le_of_ble_eq_true hK.h
     rw [hK.l]; exact Nat.ble_eq_true_of_le (by omega)
@@ -385,7 +385,7 @@ theorem fL (n : Nat) (V : P Nat n) (τ s msk : Nat) (R : BR) : Nat.land (Nat.shi
 
 /-- Restriction to a shorter list. -/
 theorem Pk.cutQ {w m n : Nat} {V : P Nat n} {f : Nat → List Nat → Nat → Nat} {pre : List Nat} {cl c c' cK N mk : Nat}
-    (h : Pk w m V f pre (Kc cl c)) (hF : KF (Kc cl c') cK N) (hmk : mk = 2 ^ (w * (31 * N)) - 1)
+    (h : Pk w m V f pre (Kc cl c)) (hF : KF 2 (Kc cl c') cK N) (hmk : mk = 2 ^ (w * (31 * N)) - 1)
     (hc : (Nat.blt cl 3 && Nat.blt c 17 && Nat.ble c' c) = true) :
     Pk w m (mapQ Nat Nat (fun x => Nat.land x mk) n V) f pre (Kc cl c') := by
   simp only [Bool.and_eq_true] at hc
@@ -416,7 +416,7 @@ theorem Blk.ofQ {w m p n n' cK M s sa ua N : Nat} {UB B : Mch} {u v : Nat → Na
     (hC : MAll B s Nv 6) (hv : ∀ t < Nv 0, ∀ n, v t n ≤ M) (hm : Nu 6 = m) (hp : Nv 6 = p)
     (hA : AOK (fun t => At.get t) sa m p) (hua : Nat.ble ua sa = true) {Ck : P Nat n' → Nat → P Nat n → P Bool n} (hCk : CmpOK ua At Ck)
     {VU : P Nat n} {VC : P Nat n'}
-    {pre : List Nat} {K : List (List Nat)} (hK : KF K cK N) (h1 : Pk w m VU (LL 0 UB u 6) pre K)
+    {pre : List Nat} {K : List (List Nat)} (hK : KF 2 K cK N) (h1 : Pk w m VU (LL 0 UB u 6) pre K)
     (h2 : Pk w p VC (LL s B v 6) pre K) (hq : preB (w - 1) M sa 2 cK 6 pre = true) {Hg : Nat}
     (hH : Dg w Hg fun i => if i < 31 * N then 2 ^ (w - 1) else 0) (h : andQ n (Ck VC Hg VU) = true) :
     Blk UB B u v (fun t => At.get t) s ua 6 m pre K := by
@@ -472,6 +472,11 @@ theorem vac {cl a b c d : Nat} {p : Prop} (h : (admB cl a b c d && Nat.ble (ln [
     admB cl a b c d = true → ln [a, b, c, d] ≤ 16 → p := by
   intro h1 h2
   rw [h1, Nat.ble_eq_true_of_le h2] at h; cases h
+
+theorem vac10 {cl b c d : Nat} {p : Nat → Prop}
+    (h : ((List.range 10).all fun a => !(admB cl a b c d && Nat.ble (ln [a, b, c, d]) 16)) = true) :
+    ∀ a < 10, admB cl a b c d = true → ln [a, b, c, d] ≤ 16 → p a := fun a ha =>
+  vac (Bool.not_eq_true'  _ |>.mp (List.all_eq_true.1 h a (List.mem_range.2 ha)))
 
 theorem toBlk {p : Prop} {x : Bool} {y z : Nat} (h : p) : x = true → y ≤ z → p := fun _ _ => h
 
