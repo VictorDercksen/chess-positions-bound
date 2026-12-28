@@ -42,9 +42,15 @@ def visit(m):
     for i in imp[m]: visit(i)
     order.append(m)
 sys.setrecursionlimit(10000)
-a=sys.argv[1:]; dry='-n' in a; a=[x for x in a if x!='-n']
+a=sys.argv[1:]; dry='-n' in a; a=[x for x in a if x not in('-n','-m')]
 for m in a: load(m)
 for m in a: visit(m)
+if '-m' in sys.argv:  # takes over modules compiled by hand: olean newer than the source and than the oleans of the imports
+    T=lambda m: os.path.getmtime(f'{B}/ChessBound/{m}.olean'); done=set()
+    for m in order:
+        o=f'{B}/ChessBound/{m}.olean'
+        if OLD.match(m) and os.path.exists(o) and T(m)>os.path.getmtime(S+m+'.lean') and all(not OLD.match(i) or i in done and T(m)>T(i) for i in imp[m]): done.add(m); st[m]=k(m)
+    json.dump(st,open(ST,'w')); print(len(done),' '.join(sorted(done))); sys.exit()
 todo=[m for m in order if OLD.match(m) and not (os.path.exists(f'{B}/ChessBound/{m}.olean') and st.get(m)==k(m))]
 if dry: print(len(todo),' '.join(todo)); sys.exit()
 def log(s):
@@ -112,7 +118,7 @@ def lock(m):
     try: fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); return f
     except OSError: f.close(); return None
 def room(m):
-    if not run: return avail()>need(m,True)+1.0+(1.5 if other() else 0)
+    if not run: return avail()>need(m,False)+1.0+(1.0 if other() else 0)
     j=run[0]; h=held() or time.time()-freeT<60
     grow=max(0,(peaks.get(cls(j.m)) or [2.6,3.6])[0]-j.a)
     return avail()>need(m,h)+grow+1.0
