@@ -9,6 +9,10 @@ namespace Chess.R6
 open Count R5 in
 theorem Pk.eqV {w m n : Nat} {V V' : P Nat n} {f : Nat → List Nat → Nat → Nat} {pre : List Nat} {K : List (List Nat)}
     (h : Pk w m V f pre K) (e : V = V') : Pk w m V' f pre K := e ▸ h
+open Count R5 in
+theorem Blk.nil {UB B : Mch} {u v : Nat → Nat → Nat} {A : Nat → List (Nat × Nat)} {s sa k m : Nat} {pre : List Nat}
+    {K : List (List Nat)} (h : K = []) : Blk UB B u v A s sa k m pre K := by
+  subst h; intro _ _ κ hκ; cases hκ
 end Chess.R6
 
 namespace Chess.R6.Gen
@@ -121,7 +125,7 @@ def opsOf (l : Lt2) : Nat := l.foldl (fun s y => s + 1 + (if y.1 == 1 then 0 els
 def addBlk (cl t5 t4 : Nat) (lim : Nat) : CommandElabM Unit := do
   let m ← md; let mc ← mach
   let t0 ← IO.monoMsNow
-  let ok := fun (a b : Nat) => admB cl a b t4 t5 && Nat.ble (ln [a, b, t4, t5]) 16
+  let ok := fun (a b : Nat) => admB cl a b t4 t5 && Nat.ble (ln [a, b, t4, t5]) 16 && KcN cl (16 - ln [a, b, t4, t5]) != 0
   let bs := (List.range 10).filter fun b => (List.range 10).any fun a => ok a b
   if bs.isEmpty then return
   let all ← allRows
@@ -239,9 +243,12 @@ def addAll : CommandElabM Unit := do
             let A := lit a
             if ok a then
               let nam := c6 s!"bl{cl}{d}{c}{b}{a}"
-              unless env.contains nam do throwError "block {nam}"
               let (x, y) := hy cl d c b A
-              pure (Expr.lam `h x (.lam `h' y (c0 nam) .default) .default)
+              let p ← if KcN cl (16 - ln [a, b, c, d]) == 0 then
+                  let P := blkP cl d c b A
+                  pure (mkAppN (c0 ``Blk.nil) (P.getAppArgs ++ #[rfE (lT (lT natT)) (llE [])]))
+                else if env.contains nam then pure (c0 nam) else throwError "block {nam}"
+              pure (Expr.lam `h x (.lam `h' y p .default) .default)
             else pure (mkAppN (c0 ``vac) #[A, lit b, lit c, lit d] |> fun _ => mkAppN (c0 ``vac) #[lit cl, A, lit b, lit c, lit d, blkP cl d c b A, rfE (c0 ``Bool) (c0 ``Bool.false)])
           pure (mkAppN (c0 ``lt10) (#[P] ++ l.toArray))
         else pure (mkAppN (c0 ``vac10) #[lit cl, lit b, lit c, lit d, natLam `a (blkP cl d c b (.bvar 0)), rflB])
