@@ -1,5 +1,6 @@
 import ChessBound.E7Count
 import ChessBound.R7Castle
+import ChessBound.E7One
 /-!
 # Positions with an en passant target and no castling right
 
@@ -52,8 +53,6 @@ theorem bdE_card {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqE 
     exact ⟨F, List.mem_range.2 hF, R, List.mem_range.2 hR, df, List.mem_range.2 hdf, dr, List.mem_range.2 hdr, h0, ⟨hn, ⟨hF, hR, hdf, hdr, hw, hk⟩, h1⟩, h2⟩
 
 /-! ## The pattern of a position -/
-
-theorem pats1 : ∀ K : Sq, pats 1 K = [] := by decide +kernel
 
 theorem one_of {c : Color} {b : Board} (hk : ∃ k, b k = some ⟨c.opp, .king⟩) (h : Rul 1 c b) : One 1 c b := by
   rcases h with h | h
@@ -175,22 +174,22 @@ theorem card_rel {α β : Type} {A : α → Prop} {Q : β → Prop} {N : Nat} (h
 /-- Positions with a target and without a right. -/
 def EpN (p : Position) : Prop := p.castling = ⟨false, false, false, false⟩ ∧ p.ep ≠ none ∧ Inv p ∧ NearCheck p ∧ KInv p ∧ (S1 1 p ∨ S2 1 p)
 
-theorem side_board {p : Position} (h : EpN p) : GB .white (sideB p.turn p.board) ∧ One 1 .white (sideB p.turn p.board) := by
+theorem side_board {p : Position} (h : EpN p) : R5.GB .white (sideB p.turn p.board) ∧ One 1 .white (sideB p.turn p.board) := by
   obtain ⟨_, _, hi, hn, hk, hs⟩ := h
   have hr := rul_of hs
   obtain ⟨b, tu, c, e⟩ := p
-  have hg : GB tu.opp b := by
+  have hg : R5.GB tu.opp b := by
     refine ⟨hi.board, hi.safe, ?_, hk⟩
     have : tu.opp.opp = tu := by cases tu <;> rfl
     rw [this]; exact hn
-  have fin : ∀ {b : Board}, GB .white b → Rul 1 .white b → GB .white b ∧ One 1 .white b := fun hg hr => by
+  have fin : ∀ {b : Board}, R5.GB .white b → Rul 1 .white b → R5.GB .white b ∧ One 1 .white b := fun hg hr => by
     obtain ⟨f, _, r, _, hk⟩ := king_at hg.inv.blackKing
     exact ⟨hg, one_of ⟨_, hk⟩ hr⟩
   cases tu with
   | black => exact fin hg hr
   | white => exact fin (GB_flp hg) (rul_flp hr)
 
-theorem act_inj {g : Sy} (hg : g.OK) {b b' : Board} (h : g.act b = g.act b') : b = b' := by
+theorem act_inj {g : R5.Sy} (hg : g.OK) {b b' : Board} (h : g.act b = g.act b') : b = b' := by
   have := congrArg g.act h
   rwa [act_act hg, act_act hg] at this
 
@@ -247,12 +246,12 @@ theorem epN_card {cs : Nat → Nat → List Nat} (h : ∀ F < 8, ∀ R < 8, SqE 
   obtain ⟨f, g, h1, h2⟩ := dbl_of hp.2.2.1.ep hp.2.1
   cases ht : p.turn with
   | white =>
-    left
+    rw [ht] at h1 h2; left
     cases ho : (f % 2 == 1) with
     | false => exact .inl ⟨hp, rfl, f, g, h1, h2, ho⟩
     | true => exact .inr ⟨hp, rfl, f, g, h1, h2, ho⟩
   | black =>
-    right
+    rw [ht] at h1 h2; right
     cases ho : (f % 2 == 1) with
     | false => exact .inl ⟨hp, rfl, f, g, h1, h2, ho⟩
     | true => exact .inr ⟨hp, rfl, f, g, h1, h2, ho⟩
