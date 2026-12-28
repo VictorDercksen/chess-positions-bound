@@ -335,21 +335,17 @@ def addTopL (X nm : String) (φ : Ph) (g td : Nat) : CommandElabM Unit := do
   addE (c7 (nm ++ "T")) (pT p5 n) (treeE p5 l5 (l5 0) c n 0 1)
   let l3 := fun (i : Nat) => mk8E natT (#[lit (packV v[i]!)] ++ Array.replicate 7 z)
   addE (c7 (nm ++ "V")) (pT p3T n) (treeE p3T l3 (l3 0) c n 0 1)
-  let p := natLam `t (mkApp2 (c0 ``topB7) (mkApp4 (c0 ``P.get) p5 (lit n) (e7 (nm ++ "T")) (.bvar 0))
-    (.proj ``Prod 0 (.proj ``Prod 0 (.proj ``Prod 0 (mkApp4 (c0 ``P.get) p3T (lit n) (e7 (nm ++ "V")) (.bvar 0))))))
-  belowE7 (nm ++ "_c") p c 32
+  addT (c7 (nm ++ "_k")) (isTrue (mkApp3 (c0 ``chkT) (lit n) (e7 (nm ++ "T")) (e7 (nm ++ "V")))) rflB
+  addI (c7 (nm ++ "_c")) (← apN ``topB_all [(`n, lit n), (`m, lit c), (`T, e7 (nm ++ "T")), (`Q, e7 (nm ++ "V"))] [e7 (nm ++ "_k"), rflB])
   -- the numbers contain the factors and the values of the certificate
   let C := fun (s : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ Name.mkSimple s)
   let M := e7 (nm ++ "M")
-  addE (c7 (nm ++ "M")) (lT natT) (lnE ((List.range 28).map fun i => φ.f g td i * 2 ^ m.sig[i]!))
-  let mi := fun (i : Expr) => mkApp4 (mkConst ``List.getD [0]) natT M i z
-  let q := natLam `t (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 28)) (natLam `i
-    (mkApp2 (c0 ``Nat.ble) (mul (mi (.bvar 0)) (mkApp3 (c0 ``dig) (lit 80) (mkApp4 (c0 ``P.get) natT (lit n) (C "L8") (.bvar 1)) (.bvar 0)))
-      (mul (lit 64) (mkApp4 (c0 ``P.get) natT (lit 5) (mkApp4 (c0 ``P.get) p5 (lit n) (e7 (nm ++ "T")) (.bvar 1)) (.bvar 0))))))
-  belowE7 (nm ++ "_o") q (2 ^ n) 64
+  addE (c7 (nm ++ "M")) p5 (treeE natT (fun i => lit (φ.f g td i * 2 ^ m.sig[i]!)) z 28 5 0 1)
+  let q := mkAppN (c0 ``chkA) #[M, lit n, C "L8", e7 (nm ++ "T")]
+  addT (c7 (nm ++ "_o")) (isTrue q) rflB
   addT (c7 (nm ++ "_ok")) (mkAppN (c0 ``topOK) #[φ.e g td, C "sg", lit 80, lit 6, lit n, C "L8", e7 (nm ++ "T")])
-    (← apN ``topOK.of [(`φ, φ.e g td), (`sg, C "sg"), (`M, M), (`w, lit 80), (`lam, lit 6), (`n, lit n), (`N, lit (2 ^ n)), (`V, C "L8"), (`T, e7 (nm ++ "T"))]
-      [← φ.big g td, rflB, rflB, e7 (nm ++ "_o")])
+    (← apN ``topOK.of [(`φ, φ.e g td), (`sg, C "sg"), (`M, M), (`n, lit n), (`V, C "L8"), (`T, e7 (nm ++ "T"))]
+      [← φ.big g td, rflB, e7 (nm ++ "_o")])
   logT s!"values at the end {nm}" t0
 
 /-- Good shapes, at most one checker: `top`. -/
