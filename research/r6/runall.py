@@ -81,11 +81,14 @@ class Job:
         if 'VmRSS' not in d: return
         x=int(d['VmRSS'].split()[0])/1e6; s.a=int(d['RssAnon'].split()[0])/1e6
         s.pk=max(s.pk,x); s.pa=max(s.pa,s.a)
-        if x>lim-1 and time.time()-s.last>4:
+        # most of the pages above `own` belong to mapped .olean files: give them back first, stop the process only if this does not help
+        if x>lim-1 and time.time()-s.last>4 or x>lim-0.15:
             try: pageout(s.p.pid)
             except Exception: pass
             s.last=time.time()
-        elif x>lim: log(f'KILL {s.m} {x}'); s.p.kill()
+            try: x=int(re.search(r'VmRSS:\s*(\d+)',open(f'/proc/{s.p.pid}/status').read())[1])/1e6
+            except Exception: return
+            if x>lim: log(f'KILL {s.m} {x}'); s.p.kill()
     def end(s):
         s.out.seek(0); t=s.out.read(); s.out.close(); os.unlink(LK+s.m+'.out')
         rc=s.p.returncode; ok=rc==0
