@@ -37,6 +37,8 @@ def stepP (U : Bool) (d τ : Nat) (pre : List Nat) (q : Nat) (K kf : Expr) (cK :
 /-- Packed values of the files 6 and 7 for class `cl`. -/
 partial def addTop6 (cl : Nat) : CommandElabM Unit := do
   let m ← md; let mc ← mach
+  let all ← allRows
+  let sel := all.map fun rs => rs.map fun r => (Array.range 10).map fun τ => selN r τ
   let t0 ← IO.monoMsNow
   let Ks := Kc cl 16
   let K0 := llE [[]]
@@ -50,7 +52,7 @@ partial def addTop6 (cl : Nat) : CommandElabM Unit := do
     let v8 := if U then mc.top.mapIdx (fun i _ => pk31 m.u[i]!) else m.top.map pk31
     let msk := repW 1519 (2 ^ (w - m.sb) - 1)
     let stp := fun (d τ : Nat) (V : Array Nat) => (Array.range (cnt d)).map fun i =>
-      let l := if U then selN (rowOf mc d i) τ else m.fn[d]![i]![τ]!
+      let l := if U then sel[d]![i]![τ]! else m.fn[d]![i]![τ]!
       let s := l.foldl (fun s y => s + y.1 * V[y.2]!) 0
       if U then s else (s >>> m.sb) &&& msk
     let mut v7 : Array (Array Nat) := Array.replicate 10 #[]
@@ -94,6 +96,7 @@ partial def addTop6 (cl : Nat) : CommandElabM Unit := do
       (← apN ``Pk.eqV [(`w, lit w), (`m, mm), (`n, lit n), (`V, x.V), (`V', e6 nam), (`f, f), (`pre, lnE []), (`K, KcE cl 16)] [x.h, pf])
     logT s!"{nam} checked" t0
 
+initialize opsRef : IO.Ref (Array (Array Nat)) ← IO.mkRef #[]
 /-- Restriction to at most `c` pawns on files 6 and 7. -/
 def cutP (cl : Nat) (U : Bool) (d : Nat) (pre : List Nat) (c : Nat) (x : PV) : CommandElabM PV := do
   let m ← md; let mc ← mach
@@ -121,7 +124,11 @@ def addBlk (cl t5 t4 : Nat) (lim : Nat) : CommandElabM Unit := do
   let ok := fun (a b : Nat) => admB cl a b t4 t5 && Nat.ble (ln [a, b, t4, t5]) 16
   let bs := (List.range 10).filter fun b => (List.range 10).any fun a => ok a b
   if bs.isEmpty then return
-  let ops := fun (d τ : Nat) => (Array.range mc.cnt[d]!).foldl (fun s i => s + opsOf (selN (rowOf mc d i) τ)) 0
+  let all ← allRows
+  if (← opsRef.get).isEmpty then
+    opsRef.set (all.map fun rs => (Array.range 10).map fun τ => rs.foldl (fun s r => s + opsOf (selN r τ)) 0)
+  let opsA ← opsRef.get
+  let ops := fun (d τ : Nat) => opsA[d]![τ]!
   let kfe := fun (c : Nat) => e6 s!"kf{cl}_{c}"
   let lt := lenT
   -- the vectors for files 5 and 4
@@ -221,7 +228,6 @@ def addAll : CommandElabM Unit := do
   let imp := fun (cl d c b : Nat) (a : Expr) =>
     let (x, y) := hy cl d c b a
     Expr.forallE `h x (.forallE `h' y (blkP cl d c b a) .default) .default
-  let mut cnt := 0
   for cl in List.range 3 do
     for d in List.range 10 do
       let mut t100 : Array Expr := #[]
@@ -234,7 +240,6 @@ def addAll : CommandElabM Unit := do
             if ok a then
               let nam := c6 s!"bl{cl}{d}{c}{b}{a}"
               unless env.contains nam do throwError "block {nam}"
-              cnt := cnt + 1
               let (x, y) := hy cl d c b A
               pure (Expr.lam `h x (.lam `h' y (c0 nam) .default) .default)
             else pure (mkAppN (c0 ``vac) #[A, lit b, lit c, lit d] |> fun _ => mkAppN (c0 ``vac) #[lit cl, A, lit b, lit c, lit d, blkP cl d c b A, rfE (c0 ``Bool) (c0 ``Bool.false)])
@@ -245,7 +250,7 @@ def addAll : CommandElabM Unit := do
           addT (c6 nam) (.forallE `a natT (.forallE `h (lt (.bvar 0) (lit 10)) ((mkApp P (.bvar 1)).headBeta) .default) .default) pf
           pure (e6 nam))
       let _ := t100
-  logT s!"{cnt} blocks collected" t0
+  logT s!"blocks collected" t0
   -- the hypothesis of `blk_all`
   let some ci := env.find? ``blk_all | throwError "blk_all"
   let _ := ci
