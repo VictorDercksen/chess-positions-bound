@@ -153,9 +153,9 @@ def optE : Option Nat → Expr
   | some j => mkApp2 (mkConst ``Option.some [0]) natT (lit j)
 def optT : Expr := mkApp (mkConst ``Option [0]) natT
 def frE (f : Fr) : Expr :=
-  mkApp4 (c0 ``Fr.mk) (boolE f.kg)
+  mkApp5 (c0 ``Fr.mk) (boolE f.kg)
     (listE (c0 ``Cl) (f.cs.map fun c => mkApp2 (c0 ``Cl.mk) (kmE c.p) (listE (lT (c0 ``Tm)) (c.t.map fun l => listE (c0 ``Tm) (l.map tmE)))))
-    (listE (lT natT) (f.inn.map lnE)) (listE optT (f.out.map optE))
+    (listE (lT natT) (f.inn.map lnE)) (listE optT (f.out.map optE)) (listE lt2T (f.mx.map lpE))
 
 def idσ : Expr := .lam `j natT (.bvar 0) .default
 
@@ -257,6 +257,13 @@ def addTab7 (X : String) (d : Nat) : CommandElabM Unit := do
   let vs := (Array.range 9).map fun i => Expr.bvar (8 - i)
   let rhs := mkAppN (c0 ``zip8) (#[p4T, p3T, vs[0]!, lit n] ++ vs.extract 1 9)
   addT (c7 (nZ ++ "_eq")) (foralls zs (eqE (pT p3T n) (mkAppN (e7 nZ) vs) rhs)) (lams zs (rfE (pT p3T n) rhs))
+  -- combinations
+  let nY := s!"{X}_Y{d}"
+  let ys := (`G, Expr.forallE `x (pT p3T 3) p3T .default) :: (List.range 8).map fun i => (Name.mkSimple s!"a{i}", pT p3T n)
+  let lf := fun (t : Nat) => Expr.app (.bvar 8) (mk8E p3T ((Array.range 8).map fun i => pth n t (.bvar (7 - i))))
+  addE (c7 nY) (foralls ys (pT p3T n)) (lams ys (treeE p3T lf (lf 0) (2 ^ n) n 0 1))
+  let rhs := mkAppN (c0 ``zip8) (#[p3T, p3T, vs[0]!, lit n] ++ vs.extract 1 9)
+  addT (c7 (nY ++ "_eq")) (foralls ys (eqE (pT p3T n) (mkAppN (e7 nY) vs) rhs)) (lams ys (rfE (pT p3T n) rhs))
   -- sizes
   let p := natLam `t (mkApp3 (c0 ``szB7) (lit m.sb) (lit c') (.proj ``Prod 1 (mkApp4 (c0 ``P.get) brT (lit n) rows (.bvar 0))))
   belowE7 s!"{X}_sz{d}" p c 64

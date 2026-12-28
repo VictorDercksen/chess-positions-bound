@@ -136,6 +136,49 @@ theorem VecS.eq0 {n m : Nat} {Q Q' : P (P Nat 3) n} {H : Nat → Fn} {e e' : Nat
   rw [← eq0_get hq t]
   exact hG t ht 0 hj
 
+/-- Comparison of all entries. -/
+def eq8 : {n : Nat} → P (P Nat 3) n → P (P Nat 3) n → Bool
+  | 0, a, b => match Nat.beq a.1.1.1 b.1.1.1, Nat.beq a.1.1.2 b.1.1.2, Nat.beq a.1.2.1 b.1.2.1, Nat.beq a.1.2.2 b.1.2.2,
+      Nat.beq a.2.1.1 b.2.1.1, Nat.beq a.2.1.2 b.2.1.2, Nat.beq a.2.2.1 b.2.2.1, Nat.beq a.2.2.2 b.2.2.2 with
+    | true, true, true, true, true, true, true, true => true
+    | _, _, _, _, _, _, _, _ => false
+  | _ + 1, a, b => match eq8 a.1 b.1 with | true => eq8 a.2 b.2 | false => false
+
+theorem eq8_eq {n : Nat} {a b : P (P Nat 3) n} (h : eq8 a b = true) : a = b := by
+  induction n with
+  | zero =>
+    unfold eq8 at h
+    split at h
+    · rename_i h0 h1 h2 h3 h4 h5 h6 h7
+      exact Prod.ext (Prod.ext (Prod.ext (Nat.eq_of_beq_eq_true h0) (Nat.eq_of_beq_eq_true h1)) (Prod.ext (Nat.eq_of_beq_eq_true h2) (Nat.eq_of_beq_eq_true h3)))
+        (Prod.ext (Prod.ext (Nat.eq_of_beq_eq_true h4) (Nat.eq_of_beq_eq_true h5)) (Prod.ext (Nat.eq_of_beq_eq_true h6) (Nat.eq_of_beq_eq_true h7)))
+    · cases h
+  | succ n ih =>
+    unfold eq8 at h
+    cases h2 : eq8 a.1 b.1 with
+    | false => rw [h2] at h; cases h
+    | true => rw [h2] at h; exact Prod.ext (ih h2) (ih h)
+
+theorem VecS.eq8 {n m : Nat} {L : List Nat} {Q Q' : P (P Nat 3) n} {H : Nat → Fn} {e e' : Nat} (h : VecS m L (V8 Q) H e) (hq : eq8 Q Q' = true)
+    (he : Nat.beq e e' = true) : VecS m L (V8 Q') H e' := by
+  rw [← Nat.eq_of_beq_eq_true he, ← eq8_eq hq]; exact h
+
+theorem Qs_nil {n : Nat} : ([] : List (P (P Nat 3) n)) = [] := rfl
+theorem Qs_cons {n : Nat} {Q Q' : P (P Nat 3) n} {l l' : List (P (P Nat 3) n)} (hq : eq8 Q Q' = true) (h : l = l') : Q :: l = Q' :: l' := by
+  rw [eq8_eq hq, h]
+
+theorem VecS.eqs {n m : Nat} {L : List Nat} {Qs Qs' : List (P (P Nat 3) n)} {H : Nat → Fn} {e e' : Nat} (h : VecS m L (VB Qs) H e)
+    (hq : Qs = Qs') (he : Nat.beq e e' = true) : VecS m L (VB Qs') H e' := by
+  rw [← Nat.eq_of_beq_eq_true he, ← hq]; exact h
+
+/-- From one tree to blocks. -/
+theorem VecS.toB {n m e : Nat} {Q : P (P Nat 3) n} {H : Nat → Fn} (h : VecS m [0] (V8 Q) H e) : VecS m [0] (VB [Q]) H e := by
+  obtain ⟨G, hG⟩ := h
+  refine ⟨G, fun t ht j hj => ?_⟩
+  have hj0 : j = 0 := by simpa using hj
+  subst hj0
+  exact hG t ht 0 hj
+
 /-! ## Values at the end -/
 
 /-- Values at the end from a table: `n` officers, any lines. -/

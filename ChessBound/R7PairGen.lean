@@ -35,7 +35,7 @@ def stepS (X nam : String) (flE topE : Expr) (fl : Nat → Fr) (L : List Nat) (v
   let h ← apN ``T7.step [(`n, lit n), (`n', lit n'), (`B, e7 s!"{X}_BM"), (`sb, lit m.sb), (`m, lit (cnt7 m d)), (`m', lit (cnt7 m (d+1))),
     (`rows, e7 s!"{X}_Bt{d}"), (`StA, e7 s!"{X}_A{d}"), (`Z, e7 s!"{X}_Z{d}"), (`k, lit v.k), (`top, topE), (`fl, flE), (`f, e7 fN),
     (`L, lnE L), (`L', lnE v.L), (`Lo, listE optT ((loOf L).map optE)), (`s, lit s), (`e, v.e), (`G, e7 gN), (`Q, v.Q)]
-    [e7 s!"{X}_T{d}", e7 (fN ++ "_eq"), v.h, e7 (gN ++ "_ok"), rflB, rflB]
+    [e7 s!"{X}_T{d}", e7 (fN ++ "_eq"), v.h, e7 (gN ++ "_ok"), rflB, rflB, rflB]
   let V ← if num then stepN7 m d f L v.L s v.V else pure #[]
   return { Q, h, L, e := mulP v.e (m.sb + s), en := v.en * 2 ^ (m.sb + s), V, k := v.k + 1 }
 
@@ -55,6 +55,19 @@ def store (X nam : String) (topE flE : Expr) (v : Vc) : CommandElabM Vc := do
   addT (c7 (nam ++ "_ok")) (mkAppN (c0 ``VecS) #[lit c, lnE [0], mkApp2 (c0 ``V8) (lit n) (e7 nam), H, lit v.en]) pf
   return { v with Q := e7 nam, h := e7 (nam ++ "_ok"), e := lit v.en }
 
+/-- Stores the vector with all states. -/
+def store8 (X nam : String) (topE flE : Expr) (v : Vc) : CommandElabM Vc := do
+  let m ← m7 X
+  let d := 8 - v.k
+  let c := cnt7 m d; let n := depth c
+  let l3 := fun (i : Nat) => mk8E natT ((Array.range 8).map fun j => lit v.V[i]![j]!)
+  addE (c7 nam) (pT p3T n) (treeE p3T l3 (l3 0) c n 0 1)
+  addT (c7 (nam ++ "_c")) (isTrue (mkApp3 (c0 ``Chess.R7.eq8) (lit n) v.Q (e7 nam))) rflB
+  let H := hcE X topE flE v.k
+  let pf ← apN ``VecS.eq8 [(`n, lit n), (`m, lit c), (`L, lnE v.L), (`Q, v.Q), (`Q', e7 nam), (`H, H), (`e, v.e), (`e', lit v.en)] [v.h, e7 (nam ++ "_c"), rflB]
+  addT (c7 (nam ++ "_ok")) (mkAppN (c0 ``VecS) #[lit c, lnE v.L, mkApp2 (c0 ``V8) (lit n) (e7 nam), H, lit v.en]) pf
+  return { v with Q := e7 nam, h := e7 (nam ++ "_ok"), e := lit v.en }
+
 def topVc (X : String) (g td : Nat) (flE : Expr) : CommandElabM Vc := do
   let m ← m7 X
   let c := m.top.size; let n := depth c
@@ -72,6 +85,7 @@ def addPairT (DK F R df dr bad : Nat) : CommandElabM Unit := do
   let nam := s!"S{F}{R}_{df}{dr}"
   let topE := mkApp2 (c0 ``topG) (lit (depth (← m7 X).top.size)) (e7 s!"top{g}{td}T")
   let mut v ← topVc X g td flE
+  let mut acc := 0
   for k in List.range 8 do
     let d := 7 - k
     let L := states DK df dr d
@@ -79,6 +93,11 @@ def addPairT (DK F R df dr bad : Nat) : CommandElabM Unit := do
     logT s!"pair {F}{R} {df}{dr}, file {d}, states {L}" t0
     if d > df + DK then
       v ← store X s!"{nam}_V{d}" topE flE v
+      logT s!"stored" t0
+    acc := if d > df + DK then 0 else acc + L.length
+    if d ≥ 2 && (acc ≥ 12 || acc ≥ 8 && d == df) then
+      acc := 0
+      v ← store8 X s!"{nam}_V{d}" topE flE v
       logT s!"stored" t0
   let j := v.L.headD 0
   let val := dsN7 v.V[0]![j]! - (if bad == 1 then 1 else 0)
