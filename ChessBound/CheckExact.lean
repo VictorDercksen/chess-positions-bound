@@ -262,12 +262,13 @@ theorem found_knight (hx : Via B c K S X) (hy : B Y = some ⟨c, .knight⟩)
 
 /-- A bishop or rook moved from `S` to `Y`; it did not attack along the line of `X`. -/
 theorem found_slider {ky : Kind} (hx : Via B c K S X) (hy : B Y = some ⟨c, ky⟩)
-    (hh : Hits B .white K Y ky) (hns : ∀ kd d n, Slid kd d → LineAt B K X d n → ¬Slid ky d)
+    (hh : Hits B .white K Y ky) (hns : ∀ kd d n j, Slid kd d → LineAt B K X d n → 1 ≤ j → j < n →
+      shift K (j * d.1, j * d.2) = some S → ¬Slid ky d)
     (hm : (ky = .bishop ∧ ∃ d ∈ bishopDirs, ∃ i : Int, 1 ≤ i ∧ shift S (i * d.1, i * d.2) = some Y) ∨
       (ky = .rook ∧ ∃ d ∈ rookDirs, ∃ i : Int, 1 ≤ i ∧ shift S (i * d.1, i * d.2) = some Y)) :
     Found B c K X Y := by
   obtain ⟨kd, d, n, j, a1, a2, a3, a4, a5, a6⟩ := hx
-  have hns := hns kd d n a2 a3
+  have hns := hns kd d n j a2 a3 a4 a5 a6
   have hh' : ∃ e m, Slid ky e ∧ LineAt B K Y e m := by
     rcases hh with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | h
     · rcases hm with ⟨h, -⟩ | ⟨h, -⟩ <;> cases h
