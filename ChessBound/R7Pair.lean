@@ -136,6 +136,11 @@ theorem VecS.eq0 {n m : Nat} {Q Q' : P (P Nat 3) n} {H : Nat → Fn} {e e' : Nat
   rw [← eq0_get hq t]
   exact hG t ht 0 hj
 
+theorem VecS.congrB {p m : Nat} {L : List Nat} {V : Nat → Nat → Nat} {B : Mch} {top : Nat → Nat → Nat} {fl fl' : Nat → Fr} {k e : Nat}
+    (h : VecP p m L V (HC7 B top fl k) e) (hf : ((List.range k).all fun d => decide (fl (7 - d) = fl' (7 - d))) = true) :
+    VecP p m L V (HC7 B top fl' k) e := by
+  rwa [← HC7_congr B top fl fl' k fun d hd => of_decide_eq_true (List.all_eq_true.1 hf d (List.mem_range.2 hd))]
+
 /-- Comparison of all entries. -/
 def eq8 : {n : Nat} → P (P Nat 3) n → P (P Nat 3) n → Bool
   | 0, a, b => match Nat.beq a.1.1.1 b.1.1.1, Nat.beq a.1.1.2 b.1.1.2, Nat.beq a.1.2.1 b.1.2.1, Nat.beq a.1.2.2 b.1.2.2,
