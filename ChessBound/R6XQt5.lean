@@ -9,6 +9,6 @@ set_option exponentiation.threshold 1000000
 set_option maxRecDepth 100000
 set_option Elab.async false
 
-mkT "Q" 25 5
+mkTx "Q" 25 5
 
 end Chess.R5.T.Ex

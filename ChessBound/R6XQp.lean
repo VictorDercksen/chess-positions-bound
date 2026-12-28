@@ -244,4 +244,41 @@ theorem Q.pz (x0 x1 : Nat) (h : 16 ≤ x0 + x1) : nth (nth Q.PL [] x0) [] x1 = [
 
 theorem Q.PL_ok : PLok Q.tb Q.PL := fun _ hu _ h0 _ h1 x0 x1 _ hE => pwl2_ok CF_ok Q.pe Q.pz hu h0 h1 x0 x1 hE
 
+mkPM "Q"
+theorem Q.pm0 : chkPM Q.PL Q.PM 0 = true := by decide +kernel
+theorem Q.pm1 : chkPM Q.PL Q.PM 1 = true := by decide +kernel
+theorem Q.pm2 : chkPM Q.PL Q.PM 2 = true := by decide +kernel
+theorem Q.pm3 : chkPM Q.PL Q.PM 3 = true := by decide +kernel
+theorem Q.pm4 : chkPM Q.PL Q.PM 4 = true := by decide +kernel
+theorem Q.pm5 : chkPM Q.PL Q.PM 5 = true := by decide +kernel
+theorem Q.pm6 : chkPM Q.PL Q.PM 6 = true := by decide +kernel
+theorem Q.pm7 : chkPM Q.PL Q.PM 7 = true := by decide +kernel
+theorem Q.pm8 : chkPM Q.PL Q.PM 8 = true := by decide +kernel
+theorem Q.pm9 : chkPM Q.PL Q.PM 9 = true := by decide +kernel
+theorem Q.pm10 : chkPM Q.PL Q.PM 10 = true := by decide +kernel
+theorem Q.pm11 : chkPM Q.PL Q.PM 11 = true := by decide +kernel
+theorem Q.pm12 : chkPM Q.PL Q.PM 12 = true := by decide +kernel
+theorem Q.pm13 : chkPM Q.PL Q.PM 13 = true := by decide +kernel
+theorem Q.pm14 : chkPM Q.PL Q.PM 14 = true := by decide +kernel
+theorem Q.pm15 : chkPM Q.PL Q.PM 15 = true := by decide +kernel
+theorem Q.PM_ok : PMok Q.PL Q.PM := PM_of (by decide +kernel) fun x h => by
+  match x, h with
+  | 0, _ => exact Q.pm0
+  | 1, _ => exact Q.pm1
+  | 2, _ => exact Q.pm2
+  | 3, _ => exact Q.pm3
+  | 4, _ => exact Q.pm4
+  | 5, _ => exact Q.pm5
+  | 6, _ => exact Q.pm6
+  | 7, _ => exact Q.pm7
+  | 8, _ => exact Q.pm8
+  | 9, _ => exact Q.pm9
+  | 10, _ => exact Q.pm10
+  | 11, _ => exact Q.pm11
+  | 12, _ => exact Q.pm12
+  | 13, _ => exact Q.pm13
+  | 14, _ => exact Q.pm14
+  | 15, _ => exact Q.pm15
+  | n + 16, h => omega
+
 end Chess.R5.T.Ex

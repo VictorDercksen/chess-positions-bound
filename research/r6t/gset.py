@@ -36,3 +36,35 @@ cnt=int(sys.argv[2]) if len(sys.argv)>2 else 1
 prev=f'R6X{s}p'
 for t in range(T+1):
     open(D+f'R6X{s}t{t}.lean','w').write(hd([prev],f'nodes for {t} officers')+f'mkT "{s}" {T} {t}\n'+E); prev=f'R6X{s}t{t}'
+
+t=hd([f'R6X{s}l','R6ExMd'],'order of the letters of `M`')
+t+=f'theorem {s}.okL : okL {s}.WL = true := by decide +kernel\n'
+t+=''.join(f'theorem {s}.mo{a} : chkM SBm TPm {s}.WL {a} = true := by decide +kernel\n' for a in range(5))
+t+=f"""theorem {s}.mo : ∀ a < 5, chkM SBm TPm {s}.WL a = true := by
+  intro a ha
+  match a, ha with
+"""+''.join(f'  | {a}, _ => exact {s}.mo{a}\n' for a in range(5))+f"""  | n + 5, h => omega
+
+theorem {s}.wok : Wok (wt (tbW {s}.WL {K} {mu})) := wokW SBm_ok TPm_ok {s}.okL {s}.mo {K} {mu}
+theorem {s}.wt : Wt (wt (tbW {s}.WL {K} {mu})) {T} := wtW {T} (by decide +kernel)
+"""
+open(D+f'R6X{s}m.lean','w').write(t+E)
+if s!='S': open(D+f'R6X{s}l.lean','w').write(hd(['R6ExDat'],'letters of `M`')+f'mkWL "{s}"\n'+E)
+# rows
+import json
+NT={19:36,20:28,21:21,22:15,23:10,24:6,25:3,26:1}; mods=[]
+for n in range(26,18,-1):
+    sz=8
+    for i in range(0,NT[n],sz):
+        nm=f'R6X{s}r{n}_{i//sz}'; mods.append(nm)
+        open(D+nm+'.lean','w').write(hd([f'R6X{s}t{T}','R6ExRg'],f'rows for {n} men, tuples {i} to {min(i+sz,NT[n])-1}')+f'mkR "{s}" {T} {n} {i} {i+sz}\n'+E)
+o=hd(mods+[f'R6X{s}m',f'R6X{s}c'],'all rows')+''.join(f'mkRa "{s}" {T} {n}\n' for n in range(19,27))
+LL='LS' if s=='S' else 'L2'
+o+=f"""
+/-- Every condition with an exact constant. -/
+theorem {s}.all {{n a b f : Nat}} (hn : 19 ≤ n) (hn' : n ≤ 26) (ha : a ≤ 8) (hb : b ≤ 8) (hfa : f ≤ a) (hfb : f ≤ b) (h1 : n + a + b ≤ 30)
+    (h2 : 2 * a + 2 * b + n ≤ 38 + f) (h3 : n ≤ 14 + (38 + f - (2 * a + 2 * b + n))) (h4 : Typ.Cf.exB n a b f = true) :
+    TPL (wt (tbW {s}.WL {K} {mu})) {T} {mu} {LL} pr{s} n (a, b, min (38 + f - (2 * a + 2 * b + n)) (16 - a - b), Typ.Cf.cE n a b f, Typ.Cf.cI n a b f) := by
+  match n, hn, hn' with
+"""+''.join(f'  | {n}, _, _ => exact AllP_mem {s}.Ra{n} _ (tuC_ok tu{n} ha hb hfa hfb h1 h2 h3 h4)\n' for n in range(19,27))+"  | n + 27, _, h => omega\n"
+open(D+f'R6X{s}r.lean','w').write(o+E); print(s,'row modules',len(mods)); open(f'/home/claude/r3/tracks/tableT6/modsR{s}.txt','w').write('\n'.join(mods+[f'R6X{s}m',f'R6X{s}r'])+'\n')
