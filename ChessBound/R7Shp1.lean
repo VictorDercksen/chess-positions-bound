@@ -430,6 +430,179 @@ theorem kd_step (hdr : dr < 8) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f
             generalize opn u df dr false t (absd f df - 1) = o at ho ⊢
             generalize exL DK df dr false t (absd f df + 1) = nx at ho ⊢
             by_cases hu : u f r = .e <;> cases o <;> cases nx <;> simp [hu] at ho ⊢ <;> omega
+
+theorem ofW_line {e td : Nat} {d : Fl} (h : lnC d = true) (m : Fl) : ofW e td m d = ofW e td m .o := by
+  cases d <;> first | rfl | cases h
+
+theorem getD_range_map {α : Type} (n : Nat) (g : Nat → List α) {j : Nat} (hj : j < n) : ((List.range n).map g).getD j [] = g j := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]; rfl
+
+/-- Weight of the contents of a cell. -/
+def gw7 (u : Nat → Nat → Sh) (DK F R df dr td f r : Nat) : Nat :=
+  gwt u F R f r (cellE DK df dr td f r) fun m => ofW (cellE DK df dr td f r) td m (dcl6 DK u df dr f r)
+
+theorem gwt_congr {F R f r e : Nat} {W W' : Fl → Nat} (h : u f r = .m → ∀ m, W m = W' m) : gwt u F R f r e W = gwt u F R f r e W' := by
+  unfold gwt
+  cases hu : u f r with
+  | m => exact h hu _
+  | _ => rfl
+
+theorem cell7 {F R : Nat} (h : Shp u F R df dr) (hdf : df < 8) (hdr : dr < 8) (hDK : 1 ≤ DK) (td n : Nat) {f r : Nat} (hf : f < 8) (hr : r < 8) :
+    TStep ⟨kmP F R f r, (List.range (if f = df then 2 else 8)).map (cellT DK F R df dr td f r)⟩ (u f r) (enc (kb u DK df dr f r))
+      (8 * n + enc (bet u F R f r)) (enc (kb u DK df dr f (r + 1))) (8 * (n + R5.mm (u f r)) + enc (bet u F R f (r + 1)))
+      (gw7 u DK F R df dr td f r) := by
+  have hlt : enc (kb u DK df dr f r) < if f = df then 2 else 8 := by
+    split
+    · rename_i h1; subst h1; rw [kb_king_enc]; cases kb u DK f dr f r 0 <;> decide
+    · exact enc_lt _
+  have htm : (Cl.mk (kmP F R f r) ((List.range (if f = df then 2 else 8)).map (cellT DK F R df dr td f r))).tm (enc (kb u DK df dr f r)) =
+      cellT DK F R df dr td f r (enc (kb u DK df dr f r)) := getD_range_map _ _ hlt
+  have hk := h.king f hf r hr
+  have hx := h.other f hf r hr
+  have hW : ∀ e d, (fun m => ofW e td m d) .g = (fun m => ofW e td m d) .o := fun e d => rfl
+  unfold gw7
+  by_cases hD : f = df ∧ r = dr
+  · -- the king of `D`
+    have hu := hx.2 hD
+    obtain ⟨rfl, rfl⟩ := hD
+    have h0 : kdP DK f r f r = .kd := by unfold kdP; rw [ite_eq_left rfl, ite_eq_left rfl]
+    have a : enc (kb u DK f r f r) = if 1 ≤ r then 1 else 0 := by
+      rw [kb_king_enc]
+      unfold kb lvC
+      rw [ite_eq_left rfl, ite_eq_left (Nat.le_refl _), Nat.sub_self, show Nat.blt 0 DK = true from Nat.ble_eq_true_of_le hDK]
+      simp only [bet, ite_true, Nat.le_refl, vert_nil]
+      by_cases h1 : 1 ≤ r
+      · rw [Nat.ble_eq_true_of_le h1, ite_eq_left h1]; rfl
+      · rw [show Nat.ble 1 r = false from Bool.eq_false_iff.2 fun h => h1 (Nat.le_of_ble_eq_true h), ite_eq_right h1]; rfl
+    have b : enc (kb u DK f r f (r + 1)) = if r ≤ 6 then 1 else 0 := by
+      rw [kb_king_enc]
+      unfold kb lvC
+      rw [ite_eq_left rfl, ite_eq_right (by omega : ¬ r + 1 ≤ r), show Nat.ble (r + 1 - r) DK = true from Nat.ble_eq_true_of_le (by omega)]
+      simp only [bet, ite_true]
+      rw [ite_eq_right (by omega : ¬ r + 1 ≤ r), vert_nil]
+      by_cases h1 : r ≤ 6
+      · rw [show Nat.blt (r + 1) 8 = true from Nat.ble_eq_true_of_le (by omega), ite_eq_left h1]; rfl
+      · rw [show Nat.blt (r + 1) 8 = false from Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega, ite_eq_right h1]; rfl
+    rw [gwt_congr (W' := fun m => ofW (cellE DK f r td f r) td m .n) fun h1 => by rw [hu] at h1; cases h1]
+    refine step_man (df := f) (dr := r) h n hf hr (hW _ _) (by rw [hu]; decide) fun tm ht => ?_
+    rw [htm]
+    unfold cellT
+    rw [h0]
+    dsimp only
+    rw [ite_eq_left a, ← b]
+    exact ht
+  · have key := kd_step (u := u) (DK := DK) hdr hf hr hD
+    dsimp only at key
+    have em : ∀ j e, u f r = .e → empT F R df dr e f r j = [.em e j] := by
+      intro j e hu
+      unfold empT
+      apply ite_eq_right
+      rintro (h1 | h1)
+      · rw [hk.2 h1] at hu; cases hu
+      · exact hD h1
+    cases hp : kdP DK df dr f r with
+    | kd => rw [hp] at key; exact key.elim
+    | no =>
+      rw [hp] at key
+      obtain ⟨k1, k2⟩ := key
+      have hc : ∀ j, cellT DK F R df dr td f r j = empT F R df dr (cellE DK df dr td f r) f r j ++
+          manT F R df dr td (cellE DK df dr td f r) f r (dcl6 DK u df dr f r) j := by
+        intro j; unfold cellT; rw [hp, k2]
+      rw [k1]
+      by_cases hu : u f r = .e
+      · refine step_em h n hf hr _ hu ?_
+        rw [htm, hc, em _ _ hu]; exact List.mem_cons_self
+      · refine step_man (df := df) (dr := dr) h n hf hr (hW _ _) hu fun tm ht => ?_
+        rw [htm, hc]; exact List.mem_append_right _ ht
+    | rt b nx =>
+      rw [hp] at key
+      obtain ⟨o, k1, k2, k3, k4, k5⟩ := key
+      have hc : cellT DK F R df dr td f r (enc (kb u DK df dr f r)) = if o then
+          empT F R df dr (cellE DK df dr td f r) f r (if nx then enc (kb u DK df dr f r) else enc (kb u DK df dr f r) - b) ++
+            manT F R df dr td (cellE DK df dr td f r) f r .o (enc (kb u DK df dr f r) - b)
+          else empT F R df dr (cellE DK df dr td f r) f r (enc (kb u DK df dr f r)) ++
+            manT F R df dr td (cellE DK df dr td f r) f r .n (enc (kb u DK df dr f r)) := by
+        unfold cellT; rw [hp]; dsimp only; rw [k1]
+      by_cases hu : u f r = .e
+      · refine step_em h n hf hr _ hu ?_
+        rw [htm, hc, k5]
+        cases o <;> cases nx <;> simp [hu, em _ _ hu]
+      · cases o with
+        | true =>
+          rw [gwt_congr (W' := fun m => ofW (cellE DK df dr td f r) td m .o) fun _ m => ofW_line k2 m]
+          refine step_man (df := df) (dr := dr) h n hf hr (hW _ _) hu fun tm ht => ?_
+          rw [htm, hc, ite_eq_left rfl]
+          rw [k5, ite_eq_right (by simp [hu]), ite_eq_left rfl] at ht
+          exact List.mem_append_right _ ht
+        | false =>
+          rw [k3 rfl]
+          refine step_man (df := df) (dr := dr) h n hf hr (hW _ _) hu fun tm ht => ?_
+          rw [htm, hc]
+          rw [k5, ite_eq_right (by simp [hu])] at ht
+          exact List.mem_append_right _ ht
+    | lt b nx =>
+      rw [hp] at key
+      obtain ⟨o, k1, k2, k3, k5⟩ := key
+      have hc : cellT DK F R df dr td f r (enc (kb u DK df dr f r)) = if (o && decide (u f r = .e) && nx) then
+          (if nx then empT F R df dr (cellE DK df dr td f r) f r (enc (kb u DK df dr f r)) else [])
+          else empT F R df dr (cellE DK df dr td f r) f r (enc (kb u DK df dr f r)) ++
+            (if nx then [] else empT F R df dr (cellE DK df dr td f r) f r (enc (kb u DK df dr f r) + b)) ++
+            manT F R df dr td (cellE DK df dr td f r) f r .n (enc (kb u DK df dr f r)) ++
+            manT F R df dr td (cellE DK df dr td f r) f r .o (enc (kb u DK df dr f r) + b) := by
+        unfold cellT; rw [hp]; dsimp only; rw [k1]
+      by_cases hu : u f r = .e
+      · refine step_em h n hf hr _ hu ?_
+        rw [htm, hc, k5]
+        cases o <;> cases nx <;> simp [hu, em _ _ hu]
+      · rw [show (o && decide (u f r = .e) && nx) = false by simp [hu]] at hc
+        cases o with
+        | true =>
+          rw [gwt_congr (W' := fun m => ofW (cellE DK df dr td f r) td m .o) fun _ m => ofW_line k2 m]
+          refine step_man (df := df) (dr := dr) h n hf hr (hW _ _) hu fun tm ht => ?_
+          rw [htm, hc]
+          rw [k5, ite_eq_left (by simp [hu])] at ht
+          exact List.mem_append_right _ ht
+        | false =>
+          rw [k3 rfl]
+          refine step_man (df := df) (dr := dr) h n hf hr (hW _ _) hu fun tm ht => ?_
+          rw [htm, hc]
+          rw [k5, ite_eq_right (by simp)] at ht
+          exact List.mem_append_left _ (List.mem_append_right _ ht)
+
+/-- A file of a shape. -/
+theorem file7 {F R : Nat} (h : Shp u F R df dr) (hdf : df < 8) (hdr : dr < 8) (hDK : 1 ≤ DK) (td : Nat) {f : Nat} (hf : f < 8) :
+    FPth7 (fileS DK F R df dr td f) (colOf u f) (enc (kF u DK df dr f)) (Bix u F R f) (enc (kF u DK df dr (f + 1))) (Bix u F R (f + 1))
+      ((List.range 8).map (gw7 u DK F R df dr td f)).prod := by
+  refine file_pth7 h.hR (T := fun r => ⟨kmP F R f r, (List.range (if f = df then 2 else 8)).map (cellT DK F R df dr td f r)⟩) rfl rfl rfl
+    (Jc := fun r => enc (kb u DK df dr f r)) ?_ ?_ fun r hr n => cell7 h hdf hdr hDK td n hf hr
+  · show enc (kb u DK df dr f 0) ∈ ((List.range 8).map fun j => if f = df then (if j = liveL DK df dr f then [0] else []) else [j]).getD _ []
+    rw [getD_range_map _ _ (enc_lt _)]
+    by_cases hF : f = df
+    · subst hF
+      rw [ite_eq_left rfl, kF_king, ite_eq_left rfl, kb_king_zero]; exact List.mem_singleton.2 rfl
+    · rw [ite_eq_right hF, enc_congr fun t _ => kb_zero hF t]; exact List.mem_singleton.2 rfl
+  · show (if f = df then _ else _ : List (Option Nat)).getD (enc (kb u DK df dr f 8)) none = _
+    by_cases hF : f = df
+    · subst hF
+      rw [ite_eq_left rfl, kb_king_eight hdr, kF_right]; rfl
+    · rw [ite_eq_right hF, enc_congr fun t ht => kb_eight hdr hF ht]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range (enc_lt _)]
+      show (if _ then _ else _) = _
+      exact ite_eq_left (List.contains_iff_mem.2 (kF_mem _))
 end
+
+/-- Weight of a shape. -/
+def gA7 (u : Nat → Nat → Sh) (DK F R df dr td : Nat) : Nat := ((List.range 8).map fun f => ((List.range 8).map (gw7 u DK F R df dr td f)).prod).prod
+
+/-- The sum over a selection of shapes, at most one checker. -/
+theorem shapesS (DK F R df dr td : Nat) (hdf : df < 8) (hdr : dr < 8) (hDK : 1 ≤ DK) (H : PS → Nat → Nat) (Q : List (List Sh) → Bool)
+    (g : List (List Sh) → Nat)
+    (h : ∀ l ∈ pi (List.replicate 8 Cols), Q l = true → ∃ u : Nat → Nat → Sh, cols u = l ∧ Shp u F R df dr ∧
+      g l ≤ gA7 u DK F R df dr td * H (pst u 8) (Bix u F R 8)) :
+    S (pi (List.replicate 8 Cols)) (fun l => if Q l then g l else 0) ≤
+      S (List.range 8) fun s => VF7 H (fileS DK F R df dr td) 8 ⟨0, 0, 0, 0⟩ 0 s :=
+  shapes_le7 F R _ (fun d _ => by simp [fileS]) H Q g fun l hl hq => by
+    obtain ⟨u, h1, h2, h3⟩ := h l hl hq
+    exact ⟨u, fun f => enc (kF u DK df dr f), _, h1, kF_zero, fun d hd => file7 h2 hdf hdr hDK td hd, h3⟩
 
 end Chess.R7
