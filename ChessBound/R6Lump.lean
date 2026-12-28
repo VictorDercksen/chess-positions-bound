@@ -281,14 +281,14 @@ def UU (H : PS → Nat → Nat) : Nat → PS → List Nat → Nat → Nat
   | k + 1, π, κ, i => S (tw (κ.headD 0)) fun w => UU H k (act (7 - k) π w) κ.tail i
 
 /-- The conditions on the files. -/
-def FlOK (fl : Nat → Bool × List Cell) : Prop := ∀ d, ∃ J u, J + u ≤ 5 ∧ fileOK (fl d).1 (fl d).2 J u = true
+def FlOK (fl : Nat → Bool × List Cell) : Prop := ∀ d < 8, ∃ J u, J + u ≤ 5 ∧ fileOK (fl d).1 (fl d).2 J u = true
 
 theorem VF_le (H : PS → Nat → Nat) {fl : Nat → Bool × List Cell} (hf : FlOK fl) (k : Nat) (π : PS) (i : Nat) :
     VF H fl k π i ≤ TT fl k (UU H k π) i := by
   induction k generalizing π i with
   | zero => exact Nat.le_refl _
   | succ k ih =>
-    obtain ⟨J, u, h1, h2⟩ := hf (7 - k)
+    obtain ⟨J, u, h1, h2⟩ := hf (7 - k) (by omega)
     simp only [VF, TT]
     refine Nat.le_trans (file_le h1 h2 _ i) (ET_mono _ (fun τ _ j => ?_) i)
     refine Nat.le_trans (S_mono fun w _ => ih _ j) ?_
