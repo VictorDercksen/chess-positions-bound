@@ -1,4 +1,5 @@
 import ChessBound.R7Asm
+import ChessBound.R7CardR
 import ChessBound.R7Cfg
 import ChessBound.R7BtE
 import ChessBound.R7BtI
@@ -17,8 +18,8 @@ structure Hy : Prop where
   t1I : Tab1 3 6 fX fXB c7I
   t2E : Tab2 0 3 mX mXB c7E
   t2I : Tab2 3 6 mX mXB c7I
-  t3E : Tab3 0 3 rkE7 c7E
-  t3I : Tab3 3 6 rkI7 c7I
+  t3E : Tab3W 0 3 rkEW c7E
+  t3I : Tab3W 3 6 rkIW c7I
   mE : Chess.C7.E.OK
   mI : Chess.C7.I.OK
   mEs : Chess.C7.Es.OK
@@ -26,7 +27,7 @@ structure Hy : Prop where
   mIt : Chess.C7.It.OK
 
 /-- What is still open: the tables of the interface, the table for castling, the certificates. -/
-theorem Hy.of (h1 : TableS1E) (h2 : TableS1I) (h3 : TableS2E) (h4 : TableS2I) (h5 : Tab3 0 3 rkE7 c7E) (h6 : Tab3 3 6 rkI7 c7I)
+theorem Hy.of (h1 : TableS1E) (h2 : TableS1I) (h3 : TableS2E) (h4 : TableS2I) (h5 : Tab3W 0 3 rkEW c7E) (h6 : Tab3W 3 6 rkIW c7I)
     (m1 : Chess.C7.E.OK) (m2 : Chess.C7.I.OK) (m3 : Chess.C7.Es.OK) (m5 : Chess.C7.Et.OK) (m6 : Chess.C7.It.OK) : Hy :=
   ⟨tab1E h1, tab1I h2, tab2E h3, tab2I h4, h5, h6, m1, m2, m3, m5, m6⟩
 

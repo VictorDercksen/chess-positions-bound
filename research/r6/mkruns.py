@@ -26,7 +26,7 @@ for g in range(3):
 for X in ('Es','It'):
     for a in range(3):
         for b in range(3):
-            if a+b: w(f'R7Rop{X}{a}{b}',['R7RunGen','R7Bt'+X],f"Values at the end for castling, machine {X}, {a} rooks of M and {b} rooks of D",f'r7_rtop "{X}" {a} {b}\n')
+            if a+b: w(f'R7Rop{X}{a}{b}',['R7CasGen','R7Bt'+X],f"Values at the end for castling, machine {X}, {a} rooks of M and {b} rooks of D",f'r7_wtop "{X}" {a} {b}\n')
 for f,r in kd: w(f'R7Au{f}{r}',['R7RunGen'],f"Automaton of the patterns, D's king on {f}{r}",f'r7_au {f} {r}\n')
 adj=lambda F,R,f,r:abs(F-f)<=1 and abs(R-r)<=1
 run=[]
@@ -54,6 +54,6 @@ for i in range(4):
         for lo in range(0,len(prs),20):
             ts=sorted({map_(ktyp(*q)) for _,q in prs[lo:lo+20]})
             n=f'R7Ca{i}{j}'+(f'x{lo//20}' if len(prs)>20 else ''); cas.append(n)
-            w(n,['R7RunGen']+[f'R7Num{X}' for X in ts]+[f'R7Rop{X}{nr(i)}{nr(j)}' for X in ts],f"Castling: rights {i} of M and {j} of D (1 king's side, 2 queen's side, 3 both)",f'r7_cas {i} {j} {lo} 20\n')
+            w(n,['R7CasGen']+[f'R7Num{X}' for X in ts]+[f'R7Rop{X}{nr(i)}{nr(j)}' for X in ts],f"Castling: rights {i} of M and {j} of D (1 king's side, 2 queen's side, 3 both)",f'r7_casw {i} {j} {lo} 20\n')
 w('R7Cas',['R7Hyp']+cas,'Castling: all cases','r7_casok\n')
 w('R7Count',['R7Cas']+[f'R7Sq{F}{R}' for F in range(8) for R in range(8)],'The count from the tables and the certificates','r7_final\n')

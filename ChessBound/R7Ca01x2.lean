@@ -1,7 +1,7 @@
-import ChessBound.R7RunGen
+import ChessBound.R7CasGen
 import ChessBound.R7NumEs
 import ChessBound.R7RopEs01
 /-! Castling: rights 0 of M and 1 of D (1 king's side, 2 queen's side, 3 both) (generated, checked by the kernel). -/
 set_option maxRecDepth 100000
 set_option Elab.async false
-r7_cas 0 1 40 20
+r7_casw 0 1 40 20
