@@ -222,29 +222,57 @@ theorem vc7_le (Φ : List Bool → Fn) (cs : List Cl) (Q : Nat → List (List Bo
       rw [← hR0 fun w => vc7 Φ cs w j i]
       exact ih R hR _ _ (fun t => hx.2 0 t R hR hR0) (.inl h0) j i
 
+/-- State `j` is the combination `mx j` of states; the empty table changes nothing. -/
+def mixF (mx : List (List (Nat × Nat))) (N : Fn) : Fn :=
+  match mx with | [] => N | _ :: _ => fun j i => S (mx.getD j []) fun y => y.1 * N y.2 i
+
+/-- The states in the combination of `j`. -/
+def mixS (mx : List (List (Nat × Nat))) (j j' : Nat) : Prop :=
+  match mx with | [] => j' = j | _ :: _ => ∃ y ∈ mx.getD j [], y.2 = j'
+
+theorem mixF_mono (mx : List (List (Nat × Nat))) {N N' : Fn} (j : Nat) (h : ∀ j', mixS mx j j' → ∀ i, N j' i ≤ N' j' i) (i : Nat) :
+    mixF mx N j i ≤ mixF mx N' j i := by
+  cases mx with
+  | nil => exact h j rfl i
+  | cons a mx => exact S_mono fun y hy => Nat.mul_le_mul_left _ (h y.2 ⟨y, hy, rfl⟩ i)
+
+theorem S_mixF {α : Type} (l : List α) (mx : List (List (Nat × Nat))) (N : α → Fn) (j i : Nat) :
+    S l (fun a => mixF mx (N a) j i) = mixF mx (fun j i => S l fun a => N a j i) j i := by
+  cases mx with
+  | nil => rfl
+  | cons a mx =>
+    show S l (fun a' => S ((a :: mx).getD j []) fun y => y.1 * N a' y.2 i) = S ((a :: mx).getD j []) fun y => y.1 * S l fun a => N a y.2 i
+    rw [S_comm]
+    apply S_congr; intro y _
+    exact S_mul_left _ _ _
+
 /-- A file: does `M`'s king stand on it, cells, inner states for each state before it, state after it for each inner state (the value is 0
-for the inner states not listed). -/
+for the inner states not listed); the states after it are combinations of the states of the next file. -/
 structure Fr where
   kg : Bool
   cs : List Cl
   inn : List (List Nat)
   out : List (Option Nat)
+  mx : List (List (Nat × Nat))
   deriving DecidableEq, Repr
 
 /-- The value behind the file as a function of the inner state. -/
-def Fr.o (f : Fr) (N : Fn) : Fn := fun s i => match f.out.getD s none with | some j => N j i | none => 0
+def Fr.o (f : Fr) (N : Fn) : Fn := fun s i => match f.out.getD s none with | some j => mixF f.mx N j i | none => 0
 
-theorem Fr.o_mono (f : Fr) {N N' : Fn} (h : ∀ s j, f.out.getD s none = some j → ∀ i, N j i ≤ N' j i) (s i : Nat) :
+/-- The states of the next file behind the inner state `s`. -/
+def Fr.nx (f : Fr) (s j : Nat) : Prop := ∃ j0, f.out.getD s none = some j0 ∧ mixS f.mx j0 j
+
+theorem Fr.o_mono (f : Fr) {N N' : Fn} (h : ∀ s j, f.nx s j → ∀ i, N j i ≤ N' j i) (s i : Nat) :
     f.o N s i ≤ f.o N' s i := by
   unfold Fr.o
   cases hs : f.out.getD s none with
   | none => exact Nat.le_refl _
-  | some j => exact h s j hs i
+  | some j => exact mixF_mono _ _ (fun j' h' => h s j' ⟨j, hs, h'⟩) i
 
 theorem Fr.S_o {α : Type} (l : List α) (f : Fr) (N : α → Fn) (s i : Nat) :
     S l (fun a => f.o (N a) s i) = f.o (fun j i => S l fun a => N a j i) s i := by
   unfold Fr.o; split
-  · rfl
+  · exact S_mixF _ _ _ _ _
   · exact S_zero l
 
 /-- Conditions on a file: at most 6 cells for pawns, at most one for a white pawn only, none on the file of `M`'s king. -/
@@ -262,7 +290,7 @@ def ET7 (f : Fr) (Ψ : Nat → Fn) (j i : Nat) : Nat :=
 def okT7 (f : Fr) (τ : Nat) : Prop := τ < 7 ∨ (f.kg = false ∧ f.cs.any Cl.sp = true ∧ τ < 10)
 
 /-- The states behind the file. -/
-def Fr.st (f : Fr) (j : Nat) : Prop := ∃ s, f.out.getD s none = some j
+def Fr.st (f : Fr) (j : Nat) : Prop := ∃ s, f.nx s j
 
 theorem ET7_mono (f : Fr) {Ψ Ψ' : Nat → Fn} (h : ∀ τ, okT7 f τ → ∀ j, f.st j → ∀ i, Ψ τ j i ≤ Ψ' τ j i) (j i : Nat) :
     ET7 f Ψ j i ≤ ET7 f Ψ' j i := by
@@ -308,6 +336,27 @@ theorem ET7_smul (e : Nat) (f : Fr) (Ψ : Nat → Fn) (j i : Nat) : ET7 f (fun �
   have := S_ET7 (List.replicate e ()) f (fun _ => Ψ) j i
   simp only [S_replicate] at this
   exact this.symm
+
+/-- The combinations can be made before the file. -/
+theorem ET7_mix (f : Fr) (Ψ : Nat → Fn) (j i : Nat) : ET7 f Ψ j i = ET7 { f with mx := [] } (fun τ => mixF f.mx (Ψ τ)) j i := by
+  have e : ∀ (p : Prop) [Decidable p] (τ : Nat), f.o (fun j i => if p then Ψ τ j i else 0) =
+      ({ f with mx := [] } : Fr).o (fun j i => if p then mixF f.mx (Ψ τ) j i else 0) := by
+    intro p _ τ
+    funext s i
+    unfold Fr.o
+    show (match f.out.getD s none with | some j => _ | none => 0) = match f.out.getD s none with | some j => _ | none => 0
+    cases f.out.getD s none with
+    | none => rfl
+    | some j =>
+      show mixF f.mx _ j i = if p then mixF f.mx (Ψ τ) j i else 0
+      by_cases hp : p
+      · simp only [hp, ite_true]
+      · simp only [hp, ite_false]
+        cases f.mx with
+        | nil => rfl
+        | cons a mx => exact S_eq_zero fun y _ => Nat.mul_zero _
+  unfold ET7
+  simp only [e]
 
 /-- The exact value of a file. -/
 def fv7 (f : Fr) (Φ : List Bool → Fn) (j i : Nat) : Nat :=

@@ -13,40 +13,55 @@ open Count R5 R6
 
 /-! ## Only some arguments matter -/
 
-theorem uET_congr (M : Nat → Nat) (f : Fr) {A A' : Nat → Nat → Nat} (h : ∀ τ < 10, ∀ j, f.st j → A τ j = A' τ j) (j : Nat) :
+/-- The set `T` of inner states is closed under the cells. -/
+def clB (cs : List Cl) (T : List Nat) : Bool := cs.all fun c => T.all fun s => (c.tm s).all fun tm => T.contains tm.j
+
+theorem uG_congr (M : Nat → Nat) (T : List Nat) (cs : List Cl) (hc : clB cs T = true) {N N' : Nat → Nat → Nat} {X X' : Nat → Nat → Nat → Nat}
+    (hN : ∀ t, ∀ j ∈ T, N t j = N' t j) (hX : ∀ k t, ∀ j ∈ T, X k t j = X' k t j) (j : Nat) (hj : j ∈ T) :
+    uG M cs N X j = uG M cs N' X' j := by
+  induction cs generalizing N N' X X' j with
+  | nil => exact hN 0 j hj
+  | cons c cs ih =>
+    unfold clB at hc
+    rw [List.all_cons, Bool.and_eq_true] at hc
+    have hs := List.all_eq_true.1 (List.all_eq_true.1 hc.1 j hj)
+    simp only [uG, uL_eq]
+    apply S_congr; intro tm htm
+    have h : tm.j ∈ T := List.contains_iff_mem.1 (hs tm htm)
+    rw [ih hc.2 hN hX tm.j h, ih hc.2 (fun t => hN (t + 1)) (fun k => hX (k + 1)) tm.j h,
+      ih hc.2 (hX 0) (fun _ _ _ _ => rfl) tm.j h]
+
+theorem uET_congr (M : Nat → Nat) (f : Fr) (T : List Nat) (hc : clB f.cs T = true) {A A' : Nat → Nat → Nat}
+    (h : ∀ τ < 10, ∀ s ∈ T, ∀ j, f.out.getD s none = some j → A τ j = A' τ j) (j : Nat) (hj : ∀ s ∈ f.inn.getD j [], s ∈ T) :
     uET M f A j = uET M f A' j := by
-  have ho : ∀ τ < 10, uo f (A τ) = uo f (A' τ) := by
-    intro τ hτ; funext s
+  have ho : ∀ τ < 10, ∀ s ∈ T, uo f (A τ) s = uo f (A' τ) s := by
+    intro τ hτ s hs
     unfold uo
-    cases hs : f.out.getD s none with
+    cases hs' : f.out.getD s none with
     | none => rfl
-    | some j => exact h τ hτ j ⟨s, hs⟩
-  have h1 : (fun t s => match Nat.blt t 7 with | true => uo f (A t) s | false => 0) =
-      (fun t s => match Nat.blt t 7 with | true => uo f (A' t) s | false => 0) := by
-    funext t s
+    | some j => exact h τ hτ s hs j hs'
+  have h1 : ∀ t, ∀ s ∈ T, (match Nat.blt t 7 with | true => uo f (A t) s | false => 0) =
+      (match Nat.blt t 7 with | true => uo f (A' t) s | false => 0) := by
+    intro t s hs
     cases ht : Nat.blt t 7 with
     | false => rfl
-    | true => rw [ho t (by have := Nat.le_of_ble_eq_true ht; omega)]
-  have h2 : (fun k t s => match f.cs.any Cl.sp && Nat.ble (k + t) 5 with | true => uo f (A (xt k t)) s | false => 0) =
-      (fun k t s => match f.cs.any Cl.sp && Nat.ble (k + t) 5 with | true => uo f (A' (xt k t)) s | false => 0) := by
-    funext k t s
+    | true => exact ho t (by have := Nat.le_of_ble_eq_true ht; omega) s hs
+  have h2 : ∀ k t, ∀ s ∈ T, (match f.cs.any Cl.sp && Nat.ble (k + t) 5 with | true => uo f (A (xt k t)) s | false => 0) =
+      (match f.cs.any Cl.sp && Nat.ble (k + t) 5 with | true => uo f (A' (xt k t)) s | false => 0) := by
+    intro k t s hs
     cases ht : f.cs.any Cl.sp && Nat.ble (k + t) 5 with
     | false => rfl
     | true =>
       rw [Bool.and_eq_true] at ht
-      rw [ho _ (xt_lt (Nat.le_of_ble_eq_true ht.2))]
-  have h3 : uIn M f A = uIn M f A' := by
-    funext s
+      exact ho _ (xt_lt (Nat.le_of_ble_eq_true ht.2)) s hs
+  have h3 : ∀ s ∈ T, uIn M f A s = uIn M f A' s := by
+    intro s hs
     unfold uIn
     cases f.kg with
-    | true =>
-      have h1' : (fun t s => pIn M (match Nat.blt t 7 with | true => uo f (A t) s | false => 0)) =
-          (fun t s => pIn M (match Nat.blt t 7 with | true => uo f (A' t) s | false => 0)) := by
-        funext t s; exact congrArg (pIn M) (congrFun (congrFun h1 t) s)
-      exact congrArg (pOut M) (congrFun (congrFun (congrArg (uG M f.cs) h1') _) s)
-    | false => exact congrFun (congr (congrArg (uG M f.cs) h1) h2) s
-  unfold uET
-  rw [h3]
+    | true => exact congrArg (pOut M) (uG_congr M T f.cs hc (fun t s hs => congrArg (pIn M) (h1 t s hs)) (fun _ _ _ _ => rfl) s hs)
+    | false => exact uG_congr M T f.cs hc h1 h2 s hs
+  rw [uET_eq, uET_eq]
+  exact S_congr fun s hs => h3 s (hj s hs)
 
 /-! ## The arguments -/
 
@@ -84,38 +99,94 @@ abbrev ZT (n : Nat) : Type := (P (P Nat 4) 3 → P Nat 3) → (a0 a1 a2 a3 a4 a5
 
 def ZOK {n : Nat} (Z : ZT n) : Prop := ∀ G a0 a1 a2 a3 a4 a5 a6 a7, Z G a0 a1 a2 a3 a4 a5 a6 a7 = zip8 G a0 a1 a2 a3 a4 a5 a6 a7
 
-/-- One block of a step: slot `i` of the arguments is computed from the vector `Qi` with the projection `gi`; the state `j` behind the file
-has the slot `sl j`. Entry `i` of the result is the state `L i` before the file. -/
-theorem blk {n n' sb s : Nat} {rows : P BR n} {StA : (P Nat 3 → Nat) → P (P Nat 3) n' → P (P Nat 4) n} {Z : ZT n} {f : Fr} {sl : Nat → Nat}
-    {L : List (Option Nat)} {G : P (P Nat 4) 3 → P Nat 3} (hA : AOK sb rows StA) (hZ : ZOK Z) (hG : GOK f s 3 3 sl L G)
+/-- Conditions on a block: `T` inner states, `Lo` states before the file, `src` the states behind it in the slots `σ`. -/
+def blB (f : Fr) (T : List Nat) (Lo : List (Option Nat)) (σ : Nat → Nat) (src : List Nat) : Bool :=
+  clB f.cs T && (Lo.all fun o => match o with | some j => (f.inn.getD j []).all fun s => T.contains s | none => true) &&
+    T.all fun s => match f.out.getD s none with | some j => Nat.blt (σ j) 8 && Nat.beq (src.getD (σ j) 0) j | none => true
+
+/-- One block of a step: slot `i` of the arguments is computed from the vector `Qi` with the projection `gi`, it holds the state `src i`. Entry
+`i` of the result is the state `L i` before the file. -/
+theorem blk {n n' sb s : Nat} {rows : P BR n} {StA : (P Nat 3 → Nat) → P (P Nat 3) n' → P (P Nat 4) n} {Z : ZT n} {f : Fr} {σ : Nat → Nat}
+    {L : List (Option Nat)} {G : P (P Nat 4) 3 → P Nat 3} (hA : AOK sb rows StA) (hZ : ZOK Z) (hG : GOK f s 3 3 σ L G)
     {V : Nat → Nat → Nat} {g0 g1 g2 g3 g4 g5 g6 g7 : P Nat 3 → Nat} {Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7 : P (P Nat 3) n'}
-    (hV : ∀ j, f.st j → ∀ t, V j t = (mk8 (g0 (Q0.get t)) (g1 (Q1.get t)) (g2 (Q2.get t)) (g3 (Q3.get t)) (g4 (Q4.get t)) (g5 (Q5.get t))
-      (g6 (Q6.get t)) (g7 (Q7.get t)) : P Nat 3).get (sl j)) (hsl : ∀ j, f.st j → sl j < 8)
+    {c0 c1 c2 c3 c4 c5 c6 c7 : Nat}
+    (hV : ∀ t, V c0 t = g0 (Q0.get t) ∧ V c1 t = g1 (Q1.get t) ∧ V c2 t = g2 (Q2.get t) ∧ V c3 t = g3 (Q3.get t) ∧
+      V c4 t = g4 (Q4.get t) ∧ V c5 t = g5 (Q5.get t) ∧ V c6 t = g6 (Q6.get t) ∧ V c7 t = g7 (Q7.get t))
+    {T : List Nat} (hB : blB f T L σ [c0, c1, c2, c3, c4, c5, c6, c7] = true)
     (t i j : Nat) (hi : i < 8) (hj : L.getD i none = some j) :
     ((Z G (StA g0 Q0) (StA g1 Q1) (StA g2 Q2) (StA g3 Q3) (StA g4 Q4) (StA g5 Q5) (StA g6 Q6) (StA g7 Q7)).get t).get i =
       leaf7 MM sb s f V ((rows.get t).2) j := by
+  rw [blB, Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true, List.all_eq_true] at hB
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hB
   rw [hZ, zip8_get, hG _ i hi j hj]
   simp only [hA _ _, P.get_map]
   unfold leaf7
   congr 1
-  refine uET_congr _ _ (fun τ hτ j hj => ?_) j
-  have h8 := hsl j hj
-  have hv := hV j hj
-  unfold arg7
-  have key : ∀ (g : P Nat 3 → Nat) (Q : P (P Nat 3) n'), (∀ t, V j t = g (Q.get t)) →
-      (argT sb (fun t => g (Q.get t)) (rows.get t)).get τ = rnd7 sb (sm7 (V j) ((rows.get t).2.getD τ [])) := by
-    intro g Q h
-    rw [argT_get _ _ _ hτ, show V j = fun t => g (Q.get t) from funext h]
-  generalize hq : sl j = q at h8 hv ⊢
-  match q, h8 with
-  | 0, _ => exact key g0 Q0 hv
-  | 1, _ => exact key g1 Q1 hv
-  | 2, _ => exact key g2 Q2 hv
-  | 3, _ => exact key g3 Q3 hv
-  | 4, _ => exact key g4 Q4 hv
-  | 5, _ => exact key g5 Q5 hv
-  | 6, _ => exact key g6 Q6 hv
-  | 7, _ => exact key g7 Q7 hv
+  refine uET_congr _ _ T h1 (fun τ hτ s hs j hj => ?_) j ?_
+  · have h4 := h3 s hs
+    rw [hj] at h4
+    simp only [Bool.and_eq_true] at h4
+    have h8 := Nat.le_of_ble_eq_true h4.1
+    have h9 := Nat.eq_of_beq_eq_true h4.2
+    unfold arg7
+    have key : ∀ (g : P Nat 3 → Nat) (Q : P (P Nat 3) n') c, c = j → (∀ t, V c t = g (Q.get t)) →
+        (argT sb (fun t => g (Q.get t)) (rows.get t)).get τ = rnd7 sb (sm7 (V j) ((rows.get t).2.getD τ [])) := by
+      intro g Q c hc h
+      subst hc
+      rw [argT_get _ _ _ hτ, show V c = fun t => g (Q.get t) from funext h]
+    generalize σ j = q at h8 h9 ⊢
+    match q, h8 with
+    | 0, _ => exact key g0 Q0 c0 h9 fun t => (hV t).1
+    | 1, _ => exact key g1 Q1 c1 h9 fun t => (hV t).2.1
+    | 2, _ => exact key g2 Q2 c2 h9 fun t => (hV t).2.2.1
+    | 3, _ => exact key g3 Q3 c3 h9 fun t => (hV t).2.2.2.1
+    | 4, _ => exact key g4 Q4 c4 h9 fun t => (hV t).2.2.2.2.1
+    | 5, _ => exact key g5 Q5 c5 h9 fun t => (hV t).2.2.2.2.2.1
+    | 6, _ => exact key g6 Q6 c6 h9 fun t => (hV t).2.2.2.2.2.2.1
+    | 7, _ => exact key g7 Q7 c7 h9 fun t => (hV t).2.2.2.2.2.2.2
+  · have h5 : some j ∈ L := by
+      rw [List.getD_eq_getElem?_getD] at hj
+      cases h : L[i]? with
+      | none => rw [h] at hj; cases hj
+      | some o => rw [h] at hj; rw [show o = some j from hj] at h; exact List.mem_of_getElem? h
+    have h6 := h2 _ h5
+    simp only [List.all_eq_true] at h6
+    exact fun s hs => List.contains_iff_mem.1 (h6 s hs)
+
+/-! ## Combinations -/
+
+section
+variable (ad ml sr ld : Nat → Nat → Nat)
+
+noncomputable def smG7 (V : Nat → Nat) (l : List (Nat × Nat)) : Nat :=
+  match l with
+  | [] => 0
+  | y :: l => l.foldl (fun s y => ad s (mulG ml y.1 (V y.2))) (mulG ml y.1 (V y.2))
+
+/-- The combinations `L` of up to 64 states. -/
+noncomputable def MG (s : Nat) (mx : List (List (Nat × Nat))) (x : P (P Nat 3) 3) (L : List (Option Nat)) : P Nat 3 :=
+  trP 3 fun i => match L.getD i none with
+    | some j => rndG ad sr ld s (smG7 ad ml (fun j => (x.get (Nat.div j 8)).get (Nat.mod j 8)) (mx.getD j []))
+    | none => 0
+end
+
+def XOK (s : Nat) (mx : List (List (Nat × Nat))) (L : List (Option Nat)) (F : P (P Nat 3) 3 → P Nat 3) : Prop :=
+  ∀ x, ∀ i < 8, ∀ j, L.getD i none = some j →
+    (F x).get i = rnd7 s (sm7 (fun j => (x.get (j / 8)).get (j % 8)) (mx.getD j []))
+
+theorem XOK.of {s : Nat} {mx : List (List (Nat × Nat))} {L : List (Option Nat)} {F : P (P Nat 3) 3 → P Nat 3}
+    (h : ∀ x, F x = MG Nat.add Nat.mul Nat.shiftRight Nat.land s mx x L) : XOK s mx L F := by
+  intro x i hi j hj
+  rw [h]
+  unfold MG
+  rw [trP_get 3 _ _ hi, hj]
+  show rndG _ _ _ _ _ = _
+  rw [rndG_eq]
+  congr 1
+
+abbrev YT (n : Nat) : Type := (P (P Nat 3) 3 → P Nat 3) → (a0 a1 a2 a3 a4 a5 a6 a7 : P (P Nat 3) n) → P (P Nat 3) n
+
+def YOK {n : Nat} (Z : YT n) : Prop := ∀ G a0 a1 a2 a3 a4 a5 a6 a7, Z G a0 a1 a2 a3 a4 a5 a6 a7 = zip8 G a0 a1 a2 a3 a4 a5 a6 a7
 
 /-! ## Forms that the kernel unfolds quickly -/
 

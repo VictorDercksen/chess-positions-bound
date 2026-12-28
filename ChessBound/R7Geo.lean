@@ -89,6 +89,7 @@ def fileS (DK F R df dr td f : Nat) : Fr :=
   { kg := decide (f = F)
     cs := (List.range 8).map fun r => ⟨kmP F R f r, (List.range (if f = df then 2 else 8)).map (cellT DK F R df dr td f r)⟩
     inn := (List.range 8).map fun j => if f = df then (if j = liveL DK df dr f then [0] else []) else [j]
-    out := if f = df then [some (liveL DK df dr (f + 1)), none] else (List.range 8).map fun j => if (states DK df dr (f + 1)).contains j then some j else none }
+    out := if f = df then [some (liveL DK df dr (f + 1)), none] else (List.range 8).map fun j => if (states DK df dr (f + 1)).contains j then some j else none
+    mx := [] }
 
 end Chess.R7

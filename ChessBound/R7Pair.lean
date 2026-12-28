@@ -25,35 +25,86 @@ abbrev nxt {n n' : Nat} (StA : (P Nat 3 → Nat) → P (P Nat 3) n' → P (P Nat
   Z G (StA (fun y => y.1.1.1) Q) (StA (fun y => y.2.1.1) Q) (StA (fun y => y.1.2.1) Q) (StA (fun y => y.2.2.1) Q)
     (StA (fun y => y.1.1.2) Q) (StA (fun y => y.2.1.2) Q) (StA (fun y => y.1.2.2) Q) (StA (fun y => y.2.2.2) Q)
 
-def lsB (L : List Nat) (Lo : List (Option Nat)) (L' : List Nat) : Bool :=
-  (L.all fun j => Nat.blt j 8 && decide (Lo.getD j none = some j)) && L'.all fun j => Nat.blt j 8
+def lsB (L : List Nat) (Lo : List (Option Nat)) : Bool :=
+  L.all fun j => Nat.blt j 8 && decide (Lo.getD j none = some j)
 
 theorem T7.step {n n' : Nat} {B : Mch} {sb m m' : Nat} {rows : P BR n} {StA : (P Nat 3 → Nat) → P (P Nat 3) n' → P (P Nat 4) n}
     {Z : ZT n} (k : Nat) (hT : T7 B sb (7 - k) m m' rows StA Z) {top : Nat → Nat → Nat} {fl : Nat → Fr} {f : Fr} (hfl : fl (7 - k) = f)
     {L L' : List Nat} {Lo : List (Option Nat)} {s e : Nat} {G : P (P Nat 4) 3 → P Nat 3} {Q : P (P Nat 3) n'}
     (hV : VecS m' L' (V8 Q) (HC7 B top fl k) e) (hG : GOK f s 3 3 (fun j => j) Lo G) (hf : frB f s L' = true)
-    (hL : lsB L Lo L' = true) : VecS m L (V8 (nxt StA Z G Q)) (HC7 B top fl (k + 1)) (e * 2 ^ (sb + s)) := by
+    (hL : lsB L Lo = true) (hB : blB f [0, 1, 2, 3, 4, 5, 6, 7] Lo (fun j => j) [0, 1, 2, 3, 4, 5, 6, 7] = true) :
+    VecS m L (V8 (nxt StA Z G Q)) (HC7 B top fl (k + 1)) (e * 2 ^ (sb + s)) := by
   subst hfl
-  rw [lsB, Bool.and_eq_true, List.all_eq_true, List.all_eq_true] at hL
-  have hst : ∀ j, (fl (7 - k)).st j → j < 8 := by
-    intro j ⟨s, hs⟩
-    simp only [frB, Bool.and_eq_true, List.all_eq_true] at hf
-    rw [List.getD_eq_getElem?_getD] at hs
-    cases h : (fl (7 - k)).out[s]? with
-    | none => rw [h] at hs; cases hs
-    | some o =>
-      rw [h] at hs
-      have := hf.1.1.2 _ (List.mem_of_getElem? h)
-      rw [show o = some j from hs] at this
-      exact Nat.le_of_ble_eq_true (hL.2 j (List.contains_iff_mem.1 this))
-  refine VecS.step (rows := fun t => (rows.get t).2) MM_ok (fun t _ => hT.B t) hT.R hT.s hf hV fun t _ j hj => ?_
-  have h := hL.1 j hj
+  rw [lsB, List.all_eq_true] at hL
+  have hm : (fl (7 - k)).mx = [] := by
+    simp only [frB, Bool.and_eq_true] at hf; exact List.isEmpty_iff.1 hf.1.1.1.1.1
+  have hb : (fl (7 - k)).base = fl (7 - k) := by
+    unfold Fr.base; rw [← hm]
+  refine VecS.step (rows := fun t => (rows.get t).2) MM_ok (fun t _ => hT.B t) hT.R hT.s (by rw [hb]; exact hf) (by rw [hm]; exact hV)
+    fun t _ j hj => ?_
+  have h := hL j hj
   rw [Bool.and_eq_true] at h
-  have hj8 := Nat.le_of_ble_eq_true h.1
-  refine blk hT.A hT.Z hG (fun j hj t => ?_) hst t j j hj8 (of_decide_eq_true h.2)
-  have := hst j hj
-  show (Q.get t).get j = _
-  match j, this with
+  rw [hb]
+  exact blk hT.A hT.Z hG (fun t => ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩) hB t j j (Nat.le_of_ble_eq_true h.1) (of_decide_eq_true h.2)
+
+/-! ## Many states: blocks of eight -/
+
+/-- A tree of zeros. -/
+def zP : (n : Nat) → P (P Nat 3) n
+  | 0 => mk8 0 0 0 0 0 0 0 0
+  | n + 1 => (zP n, zP n)
+
+/-- The values of the states in blocks of eight. -/
+def VB {n : Nat} (Qs : List (P (P Nat 3) n)) (j t : Nat) : Nat := ((Qs.getD (j / 8) (zP n)).get t).get (j % 8)
+
+def lbB (b : Nat) (L : List Nat) (Lo : List (Option Nat)) : Bool :=
+  L.all fun j => Nat.beq (j / 8) b && decide (Lo.getD (j % 8) none = some j)
+
+/-- One block of a file; `V` are the values of the combinations behind the file. -/
+theorem T7.blk {n n' : Nat} {B : Mch} {sb m m' : Nat} {rows : P BR n} {StA : (P Nat 3 → Nat) → P (P Nat 3) n' → P (P Nat 4) n}
+    {Z : ZT n} (k : Nat) (hT : T7 B sb (7 - k) m m' rows StA Z) {top : Nat → Nat → Nat} {fl : Nat → Fr} {f : Fr}
+    (hfl : (fl (7 - k)).base = f) {mx : List (List (Nat × Nat))} (hmx : (fl (7 - k)).mx = mx)
+    {L L' : List Nat} {Lo : List (Option Nat)} {s e : Nat} {G : P (P Nat 4) 3 → P Nat 3} {V : Nat → Nat → Nat}
+    (hV : VecS m' L' V (fun t => mixF mx (HC7 B top fl k t)) e) {σ : Nat → Nat} (hG : GOK f s 3 3 σ Lo G) (hf : frB f s L' = true)
+    {g0 g1 g2 g3 g4 g5 g6 g7 : P Nat 3 → Nat} {Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7 : P (P Nat 3) n'} {c0 c1 c2 c3 c4 c5 c6 c7 : Nat}
+    (hS : ∀ t, V c0 t = g0 (Q0.get t) ∧ V c1 t = g1 (Q1.get t) ∧ V c2 t = g2 (Q2.get t) ∧ V c3 t = g3 (Q3.get t) ∧
+      V c4 t = g4 (Q4.get t) ∧ V c5 t = g5 (Q5.get t) ∧ V c6 t = g6 (Q6.get t) ∧ V c7 t = g7 (Q7.get t))
+    {T : List Nat} (hB : blB f T Lo σ [c0, c1, c2, c3, c4, c5, c6, c7] = true) {Qs : List (P (P Nat 3) n)} (b : Nat)
+    (hQ : Qs.getD b (zP n) = Z G (StA g0 Q0) (StA g1 Q1) (StA g2 Q2) (StA g3 Q3) (StA g4 Q4) (StA g5 Q5) (StA g6 Q6) (StA g7 Q7))
+    (hL : lbB b L Lo = true) : VecS m L (VB Qs) (HC7 B top fl (k + 1)) (e * 2 ^ (sb + s)) := by
+  subst hfl hmx
+  rw [lbB, List.all_eq_true] at hL
+  refine VecS.step (rows := fun t => (rows.get t).2) MM_ok (fun t _ => hT.B t) hT.R hT.s hf hV fun t _ j hj => ?_
+  have h := hL j hj
+  rw [Bool.and_eq_true] at h
+  unfold VB
+  rw [Nat.eq_of_beq_eq_true h.1, hQ]
+  exact Chess.R7.blk hT.A hT.Z hG hS hB t (j % 8) j (by omega) (of_decide_eq_true h.2)
+
+/-- One block of combinations. -/
+theorem mixBlk {n m s e : Nat} {L L' : List Nat} {H : Nat → Fn} {mx : List (List (Nat × Nat))} {Y : YT n} (hY : YOK Y)
+    {F : P (P Nat 3) 3 → P Nat 3} {Lo : List (Option Nat)} (hF : XOK s mx Lo F) {Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7 : P (P Nat 3) n}
+    (hV : VecS m L (VB [Q0, Q1, Q2, Q3, Q4, Q5, Q6, Q7]) H e) (hs : Nat.ble s 40 = true) (hne : mx.isEmpty = false)
+    (hm : (L'.all fun j => Nat.ble (S (mx.getD j []) fun y => y.1) (2 ^ s) && (mx.getD j []).all fun y => L.contains y.2) = true)
+    {Qs : List (P (P Nat 3) n)} (b : Nat) (hQ : Qs.getD b (zP n) = Y F Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7) (hl : (L.all fun j => Nat.blt j 64) = true)
+    (hL : lbB b L' Lo = true) : VecS m L' (VB Qs) (fun t => mixF mx (H t)) (e * 2 ^ s) := by
+  rw [lbB, List.all_eq_true] at hL
+  refine VecS.mix hs hV (fun h => by rw [h] at hne; cases hne) hm fun t _ j hj => ?_
+  have h := hL j hj
+  rw [Bool.and_eq_true] at h
+  have hl' := List.all_eq_true.1 hm j hj
+  rw [Bool.and_eq_true] at hl'
+  unfold VB
+  rw [Nat.eq_of_beq_eq_true h.1, hQ, hY, zip8_get, hF _ (j % 8) (by omega) j (of_decide_eq_true h.2)]
+  congr 1
+  rw [sm7_eq, sm7_eq]
+  apply S_congr; intro y hy
+  have h1 := List.contains_iff_mem.1 (List.all_eq_true.1 hl'.2 y hy)
+  have h2 : y.2 / 8 < 8 := by
+    have := Nat.le_of_ble_eq_true (List.all_eq_true.1 hl y.2 h1); omega
+  congr 2
+  generalize y.2 / 8 = q at h2 ⊢
+  match q, h2 with
   | 0, _ => rfl | 1, _ => rfl | 2, _ => rfl | 3, _ => rfl | 4, _ => rfl | 5, _ => rfl | 6, _ => rfl | 7, _ => rfl
 
 /-- Replaces a vector by an equal one (comparison of the entry `0` only: the other states are not used). -/
