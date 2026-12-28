@@ -121,3 +121,7 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - Planner on knowledge states; windows with at most one masked cell per colour. Parking lemma PROVED on paper with finite checks (frozen_lemma/), referee started (tracks/check_v4).
 - ESTIMATE for one and two pawns with both kings on the edge: 2.85e42.
 - Random members of class F, kings anywhere: 40000 of 40000 were brought to a normal form by quiet moves (solver, not a proof). So the loss is in the arguments, not in the positions.
+- V4 parking lemma CHECKED (tracks/check_v4, 28 December): each part confirmed with corrections, nothing refuted. One correction changes a rule (windows while masks are added). The engine was corrected (tracks/v4, section 12), older node files withdrawn.
+- V4 PAUSED (28 December, decision of the lead). The frozen class V4(1) has a sampled size of only 1.6e41 (V3a: 1.37e41); over all pawn numbers at most 3.9e41. With tuned rules at most 1.2e42 before further losses (ESTIMATES, tracks/v4 sections 13 to 15).
+  Reason: the arrangement encloses both kings with own men, each side needs 7 to 8 own queens, rooks and knights at the same time, against 9 on average. Geometry alone would allow about half of the positions.
+  The first estimate (1.3e42 for one pawn) was too high, because it tested the men needed only roughly.

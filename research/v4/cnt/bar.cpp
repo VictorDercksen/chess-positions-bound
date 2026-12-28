@@ -1,0 +1,2 @@
+#include "gf8.hpp"
+int main(){gfinit("../win/t");for(int nmax=0;nmax<=2;nmax++)for(int am=5;am<=8;am++)for(int J=1;J<=4;J++){double B=9;for(int xa=am;xa<=14;xa++)for(int xs=0;xs<=5&&xa+xs<=14;xs++)if(xa+xs>=7)for(int o=1;o<=3;o++)for(int n=nmax;n<=nmax;n++)for(int rr=0;rr<=1;rr++)for(int j=1;j<=J&&j<=xa;j++){double a=strbar(xa,xs,o,n,rr,0)/pow(3,xa+xs),b=strbar(xa,xs,o,n,rr,j)/(pow(2,j)*pow(3,xa+xs-j));if(a>0)B=min(B,pow(b/a,1./j));}printf("n %d amin %d J %d: %.3f\n",nmax,am,J,B);}}

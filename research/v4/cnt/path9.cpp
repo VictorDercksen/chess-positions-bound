@@ -1,0 +1,20 @@
+// usage: path8 k  -> good<k>.bin / good<k>.txt: for each representative node the demands for the targets 1 (a1,a8,home) and 2 (h1,h8,home)
+#include "pt.hpp"
+struct Ed{int to;int f;Use u;};
+// objective: share of random material (class F) that satisfies q' >= demand + 1 on both sides (heuristic, only used to choose among paths)
+// objective (heuristic, only used to choose among paths): share of random material, men at hand with chance .8, that satisfies the demands of both sides (taken as independent)
+static double PS_[9][24][4][4];// [bishop pattern][q][n8][n3]
+static void mat(int k){mt19937_64 g(3);uniform_real_distribution<double> u(0,1);double tot=0;for(long t=0;t<3000000;t++){int x=0,n=0,o=0,d=0,l=0,X=0;for(int i=0;i<26-k;i++){if(g()&1)continue;int v=g()&7;if(v<6)X++;else (v==6?d:l)++;bool in=u(g)<.8;if(v<6){if(in){if(v<4)o++;else n++;}if(in||(g()&1))x++;}}if(d<1||l<1||X+d+l<10||X+d+l>15||X<5)continue;tot++;double z=u(g);n-=z<.6?0:z<.93?1:2;if(n<1)continue;for(int q=0;q<=min(23,x-1);q++)for(int a=0;a<4&&a<=n;a++)for(int b=0;b<4&&b<=o-1;b++)PS_[min(d,2)*3+min(l,2)][q][a][b]++;}
+ for(auto&p:PS_)for(auto&q:p)for(auto&r:q)for(auto&v:r)v/=tot;}
+static float share(const Use&u){double r=1;for(int c=0;c<2;c++){double v=0;for(int i=0;i<9;i++)v+=PS_[i][min(23,(int)u.q[c][i])][min(3,(int)u.n8[c])][min(3,(int)u.n3[c])];r*=v;}return r;}
+int main(int ac,char**av){ini();int k=atoi(av[1]);unordered_map<Key,int,KH> id;vector<Key> N;vector<array<u64,2>> WMk;vector<vector<Ed>> rev;vector<tuple<int,Key,Use>> raw;
+ auto add=[&](Key q){auto it=id.find(q);if(it!=id.end())return it->second;int i=N.size();id[q]=i;N.push_back(q);WMk.push_back({0,0});return i;};int nf=0;
+ for(int i=0;;i++){ifstream f("nodes/P"+to_string(k)+"_"+to_string(i)+".txt");if(!f.good())break;nf++;string t;Key c{};int cur=-1;while(f>>t){if(t=="P"){f>>hex>>c.w>>c.p>>dec;}else if(t=="n"){f>>c.a>>c.b;u64 lo,hi;f>>hex>>lo>>hi>>dec;cur=add(c);WMk[cur]={lo,hi};}else{Key e;f>>e.a>>e.b>>hex>>e.w>>e.p>>dec;Use u;for(int q=0;q<2;q++){int x;for(int j=0;j<9;j++)f>>x,u.q[q][j]=x;f>>x;u.n8[q]=x;f>>x;u.n3[q]=x;}raw.push_back({cur,e,u});}}}
+ int n=N.size();rev.resize(n);long miss=0;for(auto&[s,e,u]:raw){int f=repf(e.w,e.p);Key r=trk(e,f);auto it=id.find(r);if(it==id.end()){miss++;continue;}rev[it->second].push_back({s,f,u});}raw.clear();raw.shrink_to_fit();
+ vector<int> lim(2*n,1<<20);vector<Use> U(2*n);mat(k);priority_queue<pair<int,int>,vector<pair<int,int>>,greater<>> q;for(int i=0;i<n;i++)if(homeP(N[i].w,N[i].p)){for(int t=0;t<2;t++)if(N[i].a==(t?7:0)&&N[i].b==(t?63:56)){lim[2*i+t]=0;U[2*i+t].clr();q.push({0,2*i+t});}}
+ // edge s -> m = trk(e, f): s reaches target t if m reaches t xor (mirror bit)
+ while(!q.empty()){auto[d,x]=q.top();q.pop();if(d>lim[x])continue;int m=x/2,t=x&1;for(auto&e:rev[m]){int y=2*e.to+(t^(e.f&1));Use u=tru(U[x],e.f);/* demands of m in the frame of s: f is an involution or its inverse is itself for mirror, colours, both */ u.mx(e.u);int v=(int)(100000*(1-share(u)));if(v<lim[y])lim[y]=v,U[y]=u,q.push({v,y});}}
+ double sh=0;long g1=0,g2=0,g0=0;map<int,long> H;FILE*o=fopen(("good"+to_string(k)+".txt").c_str(),"w");for(int i=0;i<n;i++){bool a=lim[2*i]<(1<<20),b=lim[2*i+1]<(1<<20);g1+=a;g2+=b;g0+=a||b;if(a||b)H[min(lim[2*i],lim[2*i+1])/5000]++,sh+=1-min(lim[2*i],lim[2*i+1])/100000.;if(a||b)for(int t=0;t<2;t++)if(lim[2*i+t]<(1<<20)){auto&u=U[2*i+t];fprintf(o,"%lx %lx %d %d %d %lx %lx",N[i].w,N[i].p,N[i].a,N[i].b,t+1,WMk[i][0],WMk[i][1]);for(int c=0;c<2;c++){for(int j=0;j<9;j++)fprintf(o," %d",u.q[c][j]);fprintf(o," %d %d",u.n8[c],u.n3[c]);}fprintf(o,"\n");}}
+ fclose(o);printf("sets %d nodes %d (missing targets %ld) good for 1: %ld, for 2: %ld, for one: %ld; demand:",nf,n,miss,g1,g2,g0);for(auto&h:H)printf(" %d:%ld",h.first,h.second);printf("  mean share of material over good nodes %.3f\n",sh/g0);
+ // home sets: can (h1,h8,H) be carried to (a1,a8,H)?
+ for(int i=0;i<n;i++)if(homeP(N[i].w,N[i].p)&&N[i].a==7&&N[i].b==63&&k==1)printf("home %lx %lx from h1h8 to a1a8: %d\n",N[i].w,N[i].p,lim[2*i]<(1<<20));}

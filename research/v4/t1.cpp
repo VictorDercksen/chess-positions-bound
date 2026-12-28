@@ -1,0 +1,5 @@
+#include "eng4.hpp"
+// all king pairs, no pawns: closed state, steps between closed states
+int main(int ac,char**av){ini();int lim=ac>1?atoi(av[1]):99999;map<int,array<long,4>> H;long steps=0,ok=0;map<string,int> W;int n=0;auto t0=chrono::steady_clock::now();
+ for(int a=0;a<64&&n<lim;a++)for(int b=0;b<64;b++)if(dist(a,b)>=2&&n<lim){if((a*7+b*13)%11)continue;n++;St S;bool c=closed(S,a,b,0,0);auto&h=H[min(dist(a,b),4)];h[0]++;if(!c){if(h[1]==h[0]-1)puts(show(S).c_str());continue;}h[1]++;if(S.U)h[2]++;for(int i=0;i<2;i++)FOR(t,KA[S.K[i]])if(dist(t,S.K[1-i])>=2){St T;steps++;bool g=kingstep(S,i,t,T);if(g)ok++;else{W[WHY.substr(0,WHY.find('\n'))]++;if(ac>2&&steps%atoi(av[2])==0)printf("%s%s %d->%s %s\n%s\n",nm(a).c_str(),nm(b).c_str(),i,nm(t).c_str(),WHY.c_str(),show(S).c_str());}}}
+ for(auto&h:H)printf("distance %d: pairs %ld closed ok %ld with locked %ld\n",h.first,h.second[0],h.second[1],h.second[2]);printf("steps %ld ok %ld\n",steps,ok);for(auto&w:W)printf("%s %d\n",w.first.c_str(),w.second);printf("%.1f s\n",chrono::duration<double>(chrono::steady_clock::now()-t0).count());}

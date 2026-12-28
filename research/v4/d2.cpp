@@ -1,0 +1,3 @@
+#include "eng5.hpp"
+int main(int ac,char**av){ini();int a=sq(av[1]),b=sq(av[2]),c=atoi(av[3]),t=sq(av[4]);St S;closed(S,a,b,0,0);NODES=300;BUDGET=5000;St T;bool g=prep(S,c,t,T,0);printf("prep %d %s\n",g,WHY.c_str());if(g){puts(show(T).c_str());T.K[c]=t;printf("safe %d\n",safe(T));T.X=0;bool q=regrow(T);printf("regrow %d room %d nR %d nT %d\n%s\n",q,room(T),T.nR,T.nT(),show(T).c_str());absorb(T);puts(show(T).c_str());bool ti=tidy(T);printf("tidy %d\n%s",ti,show(T).c_str());}
+ else {u64 z=bb(t);St Q=S;printf("rem %d\n",rem(Q,t));for(int i=0;i<8;i++)if(S.id[t]>>i&1){Q=S;Q.id[t]=1<<i;bool r=rem(Q,t);printf("%c %d\n%s",  "QRBNqrbn"[i],r,show(Q).c_str());}}}

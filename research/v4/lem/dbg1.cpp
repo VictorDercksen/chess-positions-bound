@@ -1,0 +1,5 @@
+#include "base.hpp"
+int main(int ac,char**av){setup();int ex=atoi(av[1]);if(ex){vector<TY> T2;for(auto&t:Ts){bool bad=false;for(auto&x:{t.P,t.Q})if(x.cw==1024&&(x.cb==4||x.cb==2))bad=true;if(!bad)T2.push_back(t);}Ts=T2;printf("types %zu\n",Ts.size());}
+ // root failures: every content may follow
+ long n=0;map<string,int> H;for(auto&t:Ts){Tab&tp=tab(t.P.cw,t.P.cb),&tq=tab(t.Q.cw,t.Q.cb);TI&a=ti(t.P),&b=ti(t.Q);auto As=strips(t);for(int i:VL)if(sz(CL[i])<=3&&tp.ok[a.c[i]]){for(int A:As){if(!bounds(CL[i],SL[A]))continue;bool ok=false;for(size_t j=0;j<SUB[i].size()&&!ok;j++){auto s=tp.get(a.c[i],t.cp,a.s[SUB[i][j]]);if(!s)continue;int c2=AD[RES[i][j]][A];if(c2<0||!tq.ok[b.c[c2]])continue;auto s2=tq.get(b.c[c2],t.cq,b.s[A]);if(s2&&s2->a>s->t-s->b)ok=true;}if(!ok){n++;char z[200];sprintf(z,"P %d %d -> Q %d %d",t.P.w,t.P.b,t.Q.w,t.Q.b);if(H[z]++<2&&H.size()<12)printf("%s: %s | %s\n",z,nm(CL[i]).c_str(),nm(SL[A]).c_str());}}}}printf("root failures with at most 3 men: %ld in %zu kinds\n",n,H.size());
+ Fam F(ND.size(),vector<char>(CL.size(),0));for(auto&f:F)for(int i:VL)f[i]=1;Fam G=closure(F);stat("Fam",F,G);}
