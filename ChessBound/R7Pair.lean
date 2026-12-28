@@ -171,6 +171,17 @@ theorem VecS.eqs {n m : Nat} {L : List Nat} {Qs Qs' : List (P (P Nat 3) n)} {H :
     (hq : Qs = Qs') (he : Nat.beq e e' = true) : VecS m L (VB Qs') H e' := by
   rw [← Nat.eq_of_beq_eq_true he, ← hq]; exact h
 
+theorem VecS.pad {n m : Nat} {L : List Nat} {Qs r : List (P (P Nat 3) n)} {H : Nat → Fn} {e : Nat} (h : VecS m L (VB Qs) H e)
+    (hl : (L.all fun j => Nat.blt (j / 8) Qs.length) = true) : VecS m L (VB (Qs ++ r)) H e := by
+  obtain ⟨G, hG⟩ := h
+  refine ⟨G, fun t ht j hj => ?_⟩
+  have h1 := Nat.le_of_ble_eq_true (List.all_eq_true.1 hl j hj)
+  have : VB (Qs ++ r) j t = VB Qs j t := by
+    unfold VB
+    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left h1]
+  rw [this]
+  exact hG t ht j hj
+
 /-- From one tree to blocks. -/
 theorem VecS.toB {n m e : Nat} {Q : P (P Nat 3) n} {H : Nat → Fn} (h : VecS m [0] (V8 Q) H e) : VecS m [0] (VB [Q]) H e := by
   obtain ⟨G, hG⟩ := h

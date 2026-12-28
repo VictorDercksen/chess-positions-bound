@@ -278,21 +278,21 @@ def addTab7 (X : String) (d : Nat) : CommandElabM Unit := do
 
 def machOf (td : Nat) : String := if td < 3 then "E" else "I"
 
-def topV (m : M7) (g td : Nat) : Array (Array Nat) :=
-  let F := ((fT6.getD g []).getD td []).toArray
+def topV (m : M7) (g td : Nat) (mk := false) : Array (Array Nat) :=
+  let F := (((if mk then mT6 else fT6).getD g []).getD td []).toArray
   m.top.map fun v => (Array.range 28).map fun n => (v[n]! * F.getD n 0 * 2 ^ m.sig[n]! + 63) / 64
 
 def packV (v : Array Nat) : Nat := (List.range 28).foldl (fun s n => s + (v[n]! * repN 8) <<< (1600 * n)) 0
 
 /-- Values at the end for a group of the type of `M`'s king and a type of `D`'s king. -/
-def addTop7 (g td : Nat) : CommandElabM Unit := do
+def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
   let m ← m7 (machOf td)
   let t0 ← IO.monoMsNow
   let c := m.top.size; let n := depth c
-  let v := topV m g td
+  let v := topV m g td mk
   let p5 := pT natT 5
   let z := lit 0
-  let nm := s!"top{g}{td}"
+  let nm := (if mk then "m" else "") ++ s!"top{g}{td}"
   let l5 := fun (i : Nat) => treeE natT (fun j => lit v[i]![j]!) z 28 5 0 1
   addE (c7 (nm ++ "T")) (pT p5 n) (treeE p5 l5 (l5 0) c n 0 1)
   let l3 := fun (i : Nat) => mk8E natT (#[lit (packV v[i]!)] ++ Array.replicate 7 z)
