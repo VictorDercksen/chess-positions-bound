@@ -31,6 +31,36 @@ theorem iv_ex {i : Iv} (h0 : i.o0 + i.o1 ≤ 4) (h2 : i.g ≤ 4) (h3 : i.h ≤ 8
   obtain ⟨m, hm, h4⟩ := List.mem_map.1 h1
   exact ⟨m, List.mem_range.1 hm, h4⟩
 
+/-- As `SP_NG`; the lists `X` are parts of `l`. -/
+theorem SP_NG2 {W : Nat → List Of → Nat} {w : Nat → List Cc → Nat} {α β A M C : Nat} (c : Bool) (l : List Of) (hA : A ≤ 8)
+    (h : ∀ X E, (∀ x ∈ X, x ∈ l) → (∀ r : Of → Bool, X.countP r ≤ l.countP r) → E ≤ 8 → α * W E X ≤ β * w E (Typ.cl c X)) :
+    α * Typ.SP W A M C l ≤ β * NG w ⟨l.length, 0, 0, 0, 0, 0, A, M, C⟩ (l.map (fp c)) := by
+  unfold Typ.SP NG
+  simp only
+  rw [S_spl_map (fp c) l fun X Y => bs 0 0 0 0 0 M (fun e => w (min A (C - e)) (X.map cd)) (Y.map cm), ← S_mul_left, ← S_mul_left]
+  apply S_mono; intro p hp
+  have hm := spl_mem hp
+  rw [← S_mul_left]
+  have e1 : bs 0 0 0 0 0 M (fun e => w (min A (C - e)) ((p.1.map (fp c)).map cd)) ((p.2.map (fp c)).map cm) =
+      S (pi (p.2.map fun _ => K4)) fun v => if noh (p.2.zip v) = true ∧ ex1 (p.2.zip v) ≤ M then w (min A (C - ex1 (p.2.zip v))) (Typ.cl c p.1) else 0 := by
+    rw [fp_cl, show (p.2.map (fp c)).map cm = p.2.map (cm ∘ fp c) from List.map_map]
+    unfold bs
+    symm
+    refine S_word_map (cm ∘ fp c) p.2 (fun z => if noh z = true ∧ ex1 z ≤ M then w (min A (C - ex1 z)) (Typ.cl c p.1) else 0)
+      (fun z => if hc z ≤ 0 ∧ exS 0 0 0 0 0 z ≤ M then w (min A (C - exS 0 0 0 0 0 z)) (Typ.cl c p.1) else 0) fun u _ => ?_
+    have a1 := noh_hc c (p.2.zip u)
+    have a2 := ex1_exS c (p.2.zip u)
+    simp only [Function.comp_def, ← a2]
+    by_cases q : noh (p.2.zip u) = true
+    · simp only [q, a1.1 q, true_and]
+    · have : ¬ hc ((p.2.zip u).map fun y => (cm (fp c y.1), y.2)) ≤ 0 := fun h => q (a1.2 h)
+      rw [ite_eq_right (fun h => q h.1), ite_eq_right (fun h => this h.1)]
+  rw [e1, ← S_mul_left]
+  apply S_mono; intro v _
+  split
+  · exact h p.1 _ hm.1 (fun r => by have := spl_countP r hp; omega) (by omega)
+  · exact Nat.le_refl _
+
 /-! ## All rows of a tuple -/
 
 /-- What is proved for one tuple: all colors and all orthogonal officers at `M`'s king. -/
@@ -134,7 +164,7 @@ theorem fin_ok (hJ : JTok JT) (hMl : MLok ML) (hLl : LMok q LL) (hw : Wt w T) (h
 
 /-- The same for the sum over the splits: `c` is the color of `D`'s king. -/
 theorem sp_ok {WL : L4} {K μ : Nat} (hJ : JTok JT) (hMl : MLok ML) (hLl : LMok q LL) (hw : Wt (wt (tbW WL K μ)) T) (hW : Wok (wt (tbW WL K μ))) (hT : T ≤ 26)
-    {W : Nat → List Of → Nat} {α β : Nat} {c : Bool} {l : List Of} (hWl : ∀ X E, (∀ x ∈ X, x ∈ l) → E ≤ 8 → α * W E X ≤ β * wt (tbW WL K μ) E (Typ.cl c X))
+    {W : Nat → List Of → Nat} {α β : Nat} {c : Bool} {l : List Of} (hWl : ∀ X E, (∀ x ∈ X, x ∈ l) → (∀ r : Of → Bool, X.countP r ≤ l.countP r) → E ≤ 8 → α * W E X ≤ β * wt (tbW WL K μ) E (Typ.cl c X))
     {A M C : Nat} (hA : A ≤ 8) (hM : M ≤ C) (hl : l.length ≤ T)
     {k : Kt} (hk : Kid (wt (tbW WL K μ)) T μ k (some ⟨l.length, 0, 0, 0, 0, 0, A, M, C⟩)) {cE cI : Nat} (h : Rws JT ML LL P k l.length cE cI)
     (hg : ∀ X, R6.dblX X l ≤ R6.freX X l) (hC : R6.Col6E c l)
@@ -172,7 +202,7 @@ theorem sp_ok {WL : L4} {K μ : Nat} (hJ : JTok JT) (hMl : MLok ML) (hLl : LMok 
   rw [List.length_map] at h1
   have e : wO p Q (l.map (fp c)) = (l.map fun x => p x.m * Q x.d).prod := by unfold wO; rw [List.map_map]; rfl
   rw [e] at h1
-  refine Nat.le_trans (Nat.mul_le_mul_right _ (SP_NG c l hA hWl)) ?_
+  refine Nat.le_trans (Nat.mul_le_mul_right _ (SP_NG2 c l hA hWl)) ?_
   rw [Nat.mul_assoc]
   exact Nat.mul_le_mul_left _ h1
 
