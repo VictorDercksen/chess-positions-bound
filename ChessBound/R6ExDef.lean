@@ -34,6 +34,18 @@ def Is : List Iv :=
 /-- Base of the digits. -/
 abbrev Bx : Nat := 1208925819614629174706176
 
+/-- Key of a number: officers in all, state of `D`, limits `A` of `M`, `M` of `D`, `C` of both. -/
+structure Ky where
+  t : Nat
+  q : Nat
+  r : Nat
+  n : Nat
+  d : Nat
+  l : Nat
+  A : Nat
+  M : Nat
+  C : Nat
+
 /-! ## The recursion
 
 `Kt` is a number of the table together with the entries for one more man of `D` (rook, queen, knight, bishop of color 0, of color 1). Every
