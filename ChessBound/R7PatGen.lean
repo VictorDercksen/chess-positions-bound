@@ -113,6 +113,8 @@ structure Vb where
   V : Array (Array Nat)
   k : Nat
   δ : Nat := 0
+  /-- for a shared vector: beginning of the names of its files -/
+  nmF : String := ""
 
 def ptrT (n : Nat) : Expr := pT p3T n
 def qsE (n : Nat) (l : List Expr) : Expr := listE (ptrT n) l
@@ -262,7 +264,7 @@ def stepP (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF) (v : Vb) (low :
   let e' := mulP e (m.sb + s)
   let (L1, h1) ← joinE (mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit δ)) (lit c) (mkApp2 (c0 ``VB) (lit n) (qsE n Qn)) H e' hs
   let V' ← tim 0 (do let V' := rndA s W; if (V'[0]!.getD 0 0) == 1 then { logT "" 0 }; return V')
-  return Vb.mk Qn h1 L1 e' (en * 2 ^ (m.sb + s)) V' (v.k + 1) δ
+  return Vb.mk Qn h1 L1 e' (en * 2 ^ (m.sb + s)) V' (v.k + 1) δ ""
 where
   andRfl : List Expr → Expr
     | [] => c0 ``True.intro

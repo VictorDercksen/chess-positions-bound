@@ -1,6 +1,7 @@
 import ChessBound.R7PatGen
 import ChessBound.R7Pairs
 import ChessBound.R7PatN
+import ChessBound.R7Feq
 import ChessBound.R7Castle
 import ChessBound.R7Asm
 /-!
@@ -38,7 +39,11 @@ def topVcF (φ : Fam) (g td : Nat) (flE : Expr) : CommandElabM Vb := do
   let h0 ← apN ``VecS.top [(`n, lit n), (`m, lit c), (`B, e7 s!"{φ.X}_BM"), (`fl, flE), (`T, e7 (φ.top ++ "T")), (`Q, e7 (φ.top ++ "V"))] [e7 (φ.top ++ "_c")]
   let h1 ← apN ``VecS.toB [(`n, lit n), (`m, lit c), (`e, lit 1), (`Q, e7 (φ.top ++ "V")), (`H, hcE φ.X (← φ.topE) flE 0)] [h0]
   let V0 := (topL m φ.ph g td).map fun v => #[packV v] ++ Array.replicate 7 0
-  return Vb.mk [e7 (φ.top ++ "V")] h1 [0] (lit 1) 1 V0 0 0
+  return Vb.mk [e7 (φ.top ++ "V")] h1 [0] (lit 1) 1 V0 0 0 ""
+
+/-- The file `d` of `flE` is the file written out for the run `nam`. -/
+def addFile (n nam : String) (flE : Expr) (d : Nat) : CommandElabM Unit :=
+  addT (c7 n) (eqE frT (.app flE (lit d)) (e7 s!"{nam}_f{d}")) (rfE frT (e7 s!"{nam}_f{d}"))
 
 /-- The files `7 .. lo` of a family. -/
 def famShared (φ : Fam) (g td : Nat) (lo : Nat) : CommandElabM (Array (Option Vb)) := do
@@ -51,7 +56,8 @@ def famShared (φ : Fam) (g td : Nat) (lo : Nat) : CommandElabM (Array (Option V
     let d := 7 - k
     v ← stepP φ.X nam (φ.fl 100 0 d) flE topE (φ.af 100 0 d) v true
     v ← storeB φ.X s!"{nam}_V{d}" topE flE v φ.keep
-    out := out.set! d (some v)
+    addFile s!"{nam}_F{d}" nam flE d
+    out := out.set! d (some { v with nmF := nam })
   return out
 
 initialize shRef : IO.Ref (Std.HashMap String Vb) ← IO.mkRef {}
@@ -65,7 +71,9 @@ partial def topShared (φ : Fam) (g td b : Nat) (key : String := "") : CommandEl
     let topE ← φ.topE
     let nam := s!"{φ.nm}{key}_t{td}"
     let v ← stepP φ.X nam (φ.fl 100 0 b) flE topE (φ.af 100 0 b) v0 true
-    storeB φ.X s!"{nam}_V{b}" topE flE v φ.keep
+    addFile s!"{nam}_F{b}" nam flE b
+    let v ← storeB φ.X s!"{nam}_V{b}" topE flE v φ.keep
+    pure { v with nmF := nam }
   shRef.modify (·.insert k v)
   return v
 
@@ -107,8 +115,14 @@ def famPair (φ : Fam) (F g td df dr : Nat) (sh : Array (Option Vb)) : CommandEl
   let b := min 8 (df + φ.far)
   let some v0 := sh[b]! | throwError "no shared vector"
   let c := cnt7 m b
-  let h ← apN ``VecS.congrB [(`p, c0 ``Pb7), (`m, lit c), (`L, lnE v0.L), (`V, mkApp2 (c0 ``VB) (lit (depth c)) (qsE (depth c) v0.Qs)), (`B, e7 s!"{X}_BM"), (`top, topE),
-    (`fl, φ.flE 100 0), (`fl', flE), (`k, lit v0.k), (`e, v0.e)] [v0.h, rflB]
+  -- the files behind the shared vector
+  let fl0 := φ.flE 100 0
+  let mut hf := mkApp2 (c0 ``FEq.zero) fl0 flE
+  for k in List.range (8 - b) do
+    let d := 7 - k
+    addFile s!"{nam}_E{d}" v0.nmF flE d
+    hf := mkAppN (c0 ``FEq.succ) #[lit k, fl0, flE, e7 s!"{v0.nmF}_f{d}", hf, e7 s!"{v0.nmF}_F{d}", e7 s!"{nam}_E{d}"]
+  let h := mkAppN (c0 ``VecS.congrF) #[c0 ``Pb7, lit c, lnE v0.L, mkApp2 (c0 ``VB) (lit (depth c)) (qsE (depth c) v0.Qs), e7 s!"{X}_BM", topE, fl0, flE, lit v0.k, v0.e, v0.h, hf]
   let mut v := { v0 with h }
   let mut acc := 0
   let ev := fun (d : Nat) => ((φ.af df dr d).bs.toList.map fun B => (B.Lo.filterMap id).length).sum
@@ -205,7 +219,7 @@ def bestZ (zs : List Nat) (fam : Nat → Fam) (w : Nat → Nat × Nat) (g td df 
 /-- Share of the old term in ppm above which the exact classes are used. -/
 def thB : Nat := 200
 /-- Weights `p / q` for the colors. -/
-def pqX : Nat × Nat := (2, 1)
+def pqX : Nat × Nat := (4, 1)
 def zU : List Nat := [3, 4, 6]
 
 /-- The shared vector for a bad run and the run. -/
