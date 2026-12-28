@@ -140,8 +140,8 @@ def stepN7 (m : M7) (d : Nat) (f : Fr) (L L' : List Nat) (s : Nat) (V : Array (A
 
 /-! ## Stored entries, see `R7Store` -/
 
-def packLeaves (v : Array Nat) : Array Expr × Array Nat :=
-  let (C, l, new) := Nv.pack v
+def packLeaves (v : Array Nat) (keep : Nat := Nv.keepB) : Array Expr × Array Nat :=
+  let (C, l, new) := Nv.pack v keep
   let e := C.map lit
   let z := lit 0
   (l.map fun bs => bs.foldl (fun r (c, k) => mkApp3 (c0 ``st) r (if c == 0 then z else e[c - 1]!) (lit k)) z, new)
@@ -202,9 +202,11 @@ def addG (nam : String) (f : Fr) (fE : Expr) (s : Nat) (σ : Nat → Nat) (σE :
   let rhs := mkAppN (c0 ``GG) (vs ++ #[e7 "MM", fE, lit s, lit 3, lit 3, σE, x, loE])
   let close := fun (all : Bool) (e : Expr) => (e.abstract (vs.push x)) |> fun e =>
     [(`ad, bin), (`ml, bin), (`sr, bin), (`sl, bin), (`ld, bin), (`x, argT)].foldr (fun (n, t) e => if all then Expr.forallE n t e .default else .lam n t e .default) e
-  addT (c7 (nam ++ "_eqV")) (close true (eqE p3T bV rhs)) (close false (rfE p3T bV))
-  let bC := (body opsC).abstract #[x]
-  addE (c7 nam) (.forallE `x argT p3T .default) (.lam `x argT bC .default)
+  -- one copy of the expression: `namV` with the operations as arguments
+  let nV := mkAppN (e7 (nam ++ "V")) (vs.push x)
+  addE (c7 (nam ++ "V")) (close true p3T) (close false bV)
+  addT (c7 (nam ++ "_eqV")) (close true (eqE p3T nV rhs)) (close false (rfE p3T nV))
+  addE (c7 nam) (.forallE `x argT p3T .default) (.lam `x argT (mkAppN (e7 (nam ++ "V")) (opsC.push (.bvar 0))) .default)
   let pf := .lam `x argT (mkAppN (e7 (nam ++ "_eqV")) (opsC.push (.bvar 0))) .default
   addT (c7 (nam ++ "_ok")) (mkAppN (c0 ``GOK) #[fE, lit s, lit 3, lit 3, σE, loE, e7 nam])
     (mkAppN (c0 ``GOK.of) #[fE, lit s, lit 3, lit 3, σE, loE, e7 nam, pf])

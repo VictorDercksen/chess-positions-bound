@@ -26,6 +26,8 @@ structure Fam where
   far : Nat
   af : Nat → Nat → Nat → AF
   lim : Nat
+  /-- bits that are kept in a stored vector -/
+  keep : Nat := Nv.keepB
 
 def Fam.topE (φ : Fam) : CommandElabM Expr := return mkApp2 (c0 ``topG) (lit (depth (← m7 φ.X).top.size)) (e7 (φ.top ++ "T"))
 
@@ -48,7 +50,7 @@ def famShared (φ : Fam) (g td : Nat) (lo : Nat) : CommandElabM (Array (Option V
   for k in List.range (8 - lo) do
     let d := 7 - k
     v ← stepP φ.X nam (φ.fl 100 0 d) flE topE (φ.af 100 0 d) v true
-    v ← storeB φ.X s!"{nam}_V{d}" topE flE v
+    v ← storeB φ.X s!"{nam}_V{d}" topE flE v φ.keep
     out := out.set! d (some v)
   return out
 
@@ -63,7 +65,7 @@ partial def topShared (φ : Fam) (g td b : Nat) (key : String := "") : CommandEl
     let topE ← φ.topE
     let nam := s!"{φ.nm}{key}_t{td}"
     let v ← stepP φ.X nam (φ.fl 100 0 b) flE topE (φ.af 100 0 b) v0 true
-    storeB φ.X s!"{nam}_V{b}" topE flE v
+    storeB φ.X s!"{nam}_V{b}" topE flE v φ.keep
   shRef.modify (·.insert k v)
   return v
 
@@ -118,7 +120,7 @@ def famPair (φ : Fam) (F g td df dr : Nat) (sh : Array (Option Vb)) : CommandEl
     v ← stepP X nam (φ.fl df dr d) flE topE (φ.af df dr d) v low
     if low then
       acc := 0
-      v ← storeB X s!"{nam}_V{d}" topE flE v
+      v ← storeB X s!"{nam}_V{d}" topE flE v φ.keep
     logT s!"{nam} file {d}, evaluations {n}{if low then ", stored" else ""}" 0
   logT s!"{nam}: ms for numbers, packing, functions, tables, checks {← tmRef.get}" 0
   tmRef.set (Array.replicate 6 0)
@@ -172,7 +174,7 @@ def famB (DK F R td : Nat) (v : Va) (sur ex : Bool) : Fam :=
   { X := machT td, top := (if sur then "s" else "b") ++ s!"top{grp6 (ktyp F R)}{td}", nm := s!"{if ex then "V" else "B"}{v.nm}{F}{R}", far := DK + 1
     fl := fl
     flE := fun df dr => mkAppN (c0 (if ex then ``fileG else ``fileG1)) #[v.e, if ex then cstE eB else lit eB, lit v.K, lit DK, lit F, lit R, lit df, lit dr]
-    ph := if sur then phXS else phXB, lim := if ex then 16 else 3
+    ph := if sur then phXS else phXB, keep := 6, lim := if ex then 16 else 3
     af := fun df dr d => oneBk (fl df dr d) (if ex then demS DK df dr d else [0]) }
 
 def cdiv (a b : Nat) : Nat := (a + b - 1) / b
@@ -299,7 +301,7 @@ def famB2 (F R td z : Nat) : Fam :=
   { X := machT td, top := s!"ytop{grp6 (ktyp F R)}{td}", nm := s!"D{F}{R}", far := 3
     fl := fun df dr => fileB2 F R df dr eB z
     flE := fun df dr => mkAppN (c0 ``fileB2) #[lit F, lit R, lit df, lit dr, lit eB, lit z]
-    ph := phMB, lim := 2
+    ph := phMB, keep := 6, lim := 2
     af := fun df dr d => oneBk (fileB2 F R df dr eB z d) [0] }
 /-- The surplus for the color `X` with the patterns. -/
 def famC3 (F R td df dr p q : Nat) (X : Bool) (au : Array AF) : Fam :=
@@ -307,7 +309,7 @@ def famC3 (F R td df dr p q : Nat) (X : Bool) (au : Array AF) : Fam :=
     fl := fun a b f => fileQN F R a b (fun _ _ => eB) (WC3 p q X a b eB) f au[f]!.A
     flE := fun a b => .lam `d natT (mkAppN (c0 ``fileQN) #[lit F, lit R, lit a, lit b, cstE eB, mkAppN (c0 ``WC3) #[lit p, lit q, boolE X, lit a, lit b, lit eB], .bvar 0,
       (Expr.app (auF df dr) (.bvar 0)).headBeta]) .default
-    ph := phMS, lim := 24
+    ph := phMS, keep := 6, lim := 24
     af := fun _ _ f => au[f]! }
 
 /-- `s2_F R_df dr : Tab2 → OK → CardLE (PosP ...) v`. -/

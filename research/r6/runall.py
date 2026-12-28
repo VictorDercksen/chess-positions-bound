@@ -46,7 +46,8 @@ def log(s):
     with open(LOG,'a') as f: f.write(s+'\n')
 if 'R7Native' in todo: subprocess.run(['bash',R+'research/r6/native.sh'],check=True); st['R7Native']=k('R7Native'); todo.remove('R7Native')
 log(f'start {time.strftime("%F %T")} {len(todo)} modules')
-for m in todo:
+bad=set()
+def run(m):
     o=f'{B}/ChessBound/{m}.olean'
     if os.path.islink(o): os.unlink(o)
     t=time.time(); p=subprocess.Popen(['nice','-n','10','lean']+(['--load-dynlib='+SO] if os.path.exists(SO) else [])+['-o',o+'.tmp',S+m+'.lean'],cwd=R,env=env,stdout=open(LOG,'a'),stderr=subprocess.STDOUT); pk=0; last=0
@@ -61,6 +62,12 @@ for m in todo:
         except Exception: pass
         time.sleep(0.1)
     log(f'{m}: {time.time()-t:.0f} s, peak {pk:.2f} GB, rc {p.returncode}, {os.path.getsize(o+".tmp")/1e6 if p.returncode==0 else 0:.1f} MB')
-    if p.returncode: sys.exit(1)
-    os.replace(o+'.tmp',o); st[m]=k(m); json.dump(st,open(ST+'.t','w')); os.replace(ST+'.t',ST)
-log('done '+time.strftime('%F %T'))
+    if p.returncode: return p.returncode
+    os.replace(o+'.tmp',o); st[m]=k(m); json.dump(st,open(ST+'.t','w')); os.replace(ST+'.t',ST); return 0
+for m in todo:
+    if any(i in bad for i in imp[m]): bad.add(m); log(f'skipped {m}'); continue
+    f=os.statvfs(B); free=f.f_bavail*f.f_frsize/1e9
+    if free<2: log(f'stopped, only {free:.1f} GB free'); sys.exit(1)
+    # a second try when the process was killed (memory)
+    if run(m) and (st.get(m)!=k(m)) and run(m): bad.add(m)
+log(f'done {time.strftime("%F %T")}, not compiled: {" ".join(sorted(bad)) or "none"}')

@@ -116,12 +116,12 @@ def lens (x : Nat) : Nat × Nat := Id.run do
   return (hi, lo)
 
 /-- Bits that are kept of the shortest digit of a block, largest width. -/
-def keepB : Nat := 22
+def keepB : Nat := 15
 def capB : Nat := 60
 
 /-- Rounds the entries up and packs them for `R7Store.st`: numbers `C`; for every entry the blocks from the top (number + 1 or 0, `o + 256 w + 65536 s`); the
 new entries. -/
-def pack (v : Array Nat) : Array Nat × Array (List (Nat × Nat)) × Array Nat := Id.run do
+def pack (v : Array Nat) (keep : Nat := keepB) : Array Nat × Array (List (Nat × Nat)) × Array Nat := Id.run do
   let mut seen : Std.HashMap UInt64 (List Nat) := {}
   let mut same : Array Nat := Array.range v.size
   -- blocks: entry, place, width, shift, digits
@@ -139,7 +139,7 @@ def pack (v : Array Nat) : Array Nat × Array (List (Nat × Nat)) × Array Nat :
         let x := (v[i]! >>> (11200 * b)) % 2 ^ 11200
         if x != 0 then
           let (hi, lo) := lens x
-          let w := min hi (min (hi - lo + keepB) capB)
+          let w := min hi (min (hi - lo + keep) capB)
           let sh := hi - w
           let d := if sh == 0 then x else ((x + rep56 * (2 ^ sh - 1)) >>> sh) &&& (rep56 * (2 ^ (200 - sh) - 1))
           let w := ((lens d).1 + 4) / 5 * 5

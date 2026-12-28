@@ -153,9 +153,10 @@ def addX (nam : String) (s : Nat) (mx : List (List (Nat × Nat))) (Lo : List (Op
   let rhs := mkAppN (c0 ``MG) (vs ++ #[lit s, mxE, x, loE])
   let close := fun (all : Bool) (e : Expr) => (e.abstract (vs.push x)) |> fun e =>
     [(`ad, bin), (`ml, bin), (`sr, bin), (`ld, bin), (`x, argT)].foldr (fun (n, t) e => if all then Expr.forallE n t e .default else .lam n t e .default) e
-  addT (c7 (nam ++ "_eqV")) (close true (eqE p3T bV rhs)) (close false (rfE p3T bV))
-  let bC := (body (opsE opsC)).abstract #[x]
-  addE (c7 nam) (.forallE `x argT p3T .default) (.lam `x argT bC .default)
+  let nV := mkAppN (e7 (nam ++ "V")) (vs.push x)
+  addE (c7 (nam ++ "V")) (close true p3T) (close false bV)
+  addT (c7 (nam ++ "_eqV")) (close true (eqE p3T nV rhs)) (close false (rfE p3T nV))
+  addE (c7 nam) (.forallE `x argT p3T .default) (.lam `x argT (mkAppN (e7 (nam ++ "V")) #[opsC[0]!, opsC[1]!, opsC[2]!, opsC[4]!, .bvar 0]) .default)
   let pf := .lam `x argT (mkAppN (e7 (nam ++ "_eqV")) #[opsC[0]!, opsC[1]!, opsC[2]!, opsC[4]!, .bvar 0]) .default
   addT (c7 (nam ++ "_ok")) (mkAppN (c0 ``XOK) #[lit s, mxE, loE, e7 nam]) (mkAppN (c0 ``XOK.of) #[lit s, mxE, loE, e7 nam, pf])
 
@@ -273,13 +274,13 @@ where
     | x :: l => mkApp2 (c0 ``And) (eqE natT x x) (andT l)
 
 /-- Stores all blocks. -/
-def storeB (X nam : String) (topE flE : Expr) (v : Vb) : CommandElabM Vb := do
+def storeB (X nam : String) (topE flE : Expr) (v : Vb) (keep : Nat := Nv.keepB) : CommandElabM Vb := do
   let m ← m7 X
   let d := 8 - v.k
   let c := cnt7 m d; let n := depth c
   let mut Qn : List Expr := []
   let nb := v.Qs.length
-  let (lv, new) ← tim 1 (do let l := packLeaves (v.V.flatMap fun x => (Array.range (8 * nb)).map fun j => x.getD j 0); if l.1.size == 1 then { logT "" 0 }; return l)
+  let (lv, new) ← tim 1 (do let l := packLeaves (v.V.flatMap fun x => (Array.range (8 * nb)).map fun j => x.getD j 0) keep; if l.1.size == 1 then { logT "" 0 }; return l)
   for b in List.range nb do
     let l3 := fun (i : Nat) => mk8E natT ((Array.range 8).map fun j => lv[8 * nb * i + 8 * b + j]!)
     tim 3 (addE (c7 s!"{nam}_{b}") (ptrT n) (treeE p3T l3 (l3 0) c n 0 1))
