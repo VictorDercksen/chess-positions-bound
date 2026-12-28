@@ -79,16 +79,16 @@ def cellT (DK F R df dr td f r j : Nat) : List Tm :=
       else em j ++ (if nx then [] else em (j + b)) ++ mn .n j ++ mn .o (j + b)
   | .kd => if j = (if 1 ≤ dr then 1 else 0) then mn .n (if dr ≤ 6 then 1 else 0) else []
 
+/-- The states before file `f`: sets of the lines of `liveL`. -/
+def states (DK df dr f : Nat) : List Nat :=
+  let L := liveL DK df dr f
+  if f = df then [L] else (List.range 8).filter fun j => (List.range 3).all fun t => !bitB j (2 ^ t) || bitB L (2 ^ t)
+
 /-- File `f`. -/
 def fileS (DK F R df dr td f : Nat) : Fr :=
   { kg := decide (f = F)
     cs := (List.range 8).map fun r => ⟨kmP F R f r, (List.range (if f = df then 2 else 8)).map (cellT DK F R df dr td f r)⟩
     inn := (List.range 8).map fun j => if f = df then (if j = liveL DK df dr f then [0] else []) else [j]
-    out := if f = df then [some (liveL DK df dr (f + 1)), none] else (List.range 8).map some }
-
-/-- The states before file `f`: sets of the lines of `liveL`. -/
-def states (DK df dr f : Nat) : List Nat :=
-  let L := liveL DK df dr f
-  if f = df then [L] else (List.range 8).filter fun j => (List.range 3).all fun t => !bitB j (2 ^ t) || bitB L (2 ^ t)
+    out := if f = df then [some (liveL DK df dr (f + 1)), none] else (List.range 8).map fun j => if (states DK df dr (f + 1)).contains j then some j else none }
 
 end Chess.R7
