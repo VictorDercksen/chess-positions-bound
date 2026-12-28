@@ -296,22 +296,22 @@ def machOf (td : Nat) : String := if td < 3 then "E" else "I"
 /-- The smaller machines for two checkers. -/
 def machP (td : Nat) : String := machOf td ++ "s"
 
-def topV (m : M7) (g td : Nat) (mk := false) : Array (Array Nat) :=
-  let F := (((if mk then (cfg (machOf td)).mv else (cfg (machOf td)).fv).getD g []).getD td []).toArray
+/-- Values at the end with the factors `L` at `g`, `td`. -/
+def topL (m : M7) (L : List (List (List Nat))) (g td : Nat) : Array (Array Nat) :=
+  let F := ((L.getD g []).getD td []).toArray
   m.top.map fun v => (Array.range 28).map fun n => (v[n]! * F.getD n 0 * 2 ^ m.sig[n]! + 63) / 64
+def topV (m : M7) (g td : Nat) (mk := false) : Array (Array Nat) := topL m (if mk then (cfg (machOf td)).mv else (cfg (machOf td)).fv) g td
 
 def packV (v : Array Nat) : Nat := (List.range 28).foldl (fun s n => s + (v[n]! * repN 8) <<< (1600 * n)) 0
 
 /-- Values at the end for a group of the type of `M`'s king and a type of `D`'s king. -/
-def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
-  let X := if mk then machP td else machOf td
+def addTopL (X nm : String) (nF : Name) (vF : List (List (List Nat))) (g td : Nat) : CommandElabM Unit := do
   let m ← m7 X
   let t0 ← IO.monoMsNow
   let c := m.top.size; let n := depth c
-  let v := topV m g td mk
+  let v := topL m vF g td
   let p5 := pT natT 5
   let z := lit 0
-  let nm := (if mk then "m" else "") ++ s!"top{g}{td}"
   let l5 := fun (i : Nat) => treeE natT (fun j => lit v[i]![j]!) z 28 5 0 1
   addE (c7 (nm ++ "T")) (pT p5 n) (treeE p5 l5 (l5 0) c n 0 1)
   let l3 := fun (i : Nat) => mk8E natT (#[lit (packV v[i]!)] ++ Array.replicate 7 z)
@@ -320,7 +320,7 @@ def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
     (.proj ``Prod 0 (.proj ``Prod 0 (.proj ``Prod 0 (mkApp4 (c0 ``P.get) p3T (lit n) (e7 (nm ++ "V")) (.bvar 0))))))
   belowE7 (nm ++ "_c") p c 32
   -- the numbers contain the factors and the values of the certificate
-  let L := c0 (if mk then (cfg X).m else (cfg X).f)
+  let L := c0 nF
   let C := fun (s : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ Name.mkSimple s)
   let q := natLam `t (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 28)) (natLam `i
     (mkApp2 (c0 ``Nat.ble) (mul (mkApp4 (c0 ``facL) L (lit g) (lit td) (.bvar 0)) (mul (.app (C "sg") (.bvar 0))
@@ -330,6 +330,14 @@ def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
   addT (c7 (nm ++ "_ok")) (mkAppN (c0 ``topOK) #[mkApp3 (c0 ``facL) L (lit g) (lit td), C "sg", lit 80, lit 6, lit n, C "L8", e7 (nm ++ "T")])
     (← apN ``topOK.of [(`L, L), (`g, lit g), (`td, lit td), (`sg, C "sg"), (`w, lit 80), (`lam, lit 6), (`n, lit n), (`N, lit (2 ^ n)), (`V, C "L8"), (`T, e7 (nm ++ "T"))]
       [rflB, rflB, e7 (nm ++ "_o")])
-  logT s!"values at the end {g}{td}" t0
+  logT s!"values at the end {nm}" t0
+
+/-- For a group of the type of `M`'s king and a type of `D`'s king. -/
+def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
+  let X := if mk then machP td else machOf td
+  let C := cfg X
+  addTopL X ((if mk then "m" else "") ++ s!"top{g}{td}") (if mk then C.m else C.f) (if mk then C.mv else C.fv) g td
+/-- For castling: `nw` rooks of `M`, `nb` rooks of `D` on given squares. -/
+def addTopR (X : String) (nw nb : Nat) : CommandElabM Unit := addTopL X s!"rtop{X}{nw}{nb}" (cfg X).r (cfg X).rv nw nb
 
 end Chess.R7.Gen

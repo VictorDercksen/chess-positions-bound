@@ -1,5 +1,6 @@
 import ChessBound.R7Total
 import ChessBound.R7Link
+import ChessBound.R7CardC
 import ChessBound.R6IfaceE
 /-!
 # Forms of the final statements for the generated modules
@@ -52,6 +53,30 @@ theorem Tab2.at {lo hi : Nat} {L : List (List (List Nat))} {c : Nat → Nat → 
     (hs : (Nat.blt tm 6 && Nat.ble lo td && Nat.blt td hi) = true) : TabS2 tm td fun n a b f => facL L (grp6 tm) td n * c n a b f := by
   simp only [Bool.and_eq_true] at hs
   exact h tm (Nat.le_of_ble_eq_true hs.1.1) td (Nat.le_of_ble_eq_true hs.1.2) (Nat.le_of_ble_eq_true hs.2)
+
+/-- Castling: `L` at the numbers of the rooks of `M` and `D` on given squares. -/
+def Tab3 (lo hi : Nat) (L : List (List (List Nat))) (c : Nat → Nat → Nat → Nat → Nat) : Prop :=
+  ∀ tm < 6, ∀ td, lo ≤ td → td < hi → ∀ nw < 3, ∀ nb < 3, 0 < nw + nb → TabR tm td nw nb fun n a b f => facL L nw nb n * c n a b f
+
+theorem Tab3.at {lo hi : Nat} {L : List (List (List Nat))} {c : Nat → Nat → Nat → Nat → Nat} (h : Tab3 lo hi L c) {tm td nw nb : Nat}
+    (hs : (Nat.blt tm 6 && Nat.ble lo td && Nat.blt td hi && Nat.blt nw 3 && Nat.blt nb 3 && Nat.blt 0 (nw + nb)) = true) :
+    TabR tm td nw nb fun n a b f => facL L nw nb n * c n a b f := by
+  simp only [Bool.and_eq_true] at hs
+  obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := hs
+  exact h tm (Nat.le_of_ble_eq_true h1) td (Nat.le_of_ble_eq_true h2) (Nat.le_of_ble_eq_true h3) nw (Nat.le_of_ble_eq_true h4) nb
+    (Nat.le_of_ble_eq_true h5) (Nat.le_of_ble_eq_true h6)
+
+theorem S3_pair {mw mb : List (Nat × Nat)} {F R df dr e z : Nat} {c : Nat → Nat → Nat → Nat → Nat} {K : Nat} {φ : Nat → Nat} {X Y v : Nat}
+    (hT : TabR (ktyp F R) (ktyp df dr) mw.length mb.length fun n a b f => φ n * c n a b f)
+    (hX : S (List.range 8) (fun s => VF7 (Hv (hF φ c K)) (fileR (mw ++ mb) F R df dr) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ X)
+    (hY : S (List.range 8) (fun s => VF7 (Hv (hF φ c K)) (fileRB (mw ++ mb) F R df dr e z) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ Y)
+    (hs : (decide (mw ++ mb).Nodup && Nat.ble 2 z && Nat.ble 1 e) = true)
+    (hv : Nat.ble (16 * z * EwB F R df dr e * X + 6 * EwP F R df dr * Y) (v * (16 * 2 ^ 20 * 2 ^ K * z * EwP F R df dr * EwB F R df dr e)) = true) :
+    CardLE (PosR mw mb F R df dr) v := by
+  simp only [Bool.and_eq_true] at hs
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hs
+  exact (pairR (of_decide_eq_true h1) hT (hF_ok φ c K) (Nat.le_of_ble_eq_true h2) (Nat.le_of_ble_eq_true h3) (Nat.two_pow_pos K) hX hY).mono
+    (fun _ h => h) (div_ble hv)
 
 theorem TableS1E.tab (h : TableS1E) : Tab1 0 3 fXE c6E := fun tm htm td _ htd => h tm htm td htd
 theorem TableS2E.tab (h : TableS2E) : Tab2 0 3 mXE c6E := fun tm htm td _ htd => h tm htm td htd
