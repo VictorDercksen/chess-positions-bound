@@ -1,0 +1,15 @@
+// for every triple: own-men step and a path to the goal whose demands are met by the men that the definition guarantees.
+// guarantee per side: N >= 1+nt, Q+R >= 1, Q+R+N >= thr(i,j)+2+nt, i dark and j light bishops (1..3 each) at hand. thr as in setth (max over the goals in fin.txt).
+// rule per step: e <= 1+nt, t <= tmax, max q + e + t <= thr+2+nt, max (q+e+t) <= thr+1+nt (one own man stays on R besides the man just sent)
+#include <bits/stdc++.h>
+using namespace std;const int W=40;typedef array<int,W> D;
+int main(int c,char**v){int f=atoi(v[1]),gm=atoi(v[2]),tm=atoi(v[3]),show=atoi(v[4]),em=c>5?atoi(v[5]):1,X=c>6?atoi(v[6]):0;struct E{int u,w;D d;};vector<E> es;{ifstream in("e"+to_string(f)+".edges");E e;while(in>>e.u>>e.w){for(int&x:e.d)in>>x;es.push_back(e);}}
+ map<array<int,3>,D> own;{ifstream in("own"+to_string(f)+".txt");array<int,3> k;while(in>>k[0]>>k[1]>>k[2]){D d;for(int&x:d)in>>x;own[k]=d;}}
+ map<array<int,2>,array<int,18>> TT;{ifstream i("../v3/v3a/fin.txt");string l;while(getline(i,l))if(l[0]=='T'){stringstream s(l.substr(1));int a,k;s>>a>>k;for(int j=0;j<18;j++)s>>TT[{a,k}][j];}}
+ map<array<int,20>,vector<array<int,3>>> by;{ifstream in("../v3/v3a/g1_"+to_string(f)+".txt");string l;while(getline(in,l)){stringstream s(l);array<int,3> k;for(int&x:k)s>>x;int lk,n0,n1;s>>lk>>n0>>n1;array<int,20> d;d[0]=n0%10+n0/10;d[10]=n1%10+n1/10;for(int i=0;i<9;i++)s>>d[1+i];for(int i=0;i<9;i++)s>>d[11+i];
+  for(int k2=0;k2<2;k2++){int*nd=&d[1+10*k2];for(int h:{f,7-f})for(int g=0;g<2;g++)if(TT.count({h,g}))for(int i=0;i<9;i++)nd[i]=max(nd[i],TT[{h,g}][k2*9+i]);int A=0,B=0;bool ok=false;for(B=0;!ok;B++)for(A=B;A<B+5&&!ok;A++){ok=true;for(int i=0;i<3;i++)for(int j=0;j<3;j++)if(max(A-i-j,B)<nd[i*3+j])ok=false;if(ok)goto fin;}fin:B=max(B,A-1);for(int i=0;i<3;i++)for(int j=0;j<3;j++)nd[i*3+j]=max(A-i-j,B);}by[d].push_back(k);}}
+ long ok=0,bo=0,bp=0,n=0;int pr=0;auto sq=[](int s){return string(1,'a'+(s&7))+char('1'+(s>>3));};
+ for(auto&g:by){const int*G=g.first.data();auto fit=[&](const int*d,bool path){for(int k=0;k<2;k++){const int*x=d+20*k;const int*t=G+10*k;int nt=t[0];if(x[0]>max(em,1+nt)||x[1]>tm)return false;for(int i=0;i<9;i++){int have=t[1+i]+2+nt+X;if(path)have=max(have,10+k-(i/3+1)-(i%3+1));/* 28 men, at least 12 per side */if((x[2+i]+x[0]+x[1]>have+(c>7&&v[7][0]==66))||x[11+i]>have-(c>7&&v[7][0]==65?0:1))return false;}}return true;};
+  vector<vector<int>> rev(1<<15);for(auto&e:es)if(fit(e.d.data(),true))rev[e.w].push_back(e.u);vector<char> se(1<<15,0);vector<int> q;for(int x=0;x<2;x++)if(gm>>x&1){int id=(64+(x?7:0))*64+(x?63:56);se[id]=1;q.push_back(id);}for(size_t i=0;i<q.size();i++)for(int u:rev[q[i]])if(!se[u]){se[u]=1;q.push_back(u);}
+  for(auto&k:g.second){n++;bool a=own.count(k)&&fit(own[k].data(),false),b=se[((k[2]>>3)*64+k[0])*64+k[1]];if(a&&b)ok++;if(!a)bo++;if(!b)bp++;if((!a||!b)&&pr++<show){printf("%s%s%s own %d path %d | thr",sq(k[0]).c_str(),sq(k[1]).c_str(),sq(k[2]).c_str(),a,b);for(int x:g.first)printf(" %d",x);printf(" | own");for(int x:own[k])printf(" %d",x);puts("");}}}
+ printf("file %d goals %d tmax %d: triples %ld ok %ld; own-men step not ok %ld, path not ok %ld\n",f,gm,tm,n,ok,bo,bp);}

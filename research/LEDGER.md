@@ -101,3 +101,27 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - V2q: at least 7.4565e40 positions are reachable (28 men, no pawns, no check, 18 classes of king pairs on the edge). Sampled size 8.82e40. Count in double precision with an a priori error bound.
   353 members reached by explicit games, 8 of 8 members in the public sample labelled legal.
 - MEASURED (public sample): legal positions with 28 men by number of pawns 0 to 8, units 1e42: 6.4, 28.2, 55.2, 66.8, 56.3, 37.1, 19.9, 7.6, 2.2. So the lower bound can grow only with pawns.
+- V2q CHECKED (tracks/check_v2): confirmed with corrections; at least 7.4565e40 positions, side to move counted. Lemma (A) needed two more hypotheses, which V2q satisfies. Count confirmed by independent
+  sampling (8.7354e40 +- 0.0033e40), not by a second exact count. Not in Lean.
+
+## Lower bound V3a (tracks/v3, exactly one pawn; paper proof with computer checks, NOT refereed, count running)
+- State 27 December 19:40: at least 4.23e40 from 667 of 4467 parts, sampled size 1.42e41. Disjoint from V2q, so the numbers add once it is confirmed.
+- Sampled potential of two to four pawns with the kings near the edge: about 2e41 in all (CONJECTURED from ratios). In class F without pawns 62 percent of the quiet positions have a king off the edge.
+
+## Lower bound L1 (PROVED IN LEAN, 27 December, branch lowlean 47de6fd, merged to main)
+- `reachable_card_lower`: at least 4386584449571368072548872 (4.386e24) reachable positions, same definitions as the upper bound. Standard axioms only, checked by the lead; nanoda accepts it (3620 declarations);
+  `lake build ChessBound.LowMain` from a fresh clone: 1 min 18 s. Method: decision graph, tracks/lowlean/REPORT.md. A configuration with 4.03e25 is computed, not proved.
+- V3a CHECKED (tracks/check_v3, 27 December): reachability confirmed with corrections (closing test repeated on a sample of 83072 skeletons only), count confirmed as a lower bound by independent sampling.
+  Size of the class 1.372e41 +- 0.003e41 (the older value 1.42e41 belongs to an earlier definition). Count so far, 884 of 4467 parts: at least 4.98e40.
+- TOTAL V2q + V3a (disjoint: no pawns, one pawn): at least 1.243e41 reachable positions. Paper proofs with computer checks, not in Lean. The count of V3a goes on.
+- L1 ENLARGED (27 and 28 December, branch lowlean fa4832d, merged): `reachable_card_lower` now gives at least 1692096019191359544948018317024 (1.692e30). Rules.lean unchanged, standard axioms, nanoda accepts 4668 declarations,
+  `lake build ChessBound.LowMain` from a fresh clone 15 min 37 s with other jobs running. Family: four images of a decision graph with 128339 nodes (tracks/lowlean/REPORT.md).
+
+## V4 (tracks/v4, in progress, nothing refereed)
+- Planner on knowledge states; windows with at most one masked cell per colour. Parking lemma PROVED on paper with finite checks (frozen_lemma/), referee started (tracks/check_v4).
+- ESTIMATE for one and two pawns with both kings on the edge: 2.85e42.
+- Random members of class F, kings anywhere: 40000 of 40000 were brought to a normal form by quiet moves (solver, not a proof). So the loss is in the arguments, not in the positions.
+- V4 parking lemma CHECKED (tracks/check_v4, 28 December): each part confirmed with corrections, nothing refuted. One correction changes a rule (windows while masks are added). The engine was corrected (tracks/v4, section 12), older node files withdrawn.
+- V4 PAUSED (28 December, decision of the lead). The frozen class V4(1) has a sampled size of only 1.6e41 (V3a: 1.37e41); over all pawn numbers at most 3.9e41. With tuned rules at most 1.2e42 before further losses (ESTIMATES, tracks/v4 sections 13 to 15).
+  Reason: the arrangement encloses both kings with own men, each side needs 7 to 8 own queens, rooks and knights at the same time, against 9 on average. Geometry alone would allow about half of the positions.
+  The first estimate (1.3e42 for one pawn) was too high, because it tested the men needed only roughly.

@@ -1,0 +1,3 @@
+// list of all skeletons with weight > wmin, heaviest first -> skel13.bin (records Sk)
+#include "ent13.hpp"
+int main(int ac,char**av){ini();double wmin=atof(av[1]);vector<Sk> v;double m=0;for(auto&c:classes())skel(c[0],c[1],c[2],wmin,[&](double w,u64 F,u64 S){v.push_back({(float)w,c[0],c[1],F,S});m+=w;});stable_sort(v.begin(),v.end(),[](const Sk&x,const Sk&y){return x.w>y.w;});FILE*f=fopen("skel13.bin","wb");fwrite(v.data(),sizeof(Sk),v.size(),f);fclose(f);printf("%zu skeletons, weight %.5g, record %zu bytes\n",v.size(),m,sizeof(Sk));double s=0;for(size_t i=0;i<v.size();i++){s+=v[i].w;if((i+1)%200000==0)printf("%zu %.4g\n",i+1,s);}}

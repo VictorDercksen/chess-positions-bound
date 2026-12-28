@@ -1,0 +1,16 @@
+0 W 128 0 62
+0 B 256 0 68
+1 W 384 0 116
+1 B 512 0 162
+FAIL (('b', 'a', True, ''), ('c', 'd', False, ''), ('e', 'f', False, 'W'), ('g', 'h', False, '')) [((3, 'no target for B f1'), 1433), ((1, 'check after e1-d1'), 59), ((2, 'no target for W c8'), 4), ((2, 'no target for W d1'), 3), ((1, 'no target for Q d8'), 1)]
+FAIL (('b', 'a', True, ''), ('c', 'd', False, ''), ('e', 'f', False, 'W'), ('g', 'h', True, '')) [((3, 'no target for B f1'), 1433), ((1, 'check after e1-d1'), 59), ((2, 'no target for W c8'), 4), ((2, 'no target for W d1'), 3), ((1, 'no target for Q d8'), 1)]
+FAIL (('b', 'a', True, ''), ('c', 'd', False, ''), ('e', 'f', True, 'W'), ('g', 'h', False, '')) [((3, 'no target for B f1'), 1425), ((1, 'check after e1-d1'), 59), ((3, 'no target for B f8'), 8), ((2, 'no target for W c8'), 5), ((2, 'no target for W d1'), 2)]
+FAIL (('b', 'a', True, ''), ('c', 'd', False, ''), ('e', 'f', True, 'W'), ('g', 'h', True, '')) [((3, 'no target for B f1'), 1425), ((1, 'check after e1-d1'), 59), ((3, 'no target for B f8'), 8), ((2, 'no target for W c8'), 5), ((2, 'no target for W d1'), 2)]
+FAIL (('b', 'a', True, ''), ('c', 'd', False, ''), ('e', 'f', False, 'W'), ('h', 'g', False, '')) [((3, 'no target for B f1'), 1433), ((1, 'check after e1-d1'), 59), ((2, 'no target for W c8'), 4), ((2, 'no target for W d1'), 3), ((1, 'no target for Q d8'), 1)]
+FAIL (('b', 'a', True, ''), ('c', 'd', False, ''), ('e', 'f', False, 'W'), ('h', 'g', True, '')) [((3, 'no target for B f1'), 1433), ((1, 'check after e1-d1'), 59), ((2, 'no target for W c8'), 4), ((2, 'no target for W d1'), 3), ((1, 'no target for Q d8'), 1)]
+FAIL (('b', 'a', True, ''), ('c', 'd', False, ''), ('e', 'f', True, 'W'), ('h', 'g', False, '')) [((3, 'no target for B f1'), 1425), ((1, 'check after e1-d1'), 59), ((3, 'no target for B f8'), 8), ((2, 'no target for W c8'), 5), ((2, 'no target for W d1'), 2)]
+FAIL (('b', 'a', True, ''), ('c', 'd', False, ''), ('e', 'f', True, 'W'), ('h', 'g', True, '')) [((3, 'no target for B f1'), 1425), ((1, 'check after e1-d1'), 59), ((3, 'no target for B f8'), 8), ((2, 'no target for W c8'), 5), ((2, 'no target for W d1'), 2)]
+2 W 632 8 281
+2 B 760 8 352
+3 W 888 8 413
+3 B 1016 8 467

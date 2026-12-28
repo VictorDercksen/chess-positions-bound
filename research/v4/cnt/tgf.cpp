@@ -1,0 +1,4 @@
+#include "gf8.hpp"
+int main(){auto t0=clock();gfinit("../win/t");printf("init %.1f s, contents %zu\n",(clock()-t0)/1e6,GAM.size());COV.resize(1);for(auto&a:COV[0])for(auto&b:a)b.fill(1);Sig s;memset(&s,0,sizeof s);s.k=1;s.pw=1;s.f[0][0][0]=2;s.f[0][0][1]=1;s.f[0][1][0]=1;s.f[0][1][1]=1;s.f[1][0][0]=1;s.f[1][0][1]=2;s.f[1][1][0]=1;s.f[1][1][1]=1;s.nu[0]=4;s.nu[1]=4;s.nuc[1]=1;s.A[0]=24;s.A[1]=23;s.nwin=2;s.R[0]=17;s.R[1]=17;s.t=22;for(int c=0;c<2;c++){s.cl[c][0]=1;s.cl[c][1]=1;for(int i=0;i<9;i++)s.need[c][i]=8-i/3-i%3;}
+ for(int j=0;j<=3;j++){s.nwin=j;t0=clock();double v=evalSig(s,s.nwin);double t1=(clock()-t0)/1e3;t0=clock();for(int i=0;i<100;i++)v=evalSig(s,s.nwin);printf("windows %d: %.6e  first %.2f ms, then %.3f ms, phi %zu\n",j,v,t1,(clock()-t0)/1e5,phi(s)->size());}
+ memset(s.need,0,18);memset(s.cl,0,16);printf("no demands %.6e\n",evalSig(s,s.nwin));}

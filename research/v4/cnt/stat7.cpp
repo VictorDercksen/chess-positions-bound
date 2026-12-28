@@ -1,0 +1,6 @@
+#include "close7.hpp"
+#include "enumsk.hpp"
+int main(int ac,char**av){ini();double wmin=atof(av[1]);int step=atoi(av[2]);double W=0,Wt[4]={0},tot=0;long n=0,nt[4]={0};map<int,double> HP,HQ,HR,HN;map<string,double> HM;long i=0;double tm=0;vector<double> gr;
+ for(auto&c:classes())skel(c[0],c[1],c[2],wmin,[&](double w,u64 F,u64 S){tot+=w;if((i++*2654435761u>>7)%step)return;n++;W+=w;int ts[4]={99,14,11,9};auto t0=clock();for(int j=0;j<4;j++){Pl p=closeTest(c[0],c[1],F,S,0,1,ts[j]);if(p.ok){for(int q=j;q<4;q++)Wt[q]+=w,nt[q]++;HP[p.puts]+=w;HQ[p.puts?pc(p.Q&p.R0):-1]+=w;HR[pc(p.R0)]+=w;for(int c=0;c<2;c++){string s;for(int z=0;z<6;z++)s+=char('0'+p.m[c][z]);HM[s]+=w;}break;}}tm+=clock()-t0;});
+ printf("skeletons %ld, tested %ld, mass %.3g; share that passes with at most 99,14,11,9 men on the start region: %.3f %.3f %.3f %.3f; %.3f ms per skeleton\n",i,n,tot,Wt[0]/W,Wt[1]/W,Wt[2]/W,Wt[3]/W,tm/1e3/n);
+ auto pr=[&](const char*s,map<int,double>&H){printf("%s:",s);for(auto&h:H)printf(" %d:%.3f",h.first,h.second/Wt[3]);puts("");};pr("puts",HP);pr("at hand set within R0",HQ);pr("R0",HR);vector<pair<double,string>> v;for(auto&h:HM)v.push_back({h.second/Wt[3]/2,h.first});sort(v.rbegin(),v.rend());for(size_t j=0;j<v.size()&&j<25;j++)printf("%s %.3f  ",v[j].second.c_str(),v[j].first);puts("");}

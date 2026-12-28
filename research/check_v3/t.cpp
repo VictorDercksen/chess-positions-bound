@@ -1,0 +1,2 @@
+#include "steps.hpp"
+int main(){init();S s;node(1,39,18,0,s);puts(pic(s).c_str());printf("n %d R %d\n",s.n(),pop(s.R));T t;t.s=s;t.a.clr();T u=t;printf("abs a2 %d\n",absorb(u,8));puts(pic(u.s).c_str());for(int km:{1,2,4,8,3,11,15}){T w=u;printf("put %d: %d\n",km,put(w,0,km,8));}for(int km:{1,2,4,8,3,11,15}){T w=t;w.s.m[8][0]=3;w.s.tag[8]=3;printf("exchP %d: %d\n",km,exchP(w,0,8,km));}T w=t;for(int i=0;i<30;i++){T v=t;v.s.m[8][0]=3;v.s.tag[8]=3;printf("%d",restore(v));}printf("restore %d\n",restore(w));}

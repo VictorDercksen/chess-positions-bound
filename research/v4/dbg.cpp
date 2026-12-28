@@ -1,0 +1,4 @@
+#include "eng5.hpp"
+int main(int ac,char**av){ini();int a=sq(av[1]),b=sq(av[2]);St S;if(!closed(S,a,b,0,0)){puts("not closed");return 0;}puts(show(S).c_str());printf("purge %d\n",purge(S));puts(show(S).c_str());FOR(z,S.O&S.mb){printf("%s:",nm(z).c_str());for(int i=0;i<8;i++)if(S.id[z]>>i&1)putchar("QRBNqrbn"[i]);putchar(32);}printf("\nnR %d room %d mx %d\n",S.nR,room(S),mx(S,S.R));for(int i=0;i<2;i++)FOR(t,KA[S.K[i]])if(dist(t,S.K[1-i])>=2){St T;bool g=kingstep(S,i,t,T,300);long bu=BUDGET;printf("%d->%s %d left %ld %s\n",i,nm(t).c_str(),g,bu,g?"":WHY.c_str());}
+ // exchange of every neighbour
+ for(int i=0;i<2;i++)FOR(z,KA[S.K[i]]&~CORN){printf("exch %s:",nm(z).c_str());for(int id=0;id<8;id++)if(S.id[z]>>id&1){BUDGET=5000;St T=S;T.id[z]=1<<id;bool g=exchange(T,i,z,1<<id);printf(" %c%d","QRBNqrbn"[id],g);}puts("");}}

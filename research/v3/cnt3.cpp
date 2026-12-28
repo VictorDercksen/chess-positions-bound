@@ -1,0 +1,34 @@
+// count of the class V3a (one white pawn on files a..d; full room at the start), restartable.  usage: cnt3 g1file finfile file(0..3) smax out [only-index]
+#include "count3.hpp"
+#include <chrono>
+struct Tr{int a,b,x,u0,nt[2];int nd[2][9];u64 lam,Rn;};// Rn: region of the closed state with unknown neighbours
+struct Ln{int i,e,m,t;};
+static string str(double v){char b[60];sprintf(b,"%.15e",v);return b;}
+static string str(unsigned __int128 v){if(!v)return "0";string s;while(v){s=char('0'+(int)(v%10))+s;v/=10;}return s;}
+// closing of a skeleton with full room: demands of both sides, start region
+struct SkelRes{bool ok;Dem D[2];u64 R0,U0,E;};// E: squares that must be empty (locked men)
+static bool skelTest(const Tr&q,u64 seen,u64 F,const vector<Ln>&L,SkelRes&r,St*start=0){int a=q.a,b=q.b,x=q.x;int K[2]={a,b};St S=St();S.K[0]=a;S.K[1]=b;S.P[0]=bb(x);S.P[1]=0;S.n0=25;S.F=F;for(auto&l:L)for(int j=0;j<l.m;j++){u64 z=bb(RY[K[l.i]][l.e][j]);if(F&z){S.nk[l.i]|=z;break;}}
+  if(!regrow(S))return false;S.U=~(S.blk()|S.R|seen);if(!room(S)||!safe(S))return false;r.R0=S.R;if(start)*start=S;absorbU(S);r.U0=S.U;r.E=(S.U|q.lam)&~F&~seen;if(pc(r.E)>5)return false;static const int FT[3]={2,0,5};struct FG{~FG(){FS=2;}} fg;for(int v=0;v<6;v++){int o=v&1;FS=FT[v/2];St T=S;r.D[0]=r.D[1]=Dem();if(closeKing(T,o,r.D[o])&&closeKing(T,1-o,r.D[1-o])&&!left(T)&&sharew(T.R,q.Rn)){r.ok=true;return true;}}return false;}
+// demands on men are rounded up to the shape max(A-(i-1)-(j-1), B), i, j = number of dark, light bishops
+static void setth(Sig&s,const Tr&q,const SkelRes&r){memset(s.t,0,sizeof s.t);for(int c=0;c<2;c++){Th&t=s.t[c];const Dem&D=r.D[c];int nt=q.nt[c]%10+q.nt[c]/10;t.c1=1+D.n+nt;t.c2=1+D.qr;t.o=D.o+D.qr+D.n;t.d=D.d;t.l=D.l;t.r=2+nt;t.r4=2+nt;int A=0,B=0;for(int z=0;z<2;z++){bool ok=false;for(B=0;!ok;B++)for(A=B;A<B+5&&!ok;A++){ok=true;for(int i=0;i<3;i++)for(int j=0;j<3;j++)if(max(A-i-j,B)<q.nd[c][i*3+j])ok=false;if(ok)goto fin;}}fin:B=max(B,A-1);/* few shapes, so that more tables are shared */for(int i=0;i<3;i++)for(int j=0;j<3;j++)t.nd[i*3+j]=max(A-i-j,B);}}
+static vector<Tr> readtr(const char*g1,const char*fin,int f){int T[8][2][18];bool has[8][2]={{0}};{ifstream i(fin);string l;while(getline(i,l))if(l[0]=='T'){stringstream s(l.substr(1));int a,k;s>>a>>k;has[a][k]=true;for(int j=0;j<18;j++)s>>T[a][k][j];}}
+  vector<Tr> G;ifstream i(g1);Tr q;while(i>>q.a>>q.b>>q.x>>q.u0>>q.nt[0]>>q.nt[1]){for(int c=0;c<2;c++)for(int j=0;j<9;j++)i>>q.nd[c][j];i>>q.lam;for(int h:{f,7-f})for(int k=0;k<2;k++)if(has[h][k])for(int c=0;c<2;c++)for(int j=0;j<9;j++)q.nd[c][j]=max(q.nd[c][j],T[h][k][c*9+j]);St N;if(!closed(N,q.a,q.b,bb(q.x),0,false)||(N.U!=q.lam)){fprintf(stderr,"node mismatch\n");exit(1);}q.Rn=N.R;G.push_back(q);}return G;}
+static vector<Ln> lines(int a,int b,int x){int K[2]={a,b};vector<Ln> L;for(int i=0;i<2;i++)for(int e=0;e<8;e++){int j=0,t=0;for(;j<RL[K[i]][e];j++){int z=RY[K[i]][e][j];if(z==x){t=1;break;}if(z==K[1-i]){t=2;break;}}if(j||t)L.push_back({i,e,j,t});}return L;}
+template<class FN> static void skeletons(int a,int b,const vector<Ln>&L,int smax,FN fn){int K[2]={a,b};function<void(size_t,u64,u64,int)> go=[&](size_t q,u64 seen,u64 F,int s){if(s>smax)return;if(q==L.size()){fn(seen,F);return;}auto&l=L[q];u64 sn=seen;for(int j=0;j<l.m;j++){u64 z=bb(RY[K[l.i]][l.e][j]);if(!(seen&z)&&!(sn&~seen&F))go(q+1,sn,F|z,s+(F&z?0:j));if(F&z)return;sn|=z;}go(q+1,sn,F,s+l.m);};go(0,0,0,0);}
+static void gtypes(const Tr&q,u64 F,const vector<Ln>&L,Sig&s){int a=q.a,b=q.b;int K[2]={a,b};s.g.clear();u64 nk[2][2]={{0}};for(auto&l:L)for(int j=0;j<l.m;j++){u64 z=bb(RY[K[l.i]][l.e][j]);if(F&z){nk[l.i][l.e>=4]|=z;break;}}
+  FOR(z,F){GT g;int al[2];for(int c=0;c<2;c++){int h=1-c,m=15;if(nk[h][0]>>z&1)m&=~3;if(nk[h][1]>>z&1)m&=~5;if(KNA[K[h]]>>z&1)m&=~8;al[c]=m;}g.w=al[0];g.b=al[1];g.dark=DARK>>z&1;g.xw=(KA[b]|q.lam)>>z&1;g.xb=(KA[a]|q.lam)>>z&1;s.g.push_back(g);}sort(s.g.begin(),s.g.end());}
+static int twowindows(u64 R0/* start region without E */,int*w){int n=0;for(int i=0;i<nWM;i++)if(!(WM[i]&~R0)){if(!n)w[n++]=i;for(int j=i+1;j<nWM;j++)if(!(WM[j]&~R0)&&!(WM[i]&WM[j])){w[0]=i;w[1]=j;return 2;}}return n;}
+static void restsq(int a,int b,int x,u64 E,u64 seen,u64 F,int&Sd,int&Sl,int zw[2],int zb[2]){u64 M=~(bb(a)|bb(b)|bb(x)|seen|F|E);Sd=pc(M&DARK);Sl=pc(M&~DARK);zw[0]=pc(M&KNA[b]&DARK);zw[1]=pc(M&KNA[b]&~DARK);zb[0]=pc(M&KNA[a]&DARK);zb[1]=pc(M&KNA[a]&~DARK);}
+static bool n_ok(const pair<const pair<Sig,array<int,7>>,int>&g){return g.first.second[0]+g.first.second[1]>=25-(int)g.first.first.g.size()&&g.first.second[0]>=12&&g.first.second[1]>=12;}
+static double CUT=0;// groups whose rough weight is below CUT times the total are left out (lower bound)
+static U sumgroups(const map<pair<Sig,array<int,7>>,int>&grp){U sum=0;map<int,double> dummy;double tot=0;auto wt=[&](const pair<const pair<Sig,array<int,7>>,int>&g){int S=g.first.second[0]+g.first.second[1],n=25-(int)g.first.first.g.size();return g.second*exp(lgamma(S+1)-lgamma(n+1)-lgamma(S-n+1)-20)*pow(.6,g.first.first.g.size());};
+  map<Sig,double> ws;for(auto&g:grp){double w=n_ok(g)?wt(g):0;ws[g.first.first]+=w;tot+=w;}Agg*A=0;const Sig*cur=0;auto fin=[&](){if(cur){sum+=finish(*cur,*A);delete A;A=0;cur=0;}};
+  for(auto&g:grp){if(!n_ok(g))continue;const Sig&s=g.first.first;if(ws[s]<CUT*tot)continue;if(!cur||*cur<s||s<*cur){fin();cur=&s;A=new Agg();}auto&k=g.first.second;int zw[2]={k[2],k[3]},zb[2]={k[4],k[5]};addskel(*A,s.g.size(),k[0],k[1],zw,zb,k[6],g.second);}fin();return sum;}
+#ifndef NOMAIN
+int main(int ac,char**av){ini();initcount("wt.txt");mkcls();int f=atoi(av[3]),smax=atoi(av[4]);auto G=readtr(av[1],av[2],f);set<int> done;{ifstream i(av[5]);string l;while(getline(i,l)){stringstream s(l);int k;string e;s>>k;while(s>>e);if(e=="E")done.insert(k);}}
+  CUT=atof(av[6]);int only=ac>7?atoi(av[7]):-1;FILE*o=fopen(av[5],"a");auto t0=chrono::steady_clock::now();for(size_t gi=0;gi<G.size();gi++){if(only>=0&&(int)gi!=only)continue;if(done.count(gi))continue;auto&q=G[gi];auto L=lines(q.a,q.b,q.x);U sum=0;long n=0,ok=0;map<pair<Sig,array<int,7>>,int> grp;
+    skeletons(q.a,q.b,L,smax,[&](u64 seen,u64 F){n++;SkelRes r;if(!skelTest(q,seen,F,L,r))return;ok++;Sig s;gtypes(q,F,L,s);setth(s,q,r);int w[2];array<int,7> k;int zw[2],zb[2];restsq(q.a,q.b,q.x,r.E,seen,F,k[0],k[1],zw,zb);k[2]=zw[0];k[3]=zw[1];k[4]=zb[0];k[5]=zb[1];k[6]=twowindows(r.R0&~r.E,w);if(k[6])grp[{s,k}]++;});
+    double tg=chrono::duration<double>(chrono::steady_clock::now()-t0).count();sum=sumgroups(grp);
+    fprintf(o,"%zu %s%s %s skeletons %ld closed %ld groups %zu value %s E\n",gi,nm(q.a).c_str(),nm(q.b).c_str(),nm(q.x).c_str(),n,ok,grp.size(),str(sum).c_str());fflush(o);if(only>=0)printf("%s%s %s sk %ld ok %ld groups %zu value %.4e  t enum %.1f total %.1f dmax %.2e tensors %ld\n",nm(q.a).c_str(),nm(q.b).c_str(),nm(q.x).c_str(),n,ok,grp.size(),(double)sum,tg,chrono::duration<double>(chrono::steady_clock::now()-t0).count(),dmax,NQ);}
+}
+#endif

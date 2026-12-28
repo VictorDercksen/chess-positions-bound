@@ -9,6 +9,8 @@
 % DRAFT. Every number below is either checked by check_numbers.py or listed there with its source.
 \newcommand{\bound}{989628016790905109130406427680813272172134616}
 \newcommand{\boundapprox}{9.90\times 10^{44}}
+\newcommand{\lowbound}{1692096019191359544948018317024}
+\newcommand{\lowapprox}{1.69\times 10^{30}}
 \newcommand{\boundB}{1400306986842889221938821583220425915361075558}
 \newcommand{\boundA}{5276337222093968215195061095136956576829200724}
 
@@ -38,8 +40,9 @@
 \begin{abstract}
 We prove that at most $\bound$ (about $\boundapprox$) chess positions can be reached from the initial
 position by legal moves. The smallest upper bound we found in the literature is about
-$8.73\times10^{45}$, due to Tromp. The proof is formalized in Lean~4, from an executable definition of
-the rules of chess to the final numeral, and all of its arithmetic is evaluated by the Lean kernel.
+$8.73\times10^{45}$, due to Tromp. For the same definition we prove that at least $\lowapprox$ positions can be reached.
+Both proofs are formalized in Lean~4, from an executable definition of
+the rules of chess to the final numerals, and all of their arithmetic is evaluated by the Lean kernel.
 \end{abstract}
 \maketitle
 
@@ -88,7 +91,7 @@ Year & Source & Bound & Counts\\
 \subsection*{What is new}
 Most of the ideas are not. A capture frees only a few pawns to promote, and the pawns that are not
 freed still face an enemy pawn on their file. Chinchalkar's program already uses both facts, and Tromp
-refines them. We contribute five things.
+refines them. We contribute six things.
 
 \begin{enumerate}
 \item We count bishops by the colour of their squares. A side whose bishops all stand on squares of
@@ -105,6 +108,8 @@ to move. The first is a weak form of \"Osterlund's proof kernels \cite{texelkern
 which makes a formal proof practical.
 \item We give a formal proof of the complete statement, including the step from the rules of chess to
 the counting problem.
+\item We give a first formal lower bound (\cref{sec:lower}). Its proof cost depends on the number of squares and kinds of men and not on the
+number of positions.
 \end{enumerate}
 
 On the day of our first version, Liftig \cite{liftig} published a Lean proof that Entriken's number is
@@ -417,6 +422,48 @@ positions. For the other shapes we bound $\mathcal N(u)$ by its value without an
 squares; they give at most $1.5\times10^{42}$ positions. With the positions from \cref{sec:special} the sum is
 $N$, which proves \cref{thm:main}.
 
+\section{A lower bound}\label{sec:lower}
+An upper bound does not show how many positions really occur. In a brief search we found no proved lower bound for chess. For
+shogi such bounds are obtained by counting patterns of positions that can be reached; see the references in \cite{shogi}.
+
+\begin{theorem}\label{thm:lower}
+At least $\lowbound$ (about $\lowapprox$) positions are reachable.
+\end{theorem}
+
+The proof constructs a family $F$ of $|F|=\lowbound/4$ positions with 28 men, no castling right and no en passant target. Four pawns have been
+captured by pawns. White's king stands on h1 and Black's king on a8. Each side has a \emph{tempo rook}, on f1 or f2 and on a2 or a3. At the start the other 24 men
+\emph{wait} on fixed squares, and ten of them are pawns that can still promote.
+
+\subsection*{Choices}
+The other 58 squares are decided one after the other in a fixed order. The first six are the neighbours of the two kings; each receives a man of the king's own side. On a
+later square, if a man waits there, he first moves to a second square, if this is possible, or else he stays there for ever. If nobody waits on the square, it stays empty or receives
+one of the waiting men, if necessary after a promotion. The only thing that has to be known about the earlier choices is the set $U$ of men that still wait. A pair of the number of
+decided squares and a set $U$ is a \emph{node}. The certificate is a graph with 128\,339 nodes; its edges are the choices that are allowed.
+
+\begin{proof}[Proof of \cref{thm:lower}, sketch]
+\emph{No checks.} After the first six choices each king is surrounded by its own men and the edge of the board. Then only a knight could attack it, from one of two
+squares, and the certificate never puts a hostile knight there. During the first six choices it is checked for every path that no king is attacked, whatever stands on the decided squares.
+
+\emph{Whose turn it is.} If a man moves twice in a row, the other side moves its tempo rook in between. We prove that for every arrangement of the other men all eight combinations of the
+squares of the tempo rooks and the side to move are reachable. This is preserved by every quiet move, and at the start it is shown by an explicit game that reaches both parities.
+
+\emph{Reachability.} At a node the undecided part of the board depends only on $U$. A man is brought to his square on a path over undecided squares. So a path does not depend
+on what was put on the decided squares, and 2681 paths are enough for all nodes.
+
+\emph{Different choices give different positions.} A square is not touched after its decision. If two sequences of choices first differ at a
+square, they are at the same node there, and the two final positions differ on this square.
+
+\emph{The number.} Each node carries a number, and the kernel checks that it is at most the sum of the numbers of its successors. The last node has the number 8, for the
+tempo rooks and the side to move. By induction every node has at least as many continuations as its number says.
+
+\emph{Four images.} The initial position is not symmetric, but the moves used are: reflecting the files, or reversing the ranks and exchanging the colours, turns a legal quiet move without castling
+rights into a legal one. With four opening games instead of one, the images of $F$ are reachable as well. They are pairwise disjoint, because the kings stand on different squares or, in one case, because $F$ has no white rook
+on h6 or h7.
+\end{proof}
+
+The bound is far below the estimated $4.8\times10^{44}$. Larger families seem possible, but we do not know a method that comes close to the estimate.
+In the repository we give arguments on paper, supported by computations, for at least $1.2\times10^{41}$ positions; they are not verified in Lean.
+
 \section{The formal proof}\label{sec:formal}
 
 The formal statement is
@@ -426,13 +473,13 @@ theorem reachable_card_joint : ∃ f : {p : Position // Reachable p} →
 \end{lstlisting}
 A reader who wants to trust \cref{thm:main} has to check that \lean{Position} and \lean{Reachable} mean
 what \cref{sec:positions} says. Both are defined in the file \lean{Rules.lean}, which has 231 lines. The
-rest of the development, about 29\,900 lines including generated tables, is checked by Lean. It uses neither Mathlib nor any other
+rest of the development, about 37\,800 lines including generated tables, is checked by Lean. It uses neither Mathlib nor any other
 library, and depends only on Lean's standard axioms \lean{propext}, \lean{Classical.choice} and
 \lean{Quot.sound}. In particular it does not use \lean{native\_decide}, which would add the Lean compiler
 to the trusted code.
 
 \Cref{tab:names} relates this text to the formal proof. The two follow the same route but are not
-identical: \cref{sec:invariant,sec:counting,sec:safe,sec:joint} are a summary written for readers, and only the Lean proof
+identical: \cref{sec:invariant,sec:counting,sec:safe,sec:joint,sec:lower} are a summary written for readers, and only the Lean proof
 has been checked by machine. The main difference is that Lean defines $\fac$ by scanning each file once
 from rank 1 upward and matching each black pawn with an earlier unmatched white pawn. The scan finds a
 largest set of disjoint pairs, but the formal proof works with the scan and does not need this fact.
@@ -444,6 +491,7 @@ largest set of disjoint pairs, but the formal proof works with the scan and does
 This paper & Lean\\
 \midrule
 \cref{thm:main} & \lean{reachable\_card\_joint}\\
+\cref{thm:lower} & \lean{reachable\_card\_lower}, \lean{Low.lower\_bound}\\
 bound of \cref{sec:special} & \lean{reachable\_card\_special}\\
 bound without (iv) & \lean{reachable\_card}\\
 \cref{prop:inv} & \lean{reachable\_inv}, \lean{Inv}, \lean{BoardInv}\\
@@ -499,7 +547,7 @@ the exact value.
 accepts \cref{thm:main}. The complete export is too large for one run, so we divided the proof into 101 parts. In each part, theorems proved in
 other parts are assumed with their exact statements. A separate program verifies that all parts agree in their definitions and statements,
 that each assumption is proved in another part, that there is no circle, and that only the three standard axioms remain. As a control, nanoda rejects a
-part in which one computed value is lowered by 1. For the bound $1.40\times10^{45}$ of \cref{sec:special} one run was enough.
+part in which one computed value is lowered by 1. For \cref{thm:lower} and for the bound $1.40\times10^{45}$ of \cref{sec:special} one run was enough.
 \end{itemize}
 
 \section{What remains}\label{sec:remains}
@@ -532,8 +580,8 @@ already proved in Lean (\lean{reachable\_double}), but not counted. The fifth li
 we know no practical count.
 
 An exact number would need more. A set of positions that is defined by necessary conditions only gives an upper bound, and it
-cannot show how good this bound is. We have started to prove lower bounds by constructing games for large classes of
-positions; this work is in the repository, is not verified in Lean and is not part of the paper.
+cannot show how good this bound is. For that, sets of reachable positions are needed as well, as in \cref{sec:lower}, and the two
+bounds would have to meet.
 
 \section*{Data availability}
 The Lean development, the recomputation in Python and the instructions for checking them are at
@@ -560,6 +608,8 @@ running as several agents, at the request of the author. The proof was checked b
  \emph{ICGA Journal}, \href{https://arxiv.org/abs/2112.09386}{arXiv:2112.09386}.
 \bibitem{harvey} D.~Harvey, Faster polynomial multiplication via multipoint Kronecker substitution,
  \href{https://arxiv.org/abs/0712.4046}{arXiv:0712.4046}.
+\bibitem{shogi} S.~Ishii and T.~Tanaka, High-precision estimation of the state-space complexity of Shogi via the
+ Monte Carlo method, \href{https://arxiv.org/abs/2604.06189}{arXiv:2604.06189}.
 \bibitem{liftig} A.~Liftig, \emph{ChessUpperBound} and \emph{math-research}, 2026,
  \url{https://github.com/AaronLiftig/ChessUpperBound}, \url{https://github.com/AaronLiftig/math-research}.
 \bibitem{mazur} L.~Mazur, \emph{ChessCounter}, software, 2021, \url{https://github.com/lechmazur/ChessCounter}.

@@ -1,0 +1,16 @@
+test 2 y 4 mode 1 starts 380358 fails 0, of these without a base pair in reach 0
+test 2 y 5 mode 1 starts 331369 fails 0, of these without a base pair in reach 0
+test 2 y 6 mode 1 starts 340044 fails 0, of these without a base pair in reach 0
+test 2 y 7 mode 1 starts 379839 fails 0, of these without a base pair in reach 0
+test 1 y 4 mode 1 starts 387263 fails 0, of these without a base pair in reach 0
+test 1 y 5 mode 1 starts 347268 fails 175, of these without a base pair in reach 0
+   00000230 t01100100
+   00000230 t02100000
+   00000231 t01100100
+   00000231 t02100000
+   00001230 t01100100
+   00001230 t02100000
+   00010230 t01100100
+   00010230 t02100000
+test 1 y 6 mode 1 starts 353328 fails 0, of these without a base pair in reach 0
+test 1 y 7 mode 1 starts 387263 fails 0, of these without a base pair in reach 0

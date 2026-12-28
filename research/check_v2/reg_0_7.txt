@@ -1,0 +1,14 @@
+shape 0 cells 15 windows 2
+content 01111120 men 7 placements 529200 R5 518040 component 527720 both sides 1 (B) every window 1 R5 outside component 0
+content 11120101 men 7 placements 2328480 R5 2218584 component 2285492 both sides 1 (B) every window 1 R5 outside component 0
+content 22000111 men 7 placements 582120 R5 575404 component 581696 both sides 1 (B) every window 1 R5 outside component 0
+content 11011102 men 7 placements 4324320 R5 4268300 component 4317624 both sides 1 (B) every window 1 R5 outside component 0
+content 12300100 men 7 placements 52920 R5 38890 component 41930 both sides 1 (B) every window 1 R5 outside component 0
+content 30001111 men 7 placements 1441440 R5 1426376 component 1440824 both sides 1 (B) every window 1 R5 outside component 0
+content 01110121 men 7 placements 529200 R5 517956 component 527728 both sides 1 (B) every window 1 R5 outside component 0
+content 01103110 men 7 placements 388080 R5 366596 component 381224 both sides 1 (B) every window 1 R5 outside component 0
+content 00210220 men 7 placements 52920 R5 44156 component 52510 both sides 1 (B) every window 1 R5 outside component 0
+content 02101021 men 7 placements 264600 R5 259272 component 264016 both sides 1 (B) every window 1 R5 outside component 0
+content 10211101 men 7 placements 1995840 R5 1966872 component 1993444 both sides 1 (B) every window 1 R5 outside component 0
+content 11101012 men 7 placements 1995840 R5 1959236 component 1991776 both sides 1 (B) every window 1 R5 outside component 0
+END shape 0 tested 12, (B) fails 0, R5 not one component 0

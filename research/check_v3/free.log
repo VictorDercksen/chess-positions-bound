@@ -1,0 +1,52 @@
+not freed: b1a5d3 a1 wR
+not freed: b1a5b5 a1 wR
+not freed: b1a5d6 a1 wR
+not freed: b1a5c7 a1 wR
+not freed: b1a5c7 a1 wR
+not freed: b1f1b4 a1 wR
+not freed: b1f1b4 a1 wR
+not freed: b1f1b4 a1 wR
+not freed: b1f1b4 a1 wR
+not freed: a5b1d4 a1 bR
+not freed: a5b1b5 a1 bR
+not freed: a5b1d7 a1 bR
+not freed: a5c1c7 a1 wB
+not freed: h5f1d5 h1 wB
+not freed: h5g1a4 h1 bR
+not freed: h5g1d5 h1 bR
+not freed: h5g1a7 h1 bR
+not freed: h5g1b7 h1 bR
+not freed: e1a3a6 a1 wB
+not freed: e1a2c5 a1 bR
+not freed: e1a2d5 a1 bR
+not freed: e1a2a7 a1 bR
+not freed: a7e8a3 a8 wR
+not freed: a7e8c5 a8 wR
+not freed: a7e8d5 a8 wR
+not freed: a7g8d7 a8 wR
+not freed: a7h8d7 a8 wR
+not freed: b8f8b5 a8 wR
+not freed: b8f8b5 a8 wR
+not freed: b8f8b5 a8 wR
+not freed: b8f8b5 a8 wR
+not freed: g1h5d2 h1 wR
+not freed: g1h5d2 h1 wR
+not freed: g1h5a4 h1 wR
+not freed: g1h5d5 h1 wR
+not freed: g1h5a7 h1 wR
+not freed: g1h5c7 h1 wR
+not freed: g1a2d3 a1 bR
+not freed: e8a6a2 a8 wB
+not freed: e8a7a4 a8 bR
+not freed: e8a7c4 a8 bR
+not freed: e8a7d4 a8 bR
+not freed: g8a7d6 a8 bR
+not freed: a2e1d2 a1 wR
+not freed: a2e1c5 a1 wR
+not freed: a2e1a6 a1 wR
+not freed: a2e1d7 a1 wR
+not freed: a2g1d3 a1 wR
+freed after steps of kings or pawn 241 (at most 1 steps)
+corners freed 71730
+parkings 176, at most 4 men
+file 0 triples 2001 ok 2001; my unknown squares equal to the mask 0, outside the mask 0

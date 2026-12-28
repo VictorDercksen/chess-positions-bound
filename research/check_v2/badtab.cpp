@@ -1,0 +1,2 @@
+#include "win.hpp"
+int main(){auto L=allCon();ifstream f("tab0.txt");string l;size_t n,g;FILE*h=fopen("good0.bin","rb");vector<u64> P,bad;vector<u8> b;for(auto&c:L){f>>l>>n>>g;enumP(c,P);b.resize(n);if(n&&fread(&b[0],1,n,h)!=n)return 1;if(g)for(size_t i=0;i<n;i++)if(!b[i])bad.push_back(P[i]);}sort(bad.begin(),bad.end());FILE*o=fopen("bad0.bin","wb");fwrite(&bad[0],8,bad.size(),o);printf("not good placements in contents with main component %zu\n",bad.size());}

@@ -1,0 +1,1 @@
+table positions safe for w: 713641360, failures 0

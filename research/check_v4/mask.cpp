@@ -1,0 +1,5 @@
+// MASK (i): masks m0 inside m1, same square colour: good(m0)+good(m1) > placements(m0). Counts from the headers of G files.
+#include "fam.hpp"
+#include "tabs.hpp"
+int main(){ Fam F(7); Rank R; int nk=F.key.size(); vector<u64> P((size_t)nk*F.nc),G(P.size()); for(auto&k:F.key){char fn[99];sprintf(fn,"t/G_%d_%d.bin",k.first.first,k.first.second);FILE*f=fopen(fn,"rb");for(int c=0;c<F.nc;c++){Dense D(R,upk(F.C.v[c]));u64 h[2];if(fread(h,8,2,f)!=2)exit(1);P[k.second*F.nc+c]=h[0];G[k.second*F.nc+c]=h[1];fseek(f,(D.size+63)/64*8,SEEK_CUR);}fclose(f);}
+ u64 n=0,b=0;double mn=9;for(size_t a=0;a<F.T.t.size();a++)for(size_t o=0;o<F.T.t.size();o++){auto x=F.T.t[a],y=F.T.t[o];if(a==o||x.c0!=y.c0||(y.mw&~x.mw)||(y.mb&~x.mb))continue;for(int c=0;c<F.nc;c++){size_t i=F.ty_key[a]*F.nc+F.pC[F.ty_v[a]][c],j=F.ty_key[o]*F.nc+F.pC[F.ty_v[o]][c];n++;double s=(double)(G[i]+G[j])/P[j];mn=min(mn,s);if(G[i]+G[j]<=P[j])b++;}} double w=1;for(size_t i=0;i<P.size();i++)w=min(w,(double)G[i]/P[i]); printf("MASK (i): cases %llu failures %llu, smallest sum %.4f; smallest main component %.4f of the placements\n",(unsigned long long)n,(unsigned long long)b,mn,w); }

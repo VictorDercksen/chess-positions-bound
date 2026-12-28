@@ -49,7 +49,7 @@ The count takes the first configurations of three classes of king pairs in V1. I
 | 39 | h8 | 168308750662039583652365451961132069 | 4 | 6.732e35 | 53.4 | 58 |
 | 8 (a1 g1) | a1 | 61952596955900844318137410184424957 | 16 | 9.912e35 | 78.4 | 86 |
 
-The sample has 520000 random members of V1. A mate search confirmed a mate in one in all 637 accepted positions. The test in the sample and the count use separate code for the pattern, but the same geometry tables.
+The sample has 520000 random placements of V1, each tested with either side to move. A mate search confirmed a mate in one in all 637 accepted positions. The test in the sample and the count use separate code for the pattern, but the same geometry tables.
 A first test disagreed with the count by a factor of 2. The test was wrong: for a1 h1 it looked at both mirror views of a position. It now uses the single view that defines V1.
 
 In random members of V1, 45% have a forced mate found with checks up to 5 moves (20000 positions). So the counted set is a small part of what can be decided.
@@ -75,12 +75,15 @@ Uniform samples of Tromp, legality by Osterlund, weights 1/multiplicity, errors 
 
 | Quantity | Value |
 |---|---|
-| Legal positions covered by the 3000 boxes, measured on a sample that was not used to build them | 0.572% +- 0.062%, about 2.8e42 positions |
-| The same with all 24545 boxes found (not checked in Lean) | 0.644% +- 0.066% |
+| Legal positions covered by the 3000 boxes as proved in Lean, measured on a sample that was not used to build them | 0.174% +- 0.035%, about 8.4e41 positions |
+| The same with the mirror images and exchanged colours of the boxes (4 images; this symmetry is not proved in Lean) | 0.572% +- 0.062%, about 2.8e42 positions |
+| All 24545 boxes found (not checked in Lean): without and with images | 0.195% +- 0.037% and 0.644% +- 0.066% |
 | Positions with a forced mate found by checks only, up to 5 moves (112754 positions) | 45.58% +- 0.29% |
 | The same with proof-number search, all moves, 10000 expansions (10000 positions) | 56.7% +- 1.0% |
 
-The 325 covered test positions were compared with a separate search program: all have the mate.
+Correction of 28 December: earlier versions of this report gave 0.572% for the boxes proved in Lean. That number includes the images.
+The mates in the library are short: in 719 boxes the loser is already checkmated, in the other 2281 the next move mates.
+The 325 test positions covered with images were compared with a separate search program: all have the mate.
 A budget ten times larger solved 6 of 300 open positions, so more of the same search adds only about 1%.
 Stockfish 18 with 2 million nodes per position reports a mate, or the game has ended, in 65% of 200 positions. So 75% by mates alone needs much more search per position than assumed in the first plan.
 
@@ -113,7 +116,7 @@ The first library had 3000 boxes, of which Lean rejected 75. The generator ignor
 - Untrusted search with a verified checker, and hints in the certificate to keep the check cheap: SAT proof formats such as LRAT.
 - Safe sets and strategies as certificates: safety games in control and verification.
 - Proof-number search: Allis; the depth-first version (df-pn): Nagai.
-- Uniform samples and legality: Tromp, Osterlund. Sampling to estimate the share of draws was proposed on TalkChess by user Syzygy.
+- Uniform samples and legality: Tromp, Osterlund. Sampling to estimate the share of draws was discussed in a TalkChess thread of April 2025 ("idea to estimate the percentage of drawn positions in chess").
 - Verified endgame tables: Hurd (HOL4), Marzion (Coq).
 
 We did not find earlier work that checks one chess mate for a whole box of boards in a proof assistant. The search was short (27 December 2026) and not exhaustive.

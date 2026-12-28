@@ -1,0 +1,2 @@
+#include "pairs.hpp"
+int main(){ for(int m:{0,1,3,11}){Types T;set<LP>P;enumtypes(T,P,m); set<array<int,2>> can; for(auto w:T.t){ array<int,2> best={9999,9999}; for(int g=0;g<8;g++){auto f=[&](int m){int r=0;for(int i=0;i<12;i++)if(m>>i&1){int l=i/3,s=i%3;if(g&1)l=3-l;if(g&2)s=2-s;r|=1<<(3*l+s);}return r;};int a=f(w.mw),b=f(w.mb);if(g&4)swap(a,b);best=min(best,array<int,2>{a,b});} can.insert(best);} printf("mode %d: types %zu pairs %zu maskpairs %zu:",m,T.t.size(),P.size(),can.size());for(auto&c:can)printf(" %d/%d",c[0],c[1]);puts("");fflush(stdout);} }

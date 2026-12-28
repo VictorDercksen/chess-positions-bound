@@ -1,0 +1,2 @@
+#include "steps.hpp"
+int main(int c,char**v){init();auto P=[&](const char*s){return s[0]-'a'+8*(s[1]-'1');};S s;node(P(v[1]),P(v[2]),P(v[3]),0,s);int k=atoi(v[4]),to=P(v[5]);T t;vector<int> n;for(int pk:{0,11,8,3}){W="";leftover.clear();bool r=kingStep1(s,k,to,t,n,pk);printf("pk %d: %d %s left:",pk,r,W);if(!pk)n=leftover;for(int q:leftover)printf(" %s",sq(q).c_str());printf("\n");}for(int q:n)for(int km:{15,11,8,4,2,1}){T u;u.s=s;u.a.clr();bool r=exchH(u,k,q,km);printf("exchange %s to %d: %d\n",sq(q).c_str(),km,r);if(r&&km==8)puts(pic(u.s).c_str());}}

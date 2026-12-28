@@ -41,4 +41,6 @@ Line: position, side to move, from, to, promotion (0 none, 1 N, 2 B, 3 R, 4 Q); 
 3. Tables for 5 men: before that, 92% of the set had 5 or 6 men.
 4. Every choice gets a bounded amount of work, and the reply that is worst for S is tried first. Before that, only 1.6% of the explored positions were still in use.
 5. For positions with many men the search may ask Fairy-Stockfish for advice (`OM`, `OT`; the path is set in the source). It gives 0.00 for the start position at depth 47. This is advice only and not part of any proof.
-6. A cost model fitted to 64071 settled positions: each enemy piece makes the set about 1.6 to 2 times as large, own men hardly matter. Preferring exchanges saved about a quarter of the work on a test batch of 16 positions.
+6. A cost model fitted to the work (engine calls) of 64071 settled positions: each enemy knight, bishop, rook or queen multiplies the work by 1.6 to 2.0, each enemy pawn by 1.2. It explains only about 24% of the variance. Preferring exchanges saved about a quarter of the work on a test batch of 16 positions.
+
+The output of the checker for every branch is in `checks/`.

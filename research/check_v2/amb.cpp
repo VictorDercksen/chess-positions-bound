@@ -1,0 +1,4 @@
+// does the text of points 3 to 5 fix the set? other order of the closings (REV), and without the given up square p
+#include "my_rev.hpp"
+int main(){init();mt19937_64 g(9);ifstream f("../v2/pairs18.txt");int a,b;while(f>>a>>b){int K[2]={a,b};long ok=0,v=0,ho=0,np=0,n=3000;for(int i=0;i<n;i++){u64 occ=0;while(pop(occ)<26){int s=g()&63;if(s!=a&&s!=b)occ|=B1(s);}u64 G=0;u8 nb[64]={};for(int i=0;i<2;i++)for(int d=0;d<8;d++)for(int j=0;j<RN[K[i]][d];j++){int q=RY[K[i]][d][j];if(q==K[1-i])break;if(occ>>q&1){G|=B1(q);nb[q]|=1<<i;break;}}
+  REV=0;Res r=stage1(a,b,G,nb);REV=1;Res s=stage1(a,b,G,nb);REV=0;ok+=!r.code;if((!r.code)!=(!s.code))v++;else if(!r.code&&(memcmp(r.h,s.h,8)||memcmp(r.o,s.o,8)||memcmp(r.m,s.m,8)))ho++;if(!r.code&&stage1(a,b,G,nb,false).code)np++;}printf("%s%s ok %ld of %ld; other order: verdict %ld, m h o %ld; without square p lost %ld\n",sq(a).c_str(),sq(b).c_str(),ok,n,v,ho,np);}}

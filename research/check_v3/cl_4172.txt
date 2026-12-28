@@ -1,0 +1,2 @@
+closings with a man left on a locked square 337
+skeletons 1474 closed by the referee 1474; demands larger than allowed 0; other region of equal size 0; unknown outside E 0; tries 11649

@@ -4,7 +4,11 @@ A Lean 4 proof that at most
 
     989628016790905109130406427680813272172134616   (about 9.90 * 10^44)
 
-chess positions are reachable from the initial position by legal moves.
+chess positions are reachable from the initial position by legal moves, and that at least
+
+    1692096019191359544948018317024   (about 1.69 * 10^30)
+
+are reachable. The lower bound is far from the likely truth; larger ones are proved on paper only, see [Status](#status).
 
 For comparison, John Tromp's [ChessPositionRanking](https://github.com/tromp/ChessPositionRanking)
 gives the upper bound 8726713169886222032347729969256422370854716254 (about 8.73 * 10^45),
@@ -16,7 +20,10 @@ see [Prior work and credits](#prior-work-and-credits).
 `Chess.reachable_card_joint` in `ChessBound/R5Final.lean`: there is an injective function from
 reachable positions into `Fin 989628016790905109130406427680813272172134616`.
 
-Earlier versions are kept: `Chess.reachable_card_special` in `ChessBound/R5Special.lean` gives
+`Chess.reachable_card_lower` in `ChessBound/LowMain.lean` is the lower bound: there is an injective function from
+`Fin 1692096019191359544948018317024` into the reachable positions, for the same definition of reachable.
+
+Earlier upper bounds are kept: `Chess.reachable_card_special` in `ChessBound/R5Special.lean` gives
 1400306986842889221938821583220425915361075558 (about 1.40 * 10^45), `Chess.reachable_card_safe` in `ChessBound/MainSafe.lean` gives
 1460868971982229059776892288107090760808024762 (about 1.46 * 10^45), and the simplest one,
 `Chess.reachable_card` in `ChessBound/Main.lean`, gives
@@ -43,7 +50,8 @@ dead positions) are ignored, which can only make the set of reachable positions 
 | `ChessBound/K*.lean`, `ChessBound/Check*.lean` | Further conditions that every reachable position satisfies: captures needed by the pawns, possible checks |
 | `ChessBound/R5Table*.lean` | The bound for the kinds and colours of the officers, given the squares |
 | `ChessBound/R5Sq*.lean` | The sum over the board, one file for each square of a king |
-| `ChessBound/R5Final.lean` | The final theorem |
+| `ChessBound/R5Final.lean` | The final theorem for the upper bound |
+| `ChessBound/Low*.lean` | The lower bound: a family of positions, each with an explicit way to reach it |
 | `research/` | Working notes and programs for the next steps, not peer reviewed; see `research/README.md` |
 | `proto/` | Timing prototypes without correctness proofs |
 | `paper/` | Draft paper (LaTeX, PDF) and scripts that check its numbers |
@@ -59,9 +67,9 @@ Work in progress. Milestones are pushed as they are reached.
 | R3, R4 | stronger conditions that every reachable position satisfies | proved in Lean |
 | R5, part S | 1.40 * 10^45, with a better count of castling and en passant positions | proved in Lean |
 | R5 | 9.90 * 10^44, from the conditions of R2, R3 and R4 together | proved in Lean |
-| Lower bound | at least 1533754377168372960248069446605339072 (about 1.53 * 10^36) positions are reachable | proof on paper with computer checks, confirmed by an independent recomputation, **not in Lean**; see `research/lower` and `research/check_lower` |
-| Lower bound, larger set | at least 1.057 * 10^40 positions are reachable | proof on paper with computer checks, confirmed with corrections by an independent check (count recomputed exactly for part of the set only), **not in Lean**; see `research/check_v1` |
-| Lower bound, second set | at least 7.45 * 10^40 positions are reachable | proof on paper with computer checks, **not independently checked, not in Lean**; see `research/v2` |
+| Lower bound L1 | at least 1.69 * 10^30 positions are reachable | proved in Lean |
+| Lower bound on paper | at least 1.24 * 10^41 positions are reachable: 7.45 * 10^40 without pawns and 4.98 * 10^40 with exactly one pawn (count still running) | proofs on paper with computer checks, confirmed with corrections by independent checks, **not in Lean**; see `research/v2`, `check_v2`, `v3`, `check_v3` |
+| Earlier lower bounds on paper | 1.53 * 10^36 (V0, used by the later proofs) and 1.057 * 10^40 | the same; see `research/lower`, `check_lower`, `check_v1` |
 | E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` |
 
 ## Values of positions (branch `solve`)
@@ -75,13 +83,14 @@ what is only estimated.
     lake build            # about 5.5 hours one file at a time (LEAN_NUM_THREADS=1), 5 GB of memory, 9 GB of disk; needs elan, no other dependencies
     lake build ChessBound.R5Special  # only the bound 1.40 * 10^45, about 35 minutes
     lake build ChessSolve  # certificates for the values of positions, about 3 minutes
+    lake build ChessBound.LowMain  # only the lower bound, about 16 minutes, 2.2 GB of memory
     lake exe perft        # rule tests
 
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 There is no `sorry` and no `native_decide`. It has not been peer reviewed.
 
 The type checker [nanoda](https://github.com/ammkrn/nanoda_lib) 0.4.31, which does not share code with Lean's kernel, also accepts
-`reachable_card_joint`. The proof is too large for one run, so it was checked in 101 parts, and a separate program checked that
+`reachable_card_lower` and `reachable_card_joint`. The proof of the second one is too large for one run, so it was checked in 101 parts, and a separate program checked that
 the parts fit together: see `research/nanoda`. The exporter used there is a modified copy of
 [lean4export](https://github.com/leanprover/lean4export) (Apache License 2.0).
 

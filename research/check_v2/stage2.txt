@@ -1,0 +1,19 @@
+a1e1 room 1 safe 1 states 448 stuck 0; locked max 1, frozen+locked max 9, own+locked (one colour left) max 5; final with locked men 1, not freed 0  ok
+a1f1 room 1 safe 1 states 272 stuck 0; locked max 1, frozen+locked max 9, own+locked (one colour left) max 5; final with locked men 1, not freed 0  ok
+a1g1 room 1 safe 1 states 128 stuck 0; locked max 1, frozen+locked max 8, own+locked (one colour left) max 4; final with locked men 1, not freed 0  ok
+a1h1 room 1 safe 1 states 64 stuck 0; locked max 0, frozen+locked max 6, own+locked (one colour left) max 2; final with locked men 0, not freed 0  ok
+a1h2 room 1 safe 1 states 128 stuck 0; locked max 1, frozen+locked max 8, own+locked (one colour left) max 4; final with locked men 1, not freed 0  ok
+a1h3 room 1 safe 1 states 272 stuck 0; locked max 1, frozen+locked max 9, own+locked (one colour left) max 5; final with locked men 1, not freed 0  ok
+a1h4 room 1 safe 1 states 256 stuck 0; locked max 0, frozen+locked max 8, own+locked (one colour left) max 4; final with locked men 0, not freed 0  ok
+b1f1 room 1 safe 1 states 1028 stuck 0; locked max 3, frozen+locked max 12, own+locked (one colour left) max 5; final with locked men 4, not freed 0  ok
+b1g1 room 1 safe 1 states 256 stuck 0; locked max 2, frozen+locked max 10, own+locked (one colour left) max 5; final with locked men 1, not freed 0  ok
+b1h2 room 1 safe 1 states 256 stuck 0; locked max 2, frozen+locked max 10, own+locked (one colour left) max 5; final with locked men 1, not freed 0  ok
+b1h3 room 1 safe 1 states 544 stuck 0; locked max 2, frozen+locked max 11, own+locked (one colour left) max 5; final with locked men 2, not freed 0  ok
+b1h4 room 1 safe 1 states 512 stuck 0; locked max 1, frozen+locked max 10, own+locked (one colour left) max 5; final with locked men 1, not freed 0  ok
+b1b8 room 1 safe 1 states 256 stuck 0; locked max 2, frozen+locked max 10, own+locked (one colour left) max 5; final with locked men 1, not freed 0  ok
+b1c8 room 1 safe 1 states 544 stuck 0; locked max 2, frozen+locked max 11, own+locked (one colour left) max 5; final with locked men 2, not freed 0  ok
+c1h3 room 1 safe 1 states 1156 stuck 0; locked max 2, frozen+locked max 12, own+locked (one colour left) max 5; final with locked men 3, not freed 0  ok
+c1c8 room 1 safe 1 states 1156 stuck 0; locked max 2, frozen+locked max 12, own+locked (one colour left) max 5; final with locked men 3, not freed 0  ok
+a1h8 room 1 safe 1 states 64 stuck 0; locked max 0, frozen+locked max 6, own+locked (one colour left) max 2; final with locked men 0, not freed 0  ok
+d1h5 room 1 safe 1 states 1024 stuck 0; locked max 0, frozen+locked max 10, own+locked (one colour left) max 4; final with locked men 0, not freed 0  ok
+ok 18 of 18; targets inside R 52181, refused for lack of room 16334
