@@ -158,6 +158,21 @@ structure Mach7 (c : Nat → Nat → Nat → Nat → Nat) (K : Nat) (sg : Nat �
   rel : ∃ T, Rel (Hv (hC c K)) B (fun t i => sg (i / 8) * dgT w V t (i / 8)) 8 T (fun t => [(1, t)]) E E' ∧ Ix T ⟨0, 0, 0, 0⟩ 0
   pos : 0 < E
 
+theorem Mach7.of {c : Nat → Nat → Nat → Nat → Nat} {K : Nat} {sg : Nat → Nat} {w n : Nat} {V : P Nat n} {B : Mch} {E E' : Nat} {T : Tab}
+    (h : Rel (Hv (hC c K)) B (fun t i => sg (i / 8) * dgT w V t (i / 8)) 8 T (fun t => [(1, t)]) E E')
+    (hT : Nat.beq (look T ⟨0, 0, 0, 0⟩) 1 = true) (hE : Nat.blt 0 E = true) : Mach7 c K sg w V B E E' :=
+  ⟨⟨T, h, by decide, by decide, by decide, by decide, Nat.eq_of_beq_eq_true hT⟩, Nat.le_of_ble_eq_true hE⟩
+
+/-- `Rel.step'` for any constants. -/
+theorem _root_.Chess.R6.Rel.step7 {h : Nat → Nat → Nat → Nat → Nat} {B : Mch} {top : Nat → Nat → Nat} {k k' d m n n' p g f E E' : Nat} {T T' : Tab}
+    {rows : P Row n} {rr : P Nat n} {rr' : P Nat n'} {A : Nat → List (Nat × Nat)} (hR : Rel (Hv h) B top k T' A E E')
+    (hd : Nat.beq d (7 - k) = true) (hk : Nat.beq k' (k + 1) = true) (hT : TabOK d m T T' rows rr rr')
+    (hB : ∀ t < m, ((List.range 10).all fun τ => cmpL p g f (flatA A (selR (rows.get t) τ)) (B d t τ)) = true) :
+    Rel (Hv h) B top k' T (fun t => [(1, t)]) (g * E) (E' * f) := by
+  cases Nat.eq_of_beq_eq_true hd
+  cases Nat.eq_of_beq_eq_true hk
+  exact hR.step (Hv_dead h) hT fun t ht τ hτ => List.all_eq_true.1 (hB t ht) τ (List.mem_range.2 hτ)
+
 /-- The exact value of the files `fl` from the evaluated one. -/
 theorem Mach7.run {c : Nat → Nat → Nat → Nat → Nat} {K : Nat} {sg φ : Nat → Nat} {w lam n : Nat} {V : P Nat n} {B : Mch} {E E' : Nat}
     (M : Mach7 c K sg w V B E E') {T : P (P Nat 5) n} (hT : topOK φ sg w lam V T) {F : Nat} (hF : F < 8) {fl : Nat → Fr} (hfl : flB F fl = true)
