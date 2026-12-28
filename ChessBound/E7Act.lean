@@ -1,4 +1,4 @@
-import ChessBound.R7Path
+import ChessBound.E7Lump
 /-!
 # En passant: the colors of the pawns are changed on the files b, d, f, h
 
@@ -7,8 +7,8 @@ odd files the letter `true` means a BLACK pawn. So the ten types of the contents
 file, and the same for black on an odd file; digits, steps and programs stay as they are. `acE` is the step of the pawn state for such words.
 -/
 
-namespace Chess.Ep
-open Count R5 R6 R7
+namespace Chess.R7.Ep
+open Count R5 R6
 
 /-- The real colors of a word on file `d`. -/
 def fw (d : Nat) (w : List Bool) : List Bool := if d % 2 = 1 then w.map (!·) else w
@@ -87,4 +87,4 @@ theorem bpE_ge (H : PS → Nat → Nat) (fl : Nat → Fr) (co : Nat → List Sh)
     refine Nat.le_trans (Nat.le_of_eq ?_) h3
     ac_rfl
 
-end Chess.Ep
+end Chess.R7.Ep

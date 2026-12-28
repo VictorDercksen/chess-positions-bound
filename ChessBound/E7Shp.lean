@@ -4,8 +4,8 @@ import ChessBound.R7Shp2
 # En passant: a shape as a path through the files, any pawn next to `M`'s king
 -/
 
-namespace Chess.Ep
-open Count R5 R6 R7
+namespace Chess.R7.Ep
+open Count R5 R6
 
 /-- `Shp` without the condition on black pawns that attack `M`'s king. -/
 structure ShpE (u : Nat → Nat → Sh) (F R df dr : Nat) : Prop where
@@ -341,4 +341,4 @@ theorem shapesE (F R df dr : Nat) (E : Nat → Nat → Nat) (W : Nat → Nat →
     exact S_le_of_mem (List.mem_range.2 (enc_lt _)) fun s => bpE H (file1E F R df dr E W C) 8 (cols (sw u)) ⟨0, 0, 0, 0⟩ 0 s
   · exact Nat.zero_le _
 
-end Chess.Ep
+end Chess.R7.Ep
