@@ -29,8 +29,8 @@ def addStF (d : Nat) : CommandElabM Unit := do
     let p2 := mkApp2 (c0 ``Nat.sub) (mkApp2 (c0 ``Nat.pow) (lit 2) s) (lit 1)
     let hi := mul (lit (repN 320)) (mkApp2 (c0 ``Nat.sub) (mkApp2 (c0 ``Nat.pow) (lit 2) (mkApp2 (c0 ``Nat.sub) (lit 176) s)) (lit 1))
     let rp := (Array.range 40).map fun r => mul (lit (repN (8 * r))) p2
-    let hb := lit (repN 320 * (2 ^ (176 - m.sb) - 1))
-    let rb := (Array.range 40).map fun r => lit (repN (8 * r) * (2 ^ m.sb - 1))
+    let hb := mul (lit (repN 320)) (lit (2 ^ (176 - m.sb) - 1))
+    let rb := (Array.range 40).map fun r => mul (lit (repN (8 * r))) (lit (2 ^ m.sb - 1))
     let τs := List.range 7 ++ if sp then (posX J u).map fun x => xt x.1 x.2 else []
     let leaf := fun (i : Nat) =>
       let r := m.rr[d]![i]!
@@ -38,13 +38,13 @@ def addStF (d : Nat) : CommandElabM Unit := do
       land (shr (R5.Gen.add (mkAppN F (τs.map fun τ => ar[τ]!).toArray) rp[r]!) s) hi
     addE (c6 nam) (foralls bs (pT natT n)) (lams bs (treeE natT leaf (leaf 0) c n 0 1))
     let ag := fun (V : Expr) (n' : Array Expr) => #[lit m.sb, lit a, F, s, boolE sp, lit J, lit u] ++ n' ++ #[V]
-    let f := mkAppN (c0 ``leaf6Q) (ag V #[lit n'])
+    let f := mkAppN (c0 ``leafR) (ag V #[lit n'])
     let x := mkApp3 (e6 nam) F s V
     mapEq (nam ++ "_e") bs brT c n x f rows
     let f' := Expr.app (mkConst ``leaf6 []) (lit m.sb) |> fun e => mkAppN e #[lit a, F, s, boolE sp, lit J, lit u, lit n', V]
     let pf ← apN ``map6_Q [(`sb, lit m.sb), (`a, lit a), (`F, F), (`s, s), (`sp, boolE sp), (`J, lit J), (`u, lit u), (`n, lit n'), (`k, lit n),
       (`V, V), (`R, rows), (`x, x), (`f, f)]
-      [.lam `R brT (mkAppN (c0 ``leaf6Q_eq) ((ag V #[lit n']).map (·.liftLooseBVars 0 1) ++ #[.bvar 0])) .default, mkApp3 (e6 (nam ++ "_e")) F s V]
+      [.lam `R brT (mkAppN (c0 ``leafR_eq) ((ag V #[lit n']).map (·.liftLooseBVars 0 1) ++ #[.bvar 0])) .default, mkApp3 (e6 (nam ++ "_e")) F s V]
     addT (c6 (nam ++ "_eq")) (foralls bs (eqE (pT natT n) x (mkAppN (c0 ``P.map) #[brT, natT, f', lit n, rows]))) (lams bs pf)
     let hB := natLam `t (rfE (.forallE `τ natT lt2T .default) (mkApp2 (e6 "BM") (lit d) (.bvar 0)))
     let ok ← apN ``StepF.of [(`n, lit n), (`n', lit n'), (`B, e6 "BM"), (`sb, lit m.sb), (`d, lit d), (`a, lit a), (`sp, boolE sp), (`J, lit J),

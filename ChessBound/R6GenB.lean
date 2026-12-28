@@ -29,8 +29,9 @@ def KcN (cl c : Nat) : Nat := (Kc cl c).length
 
 /-- One step: `U` chooses the exact states. -/
 def stepP (U : Bool) (d τ : Nat) (pre : List Nat) (q : Nat) (K kf : Expr) (cK : Nat) (x : PV) : PV :=
-  let nam := s!"{if U then "StU" else "StL"}{d}_{τ}"
-  { x with V := .app (e6 nam) x.V,
+  let nam := (if U then "StU" else "StL") ++ s!"{d}_{τ}"
+  { x with
+    V := .app (e6 nam) x.V
     h := mkAppN (e6 (nam ++ "_ok")) #[x.V, lnE pre, K, lit q, lit cK, lit x.N, kf, x.h, rflB] }
 
 /-- Packed values of the files 6 and 7 for class `cl`. -/
@@ -56,7 +57,7 @@ partial def addTop6 (cl : Nat) : CommandElabM Unit := do
     for b in List.range 10 do if Ks.any (fun κ => κ.getD 1 0 == b) then v7 := v7.set! b (stp 7 b v8)
     let vs := Ks.map fun κ => stp 6 (κ.getD 0 0) v7[κ.getD 1 0]!
     let V := (Array.range (cnt 6)).map fun i => (vs.foldl (fun (s : Nat × Nat) v => (s.1 + v[i]! <<< s.2, s.2 + w * 31)) (0, 0)).1
-    let nam := s!"{if U then "U" else "L"}6_{cl}"
+    let nam := (if U then "U" else "L") ++ s!"6_{cl}"
     addE (c6 nam) (pT natT n) (treeE natT (fun i => lit V[i]!) (lit V[0]!) (cnt 6) n 0 1)
     logT s!"{nam} defined" t0
     -- expression with proof
@@ -125,7 +126,7 @@ def addBlk (cl t5 t4 : Nat) (lim : Nat) : CommandElabM Unit := do
   let lt := lenT
   -- the vectors for files 5 and 4
   let mk := fun (U : Bool) => do
-    let x0 : PV := { V := e6 s!"{if U then "U" else "L"}6_{cl}", h := e6 s!"{if U then "U" else "L"}6_{cl}_ok", N := KcN cl 16, c := 16 }
+    let x0 : PV := { V := e6 ((if U then "U" else "L") ++ s!"6_{cl}"), h := e6 ((if U then "U" else "L") ++ s!"6_{cl}_ok"), N := KcN cl 16, c := 16 }
     let c5 := 16 - lt t5; let c4 := c5 - lt t4
     let x ← cutP cl U 6 [] c5 x0
     let x := stepP U 5 t5 [] 2 (KcE cl c5) (kfe c5) c5 x
@@ -195,5 +196,133 @@ elab "r6_top6 " c:num : command => addTop6 c.getNat
 /-- Blocks of one class and one type on file 5. -/
 elab "r6_blk " c:num t5:num lim:num : command => do
   for t4 in List.range 10 do addBlk c.getNat t5.getNat t4 (lim.getNat * 1000000)
+
+end Chess.R6.Gen
+
+namespace Chess.R6.Gen
+open Lean Elab Command Meta Chess Chess.R5 Chess.R6 Chess.R5.Gen
+
+/-- All blocks together, and the relation before files 2, 1 and 0. -/
+def addAll : CommandElabM Unit := do
+  let m ← md; let mc ← mach
+  let t0 ← IO.monoMsNow
+  let env ← getEnv
+  let nats := fun (e : Expr) => e
+  let _ := nats
+  -- statement for one `cl d c b`: `fun a => Blk ...`
+  let blkP := fun (cl d c b : Nat) (a : Expr) =>
+    let pre := listE natT [a, lit b, lit c, lit d]
+    mkAppN (c0 ``Blk) #[e6 "UM", e6 "BM", Uv, Lv m, natLam `t (mkApp4 (c0 ``P.get) lt2T (lit (depth m.A.size)) (e6 "At") (.bvar 0)),
+      lit m.sb, lit m.ua, lit 6, lit m.A.size, pre, mkApp2 (c0 ``Kc) (lit cl) (mkApp2 (c0 ``Nat.sub) (lit 16) (mkApp (c0 ``ln) pre))]
+  let le := fun (x y : Expr) => mkApp4 (mkConst ``LE.le [0]) natT (c0 ``instLENat) x y
+  let lt := fun (x y : Expr) => mkApp4 (mkConst ``LT.lt [0]) natT (c0 ``instLTNat) x y
+  let hy := fun (cl d c b : Nat) (a : Expr) =>
+    (isTrue (mkApp5 (c0 ``admB) (lit cl) a (lit b) (lit c) (lit d)), le (mkApp (c0 ``ln) (listE natT [a, lit b, lit c, lit d])) (lit 16))
+  let imp := fun (cl d c b : Nat) (a : Expr) =>
+    let (x, y) := hy cl d c b a
+    Expr.forallE `h x (.forallE `h' y (blkP cl d c b a) .default) .default
+  let mut cnt := 0
+  for cl in List.range 3 do
+    for d in List.range 10 do
+      let mut t100 : Array Expr := #[]
+      for c in List.range 10 do for b in List.range 10 do
+        let ok := fun a => admB cl a b c d && Nat.ble (ln [a, b, c, d]) 16
+        let P := natLam `a (imp cl d c b (.bvar 0))
+        let pf ← if (List.range 10).any ok then do
+          let l ← (List.range 10).mapM fun a => do
+            let A := lit a
+            if ok a then
+              let nam := c6 s!"bl{cl}{d}{c}{b}{a}"
+              unless env.contains nam do throwError "block {nam}"
+              cnt := cnt + 1
+              let (x, y) := hy cl d c b A
+              pure (Expr.lam `h x (.lam `h' y (c0 nam) .default) .default)
+            else pure (mkAppN (c0 ``vac) #[A, lit b, lit c, lit d] |> fun _ => mkAppN (c0 ``vac) #[lit cl, A, lit b, lit c, lit d, blkP cl d c b A, rfE (c0 ``Bool) (c0 ``Bool.false)])
+          pure (mkAppN (c0 ``lt10) (#[P] ++ l.toArray))
+        else pure (mkAppN (c0 ``vac10) #[lit cl, lit b, lit c, lit d, natLam `a (blkP cl d c b (.bvar 0)), rflB])
+        t100 := t100.push (← do
+          let nam := s!"al{cl}{d}{c}{b}"
+          addT (c6 nam) (.forallE `a natT (.forallE `h (lt (.bvar 0) (lit 10)) ((mkApp P (.bvar 1)).headBeta) .default) .default) pf
+          pure (e6 nam))
+      let _ := t100
+  logT s!"{cnt} blocks collected" t0
+  -- the hypothesis of `blk_all`
+  let some ci := env.find? ``blk_all | throwError "blk_all"
+  let _ := ci
+  let mc2 := mc.cnt[2]!
+  let ab ← liftTermElabM do
+    -- instantiate `blk_all` and take the type of its hypothesis
+    let f := mkAppN (c0 ``blk_all) #[e6 "UM", e6 "BM", Uv, Lv m, natLam `t (mkApp4 (c0 ``P.get) lt2T (lit (depth m.A.size)) (e6 "At") (.bvar 0)),
+      lit m.sb, lit m.ua, lit mc2]
+    let .forallE _ hT _ _ ← inferType f | throwError "type"
+    -- cl, d, c, b
+    let lt3E := fun (P : Expr) (l : Array Expr) => mkAppN (c0 ``lt3) (#[P] ++ l)
+    let lt10E := fun (P : Expr) (l : Array Expr) => mkAppN (c0 ``lt10) (#[P] ++ l)
+    let step := fun (t : Expr) => match t with | .forallE n a (.forallE _ _ b _) _ => (Expr.lam n a (b.lowerLooseBVars 1 1) .default) | _ => t
+    let P3 := step hT
+    let t3 ← (Array.range 3).mapM fun cl => do
+      let P := step (P3.bindingBody!.instantiate1 (lit cl))
+      let l ← (Array.range 10).mapM fun d => do
+        let P := step (P.bindingBody!.instantiate1 (lit d))
+        let l ← (Array.range 10).mapM fun c => do
+          let P := step (P.bindingBody!.instantiate1 (lit c))
+          pure (lt10E P ((Array.range 10).map fun b => e6 s!"al{cl}{d}{c}{b}"))
+        pure (lt10E P l)
+      pure (lt10E P l)
+    return (hT, lt3E P3 t3, f)
+  addT (c6 "blks_h") ab.1 ab.2.1
+  let all := mkApp ab.2.2 (e6 "blks_h")
+  addI (c6 "blks") all
+  logT "all blocks" t0
+  -- exact states by the machine `UM`
+  let HV := HV; let HD := HVd
+  addI (c6 "ule0") (← apN ``ULe.base [(`T, nmE "Tb8"), (`n, lit 10), (`rr, nmE "Rr8"), (`V, nmE "V8"), (`U, e6 "U8"), (`sg, e6 "sg"), (`w, lit w),
+    (`UB, e6 "UM")] [nmE "V8_ok", e6 "u8b"])
+  let topU := Expr.lam `t natT (.lam `i natT (mul (.app (e6 "sg") (mkApp2 (c0 ``Nat.div) (.bvar 0) (lit 8)))
+      (mkApp2 Uv (.bvar 1) (mkApp2 (c0 ``Nat.div) (.bvar 0) (lit 8)))) .default) .default
+  for k in List.range 6 do
+    let d := 7 - k
+    let n := lit (depth mc.cnt[d]!); let n' := lit (depth mc.cnt[d+1]!)
+    let hB := natLam `t (rfE (.forallE `τ natT lt2T .default) (mkApp2 (e6 "UM") (lit d) (.bvar 0)))
+    let pf ← apN ``ULe.step [(`H, HV), (`UB, e6 "UM"), (`top, topU), (`k, lit k), (`m, lit mc.cnt[d]!), (`n, n), (`n', n'), (`T, nmE s!"Tb{d}"),
+      (`T', nmE s!"Tb{d+1}"), (`rows, nmE s!"Rows{d}"), (`rr, nmE s!"Rr{d}"), (`rr', nmE s!"Rr{d+1}")] [HD, e6 s!"ule{k}", nmE s!"tabOK{d}", hB]
+    addT (c6 s!"ule{k+1}") (mkAppN (c0 ``ULe) #[HV, e6 "UM", topU, lit (k + 1), nmE s!"Tb{d}"]) pf
+  logT "exact states" t0
+  let n2 := lit (depth mc2); let n3 := lit (depth mc.cnt[3]!)
+  let hm ← apN ``TabOK.lt [(`n, n2), (`n', n3), (`d, lit 2), (`m, lit mc2), (`T, nmE "Tb2"), (`T', nmE "Tb3"), (`rows, nmE "Rows2"), (`rr, nmE "Rr2"), (`rr', nmE "Rr3")]
+    [nmE "tabOK2"]
+  let hu := Expr.lam `t natT (.lam `n natT (mkAppN (c0 ``dgT_zero) #[lit w, lit 10, e6 "U8", .bvar 1, .bvar 0]) .default) .default
+  let AE := natLam `t (mkApp4 (c0 ``P.get) lt2T (lit (depth m.A.size)) (e6 "At") (.bvar 0))
+  addI (c6 "rel6") (← apN ``Rel.of_blk [(`H, HV), (`UB, e6 "UM"), (`B, e6 "BM"), (`u, Uv), (`v, Lv m), (`A, AE), (`s, lit m.sb), (`sa, lit m.ua),
+    (`k, lit 6), (`m, lit mc2), (`T, nmE "Tb2"), (`sg, e6 "sg")] [HD, e6 "ule6", hm, hu, e6 "blks"])
+  -- files 1 and 0
+  let one := natLam `t (listE pairT [mkApp4 (mkConst ``Prod.mk [0, 0]) natT natT (lit 1) (.bvar 0)])
+  let relE := fun (k : Nat) (T A : Expr) (E E' : Nat) => mkAppN (c0 ``Rel) #[HV, e6 "BM", e6 "topF", lit k, T, A, lit E, lit E']
+  let E6 := 2 ^ (6 * m.sb + m.ua)
+  addT (c6 "rel6'") (relE 6 (nmE "Tb2") AE E6 1) (e6 "rel6")
+  let stp := fun (d k p g f E E' : Nat) (A : Expr) (h : String) => do
+    let n := lit (depth mc.cnt[d]!); let n' := lit (depth mc.cnt[d+1]!)
+    let R := nmE s!"Rows{d}"
+    let row := mkApp4 (c0 ``P.get) (c0 ``Row) n R (.bvar 1)
+    let q := natLam `t (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 10)) (natLam `τ
+      (mkAppN (c0 ``cmpL) #[lit p, lit g, lit f, mkApp2 (c0 ``flatA) A (mkApp2 (c0 ``selR) row (.bvar 0)), mkApp3 (e6 "BM") (lit d) (.bvar 1) (.bvar 0)])))
+    belowE6 s!"rc{d}" q mc.cnt[d]! 4
+    let pf ← apN ``Rel.step' [(`B, e6 "BM"), (`top, e6 "topF"), (`k, lit k), (`k', lit (k + 1)), (`d, lit d), (`m, lit mc.cnt[d]!), (`n, n), (`n', n'),
+      (`p, lit p), (`g, lit g), (`f, lit f), (`E, lit E), (`E', lit E'), (`T, nmE s!"Tb{d}"), (`T', nmE s!"Tb{d+1}"), (`rows, R), (`rr, nmE s!"Rr{d}"),
+      (`rr', nmE s!"Rr{d+1}"), (`A, A)] [e6 h, rflB, rflB, nmE s!"tabOK{d}", e6 s!"rc{d}"]
+    addT (c6 s!"rel{k+1}") (relE (k + 1) (nmE s!"Tb{d}") one (g * E) (E' * f)) pf
+    logT s!"relation before file {d}" t0
+  stp 1 6 (cntL m 2) 1 (2 ^ m.f1) E6 1 AE "rel6'"
+  stp 0 7 (cntL m 1) (2 ^ m.sb) 1 E6 (2 ^ m.f1) one "rel7"
+
+/-- The values at the end of the two forms of the exact machine. -/
+def addU8b : CommandElabM Unit := do
+  let gt := fun (V : Expr) => mkApp4 (c0 ``P.get) natT (lit 10) V (.bvar 1)
+  let p := natLam `t (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 31)) (natLam `i
+    (mkApp2 (c0 ``Nat.ble) (mkApp3 (c0 ``dig) (c0 ``R5.W) (gt (nmE "V8")) (mul (lit 8) (.bvar 0)))
+      (mul (.app (e6 "sg") (.bvar 0)) (mkApp3 (c0 ``dig) (lit w) (gt (e6 "U8")) (.bvar 0))))))
+  belowE6 "u8b" p 1024 64
+
+elab "r6_all" : command => do addU8b; addAll
 
 end Chess.R6.Gen

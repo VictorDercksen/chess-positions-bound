@@ -494,7 +494,66 @@ theorem Rel.step' {B : Mch} {top : Nat → Nat → Nat} {k k' d m n n' p g f E E
   cases Nat.eq_of_beq_eq_true hk
   exact h.step (Hv_dead hX) hT fun t ht τ hτ => List.all_eq_true.1 (hB t ht) τ (List.mem_range.2 hτ)
 
-theorem mk3 {p1 p2 p3 : Prop} (h1 : p1) (h2 : p2) (h3 : p3) : p1 ∧ p2 ∧ p3 := ⟨h1, h2, h3⟩
+/-! ## The entry of the evaluation, with reducible definitions only
+
+The kernel then unfolds this side first when it compares it with the written out tables. -/
+
+abbrev hdQ (l : List Nat) : Nat := @List.rec Nat (fun _ => Nat) 0 (fun a _ _ => a) l
+abbrev tlQ (l : List Nat) : List Nat := @List.rec Nat (fun _ => List Nat) [] (fun _ l _ => l) l
+
+abbrev appQ (a : Nat) : Cur a → List Nat → Nat :=
+  @Nat.rec (fun a => Cur a → List Nat → Nat) (fun v _ => v) (fun _ ih f l => ih (f (hdQ l)) (tlQ l)) a
+
+theorem appQ_eq (a : Nat) (F : Cur a) (l : List Nat) : appQ a F l = app a F l := by
+  induction a generalizing l with
+  | zero => rfl
+  | succ a ih =>
+    show appQ a (F (hdQ l)) (tlQ l) = app a (F (l.headD 0)) l.tail
+    rw [ih]; cases l <;> rfl
+
+abbrev mpQ (f : Nat → Nat) (tl : List Nat) (n : Nat) : Nat → List Nat :=
+  @Nat.rec (fun _ => Nat → List Nat) (fun _ => tl) (fun _ ih a => f a :: ih (Nat.succ a)) n
+
+theorem mpQ_eq (f : Nat → Nat) (tl : List Nat) (n a : Nat) : mpQ f tl n a = (List.range n).map (fun i => f (a + i)) ++ tl := by
+  induction n generalizing a with
+  | zero => rfl
+  | succ n ih =>
+    show f a :: mpQ f tl n (a + 1) = _
+    rw [ih, List.range_succ_eq_map, List.map_cons, List.map_map, List.cons_append]
+    congr 2
+    apply List.map_congr_left; intro i _
+    show f (a + 1 + i) = f (a + (i + 1))
+    congr 1; omega
+
+abbrev mp2Q (f : Nat → Nat → Nat) (u n : Nat) : Nat → List Nat :=
+  @Nat.rec (fun _ => Nat → List Nat) (fun _ => []) (fun _ ih j => mpQ (f j) (ih (Nat.succ j)) u 0) n
+
+theorem mp2Q_eq (f : Nat → Nat → Nat) (u n j : Nat) :
+    mp2Q f u n j = (List.range n).flatMap fun i => (List.range u).map fun t => f (j + i) t := by
+  induction n generalizing j with
+  | zero => rfl
+  | succ n ih =>
+    show mpQ (f j) (mp2Q f u n (j + 1)) u 0 = _
+    rw [mpQ_eq, ih, List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
+    congr 1
+    · apply List.map_congr_left; intro i _; rw [Nat.zero_add, Nat.add_zero]
+    · congr 1; funext i; apply List.map_congr_left; intro t _
+      show f (j + 1 + i) t = f (j + (i + 1)) t
+      congr 1; omega
+
+abbrev argR (sb n : Nat) (V : P Nat n) (R : BR) (τ : Nat) : Nat := rnd sb (repT R.1) (smQ n V (ntQ _ R.2 τ))
+
+abbrev leafR (sb a : Nat) (F : Cur a) (s : Nat) (sp : Bool) (J u n : Nat) (V : P Nat n) (R : BR) : Nat :=
+  rnd s (repT R.1) (appQ a F (mpQ (argR sb n V R) (@Bool.rec (fun _ => List Nat) []
+    (mp2Q (fun j t => argR sb n V R (xt j t)) (Nat.succ u) (Nat.succ J) 0) sp) 7 0))
+
+theorem leafR_eq (sb a : Nat) (F : Cur a) (s : Nat) (sp : Bool) (J u n : Nat) (V : P Nat n) (R : BR) :
+    leafR sb a F s sp J u n V R = leaf6 sb a F s sp J u V R := by
+  have h : ∀ τ, argR sb n V R τ = arg6 sb V R τ := fun τ => by unfold argR arg6; rw [ntQ_eq, smQ_eq]
+  unfold leafR leaf6 args6
+  rw [appQ_eq, mpQ_eq, mp2Q_eq]
+  simp only [h, Nat.zero_add]
+  cases sp <;> rfl
 
 end
 
