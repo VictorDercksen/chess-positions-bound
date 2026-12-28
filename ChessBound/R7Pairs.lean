@@ -34,30 +34,29 @@ theorem topOK.of {L : List (List (List Nat))} (hL : (L.all fun x => x.all fun y 
     (h : ∀ t < N, ((List.range 28).all fun i => Nat.ble (facL L g td i * (sg i * dig w (V.get t) i)) (2 ^ lam * (T.get t).get i)) = true) :
     topOK (facL L g td) sg w lam V T := ⟨facL_big hL g td, by rw [← Nat.eq_of_beq_eq_true hN]; exact h⟩
 
-/-! ## Tables, `D`'s king of type 3 to 5 -/
+/-! ## Tables
 
-theorem c6_I {td : Nat} (h : 3 ≤ td) : c6 td = c6 3 := by
-  funext n a b f; unfold c6; rw [ite_eq_right (by omega), ite_eq_right (by decide)]
+What the runs use of the table side: factors `L` (group of `M`'s king, type of `D`'s king, number of officers) and constants `c` for the types `lo ≤ td < hi`
+of the square of `D`'s king. -/
 
-theorem tab1I (h : TableS1I) {tm td : Nat} (hs : (Nat.blt tm 6 && Nat.ble 3 td && Nat.blt td 6) = true) :
-    TabS1 tm td fun n a b f => facL fT6 (grp6 tm) td n * c6 3 n a b f := by
+def Tab1 (lo hi : Nat) (L : List (List (List Nat))) (c : Nat → Nat → Nat → Nat → Nat) : Prop :=
+  ∀ tm < 6, ∀ td, lo ≤ td → td < hi → TabS1E tm td fun n a b f => facL L (grp6 tm) td n * c n a b f
+def Tab2 (lo hi : Nat) (L : List (List (List Nat))) (c : Nat → Nat → Nat → Nat → Nat) : Prop :=
+  ∀ tm < 6, ∀ td, lo ≤ td → td < hi → TabS2 tm td fun n a b f => facL L (grp6 tm) td n * c n a b f
+
+theorem Tab1.at {lo hi : Nat} {L : List (List (List Nat))} {c : Nat → Nat → Nat → Nat → Nat} (h : Tab1 lo hi L c) {tm td : Nat}
+    (hs : (Nat.blt tm 6 && Nat.ble lo td && Nat.blt td hi) = true) : TabS1E tm td fun n a b f => facL L (grp6 tm) td n * c n a b f := by
   simp only [Bool.and_eq_true] at hs
-  intro l c a b f h1 h2 h3 h4 h5 h6 h7
-  have := h tm (Nat.le_of_ble_eq_true hs.1.1) td (Nat.le_of_ble_eq_true hs.2) (Nat.le_of_ble_eq_true hs.1.2) l c a b f h1 h2 h3 h4 h5 h6 h7
-  rw [c6_I (Nat.le_of_ble_eq_true hs.1.2)] at this
-  exact this
-
-theorem tab2I (h : TableS2I) {tm td : Nat} (hs : (Nat.blt tm 6 && Nat.ble 3 td && Nat.blt td 6) = true) :
-    TabS2 tm td fun n a b f => facL mT6 (grp6 tm) td n * c6 3 n a b f := by
+  exact h tm (Nat.le_of_ble_eq_true hs.1.1) td (Nat.le_of_ble_eq_true hs.1.2) (Nat.le_of_ble_eq_true hs.2)
+theorem Tab2.at {lo hi : Nat} {L : List (List (List Nat))} {c : Nat → Nat → Nat → Nat → Nat} (h : Tab2 lo hi L c) {tm td : Nat}
+    (hs : (Nat.blt tm 6 && Nat.ble lo td && Nat.blt td hi) = true) : TabS2 tm td fun n a b f => facL L (grp6 tm) td n * c n a b f := by
   simp only [Bool.and_eq_true] at hs
-  intro ty l mk c a b f h1 h2 h0 h3 h4 h5 h6 h7
-  have := h tm (Nat.le_of_ble_eq_true hs.1.1) td (Nat.le_of_ble_eq_true hs.2) (Nat.le_of_ble_eq_true hs.1.2) ty l mk c a b f h1 h2 h0 h3 h4 h5 h6 h7
-  rw [c6_I (Nat.le_of_ble_eq_true hs.1.2)] at this
-  exact this
+  exact h tm (Nat.le_of_ble_eq_true hs.1.1) td (Nat.le_of_ble_eq_true hs.1.2) (Nat.le_of_ble_eq_true hs.2)
 
-/-! ## Checks of the size of the types -/
+theorem TableS1E.tab (h : TableS1E) : Tab1 0 3 fXE c6E := fun tm htm td _ htd => h tm htm td htd
+theorem TableS2E.tab (h : TableS2E) : Tab2 0 3 mXE c6E := fun tm htm td _ htd => h tm htm td htd
 
-/-- The files of the automaton in the form of the generated modules. -/
+/-- Both parts of a pair. -/
 theorem pairN_mk {DK F R df dr c1 c2 c : Nat} (h1 : CardLE (PosS DK F R df dr) c1) (h2 : CardLE (PosP DK F R df dr) c2)
     (hc : Nat.ble (c1 + c2) c = true) : PairN DK F R df dr c := PairN.of h1 h2 (Nat.le_of_ble_eq_true hc)
 

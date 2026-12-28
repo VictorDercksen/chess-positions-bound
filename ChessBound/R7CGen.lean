@@ -1,5 +1,5 @@
 import ChessBound.R7LinkA
-import ChessBound.R6Iface
+import ChessBound.R7Cfg
 import ChessBound.R6GenB
 /-!
 # Programs that write the certificate of a machine, for given constants
@@ -16,9 +16,8 @@ open Lean Elab Command Meta Chess Chess.R5 Chess.R6 Chess.R7 Chess.R5.Gen Chess.
 
 initialize tagRef : IO.Ref String ← IO.mkRef ""
 
-/-- Constants of a machine: tags that begin with `E` serve types 0 to 2 of the square of `D`'s king, the others types 3 to 5. -/
-def cstT (X : String) : Nat := if X.startsWith "E" then 0 else 3
-def cst (X : String) : Expr := mkApp (c0 ``_root_.Chess.R6.c6) (lit (cstT X))
+/-- Constants of a machine. -/
+def cst (X : String) : Expr := c0 (Chess.R7.Gen.cfg X).c
 /-- Units of the values at the end: `2 ^ (- KK)`. -/
 def KK : Nat := 112
 

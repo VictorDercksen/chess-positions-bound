@@ -1,6 +1,7 @@
 import ChessBound.R7Native
 import ChessBound.R7Pair
 import ChessBound.R7Pairs
+import ChessBound.R7Cfg
 import ChessBound.R6Gen
 /-!
 # Programs that write the evaluation with states of the lines of `D`'s king
@@ -290,12 +291,13 @@ def addTab7 (X : String) (d : Nat) : CommandElabM Unit := do
 
 /-! ## Values at the end -/
 
+
 def machOf (td : Nat) : String := if td < 3 then "E" else "I"
 /-- The smaller machines for two checkers. -/
 def machP (td : Nat) : String := machOf td ++ "s"
 
 def topV (m : M7) (g td : Nat) (mk := false) : Array (Array Nat) :=
-  let F := (((if mk then mT6 else fT6).getD g []).getD td []).toArray
+  let F := (((if mk then (cfg (machOf td)).mv else (cfg (machOf td)).fv).getD g []).getD td []).toArray
   m.top.map fun v => (Array.range 28).map fun n => (v[n]! * F.getD n 0 * 2 ^ m.sig[n]! + 63) / 64
 
 def packV (v : Array Nat) : Nat := (List.range 28).foldl (fun s n => s + (v[n]! * repN 8) <<< (1600 * n)) 0
@@ -318,7 +320,7 @@ def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
     (.proj ``Prod 0 (.proj ``Prod 0 (.proj ``Prod 0 (mkApp4 (c0 ``P.get) p3T (lit n) (e7 (nm ++ "V")) (.bvar 0))))))
   belowE7 (nm ++ "_c") p c 32
   -- the numbers contain the factors and the values of the certificate
-  let L := c0 (if mk then ``mT6 else ``fT6)
+  let L := c0 (if mk then (cfg X).m else (cfg X).f)
   let C := fun (s : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ Name.mkSimple s)
   let q := natLam `t (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 28)) (natLam `i
     (mkApp2 (c0 ``Nat.ble) (mul (mkApp4 (c0 ``facL) L (lit g) (lit td) (.bvar 0)) (mul (.app (C "sg") (.bvar 0))

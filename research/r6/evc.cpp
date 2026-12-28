@@ -31,23 +31,26 @@ int DK=4;
 bool rkok(int dr,int t,int i,int&y){y=t==0?dr-i:t==1?dr:dr+i;return y>=0&&y<8;}
 bool ex(int df,int dr,int side,int t,int i){int y;return i<=DK&&(side>0?df+i<8:df-i>=0)&&rkok(dr,t,i,y);}
 int live(int df,int dr,int f){int m=0;for(int t=0;t<3;t++)if(f<=df?ex(df,dr,-1,t,df-f+1):ex(df,dr,1,t,f-df))m|=1<<t;return m;}
+static int MD=0,ZZ=4,ONE=0;static const int EBAD=16;
 Fil fileS1(int F,int Rk,int df,int dr,int f,int td){Fil o;o.kg=f==F;bool kdf=f==df;for(int r=0;r<8;r++){Cel c;c.l.assign(8,{});int d=abs(f-df),dkr=abs(r-dr);
   // km position
   int kc=0;/*0 none 1 knight 2 line*/int t=-1;if(f==F){t=0;kc=2;}else{int a=abs(f-F);if(r==Rk+a)t=2,kc=2;else if(r==Rk)t=1,kc=2;else if(r+a==Rk)t=0,kc=2;else if(a*abs(r-Rk)==2)kc=1;}
   bool own=f==F&&r==Rk,oth=f==df&&r==dr;c.p=own?3:kc==2?((f==F?Rk<r:F<f)?1:2):0;c.t=t;bool pr=r>=1&&r<=6;bool spc=abs(f-F)==1&&r==Rk+1&&pr;if(spc)o.sp=r;
   // kd position
   int kk=0,kt=-1;bool nx=false;/*0 no 1 rt 2 lt 3 kd*/ if(df<8){if(oth)kk=3;else if(kdf){if(dkr<=DK){kt=0;kk=r>dr?1:2;nx=dkr+1<=DK&&(r>dr?r+1<8:r-1>=0);}}else if(d<=DK)for(int q=0;q<3;q++){int y;if(rkok(dr,q,d,y)&&y==r){kt=q;kk=f>df?1:2;nx=ex(df,dr,f>df?1:-1,q,d+1);}}}
-  bool hn=df<8&&d*dkr==2;int e=kk==1||kk==2?EL[td]:hn?EH[td]:1;
-  auto wgt=[&](int m8,bool seen){int k=(kk==1||kk==2)?(seen?WL[td]:1000):hn?WH[td]:1000;return (ul)((e*m8*k+999)/1000);};
+  bool hn=df<8&&d*dkr==2;int e=MD?EBAD:kk==1||kk==2?EL[td]:hn?EH[td]:1;
+  auto wgt=[&](int m8,bool seen){int k=(kk==1||kk==2)?(seen?WL[td]:1000):hn?WH[td]:1000;if(!MD)return (ul)((e*m8*k+999)/1000);
+   bool cd=((kk==1||kk==2)&&seen)||hn;auto w1=[&](int k,bool cd){bool X=(f+r)%2==0;int b=ZZ;if(MD==3||X==(MD==1))b=(m8<8?ZZ:1)*(cd?ZZ:1);return (ul)(((long)e*m8*k*b+1000*ZZ-1)/(1000*ZZ));};
+   ul v=w1(k,cd);if(ONE){v=w1(1000,false);if(hn)v=max(v,w1(WH[td],true));if(kk==1||kk==2)v=max(v,w1(WL[td],true));}return v;};
   auto man=[&](vector<Tm>&l,bool seen,int j){if(own)l.push_back({5,1,0,j});else if(oth)l.push_back({4,1,0,j});else{l.push_back({1,wgt(kc==1?7:8,seen),wgt(6,seen),j});if(pr)l.push_back({spc?3:2,(ul)e,0,j});}};
   auto emp=[&](vector<Tm>&l,int j){if(!own&&!oth)l.push_back({0,(ul)e,0,j});};
-  int nj=kdf?2:8;for(int j=0;j<nj;j++){auto&l=c.l[j];int b=kt>=0?1<<kt:0;
+  if(ONE){auto&l=c.l[0];emp(l,0);man(l,false,0);o.c.push_back(c);continue;}int nj=kdf?2:8;for(int j=0;j<nj;j++){auto&l=c.l[j];int b=kt>=0?1<<kt:0;
    if(kk==0){emp(l,j);man(l,false,j);}
    else if(kk==1){if(j&b){emp(l,nx?j:j-b);man(l,true,j-b);}else{emp(l,j);man(l,false,j);}}
    else if(kk==2){if(j&b){if(nx)emp(l,j);}else{emp(l,j);if(!nx)emp(l,j+b);man(l,false,j);man(l,true,j+b);}}
    else {int jb=dr>=1?1:0,ja=dr<=6?1:0;if(j==jb)man(l,false,ja);}}
   o.c.push_back(c);}
- o.in.assign(8,{});o.out.assign(8,-1);if(kdf){int L=0;for(int t=0;t<3;t++)if(ex(df,dr,-1,t,1))L|=1<<t;int Rr=0;for(int t=0;t<3;t++)if(ex(df,dr,1,t,1))Rr|=1<<t;o.in[L]={0};o.out[0]=Rr;}else for(int j=0;j<8;j++){o.in[j]={j};o.out[j]=j;}
+ o.in.assign(8,{});o.out.assign(8,-1);if(ONE){o.in[0]={0};o.out[0]=0;return o;}if(kdf){int L=0;for(int t=0;t<3;t++)if(ex(df,dr,-1,t,1))L|=1<<t;int Rr=0;for(int t=0;t<3;t++)if(ex(df,dr,1,t,1))Rr|=1<<t;o.in[L]={0};o.out[0]=Rr;}else for(int j=0;j<8;j++){o.in[j]={j};o.out[j]=j;}
  return o;}
 double GRP=0;
 double grow(const Fil&f){double g=f.kg?2:1;for(auto&c:f.c){double m=0;for(auto&l:c.l){double s=0;for(auto&t:l)s+=t.k==0?t.e:t.k==1?(c.p==0?t.e:c.p==1?max(t.e,t.w):t.e+t.w):t.k<=3?(c.p==2?4:2)*t.e:t.k==4?(c.p==2?2:1):1;m=max(m,s);}g*=max(m,1.);}return g;}
@@ -55,7 +58,7 @@ static int xt(int j,int t){return j+t==0?7:j+t==1?8+j:j+t+1;}static const int LE
 double grow2(const Fil&f,int jo){map<array<int,4>,double> me;function<double(int,int,int,int)> go=[&](int r,int p,int s,int j)->double{array<int,4> k={r,p,s,j};auto it=me.find(k);if(it!=me.end())return it->second;double v=0;if(r==8){v=p>6?0:pow(2.,p);}else{auto&c=f.c[r];for(auto&t:c.l[j])v+=t.k==0?t.e*go(r+1,p,s,t.j):t.k==1?(c.p==0?t.e:c.p==1?max(t.e,t.w):t.e+t.w)*go(r+1,p,s,t.j):t.k<=3?(c.p==2?2:1)*t.e*go(r+1,p+1,s,t.j):(c.p==2&&t.k==4?2:1)*go(r+1,p,s,t.j);}return me[k]=v;};double v=0;for(int i:f.in[jo])v+=go(0,0,-1,i);return v*(f.kg?2:1);}
 // one file: V[state][function] -> out[state][function]
 typedef vector<vector<I>> VS;
-VS step(const Mach&m,int d,const Fil&f,const VS&V,const vector<int>&outs,int&s){double g=0;for(int j:outs)g=max(g,getenv("PBND")?grow(f):grow2(f,j));s=(int)floor(log2(g*1.0000001+1))+1;GRP=log2(grow(f));
+VS step(const Mach&m,int d,const Fil&f,const VS&V,const vector<int>&outs,int&s){double g=0;for(int j:outs)g=max(g,grow2(f,j));s=(int)floor(log2(g*1.0000001+1))+1;GRP=log2(grow(f));
  static map<int,I> hc;auto hi=[&](int k){if(!hc.count(k)){I r;for(int i=0;i<8*NR+8;i++)r=r+(ones(W-k)<<(W*i));hc[k]=r;}return hc[k];};I rs=rp1*ones(s),rb=rp1*ones(m.sb),hs=hi(s),hb=hi(m.sb);
  VS out(8);for(int j:outs)out[j].reserve(m.fn[d].size());vector<bool> has(8);for(int j=0;j<8;j++)has[j]=!V[j].empty();
  for(auto&fn:m.fn[d]){vector<array<I,10>> A(8);for(int j=0;j<8;j++)if(has[j])for(int t=0;t<10;t++){I x;for(auto&y:fn[t])__gmpz_addmul_ui(&x.z,&V[j][y.second].z,y.first),nops++;x=((x+rb)>>m.sb)&hb;nops+=3;if(f.kg){I b=(x>>(7*W))&M[3];x=b+(b<<W);}A[j][t]=x;}
@@ -70,25 +73,17 @@ VS step(const Mach&m,int d,const Fil&f,const VS&V,const vector<int>&outs,int&s){
   for(int j:outs){I y;for(int i:f.in[j])y=y+go(0,0,-1,i);if(f.kg)y=((y&M[3])+((y>>W)&M[3]))<<(7*W);out[j].push_back(((y+rs)>>s)&hs);}}
  return out;}
 double log2I(const I&x){long e;if(x.z.s==0)return -1e9;double d=__gmpz_get_d_2exp(&e,&x.z);return log2(d)+e;}
-
-
-double LAM=1;
-Fil fileB(int F,int Rk,int df,int dr,int f,int td,double&Ew){Fil o;o.kg=f==F;for(int r=0;r<8;r++){Cel c;c.l.assign(8,{});int kc=0,t=-1;
-  if(f==F){t=0;kc=2;}else{int a=abs(f-F);if(r==Rk+a)t=2,kc=2;else if(r==Rk)t=1,kc=2;else if(r+a==Rk)t=0,kc=2;else if(a*abs(r-Rk)==2)kc=1;}
-  bool own=f==F&&r==Rk,oth=f==df&&r==dr;c.p=own?3:kc==2?((f==F?Rk<r:F<f)?1:2):0;c.t=t;bool pr=r>=1&&r<=6;bool spc=abs(f-F)==1&&r==Rk+1&&pr;if(spc)o.sp=r;
-  int d=abs(f-df),k=abs(r-dr);int kk=((d==0||k==0||d==k)&&max(d,k)<=DK)?1:d*k==2?2:0;ul e=1024;double wd=kk==1?WL[td]/1000.:kk==2?WH[td]/1000.:1;auto&l=c.l[0];
-  auto W1=[&](int km){double w=(km==0?8:km==1?7:6)*wd*e;int b=(km&&kk)?1:(!km&&!kk)?-1:0;return (ul)ceil(w*pow(2,LAM*b));};
-  if(own||oth)l.push_back({own?5:4,1,0,0});
-  else{Ew+=log2(e);l.push_back({0,e,0,0});l.push_back({1,W1(kc==1?1:0),W1(2),0});if(pr)l.push_back({spc?3:2,e,0,0});}
-  o.c.push_back(c);}
- o.in.assign(8,{});o.out.assign(8,-1);o.in[0]={0};o.out[0]=0;return o;}
-int main(int ac,char**av){DK=4;W=256;R=8*W;PB=176;
+int main(int ac,char**av){DK=4;W=256;R=8*W;PB=128;double T0=0,T1=0,T2=0,T3=0;
  for(int t=0;t<4;t++)for(int i=0;i<8*NR+8;i++)if(t<3?((i>>t)&1)==0:i%8==0)M[t]=M[t]+(ones(W)<<(W*i));for(int j=0;j<8*NR;j++)rp1=rp1+(I(1)<<(W*j));
  Mach mm[2]={load("E"),load("I")};map<array<int,3>,double> fa[2];for(int k=0;k<2;k++){ifstream f(D+"factors_"+(k?"I":"E")+".txt");int e,d,n;double v;while(f>>e>>d>>n>>v)fa[k][{e,d,n}]=v;}
- int F=av[1][0]-'0',Rk=av[1][1]-'0',df=av[2][0]-'0',dr=av[2][1]-'0',tm=ktyp(F,Rk),g=tm==0?0:tm<3?2:5,td=ktyp(df,dr);const Mach&m=mm[td>=3];
- for(int q=3;q<ac;q++){LAM=atof(av[q]);
-  VS V(8);for(auto&v:m.top){I a;for(size_t n=0;n<v.size();n++)if(v[n]){I x=I(v[n])*(ul)fa[td>=3][{g,td,(int)n}];x=(x<<m.sig[n]);x=(PB>=134)?x<<(PB-134):(x+ones(134-PB))>>(134-PB);for(int j=0;j<8;j++)a=a+(x<<(W*(8*n+j)));}V[0].push_back(a);}
-  int e=0;double Ew=0;for(int d=7;d>=0;d--){int s;V=step(m,d,fileB(F,Rk,df,dr,d,td,Ew),V,{0},s);e+=s+m.sb;}
-  I z;for(int j=0;j<8;j++)z=z+((V[0][0]>>(W*j))&ones(W));
-  printf("bad %s %s lam %.2f value*3/32 %.4e\n",av[1],av[2],LAM,3./32*exp2(log2I(z)+e+m.f1-Ew-(112+7*m.sb+m.ua)-(PB-114)));fflush(stdout);}
-}
+ int tdlo=atoi(av[1]);for(int q=2;q<ac;q++){int F=av[q][0]-'0',Rk=av[q][1]-'0',tm=ktyp(F,Rk),g=tm==0?0:tm<3?2:5;double S0=0,S1=0,S2=0,S3=0;
+  auto run=[&](int md,int z,int one,int df,int dr){MD=md;ZZ=z;ONE=one;int td=ktyp(df,dr);const Mach&m=mm[td>=3];VS V(8);int e=0;
+   for(auto&v:m.top){I a;for(size_t n=0;n<v.size();n++)if(v[n]){I x=I(v[n])*(ul)fa[td>=3][{g,td,(int)n}];x=(x<<m.sig[n]);x=(x+ones(6))>>6;for(int j=0;j<8;j++)a=a+(x<<(W*(8*n+j)));}V[0].push_back(a);}
+   for(int d=7;d>=0;d--){Fil f=fileS1(F,Rk,df,dr,d,td);vector<int> outs;if(one)outs={0};else{int L=live(df,dr,d);if(d==df)outs={L};else for(int j=0;j<8;j++)if((j&~L)==0)outs.push_back(j);if(d==0&&df!=0)outs={0};}
+    int s;V=step(m,d,f,V,outs,s);e+=s+m.sb;}
+   int o0=0;for(int j=0;j<8;j++)if(!V[j].empty()){o0=j;break;}I z1;for(int j=0;j<8;j++)z1=z1+((V[o0][0]>>(W*j))&ones(W));double Ew=0;for(int f=0;f<8;f++)for(int r=0;r<8;r++){if(f==df&&r==dr||f==F&&r==Rk)continue;int e=1,d=abs(f-df),k=abs(r-dr);if(md)e=EBAD;else{bool line=(d==0||k==0||d==k)&&max(d,k)<=DK;if(line)e=EL[td];else if(d*k==2)e=EH[td];}Ew+=log2(e);}
+   double v=log2I(z1)+e+m.f1-Ew-(112+7*m.sb+m.ua)-(PB-114);v=exp2(v);return md==0?v:md==3?v*6/(32.*z):v*12/(64.*z);};
+  for(int df=0;df<4;df++)for(int dr=0;dr<8;dr++){int td=ktyp(df,dr);if(td<tdlo||max(abs(df-F),abs(dr-Rk))<2)continue;
+   double a=run(0,1,0,df,dr),b=run(1,4,0,df,dr)+run(2,4,0,df,dr),c=min(run(1,4,1,df,dr),run(1,5,1,df,dr))+min(run(2,4,1,df,dr),run(2,5,1,df,dr)),d=min(run(3,2,1,df,dr),min(run(3,3,1,df,dr),run(3,4,1,df,dr)));
+   if(getenv("VB"))printf("%d%d %d%d good %.4e exact %.5f one-state %.5f old one-state %.5f\n",F,Rk,df,dr,a,b/a,c/a,d/a);S0+=a;S1+=b;S2+=c;S3+=d;}
+  T0+=S0;T1+=S1;T2+=S2;T3+=S3;printf("km %d%d good %.4e exact %.5f one-state %.5f old one-state %.5f | total %.4e %.4e %.4e %.4e\n",F,Rk,S0,S1/S0,S2/S0,S3/S0,T0,T1,T2,T3);fflush(stdout);}}
