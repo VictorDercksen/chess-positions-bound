@@ -445,6 +445,52 @@ theorem msk_ok {w L c x : Nat} (hc : Nat.blt c (2 ^ w) = true)
   · exact Nat.le_of_ble_eq_true hc
   · exact Nat.two_pow_pos _
 
+theorem an1 {a b : Bool} (h : anQ a b = true) : a = true := by rw [anQ_eq, Bool.and_eq_true] at h; exact h.1
+theorem an2 {a b : Bool} (h : anQ a b = true) : b = true := by rw [anQ_eq, Bool.and_eq_true] at h; exact h.2
+
+theorem MOK.ofU {B : Mch} {d m m' n : Nat} {rows : P Row n} (hf : ∀ t, B d t = selR (rows.get t))
+    (h : ∀ t < m, szQ10 0 m' (selQ (gtQ Row n rows t)) = true) : MOK B 0 d m m' :=
+  MOK.of (f := fun t => selQ (rows.get t)) (fun t τ => by rw [hf, selQ_eq]) fun t ht => by
+    have := h t ht; rwa [gtQ_eq] at this
+
+theorem MOK.ofL {B : Mch} {s d m m' n : Nat} {rows : P BR n} (hf : ∀ t τ, B d t τ = (rows.get t).2.getD τ [])
+    (h : ∀ t < m, szQ10 s m' (ntQ _ (gtQ BR n rows t).2) = true) : MOK B s d m m' :=
+  MOK.of (f := fun t => ntQ _ (rows.get t).2) (fun t τ => by rw [hf, ntQ_eq]) fun t ht => by
+    have := h t ht; rwa [gtQ_eq] at this
+
+theorem AOK.of {n sa m p : Nat} {At : P (List (Nat × Nat)) n}
+    (h : ∀ t < m, szQ (Nat.pow 2 sa) p (gtQ _ n At t) 0 = true) : AOK (fun t => At.get t) sa m p := by
+  intro t ht
+  have h1 := h t ht
+  rw [gtQ_eq] at h1
+  have h2 := szQ_ok h1
+  rw [Nat.zero_add] at h2
+  exact h2
+
+/-- Blocks whose types can not occur, or with too many pawns. -/
+theorem vac {cl a b c d : Nat} {p : Prop} (h : (admB cl a b c d && Nat.ble (ln [a, b, c, d]) 16) = false) :
+    admB cl a b c d = true → ln [a, b, c, d] ≤ 16 → p := by
+  intro h1 h2
+  rw [h1, Nat.ble_eq_true_of_le h2] at h; cases h
+
+theorem toBlk {p : Prop} {x : Bool} {y z : Nat} (h : p) : x = true → y ≤ z → p := fun _ _ => h
+
+/-- The state numbers of a table are below `m`. -/
+theorem TabOK.lt {n n' d m : Nat} {T T' : Tab} {rows : P Row n} {rr : P Nat n} {rr' : P Nat n'}
+    (h : TabOK d m T T' rows rr rr') (π : PS) (t : Nat) (ht : Ix T π t) : t < m := (h.row ht).1
+
+/-- Sizes for all steps that are used more than once. -/
+theorem Rel.step' {B : Mch} {top : Nat → Nat → Nat} {k k' d m n n' p g f E E' : Nat} {T T' : Tab} {rows : P Row n}
+    {rr : P Nat n} {rr' : P Nat n'} {A : Nat → List (Nat × Nat)} (h : Rel (Hv hX) B top k T' A E E')
+    (hd : Nat.beq d (7 - k) = true) (hk : Nat.beq k' (k + 1) = true) (hT : TabOK d m T T' rows rr rr')
+    (hB : ∀ t < m, ((List.range 10).all fun τ => cmpL p g f (flatA A (selR (rows.get t) τ)) (B d t τ)) = true) :
+    Rel (Hv hX) B top k' T (fun t => [(1, t)]) (g * E) (E' * f) := by
+  cases Nat.eq_of_beq_eq_true hd
+  cases Nat.eq_of_beq_eq_true hk
+  exact h.step (Hv_dead hX) hT fun t ht τ hτ => List.all_eq_true.1 (hB t ht) τ (List.mem_range.2 hτ)
+
+theorem mk3 {p1 p2 p3 : Prop} (h1 : p1) (h2 : p2) (h3 : p3) : p1 ∧ p2 ∧ p3 := ⟨h1, h2, h3⟩
+
 end
 
 end Chess.R6
