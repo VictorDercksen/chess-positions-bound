@@ -7,3 +7,8 @@ machine step 3: 642 ms
 machine step 2: 340 ms
 comparison defined: 19 ms
 comparison: 69 ms
+exact step 7: 303767 ms
+exact step 6: 17126 ms
+exact step 5: 17772 ms
+exact step 4: 14536 ms
+exact step 3: 8152 ms

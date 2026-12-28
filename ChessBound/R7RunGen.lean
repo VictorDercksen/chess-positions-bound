@@ -175,8 +175,97 @@ def addSqS (DK F R : Nat) (tds : List Nat) (only : List Nat := []) : CommandElab
         discard <| addS1 DK F R td (i / 8) (i % 8) sh shB
         logT s!"  pair {F}{R} {i / 8}{i % 8} done" t0
 
+/-! ## Two checkers -/
+
+def zB2 : List Nat := [4, 6]
+def auC (df dr : Nat) : Expr := e7 s!"Au{df}{dr}"
+/-- The automaton as a function of the file. -/
+def auF (df dr : Nat) : Expr := natLam `d (mkApp4 (mkConst ``List.getD [0]) (c0 ``Au) (auC df dr) (.bvar 0) (c0 ``Chess.R7.instInhabitedAu.default))
+
+/-- The automaton of a square of `D`'s king with the check that it covers all patterns, and the sum of the factors. -/
+def addAu (DK df dr : Nat) : CommandElabM Unit := do
+  discard <| addAuto DK df dr
+  addT (c7 s!"Au{df}{dr}_ok") (mkApp4 (c0 ``AuOK) (lit DK) (lit df) (lit dr) (auF df dr)) rflB
+  let ρ := S (Chess.DC.pats DK (qs df dr)) fun q => rT q.ty
+  let l := mkApp3 (mkConst ``Chess.Count.S [0]) (c0 ``Chess.DC.Pat) (mkApp2 (c0 ``Chess.DC.pats) (lit DK) (mkApp2 (c0 ``qs) (lit df) (lit dr)))
+    (.lam `q (c0 ``Chess.DC.Pat) (mkApp (c0 ``rT) (mkApp (c0 ``Chess.DC.Pat.ty) (.bvar 0))) .default)
+  addT (c7 s!"Au{df}{dr}_rho") (mkApp4 (mkConst ``LE.le [0]) natT (c0 ``instLENat) l (lit ρ)) (mkApp3 (c0 ``Nat.le_of_ble_eq_true) l (lit ρ) rflB)
+
+def famP (DK F R td df dr : Nat) (au : Array AF) : Fam :=
+  let _ := DK
+  { X := machP td, top := s!"mtop{grp6 (ktyp F R)}{td}", nm := s!"P{F}{R}", far := 8
+    fl := fun a b f => fileP F R a b f au[f]!.A
+    flE := fun a b => .lam `d natT (mkAppN (c0 ``fileP) #[lit F, lit R, lit a, lit b, .bvar 0, (Expr.app (auF df dr) (.bvar 0)).headBeta]) .default
+    two := true, lim := 12
+    af := fun _ _ f => au[f]! }
+
+def famB2 (F R td z : Nat) : Fam :=
+  { X := machP td, top := s!"mtop{grp6 (ktyp F R)}{td}", nm := s!"D{F}{R}", far := 3
+    fl := fun df dr => fileB2 F R df dr eB z
+    flE := fun df dr => mkAppN (c0 ``fileB2) #[lit F, lit R, lit df, lit dr, lit eB, lit z]
+    two := true, lim := 2
+    af := fun df dr d => oneBk (fileB2 F R df dr eB z d) [0] }
+
+/-- Value of a family without the kernel, one state: number and exponent. -/
+def runNum (φ : Fam) (g td df dr : Nat) : CommandElabM (Nat × Nat) := do
+  let m ← m7 φ.X
+  let mut V := (topV m g td φ.two).map fun v => #[packV v]
+  let mut e := 0
+  for k in List.range 8 do
+    let f := φ.fl df dr (7 - k)
+    let W ← stepNB m (7 - k) f [0] V 1
+    let s := min (Nat.log2 f.gr + 1) (maxBits W - 128)
+    V := rndA s W
+    e := e + m.sb + s
+  return (dsN7 V[0]![0]!, e)
+
+/-- `s2_F R_df dr : TableS2I → OK → CardLE (PosP ...) v`. -/
+def addS2 (DK F R td df dr : Nat) (z : Nat) (shB : Array (Option Vb)) : CommandElabM Nat := do
+  let au := bestAuto DK df dr
+  let φ := famP DK F R td df dr au; let ψ := famB2 F R td z
+  let g := grp6 (ktyp F R)
+  let sh := (Array.replicate 9 none).set! 8 (some (← topVcF φ g td (φ.flE 100 0)))
+  let x ← famPair φ F g td df dr sh
+  let y ← famPair ψ F g td df dr shB
+  let ρ := S (Chess.DC.pats DK (qs df dr)) fun q => rT q.ty
+  let eb := EwB F R df dr eB; let ep := EwP F R df dr
+  let den := 1600 * 2 ^ 20 * 2 ^ 112 * z * ep * eb
+  let v := cdiv (16 * z * eb * x + 6 * z ^ 2 * ep * (ρ * y)) den
+  let ok := c0 (`Chess.C7 ++ Name.mkSimple φ.X ++ `OK)
+  let nam := s!"s2_{F}{R}_{df}{dr}"
+  let phi := mkApp3 (c0 ``facL) (c0 ``mT6) (lit g) (lit td)
+  let cE := mkApp (c0 ``_root_.Chess.R6.c6) (lit 3)
+  let tb ← apN ``tab2I [(`tm, lit (ktyp F R)), (`td, lit td)] [.bvar 1, rflB]
+  let pf ← apN ``S2_pair [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`e, lit eB), (`z, lit z), (`c, cE), (`K, lit 112), (`φ, phi),
+    (`au, auF df dr), (`X, lit x), (`Y, lit y), (`ρ, lit ρ), (`v, lit v)]
+    [tb, e7 s!"Au{df}{dr}_ok", .app (e7 s!"{φ.nm}_{df}{dr}_x") (.bvar 0), .app (e7 s!"{ψ.nm}_{df}{dr}_x") (.bvar 0), e7 s!"Au{df}{dr}_rho", rflB, rflB]
+  let ty := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosP) #[lit DK, lit F, lit R, lit df, lit dr]) (lit v)
+  addT (c7 nam) (.forallE `T (c0 ``TableS2I) (.forallE `M ok ty .default) .default) (.lam `T (c0 ``TableS2I) (.lam `M ok pf .default) .default)
+  logT s!"{nam} {v} bad per mille {1000 * 6 * z ^ 2 * ep * (ρ * y) / (16 * z * eb * x)}, z {z}" 0
+  return v
+
+/-- Squares of `D`'s king (`8 df + dr`) of one type for one square of `M`'s king, two checkers. -/
+def addSqP (DK F R : Nat) (kds : List Nat) : CommandElabM Unit := do
+  let g := grp6 (ktyp F R)
+  let some i0 := kds.head? | return
+  let td := ktyp (i0 / 8) (i0 % 8)
+  -- the best factor for the bad shapes, by the first square
+  let mut best := (0, 0)
+  for z in zB2 do
+    let (y, e) ← runNum (famB2 F R td z) g td (i0 / 8) (i0 % 8)
+    let v := z * y * 2 ^ e
+    if best.1 == 0 || v < best.2 then best := (z, v)
+  let z := best.1
+  let lo := kds.foldl (fun a i => min a (min 8 (i / 8 + 3))) 8
+  let shB ← famShared (famB2 F R td z) g td lo
+  for i in kds do
+    if ktyp (i / 8) (i % 8) != td then throwError "types"
+    unless adjK F R (i / 8) (i % 8) do discard <| addS2 DK F R td (i / 8) (i % 8) z shB
+
 elab "r7_s1 " f:num r:num : command => addSqS 4 f.getNat r.getNat [3, 4, 5]
 /-- Only one pair, for tests. -/
 elab "r7_s1_test " f:num r:num a:num b:num : command => addSqS 4 f.getNat r.getNat [ktyp a.getNat b.getNat] [8 * a.getNat + b.getNat]
+elab "r7_au " a:num b:num : command => addAu 4 a.getNat b.getNat
+elab "r7_s2 " f:num r:num ks:num+ : command => addSqP 4 f.getNat r.getNat (ks.toList.map (·.getNat))
 
 end Chess.R7.Gen
