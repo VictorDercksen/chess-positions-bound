@@ -1,5 +1,4 @@
 import ChessBound.R7Gen
-import ChessBound.R7BtIs
 import ChessBound.R7BtIt
 /-! Values at the end for two checkers, group 0 of the squares of M's king, type 4 of D's king (generated, checked by the kernel). -/
 set_option maxRecDepth 100000

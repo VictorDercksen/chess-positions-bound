@@ -1,6 +1,7 @@
 import ChessBound.R7PatGen
 import ChessBound.R7Pairs
 import ChessBound.R7PatN
+import ChessBound.R7PairB
 import ChessBound.R7Feq
 import ChessBound.R7Castle
 import ChessBound.R7Asm
@@ -303,12 +304,13 @@ def addAu (DK df dr : Nat) : CommandElabM Unit := do
     (.lam `q (c0 ``Chess.DC.Pat) (mkApp (c0 ``rT) (mkApp (c0 ``Chess.DC.Pat.ty) (.bvar 0))) .default)
   addT (c7 s!"Au{df}{dr}_rho") (mkApp4 (mkConst ``LE.le [0]) natT (c0 ``instLENat) l (lit ρ)) (mkApp3 (c0 ``Nat.le_of_ble_eq_true) l (lit ρ) rflB)
 
-def famP (DK F R td df dr : Nat) (au : Array AF) : Fam :=
+/-- The patterns; `big`: with the larger factor for all shapes. -/
+def famP (DK F R td df dr : Nat) (au : Array AF) (big : Bool) : Fam :=
   let _ := DK
-  { X := machP td, top := s!"mtop{grp6 (ktyp F R)}{td}", nm := s!"P{F}{R}", far := 8
+  { X := machP td, top := s!"{if big then "z" else "m"}top{grp6 (ktyp F R)}{td}", nm := s!"P{F}{R}", far := 8
     fl := fun a b f => fileP F R a b f au[f]!.A
     flE := fun a b => .lam `d natT (mkAppN (c0 ``fileP) #[lit F, lit R, lit a, lit b, .bvar 0, (Expr.app (auF df dr) (.bvar 0)).headBeta]) .default
-    ph := phM, lim := 12
+    ph := if big then phMB else phM, lim := 12
     af := fun _ _ f => au[f]! }
 
 def famB2 (F R td z : Nat) : Fam :=
@@ -326,23 +328,30 @@ def famC3 (F R td df dr p q : Nat) (X : Bool) (au : Array AF) : Fam :=
     ph := phMS, keep := 6, lim := 24
     af := fun _ _ f => au[f]! }
 
+/-- Pairs with an estimated number of boards below this get the larger factor for all shapes, without runs for the surplus. -/
+def thS2 : Nat := 65 * 10 ^ 38
+
+/-- Estimated number of boards with two checkers: one state without the patterns, times the sum of their factors, divided by 26 (compared with 23 pairs: within
+30 percent). Only used for the choice of the method. -/
+def estS2 (DK F R td df dr : Nat) : CommandElabM Nat := do
+  let fl := file1 F R df dr (cellE2 df dr) (ofW2 df dr) fun _ _ => 0
+  let φ : Fam := { X := machP td, top := "", nm := "", far := 8, fl := fun _ _ => fl, flE := fun _ _ => .bvar 0, ph := phM, lim := 0, af := fun _ _ _ => default }
+  let m ← m7 φ.X
+  let (y, e) ← runNum φ (grp6 (ktyp F R)) td df dr
+  let ρ := S (Chess.DC.pats DK (qs df dr)) fun q => rT q.ty
+  return ρ * (2 ^ m.f1 * 64 * (y * 2 ^ e) / 2 ^ (7 * m.sb + m.ua)) / (26 * 100 * 2 ^ 132 * EwP F R df dr)
+
 /-- `s2_F R_df dr : Tab2 → OK → CardLE (PosP ...) v`. -/
 def addS2 (DK F R td df dr z : Nat) (shU : Array (Option Vb)) : CommandElabM Nat := do
   let au := bestAuto DK df dr
-  let φ := famP DK F R td df dr au; let ψ := famB2 F R td z
+  let big := (← estS2 DK F R td df dr) < thS2
+  let φ := famP DK F R td df dr au big; let ψ := famB2 F R td z
   let g := grp6 (ktyp F R)
   let sh := (Array.replicate 9 none).set! 8 (some (← topVcF φ g td (φ.flE 100 0)))
   let x ← famPair φ F g td df dr sh
-  let (p, q) := pqX
-  let ψ3 := fun (X : Bool) => famC3 F R td df dr p q X au
-  let run := fun (X : Bool) => do famPair (ψ3 X) F g td df dr ((Array.replicate 9 none).set! 8 (some (← topVcF (ψ3 X) g td ((ψ3 X).flE 100 0))))
-  let yT ← run true
-  let yF ← run false
   let u ← famPair ψ F g td df dr shU
   let ρ := S (Chess.DC.pats DK (qs df dr)) fun q => rT q.ty
   let eb := EwB F R df dr eB; let ep := EwP F R df dr
-  let den := 1600 * 2 ^ 20 * 2 ^ 112 * p * z * ep * eb
-  let v := cdiv (16 * p * z * eb * x + 16 * q * z * ep * yT + 16 * q * z * ep * yF + 6 * p * z ^ 2 * ep * (ρ * u)) den
   let C := cfg φ.X
   let ok := c0 (`Chess.C7 ++ Name.mkSimple φ.X ++ `OK)
   let nam := s!"s2_{F}{R}_{df}{dr}"
@@ -350,13 +359,32 @@ def addS2 (DK F R td df dr z : Nat) (shU : Array (Option Vb)) : CommandElabM Nat
   let tb ← apN ``Tab2.at [(`lo, lit C.lo), (`hi, lit C.hi), (`L, c0 ``mX), (`LB, c0 ``mXB), (`c, c0 C.c), (`tm, lit (ktyp F R)), (`td, lit td)] [.bvar 2, rflB]
   let okT := c0 (`Chess.C7 ++ Name.mkSimple ψ.X ++ `OK)
   let r := fun (ψ : Fam) (i : Nat) => Expr.app (e7 s!"{ψ.nm}_{df}{dr}_x") (.bvar i)
-  let pf ← apN ``N3_pair [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`p, lit p), (`q, lit q), (`z, lit z), (`e, lit eB), (`K, lit 112),
-    (`v, lit v), (`ρ, lit ρ), (`L, c0 ``mX), (`LB, c0 ``mXB), (`g, lit g), (`c, c0 C.c), (`au, auF df dr), (`X, lit x), (`YT, lit yT), (`YF, lit yF), (`U, lit u)]
-    [tb, e7 s!"Au{df}{dr}_ok", r φ 1, r (ψ3 true) 0, r (ψ3 false) 0, r ψ 0, e7 s!"Au{df}{dr}_rho", rflB, rflB]
-  let ty := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosP) #[lit DK, lit F, lit R, lit df, lit dr]) (lit v)
-  addT (c7 nam) (.forallE `T T (.forallE `M ok (.forallE `M' okT ty .default) .default) .default) (.lam `T T (.lam `M ok (.lam `M' okT pf .default) .default) .default)
-  logT s!"{nam} {v} surplus {1000000 * q * ep * (yT + yF) / (p * eb * x)} ppm, {p}/{q}; old term {1000000 * 6 * z * ep * (ρ * u) / (16 * eb * x)} ppm, z {z}" 0
-  return v
+  let add := fun (v : Nat) (pf : Expr) => do
+    let ty := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosP) #[lit DK, lit F, lit R, lit df, lit dr]) (lit v)
+    addT (c7 nam) (.forallE `T T (.forallE `M ok (.forallE `M' okT ty .default) .default) .default) (.lam `T T (.lam `M ok (.lam `M' okT pf .default) .default) .default)
+  if big then
+    let den := 1600 * 2 ^ 20 * 2 ^ 112 * z * ep * eb
+    let v := cdiv (16 * z * eb * x + 6 * z ^ 2 * ep * (ρ * u)) den
+    let pf ← apN ``N2B_pair [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`z, lit z), (`e, lit eB), (`K, lit 112),
+      (`v, lit v), (`ρ, lit ρ), (`L, c0 ``mX), (`LB, c0 ``mXB), (`g, lit g), (`c, c0 C.c), (`au, auF df dr), (`X, lit x), (`U, lit u)]
+      [tb, e7 s!"Au{df}{dr}_ok", rflB, rflB, r φ 1, r ψ 0, e7 s!"Au{df}{dr}_rho", rflB, rflB]
+    add v pf
+    logT s!"{nam} {v} larger factor for all shapes; old term {1000000 * 6 * z * ep * (ρ * u) / (16 * eb * x)} ppm, z {z}" 0
+    return v
+  else
+    let (p, q) := pqX
+    let ψ3 := fun (X : Bool) => famC3 F R td df dr p q X au
+    let run := fun (X : Bool) => do famPair (ψ3 X) F g td df dr ((Array.replicate 9 none).set! 8 (some (← topVcF (ψ3 X) g td ((ψ3 X).flE 100 0))))
+    let yT ← run true
+    let yF ← run false
+    let den := 1600 * 2 ^ 20 * 2 ^ 112 * p * z * ep * eb
+    let v := cdiv (16 * p * z * eb * x + 16 * q * z * ep * yT + 16 * q * z * ep * yF + 6 * p * z ^ 2 * ep * (ρ * u)) den
+    let pf ← apN ``N3_pair [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`p, lit p), (`q, lit q), (`z, lit z), (`e, lit eB), (`K, lit 112),
+      (`v, lit v), (`ρ, lit ρ), (`L, c0 ``mX), (`LB, c0 ``mXB), (`g, lit g), (`c, c0 C.c), (`au, auF df dr), (`X, lit x), (`YT, lit yT), (`YF, lit yF), (`U, lit u)]
+      [tb, e7 s!"Au{df}{dr}_ok", r φ 1, r (ψ3 true) 0, r (ψ3 false) 0, r ψ 0, e7 s!"Au{df}{dr}_rho", rflB, rflB]
+    add v pf
+    logT s!"{nam} {v} surplus {1000000 * q * ep * (yT + yF) / (p * eb * x)} ppm, {p}/{q}; old term {1000000 * 6 * z * ep * (ρ * u) / (16 * eb * x)} ppm, z {z}" 0
+    return v
 
 /-- Squares of `D`'s king (`8 df + dr`) of one type for one square of `M`'s king, two checkers. -/
 def addSqP (DK F R : Nat) (kds : List Nat) : CommandElabM Unit := do

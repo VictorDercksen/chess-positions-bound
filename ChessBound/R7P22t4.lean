@@ -1,5 +1,4 @@
 import ChessBound.R7RunGen
-import ChessBound.R7NumIs
 import ChessBound.R7NumIt
 import ChessBound.R7Mop24
 import ChessBound.R7Au14

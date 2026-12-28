@@ -293,8 +293,8 @@ def addTab7 (X : String) (d : Nat) : CommandElabM Unit := do
 
 
 def machOf (td : Nat) : String := if td < 3 then "E" else "I"
-/-- The smaller machines for two checkers. -/
-def machP (td : Nat) : String := machOf td ++ "s"
+/-- The smaller machines for two checkers and castling: `Es`; for the types 3 to 5 the smallest one, `It`, is good enough. -/
+def machP (td : Nat) : String := if td < 3 then "Es" else "It"
 /-- The smallest machines for the surplus and the old term. -/
 def machT (td : Nat) : String := machOf td ++ "t"
 
@@ -358,9 +358,10 @@ def addTop7 (g td : Nat) : CommandElabM Unit := addTopL (machOf td) s!"top{g}{td
 def addTopS (g td : Nat) : CommandElabM Unit := do
   addTopL (machT td) s!"stop{g}{td}" phXS g td
   addTopL (machT td) s!"btop{g}{td}" phXB g td
-/-- Two checkers: patterns `mtop` with the small machine, surplus `xtop`, old term `ytop`. -/
+/-- Two checkers: patterns `mtop` and, with the larger factor for all shapes, `ztop`; surplus `xtop`, old term `ytop`. -/
 def addTopM (g td : Nat) : CommandElabM Unit := do
   addTopL (machP td) s!"mtop{g}{td}" phM g td
+  addTopL (machP td) s!"ztop{g}{td}" phMB g td
   addTopL (machT td) s!"xtop{g}{td}" phMS g td
   addTopL (machT td) s!"ytop{g}{td}" phMB g td
 def phR (X : String) : Ph := .fac (cfg X).r (cfg X).rv

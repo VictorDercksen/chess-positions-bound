@@ -7,22 +7,23 @@ def ktyp(f,r):
     return (0 if b==0 else 1 if b==1 else 2) if a==0 else (3 if b==1 else 4) if a==1 else 5
 grp=lambda f,r:[0,1,1,2,2,2][ktyp(f,r)]
 mac=lambda t:'E' if t<3 else 'I'
+map_=lambda t:'Es' if t<3 else 'It'
 done=[]
 def w(n,imp,doc,body):
     t=''.join(f'import ChessBound.{i}\n' for i in imp)+f'/-! {doc} (generated, checked by the kernel). -/\n'+H+body
     p=O+n+'.lean'
     if not os.path.exists(p) or open(p).read()!=t: open(p,'w').write(t)
     done.append(n); print(n)
-for p in glob.glob(O+'R7S[0-9]*.lean')+glob.glob(O+'R7P[0-9]*.lean'): os.remove(p)
+for p in glob.glob(O+'R7S[0-9]*.lean')+glob.glob(O+'R7P[0-9]*.lean')+glob.glob(O+'R7C*Is*.lean')+glob.glob(O+'R7*Is.lean')+glob.glob(O+'R7RopIs*.lean'): os.remove(p)
 kd=[(f,r) for f in range(4) for r in range(8)]
-for X in ('E','I','Es','Is','Et','It'): w('R7Num'+X,['R7Gen','R7Bt'+X],f'Machine {X}: steps written out',f'run_cmd do for k in List.range 8 do Chess.R7.Gen.addTab7 "{X}" (7 - k)\n')
+for X in ('E','I','Es','Et','It'): w('R7Num'+X,['R7Gen','R7Bt'+X],f'Machine {X}: steps written out',f'run_cmd do for k in List.range 8 do Chess.R7.Gen.addTab7 "{X}" (7 - k)\n')
 for g in range(3):
     for t in range(6):
         d=f"group {g} of the squares of M's king, type {t} of D's king"
         w(f'R7Top{g}{t}',['R7Gen','R7Bt'+mac(t)],'Values at the end, '+d,f'run_cmd Chess.R7.Gen.addTop7 {g} {t}\n')
         w(f'R7Sop{g}{t}',['R7Gen','R7Bt'+mac(t)+'t'],'Values at the end for the bad shapes, '+d,f'run_cmd Chess.R7.Gen.addTopS {g} {t}\n')
-        w(f'R7Mop{g}{t}',['R7Gen','R7Bt'+mac(t)+'s','R7Bt'+mac(t)+'t'],'Values at the end for two checkers, '+d,f'run_cmd Chess.R7.Gen.addTopM {g} {t}\n')
-for X in ('Es','Is'):
+        w(f'R7Mop{g}{t}',['R7Gen']+sorted({'R7Bt'+map_(t),'R7Bt'+mac(t)+'t'}),'Values at the end for two checkers, '+d,f'run_cmd Chess.R7.Gen.addTopM {g} {t}\n')
+for X in ('Es','It'):
     for a in range(3):
         for b in range(3):
             if a+b: w(f'R7Rop{X}{a}{b}',['R7RunGen','R7Bt'+X],f"Values at the end for castling, machine {X}, {a} rooks of M and {b} rooks of D",f'r7_rtop "{X}" {a} {b}\n')
@@ -39,7 +40,7 @@ for F in range(8):
             k=[x for x in kd if ktyp(*x)==t and not adj(F,R,*x)]
             if k:
                 n=f'R7P{F}{R}t{t}'; mods.append(n)
-                w(n,['R7RunGen','R7Num'+mac(t)+'s','R7Num'+mac(t)+'t',f'R7Mop{g}{t}']+[f'R7Au{a}{b}' for a,b in k],f"M's king on {F}{R}, D's king of type {t}, two checkers",f'r7_s2 {F} {R} '+' '.join(str(8*a+b) for a,b in k)+'\n')
+                w(n,['R7RunGen']+sorted({'R7Num'+map_(t),'R7Num'+mac(t)+'t'})+[f'R7Mop{g}{t}']+[f'R7Au{a}{b}' for a,b in k],f"M's king on {F}{R}, D's king of type {t}, two checkers",f'r7_s2 {F} {R} '+' '.join(str(8*a+b) for a,b in k)+'\n')
         w(f'R7Sq{F}{R}',['R7Hyp']+mods,f"M's king on {F}{R}: all squares of D's king",f'r7_sq {F} {R}\n')
 nr=lambda i:(i&1)+(i>>1&1)
 rk=lambda i,q:([(7,q)] if i&1 else [])+([(0,q)] if i&2 else [])
@@ -51,7 +52,7 @@ for i in range(4):
         m=rk(i,0)+rk(j,7)
         prs=[(p,q) for p in ks(i,0) for q in ks(j,7) if not adj(*p,*q) and p not in m and q not in m]
         for lo in range(0,len(prs),20):
-            ts=sorted({mac(ktyp(*q))+'s' for _,q in prs[lo:lo+20]})
+            ts=sorted({map_(ktyp(*q)) for _,q in prs[lo:lo+20]})
             n=f'R7Ca{i}{j}'+(f'x{lo//20}' if len(prs)>20 else ''); cas.append(n)
             w(n,['R7RunGen']+[f'R7Num{X}' for X in ts]+[f'R7Rop{X}{nr(i)}{nr(j)}' for X in ts],f"Castling: rights {i} of M and {j} of D (1 king's side, 2 queen's side, 3 both)",f'r7_cas {i} {j} {lo} 20\n')
 w('R7Cas',['R7Hyp']+cas,'Castling: all cases','r7_casok\n')
