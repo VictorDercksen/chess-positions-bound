@@ -76,7 +76,7 @@ Open: a second counting program.
 
 **Result: 5669 of 10000 random legal positions (56.7% +- 1.0%) have a proved winner.** The sample is from Tromp's uniform sample. The strategy trees come from an untrusted search (`pns2.cpp`) and are in `census/sample10000.txt.xz`. The checker accepted all 5669 in 15 seconds. Run: `xz -dc research/solve/census/sample10000.txt.xz | .lake/build/bin/solvecheck -q`.
 
-The share is an estimate for all legal positions; the winner in each of the 5669 positions is proved.
+The winner in each of the 5669 positions is proved. For all legal positions this gives an estimate of 56.8% +- 1.0%, with each position weighted by 1/multiplicity as Tromp's sample needs.
 
 The first version needed 1.2 s for 400 positions, the present one 0.19 s. `Fast.lean` and `FastPos.lean` replace the rules by code with tables and arrays that is proved equal to them.
 
