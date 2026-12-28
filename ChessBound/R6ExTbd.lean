@@ -117,56 +117,10 @@ noncomputable def lk3 (P : List (List (List Nat))) (u b0 b1 : Nat) : Nat := nth 
 noncomputable def pwl (PL : List (List (List (List (List Nat))))) (u b0 b1 x0 x1 E : Nat) : Nat :=
   pwr (lk3 (nth (nth PL [] x0) [] x1) u b0 b1) (nth psL 0 u) E
 
-noncomputable def chkPW (WL : L4) (K μ : Nat) (JL : List (List (Nat × Iv))) (P : List (List (List Nat))) (x0 x1 : Nat) : Bool :=
-  (List.range 17).all fun u => (List.range 9).all fun b0 => (List.range 13).all fun b1 =>
-    Nat.beq (lk3 P u b0 b1) (PW (fun o0 o1 g h _ _ _ => lk (wv WL K μ x0 x1) o0 o1 g h) (nth JL [] u) b0 b1 0 0 0)
-
 theorem pwr_zero (a E : Nat) : pwr 0 a E = 0 := by
   unfold pwr
   show (0 >>> _ % _) <<< _ = 0
   rw [Nat.zero_shiftRight, Nat.zero_mod, Nat.zero_shiftLeft]
-
-theorem pwl_ok {JL : List (List (Nat × Iv))} {PL : List (List (List (List (List Nat))))} (ho : okIs = true) (hJ : ∀ u < 17, okJ JL u)
-    (h : ∀ x0 x1, x0 + x1 < 16 → chkPW WL K μ JL (nth (nth PL [] x0) [] x1) x0 x1 = true)
-    (hz : ∀ x0 x1, 16 ≤ x0 + x1 → nth (nth PL [] x0) [] x1 = []) {u b0 b1 : Nat} (hu : u < 17) (h0 : b0 < 9) (h1 : b1 < 13) (x0 x1 : Nat) {E : Nat} (hE : E < 9) :
-    pwl PL u b0 b1 x0 x1 E = PW (tbW WL K μ) (Iu u) b0 b1 x0 x1 E := by
-  obtain ⟨j1, j2, j3, j4⟩ := hJ u hu
-  unfold pwl
-  rw [nth_getD psL]
-  have hiv : ∀ k < 675, (iv k).o0 ≤ 4 ∧ (iv k).o1 ≤ 4 ∧ (iv k).g ≤ 4 ∧ (iv k).h ≤ 8 := by
-    intro k hk
-    have := List.all_eq_true.1 ho k (List.mem_range.2 hk)
-    simp only [Bool.and_eq_true] at this
-    obtain ⟨_, _, _, a4, a5, a6, a7⟩ := this
-    exact ⟨Nat.le_of_ble_eq_true a4, Nat.le_of_ble_eq_true a5, Nat.le_of_ble_eq_true a6, Nat.le_of_ble_eq_true a7⟩
-  by_cases hx : x0 + x1 < 16
-  · have h2 := (beq_iff _ _).1 (List.all_eq_true.1 (List.all_eq_true.1 (List.all_eq_true.1 (h x0 x1 hx) u (List.mem_range.2 hu)) b0 (List.mem_range.2 h0)) b1
-      (List.mem_range.2 h1))
-    rw [h2, nth_getD JL, j2]
-    have e : PW (fun o0 o1 g h _ _ _ => lk (wv WL K μ x0 x1) o0 o1 g h) (Jr (psL.getD u 0) (cnL.getD u 0)) b0 b1 0 0 0 =
-        PW (tE (tbW WL K μ) (Bx ^ Nb)) (Jr (psL.getD u 0) (cnL.getD u 0)) b0 b1 x0 x1 0 := by
-      rw [PW_Jr, PW_Jr]
-      apply S_congr; intro j hj
-      rw [List.mem_range] at hj
-      obtain ⟨a4, a5, a6, a7⟩ := hiv (psL.getD u 0 + j) (by omega)
-      rw [PWi_congr a4 a5 a6 a7 (tb' := tE (tbW WL K μ) (Bx ^ Nb)) (x0' := x0) (x1' := x1) (E' := 0) fun o0 q0 o1 q1 g q2 h q3 => wv_ok q0 q1 q2 q3 x0 x1]
-    rw [e]
-    exact pw_eq _ ho tbW_lt j1 j3 j4 hE
-  · rw [hz x0 x1 (by omega)]
-    have e0 : lk3 [] u b0 b1 = 0 := rfl
-    rw [e0, pwr_zero]
-    symm
-    rw [j1]
-    unfold PW
-    rw [Sr_eq, S_map]
-    apply S_eq_zero; intro x hx2
-    obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx2
-    rw [List.mem_range] at hj
-    obtain ⟨a4, a5, a6, a7⟩ := hiv (psL.getD u 0 + j) (by omega)
-    show PWi (tbW WL K μ) (iv (psL.getD u 0 + j)) b0 b1 x0 x1 E * _ = 0
-    rw [PWi_congr a4 a5 a6 a7 (tb' := fun _ _ _ _ _ _ _ => 0) (x0' := x0) (x1' := x1) (E' := E) fun o0 _ o1 _ g _ h _ => tbW_zero (by omega),
-      PWi_eq _ _ a4 a5 a6 a7]
-    simp only [Nat.mul_zero, ite_self, S_zero, Nat.zero_mul]
 
 end
 

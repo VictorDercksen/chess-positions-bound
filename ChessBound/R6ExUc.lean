@@ -15,14 +15,14 @@ set_option maxRecDepth 100000
 
 noncomputable def gB (BV : List (List Vt)) (d0 d1 : Nat) : Fn := getV (nth (nth BV [] d0) [] d1)
 
-noncomputable def chkB (BV : List (List Vt)) : Bool :=
-  (List.range 16).all fun d0 => (List.range (16 - d0)).all fun d1 =>
+noncomputable def chkB1 (BV : List (List Vt)) (d0 : Nat) : Bool :=
+  (List.range (16 - d0)).all fun d1 =>
     (List.range 2).all fun q => (List.range 3).all fun r => (List.range 3).all fun n => (List.range 2).all fun d => (List.range 2).all fun l =>
       Nat.beq (gB BV d0 d1 0 q r n d l) (getV (iterV d0 (.n, true) (iterV d1 (.n, false) (mkV fun _ _ _ _ _ _ => 1))) 0 q r n d l)
 
-theorem gB_ok {BV : List (List Vt)} (h : chkB BV = true) {d0 d1 q r n d l : Nat} (hd : d0 + d1 < 16) (hq : q ≤ 1) (hr : r ≤ 2) (hn : n ≤ 2) (h4 : d ≤ 1)
+theorem gB_ok {BV : List (List Vt)} (h : ∀ d0 < 16, chkB1 BV d0 = true) {d0 d1 q r n d l : Nat} (hd : d0 + d1 < 16) (hq : q ≤ 1) (hr : r ≤ 2) (hn : n ≤ 2) (h4 : d ≤ 1)
     (h5 : l ≤ 1) (e : Nat) : Nat.mod (Nat.shiftRight (gB BV d0 d1 0 q r n d l) (Nat.mul 32 e)) xb = bl q r n d l d0 d1 e := by
-  have h1 := List.all_eq_true.1 h d0 (List.mem_range.2 (by omega))
+  have h1 := h d0 (by omega)
   have h1 := List.all_eq_true.1 h1 d1 (List.mem_range.2 (by omega))
   have h1 := List.all_eq_true.1 h1 q (List.mem_range.2 (by omega))
   have h1 := List.all_eq_true.1 h1 r (List.mem_range.2 (by omega))
@@ -78,7 +78,7 @@ theorem Vs_mulc (c : Nat) (f : Nat → Nat) : c * Vs f = Vs fun p => c * f p := 
 theorem Vs_S {α : Type} (l : List α) (f : α → Nat → Nat) : S l (fun a => Vs (f a)) = Vs fun p => S l fun a => f a p := by
   unfold Vs; rw [S_comm]; apply S_congr; intro p _; rw [S_mul_right]
 
-theorem Uc_ok {tb : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat} (hB : chkB BV = true) {κ : Ky} (hT : TZok tb κ.t TZ) (hκ : okb κ = true) {u : Nat}
+theorem Uc_ok {tb : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat} (hB : ∀ d0 < 16, chkB1 BV d0 = true) {κ : Ky} (hT : TZok tb κ.t TZ) (hκ : okb κ = true) {u : Nat}
     (h : okU BV TZ κ u = true) : u = Vs (vd (wt tb) [] κ) := by
   unfold okb at hκ
   simp only [Bool.and_eq_true] at hκ
