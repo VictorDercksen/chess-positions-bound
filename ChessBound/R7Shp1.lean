@@ -1,0 +1,435 @@
+import ChessBound.R7Shp
+/-!
+# At most one checker: the states of the lines of `D`'s king along a shape
+-/
+
+namespace Chess.R7
+open Count R5 R6
+
+theorem bitB_enc {t : Nat} (ht : t < 3) (β : Nat → Bool) : bitB (enc β) (2 ^ t) = β t := by
+  unfold enc
+  match t, ht with
+  | 0, _ => cases β 0 <;> cases β 1 <;> cases β 2 <;> rfl
+  | 1, _ => cases β 0 <;> cases β 1 <;> cases β 2 <;> rfl
+  | 2, _ => cases β 0 <;> cases β 1 <;> cases β 2 <;> rfl
+
+section
+variable (u : Nat → Nat → Sh) (DK df dr : Nat)
+
+/-- The line `t` of `D`'s king is in the state before the cell `(f, r)`: it goes on within the distance, and it is open. -/
+def lvC (f r t : Nat) : Bool :=
+  if f = df then decide (t = 0) && (if r ≤ dr then Nat.ble 1 r && Nat.blt (dr - r) DK else Nat.blt r 8 && Nat.ble (r - dr) DK)
+  else if df < f then (if passed dr t (f - df) r then exL DK df dr true t (f - df + 1) else exL DK df dr true t (f - df))
+  else (if passed dr t (df - f) r then exL DK df dr false t (df - f) else exL DK df dr false t (df - f + 1))
+
+/-- The state before the cell `(f, r)`. -/
+def kb (f r t : Nat) : Bool := lvC DK df dr f r t && bet u df dr f r t
+
+/-- The line `t` in the state before file `f`. -/
+def lvF (f t : Nat) : Bool := if f ≤ df then exL DK df dr false t (df + 1 - f) else exL DK df dr true t (f - df)
+def kF (f t : Nat) : Bool := lvF DK df dr f t && bord u df dr f t
+
+variable {u DK df dr}
+
+theorem liveL_eq (f : Nat) : liveL DK df dr f = enc (lvF DK df dr f) := by
+  unfold liveL lvF
+  have : ∀ g : Nat → Bool, ((List.range 3).filter fun t => g t).foldl (fun a t => a + 2 ^ t) 0 = enc g := by
+    intro g
+    unfold enc
+    rw [show List.range 3 = [0, 1, 2] from rfl]
+    simp only [List.filter_cons, List.filter_nil]
+    cases g 0 <;> cases g 1 <;> cases g 2 <;> rfl
+  have e := this fun t => if f ≤ df then exL DK df dr false t (df + 1 - f) else exL DK df dr true t (f - df)
+  exact e
+
+/-- States of a file. -/
+theorem kF_mem (f : Nat) : enc (kF u DK df dr f) ∈ states DK df dr f := by
+  unfold states
+  dsimp only
+  by_cases h : f = df
+  · subst h
+    rw [ite_eq_left rfl, liveL_eq, List.mem_singleton]
+    apply enc_congr; intro t _
+    unfold kF bord
+    simp [R5.opn]
+  · rw [ite_eq_right h, liveL_eq, List.mem_filter]
+    refine ⟨List.mem_range.2 (enc_lt _), ?_⟩
+    rw [List.all_eq_true]
+    intro t ht
+    have ht := List.mem_range.1 ht
+    rw [bitB_enc ht, bitB_enc ht]
+    unfold kF
+    cases lvF DK df dr f t <;> simp
+
+theorem kF_king : enc (kF u DK df dr df) = liveL DK df dr df := by
+  rw [liveL_eq]; apply enc_congr; intro t _
+  unfold kF bord; simp [R5.opn]
+
+theorem kF_right : enc (kF u DK df dr (df + 1)) = liveL DK df dr (df + 1) := by
+  rw [liveL_eq]; apply enc_congr; intro t _
+  unfold kF bord
+  rw [ite_eq_right (by omega : ¬ df + 1 ≤ df), show df + 1 - df - 1 = 0 by omega]; simp [R5.opn]
+
+theorem kF_zero : enc (kF u DK df dr 0) = 0 := by
+  have : ∀ t, kF u DK df dr 0 t = false := by
+    intro t
+    unfold kF lvF exL
+    rw [ite_eq_left (Nat.zero_le _)]
+    have : Nat.ble (df + 1 - 0) df = false := Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega
+    simp only [Bool.false_eq_true, ite_false, this, Bool.and_false, Bool.false_and]
+  unfold enc; rw [this, this, this]; rfl
+
+theorem rk_none_exL {δ : Bool} {t i : Nat} (h : rk dr t i = none) : exL DK df dr δ t i = false := by
+  unfold exL
+  match t with
+  | 0 =>
+    simp only [rk] at h; split at h
+    · cases h
+    · rename_i h1
+      have : Nat.ble i dr = false := Bool.eq_false_iff.2 fun h => h1 (Nat.le_of_ble_eq_true h)
+      simp [this]
+  | 1 => cases h
+  | t + 2 =>
+    simp only [rk] at h; split at h
+    · cases h
+    · rename_i h1
+      have : Nat.blt (dr + i) 8 = false := Bool.eq_false_iff.2 fun h => h1 (Nat.le_of_ble_eq_true h)
+      simp [this]
+
+theorem exL_succ {δ : Bool} {t i : Nat} (h : exL DK df dr δ t i = false) : exL DK df dr δ t (i + 1) = false := by
+  apply Bool.eq_false_iff.2
+  intro h1
+  apply Bool.eq_false_iff.1 h
+  unfold exL at h1 ⊢
+  simp only [Bool.and_eq_true] at h1 ⊢
+  obtain ⟨⟨h2, h3⟩, h4⟩ := h1
+  have h2 := Nat.le_of_ble_eq_true h2
+  refine ⟨⟨Nat.ble_eq_true_of_le (by omega), ?_⟩, ?_⟩
+  · cases δ with
+    | true => simp only [ite_true] at h3 ⊢; have := Nat.le_of_ble_eq_true h3; exact Nat.ble_eq_true_of_le (by omega)
+    | false => simp only [Bool.false_eq_true, ite_false] at h3 ⊢; have := Nat.le_of_ble_eq_true h3; exact Nat.ble_eq_true_of_le (by omega)
+  · match t with
+    | 0 => have := Nat.le_of_ble_eq_true h4; exact Nat.ble_eq_true_of_le (by omega)
+    | 1 => rfl
+    | t + 2 => have := Nat.le_of_ble_eq_true h4; exact Nat.ble_eq_true_of_le (by omega)
+
+/-- Before the first cell of another file. -/
+theorem kb_zero {f : Nat} (hf : f ≠ df) (t : Nat) : kb u DK df dr f 0 t = kF u DK df dr f t := by
+  unfold kb kF
+  rw [bet_zero (u := u) hf]
+  congr 1
+  unfold lvC lvF
+  rw [ite_eq_right hf]
+  by_cases h1 : df < f
+  · rw [ite_eq_left h1, ite_eq_right (by omega : ¬ f ≤ df)]
+    unfold passed
+    cases hk : rk dr t (f - df) with
+    | none => simp only [ite_true]; rw [rk_none_exL hk, exL_succ (rk_none_exL hk)]
+    | some y => simp
+  · rw [ite_eq_right h1, ite_eq_left (by omega : f ≤ df)]
+    unfold passed
+    cases hk : rk dr t (df - f) with
+    | none =>
+      simp only [ite_true]; rw [rk_none_exL hk, show df + 1 - f = df - f + 1 by omega, exL_succ (rk_none_exL hk)]
+    | some y => simp [show df + 1 - f = df - f + 1 by omega]
+
+theorem kb_eight (hdr : dr < 8) {f : Nat} (hf : f ≠ df) {t : Nat} (ht : t < 3) : kb u DK df dr f 8 t = kF u DK df dr (f + 1) t := by
+  unfold kb kF
+  rw [bet_eight (u := u) hdr hf ht]
+  congr 1
+  unfold lvC lvF
+  rw [ite_eq_right hf]
+  have hp : ∀ i, passed dr t i 8 = true := by
+    intro i; unfold passed
+    cases hk : rk dr t i with
+    | none => rfl
+    | some y => simp [rk_lt hdr ht hk]
+  rw [hp, hp]
+  by_cases h1 : df < f
+  · rw [ite_eq_left h1, ite_eq_right (by omega : ¬ f + 1 ≤ df), ite_eq_left rfl, show f + 1 - df = f - df + 1 by omega]
+  · rw [ite_eq_right h1, ite_eq_left (by omega : f + 1 ≤ df), ite_eq_left rfl, show df + 1 - (f + 1) = df - f by omega]
+
+/-- In the file of the king only the line upwards or downwards counts, and it is not in the state at the ends. -/
+theorem kb_king_enc (r : Nat) : enc (kb u DK df dr df r) = (kb u DK df dr df r 0).toNat := by
+  have : ∀ t, t ≠ 0 → kb u DK df dr df r t = false := by
+    intro t ht; unfold kb lvC; simp [ht]
+  unfold enc; rw [this 1 (by decide), this 2 (by decide)]; simp
+
+theorem kb_king_zero : enc (kb u DK df dr df 0) = 0 := by
+  rw [kb_king_enc]
+  have : kb u DK df dr df 0 0 = false := by unfold kb lvC; simp
+  rw [this]; rfl
+
+theorem kb_king_eight (hdr : dr < 8) : enc (kb u DK df dr df 8) = 0 := by
+  rw [kb_king_enc]
+  have : kb u DK df dr df 8 0 = false := by
+    unfold kb lvC; rw [ite_eq_left rfl, ite_eq_right (by omega : ¬ 8 ≤ dr)]
+    simp
+  rw [this]; rfl
+
+/-! ## One cell -/
+
+/-- Class of an officer at `D`'s king, as `dcl6`. -/
+theorem dcl_line {f r : Nat} (h : lnC (dcl6 DK u df dr f r) = true) (td : Nat) :
+    wD td (dcl6 DK u df dr f r) = wD td .o := by
+  cases hd : dcl6 DK u df dr f r with
+  | o => rfl
+  | g => rfl
+  | n => rw [hd] at h; cases h
+  | h => rw [hd] at h; cases h
+
+/-- What the position at `D`'s king says about the states before and behind the cell and about the class. `o`: the line of the cell is open up
+to the cell. -/
+theorem kd_step (hdr : dr < 8) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f = df ∧ r = dr)) :
+    let j := enc (kb u DK df dr f r)
+    let j' := enc (kb u DK df dr f (r + 1))
+    let d := dcl6 DK u df dr f r
+    (match kdP DK df dr f r with
+      | .no => j' = j ∧ d = (if absd f df * absd r dr = 2 then .h else .n)
+      | .rt b nx => ∃ o, bitB j b = o ∧ lnC d = o ∧ (o = false → d = .n) ∧ (o = true → b ≤ j) ∧
+          j' = if u f r = .e ∧ (o && !nx) = false then j else if o then j - b else j
+      | .lt b nx => ∃ o, bitB j b = (o && decide (u f r = .e) && nx) ∧ lnC d = o ∧ (o = false → d = .n) ∧
+          j' = if (o && !(decide (u f r = .e) && nx)) then j + b else j
+      | .kd => False) := by
+  dsimp only
+  by_cases hF : f = df
+  · subst hF
+    have hrd : r ≠ dr := fun e => hne ⟨rfl, e⟩
+    unfold kdP
+    rw [ite_eq_left rfl, ite_eq_right hrd]
+    have hd : dcl6 DK u f dr f r = if absd r dr ≤ DK then
+        (if (if r < dr then vert u f (r + 1) dr else vert u f (dr + 1) r) then .o else .n) else .n := by
+      unfold dcl6 mcls
+      rw [ite_eq_left rfl]
+      have : max (absd f f) (absd r dr) = absd r dr := by unfold absd; omega
+      cases (if r < dr then vert u f (r + 1) dr else vert u f (dr + 1) r) <;> simp only [ite_true, Bool.false_eq_true, ite_false, this]
+    have h2 : ¬ absd f f * absd r dr = 2 := by unfold absd; simp
+    by_cases h1 : DK < absd r dr
+    · rw [ite_eq_left h1]
+      dsimp only
+      rw [hd, ite_eq_right (by omega), ite_eq_right h2]
+      refine ⟨?_, rfl⟩
+      rw [kb_king_enc, kb_king_enc]
+      have a : kb u DK f dr f r 0 = false := by
+        unfold kb lvC absd at *
+        rw [ite_eq_left rfl]
+        by_cases h3 : r ≤ dr
+        · rw [ite_eq_left h3, show Nat.blt (dr - r) DK = false from Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega]; simp
+        · rw [ite_eq_right h3, show Nat.ble (r - dr) DK = false from Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega]; simp
+      have b : kb u DK f dr f (r + 1) 0 = false := by
+        unfold kb lvC absd at *
+        rw [ite_eq_left rfl]
+        by_cases h3 : r + 1 ≤ dr
+        · rw [ite_eq_left h3, show Nat.blt (dr - (r + 1)) DK = false from Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega]; simp
+        · rw [ite_eq_right h3, show Nat.ble (r + 1 - dr) DK = false from Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega]; simp
+      rw [a, b]
+    · rw [ite_eq_right h1]
+      rw [ite_eq_left (by omega : absd r dr ≤ DK)] at hd
+      have hbit : ∀ r, bitB (enc (kb u DK f dr f r)) 1 = kb u DK f dr f r 0 := fun r => bitB_enc (by decide : 0 < 3) _
+      by_cases h3 : dr < r
+      · rw [ite_eq_left h3]
+        dsimp only
+        rw [ite_eq_right (by omega : ¬ r < dr)] at hd
+        have a : kb u DK f dr f r 0 = vert u f (dr + 1) r := by
+          unfold kb lvC absd at *
+          rw [ite_eq_left rfl, ite_eq_right (by omega : ¬ r ≤ dr), Nat.ble_eq_true_of_le (by omega : r - dr ≤ DK),
+            show Nat.blt r 8 = true from Nat.ble_eq_true_of_le hr]
+          simp only [bet, ite_true]; rw [ite_eq_right (by omega : ¬ r ≤ dr)]; simp
+        have b : kb u DK f dr f (r + 1) 0 = ((Nat.blt (r - dr) DK && Nat.blt r 7) && (vert u f (dr + 1) r && decide (u f r = .e))) := by
+          unfold kb lvC
+          rw [ite_eq_left rfl, ite_eq_right (by omega : ¬ r + 1 ≤ dr)]
+          simp only [bet, ite_true]; rw [ite_eq_right (by omega : ¬ r + 1 ≤ dr), vert_up u f dr hr h3]
+          have : Nat.ble (r + 1 - dr) DK = Nat.blt (r - dr) DK := by
+            show _ = Nat.ble (r - dr + 1) DK
+            rw [show r + 1 - dr = r - dr + 1 by omega]
+          rw [this]
+          have : Nat.blt (r + 1) 8 = Nat.blt r 7 := rfl
+          rw [this]
+          cases Nat.blt (r - dr) DK <;> cases Nat.blt r 7 <;> simp
+        refine ⟨vert u f (dr + 1) r, by rw [hbit, a], ?_, ?_, ?_, ?_⟩
+        · rw [hd]; cases vert u f (dr + 1) r <;> rfl
+        · intro h; rw [hd, h]; rfl
+        · intro h; rw [kb_king_enc, a, h]; decide
+        · rw [kb_king_enc, kb_king_enc, a, b]
+          generalize vert u f (dr + 1) r = o
+          generalize (Nat.blt (r - dr) DK && Nat.blt r 7) = nx
+          by_cases hu : u f r = .e <;> cases o <;> cases nx <;> simp [hu]
+      · rw [ite_eq_right h3]
+        have h3 : r < dr := by omega
+        dsimp only
+        rw [ite_eq_left h3] at hd
+        have a : kb u DK f dr f (r + 1) 0 = vert u f (r + 1) dr := by
+          unfold kb lvC absd at *
+          rw [ite_eq_left rfl, ite_eq_left (by omega : r + 1 ≤ dr), show Nat.blt (dr - (r + 1)) DK = true from Nat.ble_eq_true_of_le (by omega),
+            show Nat.ble 1 (r + 1) = true from Nat.ble_eq_true_of_le (by omega)]
+          simp only [bet, ite_true]; rw [ite_eq_left (by omega : r + 1 ≤ dr)]; simp
+        have b : kb u DK f dr f r 0 = ((Nat.blt (dr - r) DK && Nat.ble 1 r) && (vert u f (r + 1) dr && decide (u f r = .e))) := by
+          unfold kb lvC
+          rw [ite_eq_left rfl, ite_eq_left (by omega : r ≤ dr)]
+          simp only [bet, ite_true]; rw [ite_eq_left (by omega : r ≤ dr), vert_down u f dr hdr h3]
+          cases Nat.blt (dr - r) DK <;> cases Nat.ble 1 r <;> simp
+        refine ⟨vert u f (r + 1) dr, ?_, ?_, ?_, ?_⟩
+        · rw [hbit, b]
+          cases vert u f (r + 1) dr <;> cases (Nat.blt (dr - r) DK && Nat.ble 1 r) <;> simp
+        · rw [hd]; cases vert u f (r + 1) dr <;> rfl
+        · intro h; rw [hd, h]; rfl
+        · rw [kb_king_enc, kb_king_enc, a, b]
+          generalize vert u f (r + 1) dr = o
+          generalize (Nat.blt (dr - r) DK && Nat.ble 1 r) = nx
+          by_cases hu : u f r = .e <;> cases o <;> cases nx <;> simp [hu]
+  · unfold kdP
+    rw [ite_eq_right hF]
+    -- a line that does not cross here keeps its state
+    have same : ∀ t, rk dr t (absd f df) ≠ some r → kb u DK df dr f r t = kb u DK df dr f (r + 1) t := by
+      intro t ht
+      unfold kb
+      rw [bet_same u df dr hF ht]
+      congr 1
+      unfold lvC
+      rw [ite_eq_right hF, ite_eq_right hF]
+      by_cases h1 : df < f
+      · rw [ite_eq_left h1, ite_eq_left h1, passed_same (R := dr) (by rwa [show absd f df = f - df by unfold absd; omega] at ht)]
+      · rw [ite_eq_right h1, ite_eq_right h1, passed_same (R := dr) (by rwa [show absd f df = df - f by unfold absd; omega] at ht)]
+    have hd0 : ∀ x : Fl, x ≠ .h → mcls u df dr f r = x → dcl6 DK u df dr f r = if max (absd f df) (absd r dr) ≤ DK then x else .n := by
+      intro x hx hm
+      unfold dcl6; rw [hm]
+      cases x <;> first | rfl | exact (hx rfl).elim
+    by_cases h0 : DK < absd f df
+    · rw [ite_eq_left h0]
+      dsimp only
+      have dead : ∀ r t, kb u DK df dr f r t = false := by
+        intro r t
+        unfold kb lvC
+        rw [ite_eq_right hF]
+        have e : ∀ δ i, DK < i → exL DK df dr δ t i = false := by
+          intro δ i hi; unfold exL
+          rw [show Nat.ble i DK = false from Bool.eq_false_iff.2 fun h => by have := Nat.le_of_ble_eq_true h; omega]; simp
+        unfold absd at h0
+        by_cases h1 : df < f
+        · rw [ite_eq_left h1, e _ _ (by omega), e _ _ (by omega)]; simp
+        · rw [ite_eq_right h1, e _ _ (by omega), e _ _ (by omega)]; simp
+      refine ⟨enc_congr fun t _ => by rw [dead, dead], ?_⟩
+      cases hl : lineOf df dr f r with
+      | none =>
+        have hm := mcls_off (u := u) hF hl
+        by_cases h2 : absd f df * absd r dr = 2
+        · rw [ite_eq_left h2] at hm ⊢; unfold dcl6; rw [hm]
+        · rw [ite_eq_right h2] at hm ⊢; rw [hd0 _ (by decide) hm]; split <;> rfl
+      | some t =>
+        have hm := mcls_line (u := u) hF hl
+        rw [hd0 _ hm.2 rfl, ite_eq_right (by omega)]
+        rw [ite_eq_right]
+        intro h2
+        have := mul_two h2
+        unfold lineOf at hl
+        unfold absd at *
+        split at hl
+        · omega
+        · split at hl
+          · omega
+          · split at hl
+            · omega
+            · cases hl
+    · rw [ite_eq_right h0]
+      cases hl : lineOf df dr f r with
+      | none =>
+        dsimp only
+        refine ⟨enc_congr fun t ht => (same t (lineOf_none df dr ht hl)).symm, ?_⟩
+        have hm := mcls_off (u := u) hF hl
+        by_cases h2 : absd f df * absd r dr = 2
+        · rw [ite_eq_left h2] at hm ⊢; unfold dcl6; rw [hm]
+        · rw [ite_eq_right h2] at hm ⊢; rw [hd0 _ (by decide) hm]; split <;> rfl
+      | some t =>
+        dsimp only
+        obtain ⟨ht, h1, h2⟩ := lineOf_rk df dr hF hr hl
+        have hm := mcls_line (u := u) hF hl
+        have hmax : max (absd f df) (absd r dr) = absd f df := by
+          unfold lineOf at hl; unfold absd at *
+          split at hl
+          · omega
+          · split at hl
+            · omega
+            · split at hl
+              · omega
+              · cases hl
+        have hd := hd0 _ hm.2 rfl
+        rw [hmax, ite_eq_left (by omega)] at hd
+        have off : R5.Off t (kb u DK df dr f r) (kb u DK df dr f (r + 1)) := fun s hs hst => same s (h2 s hs hst)
+        have ho := enc_off ht off
+        have hdn : ∀ o, lnC (mcls u df dr f r) = o → (o = false → dcl6 DK u df dr f r = .n) := by
+          intro o ho h3
+          rw [hd]; rw [h3] at ho
+          cases hc : mcls u df dr f r with
+          | n => rfl
+          | h => exact (hm.2 hc).elim
+          | o => rw [hc] at ho; cases ho
+          | g => rw [hc] at ho; cases ho
+        have hex : ∀ δ, (if δ then df < f else f < df) → exL DK df dr δ t (absd f df) = true := by
+          intro δ hδ
+          unfold exL
+          simp only [Bool.and_eq_true]
+          refine ⟨⟨Nat.ble_eq_true_of_le (by omega), ?_⟩, ?_⟩
+          · cases δ with
+            | true => simp only [ite_true] at hδ ⊢; exact Nat.ble_eq_true_of_le (by unfold absd; omega)
+            | false => simp only [Bool.false_eq_true, ite_false] at hδ ⊢; exact Nat.ble_eq_true_of_le (by unfold absd; omega)
+          · match t, ht with
+            | 0, _ => simp only [rk] at h1; split at h1
+                      · exact Nat.ble_eq_true_of_le (by assumption)
+                      · cases h1
+            | 1, _ => rfl
+            | 2, _ => simp only [rk] at h1; split at h1
+                      · exact Nat.ble_eq_true_of_le (by omega)
+                      · cases h1
+        have p0 : passed dr t (absd f df) r = false := by unfold passed; rw [h1]; simp
+        have p1 : passed dr t (absd f df) (r + 1) = true := by unfold passed; rw [h1]; simp
+        by_cases h3 : df < f
+        · rw [ite_eq_left h3]
+          dsimp only
+          have ea : f - df = absd f df := by unfold absd; omega
+          have hb := bet_right u df dr h3 h1
+          rw [decide_eq_true h3] at hm
+          have a : kb u DK df dr f r t = opn u df dr true t (absd f df - 1) := by
+            unfold kb lvC; rw [ite_eq_right hF, ite_eq_left h3, ea, p0, hb.1]
+            simp only [Bool.false_eq_true, ite_false]
+            rw [hex true (by simpa using h3)]; simp
+          have b : kb u DK df dr f (r + 1) t = (exL DK df dr true t (absd f df + 1) && (opn u df dr true t (absd f df - 1) && decide (u f r = .e))) := by
+            unfold kb lvC; rw [ite_eq_right hF, ite_eq_left h3, ea, p1, hb.2, ite_eq_left rfl]
+          refine ⟨opn u df dr true t (absd f df - 1), by rw [bitB_enc ht, a], by rw [hd]; exact hm.1, hdn _ hm.1, ?_, ?_⟩
+          · intro h4; rw [b, a, h4] at ho; simp only [Bool.toNat_true, Nat.one_mul] at ho
+            cases hx : (exL DK df dr true t (absd f df + 1) && (true && decide (u f r = .e))) with
+            | false => rw [hx] at ho; simp only [Bool.toNat_false, Nat.zero_mul, Nat.add_zero] at ho; omega
+            | true =>
+              have hq := bitB_enc ht (kb u DK df dr f r)
+              rw [a, h4] at hq
+              unfold bitB at hq
+              have hq := Nat.eq_of_beq_eq_true hq
+              have hp := Nat.two_pow_pos t
+              rcases Nat.lt_or_ge (enc (kb u DK df dr f r)) (2 ^ t) with h5 | h5
+              · rw [Nat.div_eq_of_lt h5] at hq; simp at hq
+              · exact h5
+          · rw [b, a] at ho
+            generalize opn u df dr true t (absd f df - 1) = o at ho ⊢
+            generalize exL DK df dr true t (absd f df + 1) = nx at ho ⊢
+            by_cases hu : u f r = .e <;> cases o <;> cases nx <;> simp [hu] at ho ⊢ <;> omega
+        · rw [ite_eq_right h3]
+          dsimp only
+          have h3 : f < df := by omega
+          have ea : df - f = absd f df := by unfold absd; omega
+          have hb := bet_left u df dr h3 h1
+          rw [decide_eq_false (by omega : ¬ df < f)] at hm
+          have a : kb u DK df dr f (r + 1) t = opn u df dr false t (absd f df - 1) := by
+            unfold kb lvC; rw [ite_eq_right hF, ite_eq_right (by omega : ¬ df < f), ea, p1, hb.1, ite_eq_left rfl,
+              hex false (by simpa using h3)]; simp
+          have b : kb u DK df dr f r t = (exL DK df dr false t (absd f df + 1) && (opn u df dr false t (absd f df - 1) && decide (u f r = .e))) := by
+            unfold kb lvC; rw [ite_eq_right hF, ite_eq_right (by omega : ¬ df < f), ea, p0, hb.2]
+            simp only [Bool.false_eq_true, ite_false]
+          refine ⟨opn u df dr false t (absd f df - 1), ?_, by rw [hd]; exact hm.1, hdn _ hm.1, ?_⟩
+          · rw [bitB_enc ht, b]
+            cases opn u df dr false t (absd f df - 1) <;> cases exL DK df dr false t (absd f df + 1) <;> simp
+          · rw [b, a] at ho
+            generalize opn u df dr false t (absd f df - 1) = o at ho ⊢
+            generalize exL DK df dr false t (absd f df + 1) = nx at ho ⊢
+            by_cases hu : u f r = .e <;> cases o <;> cases nx <;> simp [hu] at ho ⊢ <;> omega
+end
+
+end Chess.R7
