@@ -12,14 +12,14 @@ The game: rules of `ChessBound/Rules.lean`, no move counters, infinite play is a
 | `WinsD.wins` | Extra automatic draws (repetition, move counters) never create a win |
 | `Wins.length_lt` | If at most N positions are reachable, a forced win from a reachable position takes fewer than N plies |
 | `box_sound`, `lost_sound` | One accepted certificate proves a forced win on every board of a box |
-| `library_sound` | 3000 boxes with accepted certificates |
+| `library_sound` | 11716 boxes with accepted certificates |
 | `Bare.not_wins` | A side cannot lose to a bare king |
 | `corner_draw`, `mate_possible` | White Kd6, pawn a6, Black Kb8, White to move: a draw, but not a dead position |
 | `enclosedW_sound`, `enclosedB_sound` | 928 boxes for each side to move: an enclosed king is mated by a knight |
 | `queen_mate` | A protected queen next to a cornered king, which only the king could take, is mate |
 | `pos1` to `pos100` | 100 positions of the uniform sample with a forced mate |
 
-Build: `lake build ChessSolve`, about 3 minutes. It does not need the counting proofs.
+Build: `lake build ChessSolve`, about 10 minutes with `LEAN_NUM_THREADS=1` on a busy machine. It does not need the counting proofs.
 
 The independent checker nanoda accepted `box_sound`, `Entry.sound`, `Bare.not_wins`, `Wins.length_lt`, `WinsD.wins`, `corner_draw`, `mate_possible`, `pos1`, `pos2`, `library_sound`, `enclosedW_sound`, `enclosedB_sound` and `queen_mate` with everything they depend on, without type errors.
 
@@ -75,14 +75,14 @@ Uniform samples of Tromp, legality by Osterlund, weights 1/multiplicity, errors 
 
 | Quantity | Value |
 |---|---|
-| Legal positions covered by the 3000 boxes as proved in Lean, measured on a sample that was not used to build them | 0.174% +- 0.035%, about 8.4e41 positions |
-| The same with the mirror images and exchanged colours of the boxes (4 images; this symmetry is not proved in Lean) | 0.572% +- 0.062%, about 2.8e42 positions |
+| Legal positions covered by the 11716 boxes proved in Lean, measured on a sample that was not used to build them | 0.572% +- 0.062%, about 2.8e42 positions |
+| The same for the first 3000 boxes, without their mirror images and exchanged colours | 0.174% +- 0.035%, about 8.4e41 positions |
 | All 24545 boxes found (not checked in Lean): without and with images | 0.195% +- 0.037% and 0.644% +- 0.066% |
 | Positions with a forced mate found by checks only, up to 5 moves (112754 positions) | 45.58% +- 0.29% |
 | The same with proof-number search, all moves, 10000 expansions (10000 positions) | 56.7% +- 1.0% |
 
-Correction of 28 December: earlier versions of this report gave 0.572% for the boxes proved in Lean. That number includes the images.
-The mates in the library are short: in 719 boxes the loser is already checkmated, in the other 2281 the next move mates.
+Correction of 28 December: earlier versions of this report gave 0.572% for the first 3000 boxes. That number included their mirror images and exchanged colours, which were not proved then. The images now have certificates of their own in the library, 8716 after removing duplicates, so 0.572% holds for boxes proved in Lean. Output in `checks/library.txt`.
+The mates in the library are short: the loser is already checkmated, or the next move mates.
 The 325 test positions covered with images were compared with a separate search program: all have the mate.
 A budget ten times larger solved 6 of 300 open positions, so more of the same search adds only about 1%.
 Stockfish 18 with 2 million nodes per position reports a mate, or the game has ended, in 65% of 200 positions. So 75% by mates alone needs much more search per position than assumed in the first plan.
@@ -105,7 +105,7 @@ The tables used (at most 5 men) passed closure checks on 713641360 and 204839110
 Open: five of the seven replies to 1.a3, and four of the seven first moves for Black's half. The value of the start position is not proved here. Details in `mini/README.md`.
 
 ## A bug found by Lean
-The first library had 3000 boxes, of which Lean rejected 75. The generator ignored that a square on the line of a check can hold a second attacker, which a pawn can capture. After the correction all 3000 boxes of the new library were accepted.
+The first library had 3000 boxes, of which Lean rejected 75. The generator ignored that a square on the line of a check can hold a second attacker, which a pawn can capture. After the correction all boxes of the new library were accepted.
 
 ## Files here
 `box.hpp` solver on boxes; `lib.cpp` grows boxes from sample positions; `filter.cpp`, `cover.cpp` test and measure; `libx.cpp`, `export.cpp` write Lean files; `mate.cpp` mate search by checks; `pns.cpp` proof-number search; `verify.py` independent check of strategy trees with python-chess; `sf.py` comparison with Stockfish; `count.cpp`, `sampv0.cpp`, `boxes.py`, `inbox.cpp`, `lean.py` the set in V0; `queen.cpp` the set in V1 (about 10 to 25 minutes and 3 GB for one case). The programs are not trusted. Input: lines of `Texel.out.94903` (to build) and `Texel.out.95544` (to test) marked legal, first 6 fields, from Tromp's ChessPositionRanking.

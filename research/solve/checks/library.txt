@@ -1,0 +1,4 @@
+cover.cpp with one image per box (IM=1), boxes lib3000.b + img.b, test sample leg.95544, 28 Dec 2026
+rejected 0; boxes 11716 test 56743 covered 0.00572 +- 0.00062, about 2.76e+42 positions
+'Chess.Box.library_sound' depends on axioms: [propext, Classical.choice, Quot.sound]; library.length = 11716
+nanoda: Checked 3319 declarations with no typechecker errors (library_sound and everything it depends on)

@@ -1,0 +1,1 @@
+table positions safe for b: 204839110, failures 0
