@@ -1,0 +1,13 @@
+import ChessBound.R7RunGen
+import ChessBound.R7NumIs
+import ChessBound.R7Mop14
+import ChessBound.R7Au14
+import ChessBound.R7Au15
+import ChessBound.R7Au21
+import ChessBound.R7Au26
+import ChessBound.R7Au31
+import ChessBound.R7Au36
+/-! M's king on 02, D's king of type 4, two checkers (generated, checked by the kernel). -/
+set_option maxRecDepth 100000
+set_option Elab.async false
+r7_s2 0 2 12 13 17 22 25 30

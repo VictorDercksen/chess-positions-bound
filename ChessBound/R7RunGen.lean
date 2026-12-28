@@ -54,7 +54,7 @@ def finRun (X top nam : String) (F g td : Nat) (mk : Bool) (topE flE Vx x : Expr
   let m ← m7 X
   let j := L.headD 0
   let c := cnt7 m 0
-  addT (c7 (nam ++ "_v")) (isTrue (mkApp2 (c0 ``Nat.beq) x (lit val))) rflB
+  tim 4 <| addT (c7 (nam ++ "_v")) (isTrue (mkApp2 (c0 ``Nat.beq) x (lit val))) rflB
   let f7 ← apN ``VecS.fin [(`p, p), (`m, lit c), (`L, lnE L), (`V, Vx), (`H, hcE X topE flE 8), (`e, e), (`v, lit val), (`j, lit j)]
     [h, mkApp3 (c0 ``Nat.le_of_ble_eq_true) (lit 1) (lit c) rflB, mkApp3 (mkConst ``List.Mem.head [0]) natT (lit j) (lnE (L.drop 1)),
       mkApp3 (c0 ``Nat.eq_of_beq_eq_true) x (lit val) (e7 (nam ++ "_v"))]
@@ -102,6 +102,8 @@ def famPair (φ : Fam) (F g td df dr : Nat) (sh : Array (Option Vb)) : CommandEl
       acc := 0
       v ← storeB X s!"{nam}_V{d}" topE flE v
     logT s!"{nam} file {d}, evaluations {n}{if low then ", stored" else ""}" 0
+  logT s!"{nam}: ms for numbers, packing, functions, tables, checks {← tmRef.get}" 0
+  tmRef.set (Array.replicate 6 0)
   let j := v.L.headD 0
   let val := dsN7 v.V[0]![j]!
   let c := cnt7 m 0

@@ -12,3 +12,85 @@ exact step 6: 17126 ms
 exact step 5: 17772 ms
 exact step 4: 14536 ms
 exact step 3: 8152 ms
+exact step 2: 1357 ms
+U6_0 defined: 946 ms
+U6_0 checked: 12122 ms
+L6_0 defined: 12198 ms
+L6_0 checked: 12978 ms
+U6_1 defined: 442 ms
+U6_1 checked: 3927 ms
+L6_1 defined: 3971 ms
+L6_1 checked: 4309 ms
+U6_2 defined: 491 ms
+U6_2 checked: 5665 ms
+L6_2 defined: 5704 ms
+L6_2 checked: 5970 ms
+block ck000_00, 9 checks: 18005 ms
+block ck000_09, 9 checks: 18888 ms
+block ck000_18, 8 checks: 20100 ms
+block ck000_26, 8 checks: 21059 ms
+block ck000_34, 6 checks: 21649 ms
+block ck000_40, 8 checks: 22523 ms
+block ck000_48, 6 checks: 23064 ms
+block ck000_54, 6 checks: 23462 ms
+block ck000_60, 10 checks: 24078 ms
+block ck000_70, 9 checks: 28059 ms
+block ck000_82, 8 checks: 28925 ms
+block ck000_93, 4 checks: 29383 ms
+class 0, types 0 0 done: 29383 ms
+block ck001_00, 9 checks: 905 ms
+block ck001_09, 8 checks: 1769 ms
+block ck001_17, 8 checks: 2627 ms
+block ck001_25, 7 checks: 3325 ms
+block ck001_32, 8 checks: 4200 ms
+block ck001_40, 8 checks: 5086 ms
+block ck001_48, 6 checks: 5838 ms
+block ck001_54, 7 checks: 6557 ms
+block ck001_61, 11 checks: 7588 ms
+block ck001_72, 8 checks: 54789 ms
+block ck001_83, 8 checks: 55732 ms
+block ck001_94, 3 checks: 56058 ms
+class 0, types 0 1 done: 56058 ms
+block ck002_00, 8 checks: 903 ms
+block ck002_08, 8 checks: 1836 ms
+block ck002_16, 8 checks: 2799 ms
+block ck002_24, 7 checks: 3551 ms
+block ck002_31, 8 checks: 4336 ms
+block ck002_39, 7 checks: 5069 ms
+block ck002_46, 7 checks: 5761 ms
+block ck002_53, 8 checks: 6446 ms
+block ck002_61, 11 checks: 7369 ms
+block ck002_72, 7 checks: 8230 ms
+block ck002_82, 8 checks: 9182 ms
+block ck002_93, 4 checks: 9610 ms
+class 0, types 0 2 done: 9610 ms
+block ck003_00, 7 checks: 757 ms
+block ck003_07, 7 checks: 1675 ms
+block ck003_14, 7 checks: 2597 ms
+block ck003_21, 8 checks: 3494 ms
+block ck003_29, 7 checks: 4381 ms
+block ck003_36, 6 checks: 5084 ms
+block ck003_42, 8 checks: 5864 ms
+block ck003_50, 10 checks: 6762 ms
+block ck003_60, 12 checks: 7856 ms
+block ck003_72, 7 checks: 8590 ms
+block ck003_82, 8 checks: 9423 ms
+block ck003_93, 4 checks: 9793 ms
+class 0, types 0 3 done: 9793 ms
+block ck004_00, 6 checks: 640 ms
+block ck004_06, 7 checks: 1472 ms
+block ck004_13, 7 checks: 2279 ms
+block ck004_20, 8 checks: 3266 ms
+block ck004_28, 7 checks: 38282 ms
+block ck004_35, 7 checks: 39026 ms
+block ck004_42, 8 checks: 39950 ms
+block ck004_50, 10 checks: 40748 ms
+block ck004_60, 13 checks: 41959 ms
+block ck004_73, 7 checks: 42698 ms
+block ck004_83, 8 checks: 43505 ms
+block ck004_94, 3 checks: 43766 ms
+class 0, types 0 4 done: 43766 ms
+block ck005_00, 7 checks: 511 ms
+block ck005_07, 7 checks: 1072 ms
+block ck005_14, 7 checks: 1609 ms
+block ck005_21, 9 checks: 2225 ms

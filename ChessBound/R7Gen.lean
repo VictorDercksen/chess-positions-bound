@@ -1,3 +1,4 @@
+import ChessBound.R7Native
 import ChessBound.R7Pair
 import ChessBound.R7Pairs
 import ChessBound.R6Gen
@@ -140,49 +141,21 @@ def stepN7 (m : M7) (d : Nat) (f : Fr) (L L' : List Nat) (s : Nat) (V : Array (A
 The digits of most entries are much shorter than 200 bits. Entries of the stored vectors are put side by side in the digits of one number; a leaf of
 the stored tree is then `(C >>> o) &&& mask`. The kernel only sees an expression with the same value. -/
 
-/-- Length of the longest digit, rounded up to a multiple of 10. -/
-def dgLen (x : Nat) : Nat := Id.run do
-  let mut m := 0
-  for i in List.range 28 do
-    -- eight digits together
-    let r := (x >>> (1600 * i)) % 2 ^ 1600
-    if r >>> 0 != 0 then
-      for j in List.range 8 do
-        let y := (r >>> (200 * j)) % 2 ^ 200
-        if y != 0 then m := max m (Nat.log2 y + 1)
-  return (m + 9) / 10 * 10
+def packLeaves (v : Array Nat) : Array Expr :=
+  let (C, l) := Nv.pack v
+  let e := C.map lit
+  let mk := (Array.range 21).map fun i => lit (Nv.rep 320 (2 ^ (10 * i) - 1))
+  l.map fun (i, o, n) => if n == 0 then e[i]! else land (if o == 0 then e[i]! else shr e[i]! (lit o)) mk[n / 10]!
 
-/-- Leaves for the numbers `v`, several in one literal. -/
-def packLeaves (v : Array Nat) : Array Expr := Id.run do
-  let mut out : Array Expr := v.map lit
-  let len := v.map dgLen
-  -- the same number occurs only once
-  let mut seen : Std.HashMap Nat Nat := {}
-  let mut idx : Array Nat := #[]
-  for i in List.range v.size do
-    if v[i]! == 0 then continue
-    if seen.contains v[i]! then continue
-    seen := seen.insert v[i]! i
-    idx := idx.push i
-  let ord := idx.qsort fun a b => len[a]! > len[b]!
-  let mut bins : Array (Nat × Array (Nat × Nat)) := #[]
-  for i in ord do
-    let l := len[i]!
-    let mut done := false
-    for b in List.range bins.size do
-      if done then break
-      if bins[b]!.1 + l ≤ 200 then
-        bins := bins.modify b fun x => (x.1 + l, x.2.push (i, x.1))
-        done := true
-    unless done do bins := bins.push (l, #[(i, 0)])
-  for b in bins do
-    if b.2.size > 1 then
-      let C := b.2.foldl (fun s y => s + v[y.1]! <<< y.2) 0
-      for (i, o) in b.2 do
-        let mk := repN 320 * (2 ^ len[i]! - 1)
-        let c := lit C
-        out := out.set! i (land (if o == 0 then c else shr c (lit o)) (lit mk))
-  return out.mapIdx fun i e => match seen[v[i]!]? with | some j => out[j]! | none => e
+/-- A file in the form of `R7Native`. -/
+def nvF (f : Fr) : Nv.Fi :=
+  let tm := fun (t : Tm) => match t with
+    | .em e j => (⟨0, e, 0, j⟩ : Nv.Te) | .of o w j => ⟨1, o, w, j⟩ | .pn e j => ⟨2, e, 0, j⟩ | .wp e j => ⟨3, e, 0, j⟩
+    | .kd j => ⟨4, 0, 0, j⟩ | .km j => ⟨5, 0, 0, j⟩
+  { kg := f.kg, sp := f.cs.any Cl.sp, inn := f.inn.toArray, out := f.out.toArray
+    cs := f.cs.toArray.map fun c =>
+      let (p, t) := match c.p with | .fr => (0, 0) | .rr t => (1, t) | .ll t => (2, t)
+      ⟨p, t, c.t.toArray.map fun l => l.map tm⟩ }
 
 /-! ## Expressions -/
 

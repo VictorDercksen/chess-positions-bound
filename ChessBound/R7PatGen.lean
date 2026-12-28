@@ -118,28 +118,21 @@ def ptrT (n : Nat) : Expr := pT p3T n
 def qsE (n : Nat) (l : List Expr) : Expr := listE (ptrT n) l
 def p3 (i : Nat) : Expr := .lam `y p3T (pth 3 i (.bvar 0)) .default
 
+/-- Time in ms: numbers, packing, functions of the files, tables of the stored vectors, checks. -/
+initialize tmRef : IO.Ref (Array Nat) ← IO.mkRef (Array.replicate 6 0)
+def tim {α : Type} (i : Nat) (x : CommandElabM α) : CommandElabM α := do
+  let t ← IO.monoMsNow
+  let r ← x
+  let u ← IO.monoMsNow
+  tmRef.modify fun a => a.modify i (· + (u - t))
+  return r
+
 /-- One step with numbers for all states of a file: `V[t][j]` are the values of the combinations. No rounding at the end. -/
 def stepNB (m : M7) (d : Nat) (f : Fr) (L : List Nat) (V : Array (Array Nat)) (N : Nat) : IO (Array (Array Nat)) := do
-  let mk ← mskRef.get
-  let rb := rp m.sb; let hb := rh m.sb
-  let nj := (V[0]!).size
-  return m.fn[d]!.map fun fn =>
-    let A := (Array.range nj).map fun j => fn.map fun l => ((l.foldl (fun s y => s + y.1 * V[y.2]![j]!) 0 + rb) >>> m.sb) &&& hb
-    let r := runF opsN mk f (fun τ j => A[j]![τ]!) L
-    (L.zip r).foldl (fun a x => a.set! x.1 x.2) (Array.replicate N 0)
-
-def mixN (s : Nat) (mx : List (List (Nat × Nat))) (V : Array (Array Nat)) : Array (Array Nat) :=
-  let ps := rp s; let hs := rh s
-  V.map fun v => (mx.map fun l => ((l.foldl (fun a y => a + y.1 * v[y.2]!) 0 + ps) >>> s) &&& hs).toArray
-
-def rndA (s : Nat) (V : Array (Array Nat)) : Array (Array Nat) :=
-  let ps := rp s; let hs := rh s
-  V.map fun v => v.map fun x => ((x + ps) >>> s) &&& hs
-
-/-- Bits of the largest digit. -/
-def maxBits (V : Array (Array Nat)) : Nat :=
-  let o := V.foldl (fun a v => v.foldl (· ||| ·) a) 0
-  (List.range 224).foldl (fun a i => max a (let x := (o >>> (200 * i)) % 2 ^ 200; if x == 0 then 0 else Nat.log2 x + 1)) 0
+  return Nv.step (← mskRef.get) m.sb m.fn[d]! (nvF f) L V N
+def mixN := Nv.mix
+def rndA := Nv.rnd
+def maxBits := Nv.maxBits
 
 /-- Declares a function for combinations with its proof. -/
 def addX (nam : String) (s : Nat) (mx : List (List (Nat × Nat))) (Lo : List (Option Nat)) : CommandElabM Unit := do
@@ -228,7 +221,7 @@ def stepP (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF) (v : Vb) (low :
     Qs := Qn; h := h1; L := L1; e := mulP e s; en := en * 2 ^ s; V := mixN s A.mx V
   -- the file
   let L0 := af.bs.toList.flatMap fun B => B.Lo.filterMap id
-  let W ← stepNB m d f L0 V (8 * af.bs.size)
+  let W ← tim 0 (do let W ← stepNB m d f L0 V (8 * af.bs.size); if (W[0]!.getD 0 0) == 1 then { logT "" 0 }; return W)
   let s0 := Nat.log2 f.gr + 1
   -- a stored vector gets as many bits as possible
   let s := if low then min s0 (maxBits W - 128) else s0
@@ -240,7 +233,7 @@ def stepP (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF) (v : Vb) (low :
     let mx := B.src.foldl max 0
     let sg := (List.range (mx + 1)).map fun j => (B.src.idxOf? j).getD 0
     let σE := .lam `j natT (mkApp4 (mkConst ``List.getD [0]) natT (lnE sg) (.bvar 0) (lit 0)) .default
-    addG gN f (e7 fN) s (fun j => sg.getD j 0) σE B.Lo
+    tim 2 (addG gN f (e7 fN) s (fun j => sg.getD j 0) σE B.Lo)
     let args := (List.range 8).map fun i =>
       let j := B.src.getD i (B.src.headD 0)
       mkApp2 (e7 s!"{X}_A{d}") (p3 (j % 8)) (Qs[j / 8]!)
@@ -267,7 +260,7 @@ def stepP (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF) (v : Vb) (low :
     hs := hs ++ [(Lb, hb)]
   let e' := mulP e (m.sb + s)
   let (L1, h1) ← joinE (mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit δ)) (lit c) (mkApp2 (c0 ``VB) (lit n) (qsE n Qn)) H e' hs
-  let V' := rndA s W
+  let V' ← tim 0 (do let V' := rndA s W; if (V'[0]!.getD 0 0) == 1 then { logT "" 0 }; return V')
   return Vb.mk Qn h1 L1 e' (en * 2 ^ (m.sb + s)) V' (v.k + 1) δ
 where
   andRfl : List Expr → Expr
@@ -286,12 +279,12 @@ def storeB (X nam : String) (topE flE : Expr) (v : Vb) : CommandElabM Vb := do
   let c := cnt7 m d; let n := depth c
   let mut Qn : List Expr := []
   let nb := v.Qs.length
-  let lv := packLeaves (v.V.flatMap fun x => (Array.range (8 * nb)).map fun j => x.getD j 0)
+  let lv ← tim 1 (do let l := packLeaves (v.V.flatMap fun x => (Array.range (8 * nb)).map fun j => x.getD j 0); if l.size == 1 then { logT "" 0 }; return l)
   for b in List.range nb do
     let l3 := fun (i : Nat) => mk8E natT ((Array.range 8).map fun j => lv[8 * nb * i + 8 * b + j]!)
-    addE (c7 s!"{nam}_{b}") (ptrT n) (treeE p3T l3 (l3 0) c n 0 1)
+    tim 3 (addE (c7 s!"{nam}_{b}") (ptrT n) (treeE p3T l3 (l3 0) c n 0 1))
     Qn := Qn ++ [e7 s!"{nam}_{b}"]
-    addT (c7 s!"{nam}_{b}_c") (isTrue (mkApp3 (c0 ``Chess.R7.eq8) (lit n) v.Qs[b]! (e7 s!"{nam}_{b}"))) rflB
+    tim 4 (addT (c7 s!"{nam}_{b}_c") (isTrue (mkApp3 (c0 ``Chess.R7.eq8) (lit n) v.Qs[b]! (e7 s!"{nam}_{b}"))) rflB)
   let mut pf := mkApp (c0 ``Qs_nil) (lit n)
   for i in List.range v.Qs.length do
     let b := v.Qs.length - 1 - i
