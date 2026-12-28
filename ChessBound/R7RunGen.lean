@@ -536,7 +536,8 @@ def addFinal : CommandElabM Unit := do
   logT s!"total {N}" 0
   logInfo m!"total {N}: pairs {4 * (L.map List.sum).sum}, castling {2 * castN (cvL C)}, en passant {epN7}"
 
-elab "r7_s1 " f:num r:num : command => addSqS 4 f.getNat r.getNat [3, 4, 5]
+/-- Square of `M`'s king, types of the square of `D`'s king. -/
+elab "r7_s1 " f:num r:num ts:num+ : command => addSqS 4 f.getNat r.getNat (ts.toList.map (·.getNat))
 /-- Only one pair, for tests. -/
 elab "r7_s1_test " f:num r:num a:num b:num : command => addSqS 4 f.getNat r.getNat [ktyp a.getNat b.getNat] [8 * a.getNat + b.getNat]
 elab "r7_au " a:num b:num : command => addAu 4 a.getNat b.getNat

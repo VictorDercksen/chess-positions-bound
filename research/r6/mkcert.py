@@ -7,7 +7,6 @@ def w(n,imp,doc,body):
 for X in sys.argv[1:]:
     p='R7C'+X; tag=f'r7c_tag "{X}"\n'
     w('R7Bt'+X,['R7CGen'],f'Machine {X}: tables',tag+'r7c_mach\n')
-    w('R7Num'+X,['R7Gen','R7Bt'+X],f'Machine {X}: steps written out',f'run_cmd do for k in List.range 8 do Chess.R7.Gen.addTab7 "{X}" (7 - k)\n')
     w(p+'Num',['R7Bt'+X]+[f'R5Tab{d}' for d in range(2,8)],f'Certificate of machine {X}: values at the end and sizes',tag+'r7c_base\n')
     w(p+'L',[p+'Num'],f'Certificate of machine {X}: steps of the machine, comparison',tag+'r7c_stl\nr7c_ck\n')
     for d in range(7,1,-1): w(p+f'U{d}',[p+'Num'],f'Certificate of machine {X}: exact pawn states, file {d}',tag+f'r7c_stu {d}\n')

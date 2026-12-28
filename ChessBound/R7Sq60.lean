@@ -1,0 +1,13 @@
+import ChessBound.R7Hyp
+import ChessBound.R7S60E
+import ChessBound.R7S60I
+import ChessBound.R7P60t0
+import ChessBound.R7P60t1
+import ChessBound.R7P60t2
+import ChessBound.R7P60t3
+import ChessBound.R7P60t4
+import ChessBound.R7P60t5
+/-! M's king on 60: all squares of D's king (generated, checked by the kernel). -/
+set_option maxRecDepth 100000
+set_option Elab.async false
+r7_sq 6 0

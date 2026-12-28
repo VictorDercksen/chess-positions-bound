@@ -1,5 +1,6 @@
 import ChessBound.R7Gen
-/-! Values at the end for two marked officers: group 0 of the type of M's king, type 1 of D's king (generated, checked by the kernel). -/
+import ChessBound.R7BtEs
+/-! Values at the end for two checkers, group 0 of the squares of M's king, type 1 of D's king (generated, checked by the kernel). -/
 set_option maxRecDepth 100000
 set_option Elab.async false
 run_cmd Chess.R7.Gen.addTop7 0 1 true
