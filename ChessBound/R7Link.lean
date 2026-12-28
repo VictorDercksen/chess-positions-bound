@@ -1,6 +1,7 @@
 import ChessBound.R7LinkA
 import ChessBound.R7Card3
 import ChessBound.R7CardE
+import ChessBound.R7CardX
 import ChessBound.R7Pair
 /-!
 # From the evaluated numbers to the number of boards of a pair of kings
@@ -148,6 +149,21 @@ theorem S1_pairE {DK F R df dr e z : Nat} {c : Nat → Nat → Nat → Nat → N
   simp only [Bool.and_eq_true] at hs
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := hs
   exact (pairSE (Nat.le_of_ble_eq_true h1) (Nat.le_of_ble_eq_true h4) (Nat.le_of_ble_eq_true h5) hT (hF_ok φ c K) (Nat.le_of_ble_eq_true h2)
+    (Nat.le_of_ble_eq_true h3) (Nat.two_pow_pos K) hX hY hY').mono (fun _ h => h) (div_ble hv)
+
+/-- The same with the exact classes in the runs for the bad shapes. -/
+theorem S1_pairX {DK F R df dr e z : Nat} {c : Nat → Nat → Nat → Nat → Nat} {K : Nat} {φ : Nat → Nat} {X Y Y' v : Nat}
+    (hT : TabS1E (ktyp F R) (ktyp df dr) fun n a b f => φ n * c n a b f)
+    (hX : S (List.range 8) (fun s => VF7 (Hv (hF φ c K)) (fileS DK F R df dr (ktyp df dr)) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ X)
+    (hY : S (List.range 8) (fun s => VF7 (Hv (hF φ c K)) (fileVX true DK F R df dr (ktyp df dr) e z) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ Y)
+    (hY' : S (List.range 8) (fun s => VF7 (Hv (hF φ c K)) (fileVX false DK F R df dr (ktyp df dr) e z) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ Y')
+    (hs : (Nat.ble 1 DK && Nat.ble 4 z && Nat.ble 1 e && Nat.blt df 8 && Nat.blt dr 8) = true)
+    (hv : Nat.ble (64 * z * EwB F R df dr e * X + 12 * EwS DK F R df dr (ktyp df dr) * Y + 12 * EwS DK F R df dr (ktyp df dr) * Y')
+      (v * (2 ^ 26 * 2 ^ K * z * EwS DK F R df dr (ktyp df dr) * EwB F R df dr e)) = true) :
+    CardLE (PosS DK F R df dr) v := by
+  simp only [Bool.and_eq_true] at hs
+  obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := hs
+  exact (pairSX (Nat.le_of_ble_eq_true h1) (Nat.le_of_ble_eq_true h4) (Nat.le_of_ble_eq_true h5) hT (hF_ok φ c K) (Nat.le_of_ble_eq_true h2)
     (Nat.le_of_ble_eq_true h3) (Nat.two_pow_pos K) hX hY hY').mono (fun _ h => h) (div_ble hv)
 
 theorem S2_pair {DK F R df dr e z : Nat} {c : Nat → Nat → Nat → Nat → Nat} {K : Nat} {φ : Nat → Nat} {au : Nat → Au} {X Y ρ v : Nat}

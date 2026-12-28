@@ -337,6 +337,8 @@ def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
   let X := if mk then machP td else machOf td
   let C := cfg X
   addTopL X ((if mk then "m" else "") ++ s!"top{g}{td}") (if mk then C.m else C.f) (if mk then C.mv else C.fv) g td
+/-- Factors for at most one checker, small machine (bad shapes). -/
+def addTopS (g td : Nat) : CommandElabM Unit := addTopL (machP td) s!"stop{g}{td}" (cfg (machOf td)).f (cfg (machOf td)).fv g td
 /-- For castling: `nw` rooks of `M`, `nb` rooks of `D` on given squares. -/
 def addTopR (X : String) (nw nb : Nat) : CommandElabM Unit := addTopL X s!"rtop{X}{nw}{nb}" (cfg X).r (cfg X).rv nw nb
 
