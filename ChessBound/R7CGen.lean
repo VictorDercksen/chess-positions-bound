@@ -1,12 +1,12 @@
-import ChessBound.R7Link
-import ChessBound.R7Gen
+import ChessBound.R7LinkA
+import ChessBound.R6Iface
 import ChessBound.R6GenB
 /-!
 # Programs that write the certificate of a machine, for given constants
 
-The programs of `R6Gen` and `R6GenB` for any machine: tag `X`, files `research/r6/mach_X.txt` (the machine, read also by `R7Gen`) and
+The programs of `R6Gen` and `R6GenB` for any machine: tag `X`, files `research/r6/mach_X.txt` (the machine) and
 `research/r6/u8_X.txt` (values at the end in its units), constants `cst X` (an expression of type `Nat → Nat → Nat → Nat → Nat`). The names of machine `X`
-are in the namespace `Chess.C7.X`; the tables of the machine are those of `R7NumX`. The result is `Chess.C7.X.mach : Mach7 ...`. Nothing here is trusted.
+are in the namespace `Chess.C7.X`; the tables of the machine are those of `R7BtX`. The result is `Chess.C7.X.mach : Mach7 ...`. Nothing here is trusted.
 -/
 
 namespace Chess.R7.CGen
@@ -113,6 +113,14 @@ def Lv (m : MD) : Expr := mkApp3 (c0 ``dgT) (lit w) (lit (depth m.top.size)) (e6
 
 /-! ## Values at the end, sizes -/
 
+/-- Tables of the machine, for the certificate and for the evaluation. -/
+def addMach : CommandElabM Unit := do
+  let m ← md
+  for d in List.range 8 do
+    let c := cntL m d; let n := depth c
+    addE (c6 s!"Bt{d}") (pT brT n) (treeE brT (fun i => brE 28 m.fn[d]![i]!) (brE 28 m.fn[d]![0]!) c n 0 1)
+  addE (c6 "BM") (c0 ``Mch) (mkAppN (c0 ``mkB) ((Array.range 8).map (fun d => lit (depth (cntL m d))) ++ (Array.range 8).map fun d => e6 s!"Bt{d}"))
+
 def addBase : CommandElabM Unit := do
   let m ← md; let mc ← mach
   let t0 ← IO.monoMsNow
@@ -180,7 +188,7 @@ def addSizes : CommandElabM Unit := do
   addE (c6 "At") (pT lt2T n2) (treeE lt2T (fun i => lpE m.A[i]!) (lpE m.A[0]!) m.A.size n2 0 1)
   let p := natLam `t (mkApp4 (c0 ``szQ) (mkApp2 (c0 ``Nat.pow) (lit 2) (lit m.sa)) (lit (cntL m 2)) (mkApp4 (c0 ``gtQ) lt2T (lit n2) (e6 "At") (.bvar 0)) (lit 0))
   belowE6 "szA" p m.A.size 512
-  addI (c6 "aok") (← apN ``AOK.of [(`n, lit n2), (`sa, lit m.sa), (`m, lit m.A.size), (`p, lit (cntL m 2)), (`At, e6 "At")] [e6 "szA"])
+  addI (c6 "aok") (← apN ``_root_.Chess.R6.AOK.of [(`n, lit n2), (`sa, lit m.sa), (`m, lit m.A.size), (`p, lit (cntL m 2)), (`At, e6 "At")] [e6 "szA"])
   addE (c6 "msk") natT (lit (repW 1519 (2 ^ (w - m.sb) - 1)))
   addI (c6 "mskT") (← apN ``msk_ok [(`w, lit w), (`L, lit 1519), (`c, lit (2 ^ (w - m.sb) - 1)), (`x, e6 "msk")] [rflB, rflB])
   let mut Ns : List Nat := []
@@ -579,6 +587,7 @@ def addAll : CommandElabM Unit := do
 
 /-- Machine of this module. -/
 elab "r7c_tag " x:str : command => do tagRef.set x.getString; mdRef.set none
+elab "r7c_mach" : command => addMach
 elab "r7c_base" : command => do addBase; addSizes; addU8b
 elab "r7c_stu " d:num : command => addStU d.getNat
 elab "r7c_stl" : command => do for d in [7, 6, 5, 4, 3, 2] do addStL d

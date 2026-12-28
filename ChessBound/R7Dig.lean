@@ -552,14 +552,14 @@ def uO (p : Km) (o w a : Nat) : Nat :=
   match p with
   | .fr => if o = 8 then Nat.shiftRight a Rm else Nat.shiftRight (Nat.mul a o) Rw
   | .rr t => Nat.shiftRight (Nat.mul (Nat.land a (M t)) (o + w * 2 ^ (W * 2 ^ t))) Rw
-  | .ll t => Nat.shiftRight (Nat.add (Nat.mul (Nat.land a (M t)) o) (Nat.mul (Nat.land (Nat.shiftRight a (W * 2 ^ t)) (M t)) w)) Rw
+  | .ll t => Nat.land (Nat.shiftRight (Nat.mul a (w + o * 2 ^ (W * 2 ^ t))) (W * 2 ^ t + Rw)) (M t)
 
 /-- Packed form of a pawn. -/
 def uP (p : Km) (e b : Nat) : Nat :=
   match p with
   | .fr => mulE e b
   | .rr t => Nat.mul (Nat.land b (M t)) (e * (1 + 2 ^ (W * 2 ^ t)))
-  | .ll t => mulE e (lP (M t) (W * 2 ^ t) b)
+  | .ll t => Nat.land (Nat.shiftRight (Nat.mul b (e * (1 + 2 ^ (W * 2 ^ t)))) (W * 2 ^ t)) (M t)
 
 /-- Packed form of a term. -/
 def uT (p : Km) (tm : Tm) (a b x : Nat) : Nat :=
@@ -596,6 +596,38 @@ section
 variable {r : Nat} {M : Nat → Nat} (hM : MaskOK M)
 include hM
 
+/-- Closed and open line in one product: the sum stands at the digits of the closed lines after the shift. -/
+theorem Bd.two {t : Nat} (ht : t < 3) {a A : Nat} {f : Nat → Nat} (ha : Bd r a f A) (o w q : Nat) (h : (o + w) * A < 2 ^ W) :
+    Bd r (Nat.land (Nat.shiftRight (Nat.mul a (w + o * 2 ^ (W * 2 ^ t))) (W * 2 ^ t + W * q)) (M t))
+      (fun i => if cl t i then o * f (i + q) + w * f (i + q + 2 ^ t) else 0) ((o + w) * A) := by
+  rw [Nat.add_mul] at h ⊢
+  have h1 := (ha.mulr w (by omega)).dg
+  have h2 := (ha.mulr o (by omega)).dg.shl (2 ^ t)
+  have hb : ∀ i, w * f i + (if 2 ^ t ≤ i then o * f (i - 2 ^ t) else 0) ≤ o * A + w * A := fun i => by
+    have := Nat.mul_le_mul_left w (ha.le i)
+    split
+    · have := Nat.mul_le_mul_left o (ha.le (i - 2 ^ t)); omega
+    · omega
+  have h3 := (Dg.add W_pos h1 h2 fun i => Nat.lt_of_le_of_lt (hb i) h).shr (2 ^ t + q)
+  have e : Nat.mul a (w + o * 2 ^ (W * 2 ^ t)) = Nat.mul a w + (Nat.mul a o) <<< (W * 2 ^ t) := by
+    show a * _ = a * w + (a * o) <<< _
+    rw [Nat.shiftLeft_eq, Nat.mul_add, Nat.mul_assoc]
+  have h4 : Dg W (Nat.shiftRight (Nat.mul a (w + o * 2 ^ (W * 2 ^ t))) (W * 2 ^ t + W * q)) fun i => o * f (i + q) + w * f (i + q + 2 ^ t) := by
+    rw [e, ← Nat.mul_add]
+    refine h3.congr fun i => ?_
+    rw [ite_eq_left (by omega), show i + (2 ^ t + q) - 2 ^ t = i + q by omega, show i + (2 ^ t + q) = i + q + 2 ^ t by omega, Nat.add_comm]
+  have hz : ∀ i, 8 * r ≤ i → o * f (i + q) + w * f (i + q + 2 ^ t) = 0 := fun i hi => by
+    rw [ha.z (i + q) (by omega), ha.z (i + q + 2 ^ t) (Nat.le_trans (by omega : 8 * r ≤ i + q) (Nat.le_add_right _ _))]; simp
+  refine ⟨(h4.land (hM.ln t ht)).congr fun i => ?_, fun i => ?_, fun i hi => ?_, ha.hr⟩
+  · by_cases h : i < Ln
+    · simp [h]
+    · have := hz i (by have := ha.hr; omega)
+      simp only [h, decide_false, Bool.and_false, Bool.false_eq_true, this, ite_self]
+  · split
+    · exact Nat.add_le_add (Nat.mul_le_mul_left _ (ha.le _)) (Nat.mul_le_mul_left _ (ha.le _))
+    · exact Nat.zero_le _
+  · rw [hz i hi, ite_self]
+
 theorem uT_bd {p : Km} (hp : p.ok = true) (tm : Tm) {a b x m : Nat} {A B X : Nat → Nat} (ha : tm.pw = false → Bd r a A m)
     (hb : tm.pw = true → tm.sp = false → Bd r b B (2 * m)) (hx : tm.sp = true → Bd r x X (2 * m)) (hr : r ≤ 39)
     (h : tm.gr p * m < 2 ^ W) : Bd r (uT M p tm a b x) (tm.val p A B X) (tm.gr p * m) := by
@@ -624,15 +656,11 @@ theorem uT_bd {p : Km} (hp : p.ok = true) (tm : Tm) {a b x m : Nat} {A B X : Nat
       simp only [grP] at hh ⊢
       rw [show 4 * e * m = e * (2 * m + 2 * m) by rw [Nat.mul_add, Nat.mul_assoc, Nat.mul_left_comm e 2 m]; omega] at hh ⊢
       dsimp only [uP]
-      rcases Nat.eq_zero_or_pos e with h0 | h0
-      · subst h0
-        simp only [zero_mulE, Nat.zero_mul]
-        refine z0.digits fun i => ?_
-        simp only [dOp, cP]; split <;> simp
-      · have h1 : 2 * m + 2 * m < 2 ^ W := by have := Nat.le_mul_of_pos_left (2 * m + 2 * m) h0; omega
-        rw [mulE_eq]
-        refine ((Bd.lP hM ht hy h1).mul e hh).digits fun i => ?_
-        simp only [dOp, cP, ite_true]; split <;> simp
+      have h2 := Bd.two hM ht hy e e 0 (by rw [Nat.add_mul, ← Nat.mul_add]; exact hh)
+      rw [Nat.add_mul e e, ← Nat.mul_add e, show W * 2 ^ t + W * 0 = W * 2 ^ t from rfl, show e + e * 2 ^ (W * 2 ^ t) = e * (1 + 2 ^ (W * 2 ^ t)) by
+        rw [Nat.mul_add, Nat.mul_one]] at h2
+      refine h2.digits fun i => ?_
+      simp only [dOp, cP, ite_true, Nat.add_zero]; split <;> simp [Nat.mul_add]
   cases tm with
   | em e j =>
     have ha := ha rfl
@@ -642,6 +670,12 @@ theorem uT_bd {p : Km} (hp : p.ok = true) (tm : Tm) {a b x m : Nat} {A B X : Nat
     simp [Tm.val, Tm.pw, Tm.c, dOp]
   | of o w j =>
     have ha := ha rfl
+    by_cases hl : ∃ t, p = .ll t
+    · obtain ⟨t, rfl⟩ := hl
+      have h2 := Bd.two hM (Nat.le_of_ble_eq_true hp : t < 3) ha o w 8 h
+      rw [← Rw_eq] at h2
+      refine Bd.digits h2 fun i => ?_
+      simp only [Tm.val, Tm.pw, Tm.c, dOp, cO, Bool.false_eq_true, ite_false, Nat.zero_mul, Nat.zero_add, Nat.add_zero]
     have hO : Bd r (pOp M (cO p o w) a 0 0) (dOp (cO p o w) A (fun _ => 0) fun _ => 0) ((cO p o w).gr * m) := by
       refine pOp_bd hM _ ?_ ha (fun h => ?_) (fun h => ?_) ?_
       · cases p with
@@ -665,9 +699,7 @@ theorem uT_bd {p : Km} (hp : p.ok = true) (tm : Tm) {a b x m : Nat} {A B X : Nat
       | rr t =>
         simp only [cO, pOp, uO, Bool.false_eq_true, ite_false, rO, zero_mulE]
         exact Nat.zero_add _
-      | ll t =>
-        simp only [cO, pOp, uO, Bool.false_eq_true, ite_false, lO, zero_mulE]
-        exact Nat.zero_add _
+      | ll t => exact absurd ⟨t, rfl⟩ hl
     rw [e1, e2] at hO
     exact hO
   | pn e j =>

@@ -1,5 +1,4 @@
-import ChessBound.R7CGen
-import ChessBound.R7NumE
+import ChessBound.R7BtE
 import ChessBound.R5Tab2
 import ChessBound.R5Tab3
 import ChessBound.R5Tab4

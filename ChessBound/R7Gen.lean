@@ -96,12 +96,12 @@ def runF {α : Type} [Inhabited α] (o : Ops α) (mk : Array Nat) (f : Fr) (A : 
             | .of x w _ => match c.p with
               | .fr => if x == 8 then o.sr a (o.num 1597) else o.sr (o.ml a (o.num x)) (o.num 1600)
               | .rr t => o.sr (o.ml (o.ld a (M t)) (o.num (x + w * 2 ^ (h t)))) (o.num 1600)
-              | .ll t => o.sr (o.ad (o.ml (o.ld a (M t)) (o.num x)) (o.ml (o.ld (o.sr a (o.num (h t))) (M t)) (o.num w))) (o.num 1600)
+              | .ll t => o.ld (o.sr (o.ml a (o.num (w + x * 2 ^ (h t)))) (o.num (h t + 1600))) (M t)
             | .kd _ => match c.p with
               | .fr => a | .rr t => o.ml (o.ld a (M t)) (o.num (1 + 2 ^ (h t))) | .ll t => lP t a
             | .km _ => o.sl (o.ld (o.sr a (o.num 200)) (M 3)) (o.num 200)
             | .pn e _ | .wp e _ => match c.p with
-              | .fr => me e a | .rr t => o.ml (o.ld a (M t)) (o.num (e * (1 + 2 ^ (h t)))) | .ll t => me e (lP t a)
+              | .fr => me e a | .rr t => o.ml (o.ld a (M t)) (o.num (e * (1 + 2 ^ (h t)))) | .ll t => o.ld (o.sr (o.ml a (o.num (e * (1 + 2 ^ (h t))))) (o.num (h t))) (M t)
           v := if first then y else o.ad v y
           first := false
       return (v, T.insert (r, p, k, j) v)
@@ -133,6 +133,55 @@ def stepN7 (m : M7) (d : Nat) (f : Fr) (L L' : List Nat) (s : Nat) (V : Array (A
       else #[]
     let r := runF opsN mk f (fun τ j => A[j]![τ]!) L
     (L.zip r).foldl (fun a x => a.set! x.1 (((x.2 + ps) >>> s) &&& hs)) (Array.replicate 8 0)
+
+/-! ## Several entries in one number
+
+The digits of most entries are much shorter than 200 bits. Entries of the stored vectors are put side by side in the digits of one number; a leaf of
+the stored tree is then `(C >>> o) &&& mask`. The kernel only sees an expression with the same value. -/
+
+/-- Length of the longest digit, rounded up to a multiple of 10. -/
+def dgLen (x : Nat) : Nat := Id.run do
+  let mut m := 0
+  for i in List.range 28 do
+    -- eight digits together
+    let r := (x >>> (1600 * i)) % 2 ^ 1600
+    if r >>> 0 != 0 then
+      for j in List.range 8 do
+        let y := (r >>> (200 * j)) % 2 ^ 200
+        if y != 0 then m := max m (Nat.log2 y + 1)
+  return (m + 9) / 10 * 10
+
+/-- Leaves for the numbers `v`, several in one literal. -/
+def packLeaves (v : Array Nat) : Array Expr := Id.run do
+  let mut out : Array Expr := v.map lit
+  let len := v.map dgLen
+  -- the same number occurs only once
+  let mut seen : Std.HashMap Nat Nat := {}
+  let mut idx : Array Nat := #[]
+  for i in List.range v.size do
+    if v[i]! == 0 then continue
+    if seen.contains v[i]! then continue
+    seen := seen.insert v[i]! i
+    idx := idx.push i
+  let ord := idx.qsort fun a b => len[a]! > len[b]!
+  let mut bins : Array (Nat × Array (Nat × Nat)) := #[]
+  for i in ord do
+    let l := len[i]!
+    let mut done := false
+    for b in List.range bins.size do
+      if done then break
+      if bins[b]!.1 + l ≤ 200 then
+        bins := bins.modify b fun x => (x.1 + l, x.2.push (i, x.1))
+        done := true
+    unless done do bins := bins.push (l, #[(i, 0)])
+  for b in bins do
+    if b.2.size > 1 then
+      let C := b.2.foldl (fun s y => s + v[y.1]! <<< y.2) 0
+      for (i, o) in b.2 do
+        let mk := repN 320 * (2 ^ len[i]! - 1)
+        let c := lit C
+        out := out.set! i (land (if o == 0 then c else shr c (lit o)) (lit mk))
+  return out.mapIdx fun i e => match seen[v[i]!]? with | some j => out[j]! | none => e
 
 /-! ## Expressions -/
 
@@ -218,15 +267,6 @@ def belowE7 (name : String) (p : Expr) (n len : Nat) : CommandElabM Unit := do
 /-! ## Tables -/
 
 /-- The machine `X`: `X_Bt{d}`, `X_BM`. -/
-def addMach (X : String) : CommandElabM Unit := do
-  let m ← m7 X
-  let t0 ← IO.monoMsNow
-  for d in List.range 8 do
-    let c := cnt7 m d; let n := depth c
-    addE (c7 s!"{X}_Bt{d}") (pT brT n) (treeE brT (fun i => brE 28 m.fn[d]![i]!) (brE 28 m.fn[d]![0]!) c n 0 1)
-  addE (c7 s!"{X}_BM") (c0 ``Mch) (mkAppN (c0 ``mkB) ((Array.range 8).map (fun d => lit (depth (cnt7 m d))) ++ (Array.range 8).map fun d => e7 s!"{X}_Bt{d}"))
-  logT s!"machine {X}" t0
-
 def staT (n' n : Nat) : Expr :=
   .forallE `g (.forallE `y p3T natT .default) (.forallE `Q (pT p3T n') (pT p4T n) .default) .default
 

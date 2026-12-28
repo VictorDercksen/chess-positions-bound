@@ -24,13 +24,13 @@ def uOG (M : Nat → Nat) (p : Km) (o w a : Nat) : Nat :=
   match p with
   | .fr => match Nat.beq o 8 with | true => sr a Rm | false => sr (ml a o) Rw
   | .rr t => sr (ml (ld a (M t)) (o + w * 2 ^ (W * 2 ^ t))) Rw
-  | .ll t => sr (ad (ml (ld a (M t)) o) (ml (ld (sr a (W * 2 ^ t)) (M t)) w)) Rw
+  | .ll t => ld (sr (ml a (w + o * 2 ^ (W * 2 ^ t))) (W * 2 ^ t + Rw)) (M t)
 
 def uPG (M : Nat → Nat) (p : Km) (e b : Nat) : Nat :=
   match p with
   | .fr => mulG ml e b
   | .rr t => ml (ld b (M t)) (e * (1 + 2 ^ (W * 2 ^ t)))
-  | .ll t => mulG ml e (lPG ad sr ld (M t) (W * 2 ^ t) b)
+  | .ll t => ld (sr (ml b (e * (1 + 2 ^ (W * 2 ^ t)))) (W * 2 ^ t)) (M t)
 
 def uKG (M : Nat → Nat) (p : Km) (a : Nat) : Nat :=
   match p with
@@ -42,9 +42,9 @@ def uKG (M : Nat → Nat) (p : Km) (a : Nat) : Nat :=
 def uTG (M : Nat → Nat) (p : Km) (tm : Tm) (A B X : Nat → Nat) : Nat :=
   match tm with
   | .em e j => mulG ml e (A j)
-  | .of o w j => uOG ad ml sr ld M p o w (A j)
-  | .pn e j => uPG ad ml sr ld M p e (B j)
-  | .wp e j => uPG ad ml sr ld M p e (X j)
+  | .of o w j => uOG ml sr ld M p o w (A j)
+  | .pn e j => uPG ml sr ld M p e (B j)
+  | .wp e j => uPG ml sr ld M p e (X j)
   | .kd j => uKG ad ml sr ld M p (A j)
   | .km j => sl (ld (sr (A j) (W * 1)) (M 3)) (W * 1)
 
@@ -91,7 +91,7 @@ theorem mulG_eq (e x : Nat) : mulG Nat.mul e x = mulE e x := by
 
 theorem uTG_eq (M : Nat → Nat) (p : Km) (tm : Tm) (A B X : Nat → Nat) :
     uTG Nat.add Nat.mul Nat.shiftRight Nat.shiftLeft Nat.land M p tm A B X = uT M p tm (A tm.j) (B tm.j) (X tm.j) := by
-  have hP : ∀ e b, uPG Nat.add Nat.mul Nat.shiftRight Nat.land M p e b = uP M p e b := by
+  have hP : ∀ e b, uPG Nat.mul Nat.shiftRight Nat.land M p e b = uP M p e b := by
     intro e b
     cases p <;> simp only [uPG, uP, mulG_eq] <;> rfl
   cases tm with
