@@ -127,7 +127,7 @@ def famS (DK F R td : Nat) : Fam :=
     fl := fun df dr => fileS DK F R df dr td
     flE := fun df dr => fileE7 DK F R df dr td
     two := false, lim := 12
-    af := fun df dr d => oneBk (fileS DK F R df dr td d) (states DK df dr d) }
+    af := fun df dr d => oneBk (fileS DK F R df dr td d) (if d == df + 1 then [liveL DK df dr d] else states DK df dr d) }
 
 /-- Bad shapes for `S1`: size of the weights, factor. -/
 def eB : Nat := 16
