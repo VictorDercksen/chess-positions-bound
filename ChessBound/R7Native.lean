@@ -100,38 +100,69 @@ def bits (x : Nat) : Nat :=
   if y == 0 then 0 else Nat.log2 y + 1
 def maxBits (V : Array (Array Nat)) : Nat := bits (V.foldl (fun a v => v.foldl (· ||| ·) a) 0)
 
-/-- Several entries in the digits of one number: the numbers, and for each entry its number, offset and length (0: the number itself). -/
-def pack (v : Array Nat) : Array Nat × Array (Nat × Nat × Nat) := Id.run do
-  let len := v.map fun x => max 10 ((bits x + 9) / 10 * 10)
+/-- Digits of a block of seven rows. -/
+def rep56 : Nat := rep 56 1
+/-- Longest and shortest digit (not 0) of a block. -/
+def lens (x : Nat) : Nat × Nat := Id.run do
+  let mut hi := 0; let mut lo := 1000
+  for r in List.range 7 do
+    let y := (x >>> (1600 * r)) % 2 ^ 1600
+    if y != 0 then
+      for c in List.range 8 do
+        let d := (y >>> (200 * c)) % 2 ^ 200
+        if d != 0 then
+          let l := Nat.log2 d + 1
+          hi := max hi l; lo := min lo l
+  return (hi, lo)
+
+/-- Bits that are kept of the shortest digit of a block, largest width. -/
+def keepB : Nat := 22
+def capB : Nat := 60
+
+/-- Rounds the entries up and packs them for `R7Store.st`: numbers `C`; for every entry the blocks from the top (number + 1 or 0, `o + 256 w + 65536 s`); the
+new entries. -/
+def pack (v : Array Nat) : Array Nat × Array (List (Nat × Nat)) × Array Nat := Id.run do
   let mut seen : Std.HashMap UInt64 (List Nat) := {}
-  let mut idx : Array Nat := #[]
   let mut same : Array Nat := Array.range v.size
+  -- blocks: entry, place, width, shift, digits
+  let mut bl : Array (Nat × Nat × Nat × Nat × Nat) := #[]
+  let mut new : Array Nat := v
   for i in List.range v.size do
     let h := hash v[i]!
     let l := seen.getD h []
     match l.find? fun j => v[j]! == v[i]! with
     | some j => same := same.set! i j
-    | none => seen := seen.insert h (i :: l); idx := idx.push i
-  let ord := idx.qsort fun a b => len[a]! > len[b]!
-  let mut bins : Array (Nat × Array (Nat × Nat)) := #[]
-  let mut start := 0
-  for i in ord do
-    let l := len[i]!
-    let mut done := false
-    -- full numbers at the beginning
-    while start < bins.size && bins[start]!.1 ≥ 190 do start := start + 1
-    for b in [start:bins.size] do
-      if bins[b]!.1 + l ≤ 200 then
-        bins := bins.modify b fun x => (x.1 + l, x.2.push (i, x.1))
-        done := true
-        break
-    unless done do bins := bins.push (l, #[(i, 0)])
-  let mut out : Array (Nat × Nat × Nat) := Array.replicate v.size (0, 0, 0)
+    | none =>
+      seen := seen.insert h (i :: l)
+      let mut z := 0
+      for b in List.range 4 do
+        let x := (v[i]! >>> (11200 * b)) % 2 ^ 11200
+        if x != 0 then
+          let (hi, lo) := lens x
+          let w := min hi (min (hi - lo + keepB) capB)
+          let sh := hi - w
+          let d := if sh == 0 then x else ((x + rep56 * (2 ^ sh - 1)) >>> sh) &&& (rep56 * (2 ^ (200 - sh) - 1))
+          let w := ((lens d).1 + 4) / 5 * 5
+          bl := bl.push (i, b, w, sh, d)
+          z := z + (d <<< sh) <<< (11200 * b)
+      new := new.set! i z
+  let ord := bl.qsort fun a b => a.2.2.1 > b.2.2.1
   let mut C : Array Nat := #[]
-  for b in bins do
-    let c := b.2.foldl (fun s y => s + v[y.1]! <<< y.2) 0
-    for (i, o) in b.2 do out := out.set! i (C.size, o, if b.2.size == 1 then 0 else len[i]!)
-    C := C.push c
-  return (C, same.map fun i => out[i]!)
+  -- numbers by free bits / 5
+  let mut fr : Array (List Nat) := Array.replicate 41 []
+  let mut out : Array (Array (Nat × Nat)) := Array.replicate v.size (Array.replicate 4 (0, 0))
+  for (i, b, w, sh, d) in ord do
+    let mut k := w / 5
+    while k < 41 && fr[k]!.isEmpty do k := k + 1
+    let (c, o) := if k < 41 then (fr[k]!.head!, 200 - 5 * k) else (C.size, 0)
+    if k < 41 then
+      fr := fr.modify k List.tail
+      C := C.modify c (· + d <<< o)
+    else C := C.push d
+    let r := (200 - o - w) / 5
+    if r > 0 then fr := fr.modify r (c :: ·)
+    out := out.modify i (·.set! (3 - b) (c + 1, o + 256 * w + 65536 * sh))
+  let o2 := out.map fun a => a.toList.dropWhile (·.1 == 0)
+  return (C, same.map fun i => o2[i]!, same.map fun i => new[i]!)
 
 end Chess.R7.Nv

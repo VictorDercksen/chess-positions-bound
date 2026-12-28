@@ -19,9 +19,7 @@ structure Fam where
   X : String
   top : String
   nm : String
-  /-- factors: name, values -/
-  nF : Name
-  vF : List (List (List Nat))
+  ph : Ph
   fl : Nat → Nat → Nat → Fr
   flE : Nat → Nat → Expr
   far : Nat
@@ -36,7 +34,7 @@ def topVcF (φ : Fam) (g td : Nat) (flE : Expr) : CommandElabM Vb := do
   let c := m.top.size; let n := depth c
   let h0 ← apN ``VecS.top [(`n, lit n), (`m, lit c), (`B, e7 s!"{φ.X}_BM"), (`fl, flE), (`T, e7 (φ.top ++ "T")), (`Q, e7 (φ.top ++ "V"))] [e7 (φ.top ++ "_c")]
   let h1 ← apN ``VecS.toB [(`n, lit n), (`m, lit c), (`e, lit 1), (`Q, e7 (φ.top ++ "V")), (`H, hcE φ.X (← φ.topE) flE 0)] [h0]
-  let V0 := (topL m φ.vF g td).map fun v => #[packV v] ++ Array.replicate 7 0
+  let V0 := (topL m φ.ph g td).map fun v => #[packV v] ++ Array.replicate 7 0
   return Vb.mk [e7 (φ.top ++ "V")] h1 [0] (lit 1) 1 V0 0 0
 
 /-- The files `7 .. lo` of a family. -/
@@ -69,7 +67,7 @@ partial def topShared (φ : Fam) (g td b : Nat) (key : String := "") : CommandEl
   return v
 
 /-- The result of a run: `nam_x : OK → S (range 8) VF7 ≤ X`, returns `X`. -/
-def finRun (X top nam : String) (F g td : Nat) (nF : Name) (topE flE Vx x : Expr) (p : Expr) (L : List Nat) (h e : Expr) (en val : Nat) : CommandElabM Nat := do
+def finRun (X top nam : String) (F g td : Nat) (φ : Ph) (topE flE Vx x : Expr) (p : Expr) (L : List Nat) (h e : Expr) (en val : Nat) : CommandElabM Nat := do
   let m ← m7 X
   let j := L.headD 0
   let c := cnt7 m 0
@@ -81,7 +79,7 @@ def finRun (X top nam : String) (F g td : Nat) (nF : Name) (topE flE Vx x : Expr
   let X0 := E' * 64 * (en * val) / E
   addT (c7 (nam ++ "_fl")) (isTrue (mkApp2 (c0 ``flB) (lit F) flE)) rflB
   let C := fun (s : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ Name.mkSimple s)
-  let phi := mkApp3 (c0 ``facL) (c0 nF) (lit g) (lit td)
+  let phi := φ.e g td
   let cE := c0 (cfg X).c
   let n := lit (depth m.top.size)
   let ble := fun (a b : Nat) => mkApp3 (c0 ``Nat.le_of_ble_eq_true) (lit a) (lit b) rflB
@@ -128,7 +126,7 @@ def famPair (φ : Fam) (F g td df dr : Nat) (sh : Array (Option Vb)) : CommandEl
   let c := cnt7 m 0
   let Vx := mkApp2 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs)
   let x := mkApp (c0 ``dsum7) (mkApp4 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs) (lit j) (lit 0))
-  finRun X φ.top nam F g td φ.nF topE flE Vx x (mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)) v.L v.h v.e v.en val
+  finRun X φ.top nam F g td φ.ph topE flE Vx x (mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)) v.L v.h v.e v.en val
 
 /-- The states of a file as one block, without combinations. -/
 def oneBk (f : Fr) (L : List Nat) : AF :=
@@ -143,24 +141,37 @@ def oneBk (f : Fr) (L : List Nat) : AF :=
 /-- The states before file `d` that are needed. -/
 def demS (DK df dr d : Nat) : List Nat := if d == df + 1 then [liveL DK df dr d] else states DK df dr d
 
-/-- The runs of `S1`: `D`'s king at `df dr`. -/
+/-- Applied constant with numbers. -/
+def nmE' (f : Name) (l : List Nat) : Expr := mkAppN (c0 f) (l.map lit).toArray
+def eB : Nat := 16
+def cstE (e : Nat) : Expr := .lam `f natT (.lam `r natT (lit e) .default) .default
+
+/-- Good shapes for `S1`: `D`'s king at `df dr`, exact classes. -/
 def famS (DK F R td : Nat) : Fam :=
   { X := machOf td, top := s!"top{grp6 (ktyp F R)}{td}", nm := s!"S{F}{R}", far := DK + 1
-    fl := fun df dr => fileS DK F R df dr td
-    flE := fun df dr => fileE7 DK F R df dr td
-    nF := (cfg (machOf td)).f, vF := (cfg (machOf td)).fv, lim := 12
-    af := fun df dr d => oneBk (fileS DK F R df dr td d) (demS DK df dr d) }
+    fl := fun df dr => fileG (val0 td) (cellEN DK df dr td) 1000 DK F R df dr
+    flE := fun df dr => mkAppN (c0 ``fileG) #[nmE' ``val0 [td], nmE' ``cellEN [DK, df, dr, td], lit 1000, lit DK, lit F, lit R, lit df, lit dr]
+    ph := phX, lim := 12
+    af := fun df dr d => oneBk (fileG (val0 td) (cellEN DK df dr td) 1000 DK F R df dr d) (demS DK df dr d) }
 
-/-- Bad shapes for `S1`: size of the weights, factor. -/
-def eB : Nat := 16
-def zB : List Nat := [4, 6]
-/-- `ex`: with the exact classes at `D`'s king. The small machine is good enough here. -/
-def famB (DK F R td z : Nat) (X ex : Bool) : Fam :=
-  let fl := fun (df dr : Nat) => if ex then fileVX X DK F R df dr td eB z else fileBX X DK F R df dr td eB z
-  { X := machP td, top := s!"stop{grp6 (ktyp F R)}{td}", nm := s!"{if ex then "V" else "B"}{if X then 1 else 0}{F}{R}", far := DK + 1
+/-- A value of an officer with its unit, expression and proof of `ValOK`. -/
+structure Va where
+  nm : String
+  val : Of → Nat
+  K : Nat
+  e : Expr
+  ok : Expr
+def vaC (td p q : Nat) (X : Bool) : Va :=
+  { nm := s!"C{if X then 1 else 0}", val := valC td p q X, K := 1000 * (p * q), e := .app (nmE' ``valC [td, p, q]) (boolE X), ok := .app (nmE' ``valC_ok [td, p, q]) (boolE X) }
+def vaU (td z : Nat) : Va := { nm := "U", val := valU td z, K := 1000 * z, e := nmE' ``valU [td, z], ok := nmE' ``valU_ok [td, z] }
+
+/-- Bad shapes for `S1`, small machine. `ex`: with the exact classes at `D`'s king. -/
+def famB (DK F R td : Nat) (v : Va) (sur ex : Bool) : Fam :=
+  let fl := fun (df dr : Nat) => if ex then fileG v.val (fun _ _ => eB) v.K DK F R df dr else fileG1 v.val eB v.K DK F R df dr
+  { X := machP td, top := (if sur then "s" else "b") ++ s!"top{grp6 (ktyp F R)}{td}", nm := s!"{if ex then "V" else "B"}{v.nm}{F}{R}", far := DK + 1
     fl := fl
-    flE := fun df dr => mkAppN (c0 (if ex then ``fileVX else ``fileBX)) #[boolE X, lit DK, lit F, lit R, lit df, lit dr, lit td, lit eB, lit z]
-    nF := (cfg (machOf td)).f, vF := (cfg (machOf td)).fv, lim := if ex then 16 else 3
+    flE := fun df dr => mkAppN (c0 (if ex then ``fileG else ``fileG1)) #[v.e, if ex then cstE eB else lit eB, lit v.K, lit DK, lit F, lit R, lit df, lit dr]
+    ph := if sur then phXS else phXB, lim := if ex then 16 else 3
     af := fun df dr d => oneBk (fl df dr d) (if ex then demS DK df dr d else [0]) }
 
 def cdiv (a b : Nat) : Nat := (a + b - 1) / b
@@ -168,7 +179,7 @@ def cdiv (a b : Nat) : Nat := (a + b - 1) / b
 /-- Value of a family without the kernel, one state: number and exponent. -/
 def runNum (φ : Fam) (g td df dr : Nat) : CommandElabM (Nat × Nat) := do
   let m ← m7 φ.X
-  let mut V := (topL m φ.vF g td).map fun v => #[packV v]
+  let mut V := (topL m φ.ph g td).map fun v => #[packV v]
   let mut e := 0
   for k in List.range 8 do
     let f := φ.fl df dr (7 - k)
@@ -188,47 +199,68 @@ def bestZ (zs : List Nat) (fam : Nat → Fam) (w : Nat → Nat × Nat) (g td df 
     if best.1 == 0 || n * best.2.2 < best.2.1 * q then best := (z, n, q)
   return best.1
 
-/-- Share of the bad shapes in ppm above which the exact classes are used. -/
-def thB : Nat := 2000
+/-- Share of the surplus in ppm above which the exact classes are used. -/
+def thB : Nat := 5000
+/-- Weights `p / q` for the colors. -/
+def pqB : List (Nat × Nat) := [(5, 4), (3, 2), (2, 1), (3, 1)]
+def pqX : Nat × Nat := (2, 1)
+def zU : List Nat := [3, 4, 6]
+
+/-- The shared vector for a bad run and the run. -/
+def runBad (ψ : Fam) (F g td df dr DK : Nat) (key : String) : CommandElabM Nat := do
+  let b := min 8 (df + DK + 1)
+  famPair ψ F g td df dr ((Array.replicate 9 none).set! b (some (← topShared ψ g td b key)))
 
 /-- `s1_F R_df dr : Tab1 → OK → OK → CardLE (PosS ...) v` (machine for the values, small machine for the bad shapes). -/
 def addS1 (DK F R td df dr : Nat) (sh : Array (Option Vb)) : CommandElabM Nat := do
   let φ := famS DK F R td
   let g := grp6 (ktyp F R)
   let x ← famPair φ F g td df dr sh
-  let eb := EwB F R df dr eB; let es := EwS DK F R df dr td
-  -- one state or exact classes
+  let eb := EwB F R df dr eB; let e0 := PP (eK7 (cellEN DK df dr td) F R df dr)
   let m ← m7 (machP td)
-  let mut best : Nat × Nat := (4, 0)
-  for z in zB do
-    let mut y := 0
-    for X in [true, false] do
-      let (y0, e) ← runNum (famB DK F R td z X false) g td df dr
-      y := y + 2 ^ m.f1 * 64 * (y0 * 2 ^ e) / 2 ^ (7 * m.sb + m.ua)
-    let r := 1000000 * 12 * es * y / (64 * z * eb * x)
-    if best.2 == 0 || r < best.2 then best := (z, r)
+  let num := fun (ψ : Fam) => do
+    let (y, e) ← runNum ψ g td df dr
+    return 2 ^ m.f1 * 64 * (y * 2 ^ e) / 2 ^ (7 * m.sb + m.ua)
+  -- one state or exact classes
+  let mut best : (Nat × Nat) × Nat := ((0, 1), 0)
+  for (p, q) in pqB do
+    let y := (← num (famB DK F R td (vaC td p q true) true false)) + (← num (famB DK F R td (vaC td p q false) true false))
+    let r := 1000000 * q * e0 * y / (p * eb * x)
+    if best.1.1 == 0 || r < best.2 then best := ((p, q), r)
+  let mut bu : Nat × Nat := (0, 0)
+  for z in zU do
+    let r := 1000000 * 6 * e0 * (← num (famB DK F R td (vaU td z) false false)) / (32 * z * eb * x)
+    if bu.1 == 0 || r < bu.2 then bu := (z, r)
   let ex : Bool := decide (best.2 > thB)
-  let z := if ex then 4 else best.1
-  let run := fun (X : Bool) => do
-    let ψ := famB DK F R td z X ex
-    famPair ψ F g td df dr ((Array.replicate 9 none).set! (min 8 (df + ψ.far)) (some (← topShared ψ g td (min 8 (df + ψ.far)) s!"z{z}")))
-  let y ← run true
-  let y' ← run false
-  let den := 2 ^ 26 * 2 ^ 112 * z * es * eb
-  let v := cdiv (64 * z * eb * x + 12 * es * y + 12 * es * y') den
+  let (p, q) := if ex then pqX else best.1
+  let exU : Bool := decide (bu.2 > thB / 5)
+  let z := if exU then 4 else bu.1
+  let ψ := fun (X : Bool) => famB DK F R td (vaC td p q X) true ex
+  let ψU := famB DK F R td (vaU td z) false exU
+  let yT ← runBad (ψ true) F g td df dr DK s!"p{p}q{q}"
+  let yF ← runBad (ψ false) F g td df dr DK s!"p{p}q{q}"
+  let u ← runBad ψU F g td df dr DK s!"z{z}"
+  let den := 2 ^ 25 * 2 ^ 112 * p * z * e0 * eb
+  let v := cdiv (32 * p * z * eb * x + 32 * q * z * e0 * yT + 32 * q * z * e0 * yF + 6 * p * e0 * u) den
   let C := cfg φ.X
   let ok := fun (X : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ `OK)
   let nam := s!"s1_{F}{R}_{df}{dr}"
-  let phi := mkApp3 (c0 ``facL) (c0 C.f) (lit g) (lit td)
-  let T := mkApp4 (c0 ``Tab1) (lit C.lo) (lit C.hi) (c0 C.f) (c0 C.c)
-  let tb ← apN ``Tab1.at [(`lo, lit C.lo), (`hi, lit C.hi), (`L, c0 C.f), (`c, c0 C.c), (`tm, lit (ktyp F R)), (`td, lit td)] [.bvar 2, rflB]
-  let r := fun (X : Bool) => Expr.app (e7 s!"{(famB DK F R td z X ex).nm}_{df}{dr}_x") (.bvar 0)
-  let pf ← apN (if ex then ``S1_pairX else ``S1_pairE) [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`e, lit eB), (`z, lit z), (`c, c0 C.c),
-    (`K, lit 112), (`φ, phi), (`X, lit x), (`Y, lit y), (`Y', lit y'), (`v, lit v)] [tb, .app (e7 s!"{φ.nm}_{df}{dr}_x") (.bvar 1), r true, r false, rflB, rflB]
+  let T := mkAppN (c0 ``Tab1) #[lit C.lo, lit C.hi, c0 ``fX, c0 ``fXB, c0 C.c]
+  let tb ← apN ``Tab1.at [(`lo, lit C.lo), (`hi, lit C.hi), (`L, c0 ``fX), (`LB, c0 ``fXB), (`c, c0 C.c), (`tm, lit (ktyp F R)), (`td, lit td)] [.bvar 2, rflB]
+  let H := fun (φ : Ph) => mkApp (c0 ``Hv) (mkApp3 (c0 ``hF) (φ.e g td) (c0 C.c) (lit 112))
+  let base := fun (K X : Nat) (φ : Ph) => [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`K, lit K), (`H, H φ), (`X, lit X)]
+  let r0 ← apN ``RB.mkV ((`val, nmE' ``val0 [td]) :: (`E, nmE' ``cellEN [DK, df, dr, td]) :: base 1000 x phX) [nmE' ``val0_ok [td], rflB, .app (e7 s!"{φ.nm}_{df}{dr}_x") (.bvar 1)]
+  let rB := fun (ψ : Fam) (v : Va) (ex : Bool) (X : Nat) => do
+    let h := Expr.app (e7 s!"{ψ.nm}_{df}{dr}_x") (.bvar 0)
+    if ex then apN ``RB.mkV ((`val, v.e) :: (`E, cstE eB) :: base v.K X ψ.ph) [v.ok, rflB, h]
+    else apN ``RB.mk1 ((`val, v.e) :: (`e, lit eB) :: base v.K X ψ.ph) [v.ok, rflB, h]
+  let pf ← apN ``N1_pair [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`p, lit p), (`q, lit q), (`z, lit z), (`E0, lit e0), (`e, lit eB),
+    (`K, lit 112), (`v, lit v), (`L, c0 ``fX), (`LB, c0 ``fXB), (`g, lit g), (`c, c0 C.c), (`X, lit x), (`YT, lit yT), (`YF, lit yF), (`U, lit u)]
+    [tb, r0, ← rB (ψ true) (vaC td p q true) ex yT, ← rB (ψ false) (vaC td p q false) ex yF, ← rB ψU (vaU td z) exU u, rflB, rflB, rflB]
   let ty := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosS) #[lit DK, lit F, lit R, lit df, lit dr]) (lit v)
   addT (c7 nam) (.forallE `T T (.forallE `M (ok φ.X) (.forallE `M' (ok (machP td)) ty .default) .default) .default)
     (.lam `T T (.lam `M (ok φ.X) (.lam `M' (ok (machP td)) pf .default) .default) .default)
-  logT s!"{nam} {v} bad {1000000 * 12 * es * (y + y') / (64 * z * eb * x)} ppm (one state {best.2}), exact classes {ex}, z {z}" 0
+  logT s!"{nam} {v} surplus {1000000 * q * e0 * (yT + yF) / (p * eb * x)} ppm (one state {best.2}), exact {ex}, {p}/{q}; old term {1000000 * 6 * e0 * u / (32 * z * eb * x)} ppm, exact {exU}, z {z}" 0
   return v
 
 /-- All squares of `D`'s king of the types `tds` for one square of `M`'s king. -/
@@ -247,7 +279,6 @@ def addSqS (DK F R : Nat) (tds : List Nat) (only : List Nat := []) : CommandElab
 
 /-! ## Two checkers -/
 
-def zB2 : List Nat := [4, 6]
 def auC (df dr : Nat) : Expr := e7 s!"Au{df}{dr}"
 /-- The automaton as a function of the file. -/
 def auF (df dr : Nat) : Expr := natLam `d (mkApp4 (mkConst ``List.getD [0]) (c0 ``Au) (auC df dr) (.bvar 0) (c0 ``Chess.R7.instInhabitedAu.default))
@@ -266,41 +297,48 @@ def famP (DK F R td df dr : Nat) (au : Array AF) : Fam :=
   { X := machP td, top := s!"mtop{grp6 (ktyp F R)}{td}", nm := s!"P{F}{R}", far := 8
     fl := fun a b f => fileP F R a b f au[f]!.A
     flE := fun a b => .lam `d natT (mkAppN (c0 ``fileP) #[lit F, lit R, lit a, lit b, .bvar 0, (Expr.app (auF df dr) (.bvar 0)).headBeta]) .default
-    nF := (cfg (machP td)).m, vF := (cfg (machP td)).mv, lim := 12
+    ph := phM, lim := 12
     af := fun _ _ f => au[f]! }
 
 def famB2 (F R td z : Nat) : Fam :=
-  { X := machP td, top := s!"mtop{grp6 (ktyp F R)}{td}", nm := s!"D{F}{R}", far := 3
+  { X := machP td, top := s!"ytop{grp6 (ktyp F R)}{td}", nm := s!"D{F}{R}", far := 3
     fl := fun df dr => fileB2 F R df dr eB z
     flE := fun df dr => mkAppN (c0 ``fileB2) #[lit F, lit R, lit df, lit dr, lit eB, lit z]
-    nF := (cfg (machP td)).m, vF := (cfg (machP td)).mv, lim := 2
+    ph := phMB, lim := 2
     af := fun df dr d => oneBk (fileB2 F R df dr eB z d) [0] }
+def famC2 (F R td p q : Nat) (X : Bool) : Fam :=
+  { X := machP td, top := s!"xtop{grp6 (ktyp F R)}{td}", nm := s!"D{if X then 1 else 0}_{F}{R}", far := 3
+    fl := fun df dr => fileC2 p q X F R df dr eB
+    flE := fun df dr => mkAppN (c0 ``fileC2) #[lit p, lit q, boolE X, lit F, lit R, lit df, lit dr, lit eB]
+    ph := phMS, lim := 2
+    af := fun df dr d => oneBk (fileC2 p q X F R df dr eB d) [0] }
 
 /-- `s2_F R_df dr : Tab2 → OK → CardLE (PosP ...) v`. -/
-def addS2 (DK F R td df dr : Nat) (z : Nat) (shB : Array (Option Vb)) : CommandElabM Nat := do
+def addS2 (DK F R td df dr p q z : Nat) (shT shF shU : Array (Option Vb)) : CommandElabM Nat := do
   let au := bestAuto DK df dr
   let φ := famP DK F R td df dr au; let ψ := famB2 F R td z
   let g := grp6 (ktyp F R)
   let sh := (Array.replicate 9 none).set! 8 (some (← topVcF φ g td (φ.flE 100 0)))
   let x ← famPair φ F g td df dr sh
-  let y ← famPair ψ F g td df dr shB
+  let yT ← famPair (famC2 F R td p q true) F g td df dr shT
+  let yF ← famPair (famC2 F R td p q false) F g td df dr shF
+  let u ← famPair ψ F g td df dr shU
   let ρ := S (Chess.DC.pats DK (qs df dr)) fun q => rT q.ty
   let eb := EwB F R df dr eB; let ep := EwP F R df dr
-  let den := 1600 * 2 ^ 20 * 2 ^ 112 * z * ep * eb
-  let v := cdiv (16 * z * eb * x + 6 * z ^ 2 * ep * (ρ * y)) den
+  let den := 1600 * 2 ^ 20 * 2 ^ 112 * q * z * ep * eb
+  let v := cdiv (16 * q * z * eb * x + 16 * p * z * ep * (ρ * yT) + 16 * p * z * ep * (ρ * yF) + 6 * q * z ^ 2 * ep * (ρ * u)) den
   let C := cfg φ.X
   let ok := c0 (`Chess.C7 ++ Name.mkSimple φ.X ++ `OK)
   let nam := s!"s2_{F}{R}_{df}{dr}"
-  let phi := mkApp3 (c0 ``facL) (c0 C.m) (lit g) (lit td)
-  let cE := c0 C.c
-  let T := mkApp4 (c0 ``Tab2) (lit C.lo) (lit C.hi) (c0 C.m) (c0 C.c)
-  let tb ← apN ``Tab2.at [(`lo, lit C.lo), (`hi, lit C.hi), (`L, c0 C.m), (`c, c0 C.c), (`tm, lit (ktyp F R)), (`td, lit td)] [.bvar 1, rflB]
-  let pf ← apN ``S2_pair [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`e, lit eB), (`z, lit z), (`c, cE), (`K, lit 112), (`φ, phi),
-    (`au, auF df dr), (`X, lit x), (`Y, lit y), (`ρ, lit ρ), (`v, lit v)]
-    [tb, e7 s!"Au{df}{dr}_ok", .app (e7 s!"{φ.nm}_{df}{dr}_x") (.bvar 0), .app (e7 s!"{ψ.nm}_{df}{dr}_x") (.bvar 0), e7 s!"Au{df}{dr}_rho", rflB, rflB]
+  let T := mkAppN (c0 ``Tab2) #[lit C.lo, lit C.hi, c0 ``mX, c0 ``mXB, c0 C.c]
+  let tb ← apN ``Tab2.at [(`lo, lit C.lo), (`hi, lit C.hi), (`L, c0 ``mX), (`LB, c0 ``mXB), (`c, c0 C.c), (`tm, lit (ktyp F R)), (`td, lit td)] [.bvar 1, rflB]
+  let r := fun (ψ : Fam) => Expr.app (e7 s!"{ψ.nm}_{df}{dr}_x") (.bvar 0)
+  let pf ← apN ``N2_pair [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`p, lit p), (`q, lit q), (`z, lit z), (`e, lit eB), (`K, lit 112),
+    (`v, lit v), (`ρ, lit ρ), (`L, c0 ``mX), (`LB, c0 ``mXB), (`g, lit g), (`c, c0 C.c), (`au, auF df dr), (`X, lit x), (`YT, lit yT), (`YF, lit yF), (`U, lit u)]
+    [tb, e7 s!"Au{df}{dr}_ok", r φ, r (famC2 F R td p q true), r (famC2 F R td p q false), r ψ, e7 s!"Au{df}{dr}_rho", rflB, rflB]
   let ty := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosP) #[lit DK, lit F, lit R, lit df, lit dr]) (lit v)
   addT (c7 nam) (.forallE `T T (.forallE `M ok ty .default) .default) (.lam `T T (.lam `M ok pf .default) .default)
-  logT s!"{nam} {v} bad per mille {1000 * 6 * z ^ 2 * ep * (ρ * y) / (16 * z * eb * x)}, z {z}" 0
+  logT s!"{nam} {v} surplus {1000000 * p * ep * (ρ * (yT + yF)) / (q * eb * x)} ppm, {p}/{q}; old term {1000000 * 6 * z * ep * (ρ * u) / (16 * eb * x)} ppm, z {z}" 0
   return v
 
 /-- Squares of `D`'s king (`8 df + dr`) of one type for one square of `M`'s king, two checkers. -/
@@ -308,12 +346,21 @@ def addSqP (DK F R : Nat) (kds : List Nat) : CommandElabM Unit := do
   let g := grp6 (ktyp F R)
   let some i0 := kds.head? | return
   let td := ktyp (i0 / 8) (i0 % 8)
-  let z ← bestZ zB2 (famB2 F R td) (fun z => (z, 1)) g td (i0 / 8) (i0 % 8)
+  let z ← bestZ [2, 3, 4, 6] (famB2 F R td) (fun z => (z, 1)) g td (i0 / 8) (i0 % 8)
+  let mut best : (Nat × Nat) × Nat := ((0, 1), 0)
+  for (p, q) in pqB do
+    let (y, e) ← runNum (famC2 F R td p q true) g td (i0 / 8) (i0 % 8)
+    let (y', e') ← runNum (famC2 F R td p q false) g td (i0 / 8) (i0 % 8)
+    let r := p * (y * 2 ^ e + y' * 2 ^ e') / q
+    if best.1.1 == 0 || r < best.2 then best := ((p, q), r)
+  let (p, q) := best.1
   let lo := kds.foldl (fun a i => min a (min 8 (i / 8 + 3))) 8
-  let shB ← famShared (famB2 F R td z) g td lo
+  let shT ← famShared (famC2 F R td p q true) g td lo
+  let shF ← famShared (famC2 F R td p q false) g td lo
+  let shU ← famShared (famB2 F R td z) g td lo
   for i in kds do
     if ktyp (i / 8) (i % 8) != td then throwError "types"
-    unless adjK F R (i / 8) (i % 8) do discard <| addS2 DK F R td (i / 8) (i % 8) z shB
+    unless adjK F R (i / 8) (i % 8) do discard <| addS2 DK F R td (i / 8) (i % 8) p q z shT shF shU
 
 /-! ## Castling -/
 
@@ -332,7 +379,7 @@ def famR (i j F R td z : Nat) : Fam :=
   let X := machP td
   let fl := fun (df dr : Nat) => if z == 0 then fileR mks F R df dr else fileRB mks F R df dr eB z
   { X, top := s!"rtop{X}{nR i}{nR j}", nm := (if z == 0 then "R" else "Q") ++ s!"{i}{j}_{F}{R}", far := 8
-    nF := (cfg X).r, vF := (cfg X).rv, lim := 4
+    ph := phR X, lim := 4
     fl := fun df dr => fl df dr
     flE := fun df dr => if z == 0 then mkAppN (c0 ``fileR) #[rksE i j, lit F, lit R, lit df, lit dr]
       else mkAppN (c0 ``fileRB) #[rksE i j, lit F, lit R, lit df, lit dr, lit eB, lit z]
@@ -350,7 +397,7 @@ def addS3 (i j F R df dr z : Nat) : CommandElabM Nat := do
   let v := cdiv (16 * z * eb * x + 6 * ep * y) den
   let C := cfg φ.X
   let ok := c0 (`Chess.C7 ++ Name.mkSimple φ.X ++ `OK)
-  let phi := mkApp3 (c0 ``facL) (c0 C.r) (lit g) (lit h)
+  let phi := φ.ph.e g h
   let T := mkApp4 (c0 ``Tab3) (lit C.lo) (lit C.hi) (c0 C.r) (c0 C.c)
   let tb ← apN ``Tab3.at [(`lo, lit C.lo), (`hi, lit C.hi), (`L, c0 C.r), (`c, c0 C.c), (`tm, lit (ktyp F R)), (`td, lit td), (`nw, lit g), (`nb, lit h)] [.bvar 1, rflB]
   let pf ← apN ``S3_pair [(`mw, rsE i 0), (`mb, rsE j 7), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`e, lit eB), (`z, lit z), (`c, c0 C.c), (`K, lit 112), (`φ, phi),

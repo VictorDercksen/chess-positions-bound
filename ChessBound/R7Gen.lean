@@ -1,4 +1,5 @@
 import ChessBound.R7Native
+import ChessBound.R7Store
 import ChessBound.R7Pair
 import ChessBound.R7Pairs
 import ChessBound.R7Cfg
@@ -137,16 +138,13 @@ def stepN7 (m : M7) (d : Nat) (f : Fr) (L L' : List Nat) (s : Nat) (V : Array (A
     let r := runF opsN mk f (fun τ j => A[j]![τ]!) L
     (L.zip r).foldl (fun a x => a.set! x.1 (((x.2 + ps) >>> s) &&& hs)) (Array.replicate 8 0)
 
-/-! ## Several entries in one number
+/-! ## Stored entries, see `R7Store` -/
 
-The digits of most entries are much shorter than 200 bits. Entries of the stored vectors are put side by side in the digits of one number; a leaf of
-the stored tree is then `(C >>> o) &&& mask`. The kernel only sees an expression with the same value. -/
-
-def packLeaves (v : Array Nat) : Array Expr :=
-  let (C, l) := Nv.pack v
+def packLeaves (v : Array Nat) : Array Expr × Array Nat :=
+  let (C, l, new) := Nv.pack v
   let e := C.map lit
-  let mk := (Array.range 21).map fun i => lit (Nv.rep 320 (2 ^ (10 * i) - 1))
-  l.map fun (i, o, n) => if n == 0 then e[i]! else land (if o == 0 then e[i]! else shr e[i]! (lit o)) mk[n / 10]!
+  let z := lit 0
+  (l.map fun bs => bs.foldl (fun r (c, k) => mkApp3 (c0 ``st) r (if c == 0 then z else e[c - 1]!) (lit k)) z, new)
 
 /-- A file in the form of `R7Native`. -/
 def nvF (f : Fr) : Nv.Fi :=
@@ -296,20 +294,41 @@ def machOf (td : Nat) : String := if td < 3 then "E" else "I"
 /-- The smaller machines for two checkers. -/
 def machP (td : Nat) : String := machOf td ++ "s"
 
-/-- Values at the end with the factors `L` at `g`, `td`. -/
-def topL (m : M7) (L : List (List (List Nat))) (g td : Nat) : Array (Array Nat) :=
-  let F := ((L.getD g []).getD td []).toArray
-  m.top.map fun v => (Array.range 28).map fun n => (v[n]! * F.getD n 0 * 2 ^ m.sig[n]! + 63) / 64
-def topV (m : M7) (g td : Nat) (mk := false) : Array (Array Nat) := topL m (if mk then (cfg (machOf td)).mv else (cfg (machOf td)).fv) g td
+/-- A choice of factors: a list, or the surplus of a list over another one; with their names. -/
+inductive Ph
+  | fac (n : Name) (v : List (List (List Nat)))
+  | sur (n nB : Name) (v vB : List (List (List Nat)))
+  deriving Inhabited
+def phX : Ph := .fac ``fX fX
+def phXB : Ph := .fac ``fXB fXB
+def phXS : Ph := .sur ``fX ``fXB fX fXB
+def phM : Ph := .fac ``mX mX
+def phMB : Ph := .fac ``mXB mXB
+def phMS : Ph := .sur ``mX ``mXB mX mXB
+def Ph.f : Ph → Nat → Nat → Nat → Nat
+  | .fac _ v, g, td, n => facL v g td n
+  | .sur _ _ v vB, g, td, n => surL v vB g td n
+def Ph.e : Ph → Nat → Nat → Expr
+  | .fac n _, g, td => mkApp3 (c0 ``facL) (c0 n) (lit g) (lit td)
+  | .sur n nB _ _, g, td => mkApp4 (c0 ``surL) (c0 n) (c0 nB) (lit g) (lit td)
+/-- Nothing from 28 on. -/
+def Ph.big : Ph → Nat → Nat → CommandElabM Expr
+  | .fac n _, g, td => apN ``facL_big [(`L, c0 n), (`g, lit g), (`td, lit td)] [rflB]
+  | .sur n nB _ _, g, td => apN ``surL_big [(`L, c0 n), (`LB, c0 nB), (`g, lit g), (`td, lit td)] [rflB]
+
+/-- Values at the end. -/
+def topL (m : M7) (φ : Ph) (g td : Nat) : Array (Array Nat) :=
+  let F := (Array.range 28).map (φ.f g td)
+  m.top.map fun v => (Array.range 28).map fun n => (v[n]! * F[n]! * 2 ^ m.sig[n]! + 63) / 64
 
 def packV (v : Array Nat) : Nat := (List.range 28).foldl (fun s n => s + (v[n]! * repN 8) <<< (1600 * n)) 0
 
 /-- Values at the end for a group of the type of `M`'s king and a type of `D`'s king. -/
-def addTopL (X nm : String) (nF : Name) (vF : List (List (List Nat))) (g td : Nat) : CommandElabM Unit := do
+def addTopL (X nm : String) (φ : Ph) (g td : Nat) : CommandElabM Unit := do
   let m ← m7 X
   let t0 ← IO.monoMsNow
   let c := m.top.size; let n := depth c
-  let v := topL m vF g td
+  let v := topL m φ g td
   let p5 := pT natT 5
   let z := lit 0
   let l5 := fun (i : Nat) => treeE natT (fun j => lit v[i]![j]!) z 28 5 0 1
@@ -320,26 +339,32 @@ def addTopL (X nm : String) (nF : Name) (vF : List (List (List Nat))) (g td : Na
     (.proj ``Prod 0 (.proj ``Prod 0 (.proj ``Prod 0 (mkApp4 (c0 ``P.get) p3T (lit n) (e7 (nm ++ "V")) (.bvar 0))))))
   belowE7 (nm ++ "_c") p c 32
   -- the numbers contain the factors and the values of the certificate
-  let L := c0 nF
   let C := fun (s : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ Name.mkSimple s)
+  let M := e7 (nm ++ "M")
+  addE (c7 (nm ++ "M")) (lT natT) (lnE ((List.range 28).map fun i => φ.f g td i * 2 ^ m.sig[i]!))
+  let mi := fun (i : Expr) => mkApp4 (mkConst ``List.getD [0]) natT M i z
   let q := natLam `t (mkApp3 (mkConst ``List.all [0]) natT (mkApp (c0 ``List.range) (lit 28)) (natLam `i
-    (mkApp2 (c0 ``Nat.ble) (mul (mkApp4 (c0 ``facL) L (lit g) (lit td) (.bvar 0)) (mul (.app (C "sg") (.bvar 0))
-        (mkApp3 (c0 ``dig) (lit 80) (mkApp4 (c0 ``P.get) natT (lit n) (C "L8") (.bvar 1)) (.bvar 0))))
+    (mkApp2 (c0 ``Nat.ble) (mul (mi (.bvar 0)) (mkApp3 (c0 ``dig) (lit 80) (mkApp4 (c0 ``P.get) natT (lit n) (C "L8") (.bvar 1)) (.bvar 0)))
       (mul (lit 64) (mkApp4 (c0 ``P.get) natT (lit 5) (mkApp4 (c0 ``P.get) p5 (lit n) (e7 (nm ++ "T")) (.bvar 1)) (.bvar 0))))))
   belowE7 (nm ++ "_o") q (2 ^ n) 64
-  addT (c7 (nm ++ "_ok")) (mkAppN (c0 ``topOK) #[mkApp3 (c0 ``facL) L (lit g) (lit td), C "sg", lit 80, lit 6, lit n, C "L8", e7 (nm ++ "T")])
-    (← apN ``topOK.of [(`L, L), (`g, lit g), (`td, lit td), (`sg, C "sg"), (`w, lit 80), (`lam, lit 6), (`n, lit n), (`N, lit (2 ^ n)), (`V, C "L8"), (`T, e7 (nm ++ "T"))]
-      [rflB, rflB, e7 (nm ++ "_o")])
+  addT (c7 (nm ++ "_ok")) (mkAppN (c0 ``topOK) #[φ.e g td, C "sg", lit 80, lit 6, lit n, C "L8", e7 (nm ++ "T")])
+    (← apN ``topOK.of [(`φ, φ.e g td), (`sg, C "sg"), (`M, M), (`w, lit 80), (`lam, lit 6), (`n, lit n), (`N, lit (2 ^ n)), (`V, C "L8"), (`T, e7 (nm ++ "T"))]
+      [← φ.big g td, rflB, rflB, e7 (nm ++ "_o")])
   logT s!"values at the end {nm}" t0
 
-/-- For a group of the type of `M`'s king and a type of `D`'s king. -/
-def addTop7 (g td : Nat) (mk := false) : CommandElabM Unit := do
-  let X := if mk then machP td else machOf td
-  let C := cfg X
-  addTopL X ((if mk then "m" else "") ++ s!"top{g}{td}") (if mk then C.m else C.f) (if mk then C.mv else C.fv) g td
-/-- Factors for at most one checker, small machine (bad shapes). -/
-def addTopS (g td : Nat) : CommandElabM Unit := addTopL (machP td) s!"stop{g}{td}" (cfg (machOf td)).f (cfg (machOf td)).fv g td
+/-- Good shapes, at most one checker: `top`. -/
+def addTop7 (g td : Nat) : CommandElabM Unit := addTopL (machOf td) s!"top{g}{td}" phX g td
+/-- Small machine, bad shapes, at most one checker: surplus `stop`, old term `btop`. -/
+def addTopS (g td : Nat) : CommandElabM Unit := do
+  addTopL (machP td) s!"stop{g}{td}" phXS g td
+  addTopL (machP td) s!"btop{g}{td}" phXB g td
+/-- Small machine, two checkers: patterns `mtop`, surplus `xtop`, old term `ytop`. -/
+def addTopM (g td : Nat) : CommandElabM Unit := do
+  addTopL (machP td) s!"mtop{g}{td}" phM g td
+  addTopL (machP td) s!"xtop{g}{td}" phMS g td
+  addTopL (machP td) s!"ytop{g}{td}" phMB g td
+def phR (X : String) : Ph := .fac (cfg X).r (cfg X).rv
 /-- For castling: `nw` rooks of `M`, `nb` rooks of `D` on given squares. -/
-def addTopR (X : String) (nw nb : Nat) : CommandElabM Unit := addTopL X s!"rtop{X}{nw}{nb}" (cfg X).r (cfg X).rv nw nb
+def addTopR (X : String) (nw nb : Nat) : CommandElabM Unit := addTopL X s!"rtop{X}{nw}{nb}" (phR X) nw nb
 
 end Chess.R7.Gen

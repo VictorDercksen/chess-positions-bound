@@ -279,60 +279,20 @@ def storeB (X nam : String) (topE flE : Expr) (v : Vb) : CommandElabM Vb := do
   let c := cnt7 m d; let n := depth c
   let mut Qn : List Expr := []
   let nb := v.Qs.length
-  let lv ← tim 1 (do let l := packLeaves (v.V.flatMap fun x => (Array.range (8 * nb)).map fun j => x.getD j 0); if l.size == 1 then { logT "" 0 }; return l)
+  let (lv, new) ← tim 1 (do let l := packLeaves (v.V.flatMap fun x => (Array.range (8 * nb)).map fun j => x.getD j 0); if l.1.size == 1 then { logT "" 0 }; return l)
   for b in List.range nb do
     let l3 := fun (i : Nat) => mk8E natT ((Array.range 8).map fun j => lv[8 * nb * i + 8 * b + j]!)
     tim 3 (addE (c7 s!"{nam}_{b}") (ptrT n) (treeE p3T l3 (l3 0) c n 0 1))
     Qn := Qn ++ [e7 s!"{nam}_{b}"]
-    tim 4 (addT (c7 s!"{nam}_{b}_c") (isTrue (mkApp3 (c0 ``Chess.R7.eq8) (lit n) v.Qs[b]! (e7 s!"{nam}_{b}"))) rflB)
-  let mut pf := mkApp (c0 ``Qs_nil) (lit n)
+    tim 4 (addT (c7 s!"{nam}_{b}_c") (isTrue (mkApp3 (c0 ``Chess.R7.ge8) (lit n) v.Qs[b]! (e7 s!"{nam}_{b}"))) rflB)
+  let mut pf := mkApp (c0 ``Ges.nil) (lit n)
   for i in List.range v.Qs.length do
     let b := v.Qs.length - 1 - i
-    pf := mkAppN (c0 ``Qs_cons) #[lit n, v.Qs[b]!, Qn[b]!, qsE n (v.Qs.drop (b + 1)), qsE n (Qn.drop (b + 1)), e7 s!"{nam}_{b}_c", pf]
+    pf := mkAppN (c0 ``Ges.cons) #[lit n, v.Qs[b]!, Qn[b]!, qsE n (v.Qs.drop (b + 1)), qsE n (Qn.drop (b + 1)), e7 s!"{nam}_{b}_c", pf]
   let H := hcE X topE flE v.k
-  let h ← apN ``VecP.eqs [(`p, mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)), (`n, lit n), (`m, lit c), (`L, lnE v.L), (`Qs, qsE n v.Qs), (`Qs', qsE n Qn), (`H, H), (`e, v.e), (`e', lit v.en)] [v.h, pf, rflB, rflB, rflB]
+  let h ← apN ``VecP.ges [(`p, mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)), (`n, lit n), (`m, lit c), (`L, lnE v.L), (`Qs, qsE n v.Qs), (`Qs', qsE n Qn), (`H, H), (`e, v.e), (`e', lit v.en)] [v.h, pf, rflB, rflB, rflB]
   addT (c7 (nam ++ "_ok")) (mkAppN (c0 ``VecS) #[lit c, lnE v.L, mkApp2 (c0 ``VB) (lit n) (qsE n Qn), H, lit v.en]) h
-  return { v with Qs := Qn, h := e7 (nam ++ "_ok"), e := lit v.en, δ := 0 }
-
-/-- Test: one pair, all files. -/
-def addPairP (DK F R df dr bad lim : Nat) : CommandElabM Unit := do
-  let t0 ← IO.monoMsNow
-  let td := ktyp df dr; let g := grp6 (ktyp F R); let X := machOf td
-  let m ← m7 X
-  let au ← addAuto DK df dr
-  logT s!"automaton, {autoCost au} evaluations, blocks {au.map (·.bs.size)}" t0
-  let nam := s!"P{F}{R}_{df}{dr}"
-  let topE := mkApp2 (c0 ``topG) (lit (depth m.top.size)) (e7 s!"mtop{g}{td}T")
-  let auC := e7 s!"Au{df}{dr}"
-  let flE := Expr.lam `d natT (mkAppN (c0 ``fileP) #[lit F, lit R, lit df, lit dr, .bvar 0,
-    mkApp4 (mkConst ``List.getD [0]) (c0 ``Au) auC (.bvar 0) (c0 ``Chess.R7.instInhabitedAu.default)]) .default
-  let c := m.top.size; let n := depth c
-  let nm := s!"mtop{g}{td}"
-  let h0 ← apN ``VecS.top [(`n, lit n), (`m, lit c), (`B, e7 s!"{X}_BM"), (`fl, flE), (`T, e7 (nm ++ "T")), (`Q, e7 (nm ++ "V"))] [e7 (nm ++ "_c")]
-  let h1 ← apN ``VecS.toB [(`n, lit n), (`m, lit c), (`e, lit 1), (`Q, e7 (nm ++ "V")), (`H, hcE X topE flE 0)] [h0]
-  let V0 := (topV m g td true).map fun v => #[packV v] ++ Array.replicate 7 0
-  let mut v : Vb := Vb.mk [e7 (nm ++ "V")] h1 [0] (lit 1) 1 V0 0 0
-  let mut acc := 0
-  for k in List.range 8 do
-    let d := 7 - k
-    let low := d ≥ 2 && acc + au[d]!.A.cd.length ≥ lim
-    v ← stepP X nam (fileP F R df dr d au[d]!.A) flE topE au[d]! v low
-    logT s!"pair {F}{R} {df}{dr}, file {d}, states {v.L.length}, evaluations {au[d]!.A.cd.length}" t0
-    acc := acc + au[d]!.A.cd.length
-    if low then
-      acc := 0
-      v ← storeB X s!"{nam}_V{d}" topE flE v
-      logT s!"stored" t0
-  let val := dsN7 v.V[0]![0]! - (if bad == 1 then 1 else 0)
-  let c := cnt7 m 0
-  let x := mkApp (c0 ``dsum7) (mkApp4 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs) (lit 0) (lit 0))
-  addT (c7 (nam ++ "_v")) (isTrue (mkApp2 (c0 ``Nat.beq) x (lit val))) rflB
-  -- the bound for the sum over all lines of `M`'s king
-  let f7 ← apN ``VecS.fin [(`p, mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)), (`m, lit c), (`L, lnE v.L), (`V, mkApp2 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs)),
-    (`H, hcE X topE flE 8), (`e, v.e), (`v, lit val), (`j, lit 0)]
-    [v.h, .app (mkApp2 (c0 ``Nat.le_of_ble_eq_true) (lit 1) (lit c)) rflB, mkApp3 (mkConst ``List.Mem.head [0]) natT (lit 0) (lnE (v.L.drop 1)),
-      mkApp3 (c0 ``Nat.eq_of_beq_eq_true) x (lit val) (e7 (nam ++ "_v"))]
-  addI (c7 nam) f7
-  logT s!"pair {F}{R} {df}{dr}, value {val}, factor 2^{Nat.log2 v.en}, checked" t0
+  let V := (Array.range v.V.size).map fun i => (Array.range (8 * nb)).map fun j => new[8 * nb * i + j]!
+  return { v with Qs := Qn, h := e7 (nam ++ "_ok"), e := lit v.en, V, δ := 0 }
 
 end Chess.R7.Gen

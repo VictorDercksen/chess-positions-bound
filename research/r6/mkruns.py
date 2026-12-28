@@ -21,7 +21,7 @@ for g in range(3):
         d=f"group {g} of the squares of M's king, type {t} of D's king"
         w(f'R7Top{g}{t}',['R7Gen','R7Bt'+mac(t)],'Values at the end, '+d,f'run_cmd Chess.R7.Gen.addTop7 {g} {t}\n')
         w(f'R7Sop{g}{t}',['R7Gen','R7Bt'+mac(t)+'s'],'Values at the end for the bad shapes, '+d,f'run_cmd Chess.R7.Gen.addTopS {g} {t}\n')
-        w(f'R7Mop{g}{t}',['R7Gen','R7Bt'+mac(t)+'s'],'Values at the end for two checkers, '+d,f'run_cmd Chess.R7.Gen.addTop7 {g} {t} true\n')
+        w(f'R7Mop{g}{t}',['R7Gen','R7Bt'+mac(t)+'s'],'Values at the end for two checkers, '+d,f'run_cmd Chess.R7.Gen.addTopM {g} {t}\n')
 for X in ('Es','Is'):
     for a in range(3):
         for b in range(3):
