@@ -72,9 +72,6 @@ def blocks8 (au : Array Au) (fl : Nat → Fr) : Option (Array AF8) := Id.run do
   for f in List.range 8 do
     let fr := fl f
     let clo := fun (T0 : List Nat) => fr.cs.foldl (fun T c => (T ++ T.flatMap fun s => (c.tm s).map Tm.j).eraseDups) T0
-    let cs := fr.cs.toArray
-    -- inner states at the end, exactly
-    let ends := fun (T0 : List Nat) => cs.foldl (fun T c => (T.flatMap fun s => (c.tm s).map Tm.j).eraseDups) T0
     let nb := (D.foldl (fun m j => max m (j + 1)) 0 + 7) / 8
     let mut bs : Array Bk := #[]
     let mut rows : List Nat := []
@@ -84,13 +81,13 @@ def blocks8 (au : Array Au) (fl : Nat → Fr) : Option (Array AF8) := Id.run do
       let T := clo (clo T0)
       let src := (T.filterMap fun s => fr.out.getD s none).eraseDups
       if src.length > 8 then return none
-      let dem := ((ends T0).filterMap fun s => fr.out.getD s none).eraseDups
-      let _ := dem
       rows := (rows ++ src).eraseDups
       bs := bs.push { Lo, T, src }
     out := out.push { A := au[f]!, mx := fr.mx, rows, bs }
     D := if fr.mx.isEmpty then rows else (rows.flatMap fun s => (fr.mx.getD s []).map (·.2)).eraseDups
-    if f < 7 && !fr.mx.isEmpty && (D.foldl max 0) / 8 ≥ 8 then return none
+    unless fr.mx.isEmpty do
+      for b in List.range ((fr.mx.length + 7) / 8) do
+        if (((rows.filter (· / 8 == b)).flatMap fun j => (fr.mx.getD j []).map (·.2 / 8)).eraseDups).length > 8 then return none
   return some out
 
 def cost8 (a : Array AF8) : Nat := a.foldl (fun s x => s + (x.bs.toList.map fun b => b.T.length).sum) 0

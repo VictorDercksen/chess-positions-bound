@@ -1,6 +1,7 @@
 import ChessBound.R8Aut
 import ChessBound.R8Cfg
 import ChessBound.R8Pair
+import ChessBound.R8Mix
 /-!
 # Programs that write the pairs of kings, two checkers, lines on the file and the rank of `D`'s king
 
@@ -10,6 +11,8 @@ the smallest machines `Et`, `It` for the old constants. Results `s8_F R_df dr`. 
 
 namespace Chess.R7.V.Gen
 open Lean Elab Command Meta Chess Chess.Count Chess.R5 Chess.R6 Chess.R7 Chess.R5.Gen Chess.R6.Gen Chess.R7.Gen
+
+def idxL (l : List Nat) (x : Nat) : Nat := (l.idxOf? x).getD 0
 
 /-- File `d = 7 - k` for all blocks. -/
 def stepP8 (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF8) (v : Chess.R7.Gen.Vb) (low : Bool) : CommandElabM Chess.R7.Gen.Vb := do
@@ -29,28 +32,37 @@ def stepP8 (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF8) (v : Chess.R7
   unless af.mx.isEmpty do
     let s := bits (af.mx.foldl (fun a l => max a (l.map (·.1)).sum) 1)
     let N := af.mx.length
-    if Qs.length > 8 then throwError "too many states"
-    let r := List.replicate (8 - Qs.length) (mkApp (c0 ``zP) (lit n'))
-    let Q8 := Qs ++ r
-    let hp ← apN ``VecS.pad [(`n, lit n'), (`m, lit c'), (`e, e), (`L, lnE L), (`H, H0), (`Qs, qsE n' Qs), (`r, qsE n' r)] [h, rflB]
     let mut Qn : List Expr := []
     let nb := (N + 7) / 8
     let H := .lam `t natT (mkApp2 (c0 ``mixF) mxE (.app (H0.liftLooseBVars 0 1) (.bvar 0))) .default
+    let LoB := fun (b : Nat) => (List.range 8).map fun i => if 8 * b + i < N && af.rows.contains (8 * b + i) then some (8 * b + i) else none
+    -- the chosen blocks
+    let srcB := fun (b : Nat) => (((LoB b).filterMap id).flatMap fun j => (af.mx.getD j []).map (·.2 / 8)).eraseDups
     for b in List.range nb do
-      let Lo := (List.range 8).map fun i => if 8 * b + i < N && af.rows.contains (8 * b + i) then some (8 * b + i) else none
+      let Lo := LoB b
+      let sr := srcB b
+      if sr.length > 8 then throwError "too many blocks"
+      let mx' := (List.range N).map fun j => if Lo.contains (some j) then (af.mx.getD j []).map fun y => (y.1, 8 * idxL sr (y.2 / 8) + y.2 % 8) else []
       let xN := s!"{nam}_X{d}_{b}"
-      addX xN s af.mx Lo
+      addX xN s mx' Lo
+      let Q8 := (List.range 8).map fun i => match sr[i]? with | some q => Qs[q]! | none => mkApp (c0 ``zP) (lit n')
       addE (c7 s!"{nam}_M{d}_{b}") (ptrT n') (mkAppN (e7 s!"{X}_Y{d+1}") (#[e7 xN] ++ Q8.toArray))
       Qn := Qn ++ [e7 s!"{nam}_M{d}_{b}"]
     let mut hs : List (List Nat × Expr) := []
     for b in List.range nb do
-      let Lo := (List.range 8).map fun i => if 8 * b + i < N && af.rows.contains (8 * b + i) then some (8 * b + i) else none
+      let Lo := LoB b
+      let sr := srcB b
+      let mx' := (List.range N).map fun j => if Lo.contains (some j) then (af.mx.getD j []).map fun y => (y.1, 8 * idxL sr (y.2 / 8) + y.2 % 8) else []
       let xN := s!"{nam}_X{d}_{b}"
       let Lb := Lo.filterMap id
-      let hb ← apN ``mixBlk ([(`n, lit n'), (`m, lit c'), (`s, lit s), (`e, e), (`L, lnE L), (`L', lnE Lb), (`H, H0), (`mx, mxE), (`Y, e7 s!"{X}_Y{d+1}"),
-        (`F, e7 xN), (`Lo, listE optT (Lo.map optE)), (`Qs, qsE n' Qn), (`b, lit b)] ++ (List.range 8).map fun i => (Name.mkSimple s!"Q{i}", Q8[i]!))
-        [e7 s!"{X}_Y{d+1}_eq", e7 (xN ++ "_ok"), hp, rflB, mkApp2 (mkConst ``Eq.refl [1]) (c0 ``Bool) (c0 ``false), rflB,
-          rfE (ptrT n') Qn[b]!, rflB, rflB]
+      if Lb.isEmpty then continue
+      let qs := (List.range 8).map fun i => sr.getD i Qs.length
+      let Q8 := (List.range 8).map fun i => match sr[i]? with | some q => Qs[q]! | none => mkApp (c0 ``zP) (lit n')
+      let hb ← apN ``mixBlkS ([(`n, lit n'), (`m, lit c'), (`s, lit s), (`e, e), (`L, lnE L), (`L', lnE Lb), (`H, H0), (`mx, mxE), (`mx', listE lt2T (mx'.map lpE)),
+        (`Y, e7 s!"{X}_Y{d+1}"), (`F, e7 xN), (`Lo, listE optT (Lo.map optE)), (`Qp, qsE n' Qs), (`qs, lnE qs), (`Qs, qsE n' Qn), (`b, lit b)] ++
+          (List.range 8).map fun i => (Name.mkSimple s!"Q{i}", Q8[i]!))
+        [e7 s!"{X}_Y{d+1}_eq", e7 (xN ++ "_ok"), h, rfE (lT (ptrT n')) (qsE n' Q8), rflB, mkApp2 (mkConst ``Eq.refl [1]) (c0 ``Bool) (c0 ``false), rflB, rflB,
+          rfE (ptrT n') Qn[b]!, rflB]
       hs := hs ++ [(Lb, hb)]
     let V' := mkApp2 (c0 ``VB) (lit n') (qsE n' Qn)
     let (L1, h1) ← joinE (c0 ``Pb7) (lit c') V' H (mulP e s) hs
