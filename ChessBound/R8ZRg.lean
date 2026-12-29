@@ -11,14 +11,14 @@ set_option maxRecDepth 100000
 
 def prZ : Pr := ⟨R8.hX, 0, 1, 1⟩
 
-/-- All rows for the tuples `lo ≤ i < hi` of `TV n`. -/
+/-- All rows for the tuples `lo ≤ i < hi` of `TU n`. -/
 elab "mkRz " s:str T:num n:num lo:num hi:num : command => do
   let s := s.getString; let n := n.getNat; let D := setZ; let T := T.getNat
   let LL := mkConst (if s = "S" then ``LS else ``L2)
   let P := mkConst (``prZ)
   let w := mkApp (mkConst ``wt) (mkConst (nmS s "tb"))
   let t := mkRawNatLit (n - D.μ)
-  let l := (tupt n).toArray
+  let l := (tups n).toArray
   for i in [lo.getNat : min hi.getNat l.size] do
     let x := l[i]!
     let some k := rootK D.μ n x | throwError "root"
@@ -45,14 +45,14 @@ elab "mkRz " s:str T:num n:num lo:num hi:num : command => do
     let pf := mkApp4 (mkConst ``Exists.intro [1]) (mkConst ``Kt) pred kE (mkApp4 (mkConst ``And.intro) kid (rows kE) (mkConst (k.name s ++ `ok)) rw)
     thmN (nmS s s!"Q{n}_{i}") (mkAppN (mkConst ``TPL) (args ++ #[LL, P, mkRawNatLit n, tuE x])) pf
 
-/-- All tuples of `TV n` together. -/
+/-- All tuples of `TU n` together. -/
 elab "mkRaz " s:str T:num n:num : command => do
   let s := s.getString; let n := n.getNat; let D := setZ
   let LL := mkConst (if s = "S" then ``LS else ``L2)
   let P := mkConst (``prZ)
   let pr := mkAppN (mkConst ``TPL) #[mkApp (mkConst ``wt) (mkConst (nmS s "tb")), mkRawNatLit T.getNat, mkRawNatLit D.μ, LL, P, mkRawNatLit n]
-  let l := (tupt n).toArray
+  let l := (tups n).toArray
   let pf := (andE ((List.range l.size).map fun i => (mkApp pr (tuE l[i]!), mkConst (nmS s s!"Q{n}_{i}")))).2
-  thmN (nmS s s!"Qa{n}") (mkApp3 (mkConst ``AllP) tuT pr (mkConst (tvN n))) pf
+  thmN (nmS s s!"Qa{n}") (mkApp3 (mkConst ``AllP) tuT pr (mkConst (tuN n))) pf
 
 end Chess.R5.T.Ex

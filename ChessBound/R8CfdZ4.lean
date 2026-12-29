@@ -1,6 +1,6 @@
 import ChessBound.R8ZEnd
 /-! # Colour-free rows, `dZ`: no attacker, 19 to 26 officers without a class at `D`'s king (generated) -/
-namespace Chess.R5.T.Typ.Cg
+namespace Chess.R5.T.Typ.Cf
 open Typ
 
 set_option maxRecDepth 100000
@@ -56,4 +56,4 @@ theorem dZ26_0 : chkL tlE dZ XL26 26 [0] = true := by decide +kernel
 theorem rdZ26 : ∀ v < 225, 26 + sz v + (dZ).μ ≤ 26 → chkR dZ XL26 (sz v) v (26 + sz v + (dZ).μ) (nth tlE [] (26 + sz v + (dZ).μ)) = true :=
   chkL_ok (vs := [0]) (dZ26_0) (by decide +kernel)
 
-end Chess.R5.T.Typ.Cg
+end Chess.R5.T.Typ.Cf

@@ -41,16 +41,16 @@ mkRaz "Z" 26 26
 /-- Every condition with an exact constant. -/
 theorem Z.all {n a b f : Nat} (hn : 19 ≤ n) (hn' : n ≤ 26) (ha : a ≤ 8) (hb : b ≤ 8) (hfa : f ≤ a) (hfb : f ≤ b) (h1 : n + a + b ≤ 30)
     (h2 : 2 * a + 2 * b + n ≤ 38 + f) (h3 : n ≤ 14 + (38 + f - (2 * a + 2 * b + n))) (h4 : Typ.Cf.exB n a b f = true) :
-    TPL (Ex.wt (tbW Z.WL 1 0)) 26 0 L2 prZ n (a, b, min (38 + f - (2 * a + 2 * b + n)) (16 - a - b), Typ.Cg.cE n a b f, Typ.Cg.cI n a b f) := by
+    TPL (Ex.wt (tbW Z.WL 1 0)) 26 0 L2 prZ n (a, b, min (38 + f - (2 * a + 2 * b + n)) (16 - a - b), Typ.Cf.cE n a b f, Typ.Cf.cI n a b f) := by
   match n, hn, hn' with
-  | 19, _, _ => exact AllP_mem Z.Qa19 _ (tvC_ok tv19 ha hb hfa hfb h1 h2 h3 h4)
-  | 20, _, _ => exact AllP_mem Z.Qa20 _ (tvC_ok tv20 ha hb hfa hfb h1 h2 h3 h4)
-  | 21, _, _ => exact AllP_mem Z.Qa21 _ (tvC_ok tv21 ha hb hfa hfb h1 h2 h3 h4)
-  | 22, _, _ => exact AllP_mem Z.Qa22 _ (tvC_ok tv22 ha hb hfa hfb h1 h2 h3 h4)
-  | 23, _, _ => exact AllP_mem Z.Qa23 _ (tvC_ok tv23 ha hb hfa hfb h1 h2 h3 h4)
-  | 24, _, _ => exact AllP_mem Z.Qa24 _ (tvC_ok tv24 ha hb hfa hfb h1 h2 h3 h4)
-  | 25, _, _ => exact AllP_mem Z.Qa25 _ (tvC_ok tv25 ha hb hfa hfb h1 h2 h3 h4)
-  | 26, _, _ => exact AllP_mem Z.Qa26 _ (tvC_ok tv26 ha hb hfa hfb h1 h2 h3 h4)
+  | 19, _, _ => exact AllP_mem Z.Qa19 _ (tuC_ok tu19 ha hb hfa hfb h1 h2 h3 h4)
+  | 20, _, _ => exact AllP_mem Z.Qa20 _ (tuC_ok tu20 ha hb hfa hfb h1 h2 h3 h4)
+  | 21, _, _ => exact AllP_mem Z.Qa21 _ (tuC_ok tu21 ha hb hfa hfb h1 h2 h3 h4)
+  | 22, _, _ => exact AllP_mem Z.Qa22 _ (tuC_ok tu22 ha hb hfa hfb h1 h2 h3 h4)
+  | 23, _, _ => exact AllP_mem Z.Qa23 _ (tuC_ok tu23 ha hb hfa hfb h1 h2 h3 h4)
+  | 24, _, _ => exact AllP_mem Z.Qa24 _ (tuC_ok tu24 ha hb hfa hfb h1 h2 h3 h4)
+  | 25, _, _ => exact AllP_mem Z.Qa25 _ (tuC_ok tu25 ha hb hfa hfb h1 h2 h3 h4)
+  | 26, _, _ => exact AllP_mem Z.Qa26 _ (tuC_ok tu26 ha hb hfa hfb h1 h2 h3 h4)
   | n + 27, _, h => omega
 
 end Chess.R5.T.Ex

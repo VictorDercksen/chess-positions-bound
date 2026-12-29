@@ -1,6 +1,6 @@
 import ChessBound.R8ZEnd
 /-! # Colour-free rows, `cZ`: no attacker, 16 to 18 officers without a class at `D`'s king (generated) -/
-namespace Chess.R5.T.Typ.Cg
+namespace Chess.R5.T.Typ.Cf
 open Typ
 
 set_option maxRecDepth 100000
@@ -47,4 +47,4 @@ theorem cZ18_8 : chkL tlX cZ XL18 18 [199,200,207,208,216] = true := by decide +
 theorem rcZ18 : ∀ v < 225, 18 + sz v + (cZ).μ ≤ 26 → chkR cZ XL18 (sz v) v (18 + sz v + (cZ).μ) (nth tlX [] (18 + sz v + (cZ).μ)) = true :=
   chkL_ok (vs := [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14] ++ ([15,16,18,19,20,21,22,23,24,27,28,29,30,31,32] ++ ([36,37,38,39,40,45,46,47,48,49,50,51,52,54,55] ++ ([56,57,58,59,60,63,64,65,66,67,68,72,73,74,75] ++ ([76,81,82,83,84,90,91,92,93,94,95,96,99,100,101] ++ ([102,103,104,108,109,110,111,112,117,118,119,120,126,127,128] ++ ([135,136,137,138,139,140,144,145,146,147,148,153,154,155,156] ++ ([162,163,164,171,172,180,181,182,183,184,189,190,191,192,198] ++ ([199,200,207,208,216]))))))))) (chkL_app cZ18_0 (chkL_app cZ18_1 (chkL_app cZ18_2 (chkL_app cZ18_3 (chkL_app cZ18_4 (chkL_app cZ18_5 (chkL_app cZ18_6 (chkL_app cZ18_7 (cZ18_8))))))))) (by decide +kernel)
 
-end Chess.R5.T.Typ.Cg
+end Chess.R5.T.Typ.Cf

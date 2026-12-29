@@ -4,7 +4,7 @@ import ChessBound.R8CfdZ2
 import ChessBound.R8CfdZ3
 import ChessBound.R8CfdZ4
 /-! # Colour-free rows, `dZ`, all (generated) -/
-namespace Chess.R5.T.Typ.Cg
+namespace Chess.R5.T.Typ.Cf
 open Typ
 
 set_option maxRecDepth 100000
@@ -43,4 +43,4 @@ theorem rowsdZ : Rows tlE dZ := by
   | 26, _ => exact ⟨XL26, X26_ok, rdZ26⟩
   | n + 27, h => exact absurd h (by omega)
 
-end Chess.R5.T.Typ.Cg
+end Chess.R5.T.Typ.Cf

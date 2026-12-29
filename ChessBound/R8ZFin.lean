@@ -1,12 +1,12 @@
-import ChessBound.R8Fin
+import ChessBound.R6FinT
 import ChessBound.R8ZEnd
 import ChessBound.R8ZRg
 /-!
-# No officer of `M` attacks `D`'s king: `TableS0` from the rows (as `R8Fin`, empty list of marked men)
+# No officer of `M` attacks `D`'s king: `TableS0` from the rows (as `R6FinT`, empty list of marked men)
 -/
 
-namespace Chess.R5.T.Typ.Cg
-open Count Cf
+namespace Chess.R5.T.Typ.Cf
+open Count
 set_option linter.constructorNameAsVariable false
 set_option exponentiation.threshold 1000000
 set_option maxRecDepth 100000
@@ -30,11 +30,11 @@ theorem tyZ_ok : ∀ t ∈ Ex.tyZ, okT 16 t.1 = true ∧ 1 * S (pi t.1) (fun _ =
 theorem z_good {WZ : Ex.L4} (D : DZ WZ) {tm td : Nat} (htm : tm < 6) (htd : td < 6) {l : List Of} {c : Bool} {a b f : Nat}
     (hF : R6.Few6 tm td l) (hC : R6.Col6E c l) (h30 : l.length + a + b ≤ 30) (ha : a ≤ 8) (hb : b ≤ 8)
     (hfa : f ≤ a) (hfb : f ≤ b) (hg : R6.dbl6 l ≤ R6.fre6 l) :
-    R6.NN2 a b f l [] * (2 ^ 20 * 512 ^ l.length) ≤ (if R6.badC l = true then R8.hB0N tm td l.length else R8.h0N tm td l.length) * R8.d2N td l.length a b f * R6.wt62 l := by
+    R6.NN2 a b f l [] * (2 ^ 20 * 512 ^ l.length) ≤ (if R6.badC l = true then R8.hB0N tm td l.length else R8.h0N tm td l.length) * R6.c6N td l.length a b f * R6.wt62 l := by
   have hcol : ∀ m ∈ ([] : List R6.Mark), R6.mkCol c m := fun m hm => by cases hm
   have cf : ∀ {tl : TL} {ex : Bool} {fac : List (List (List Nat))} (_ : ∀ n < 27, chkTl tl ex n = true) (_ : Rows tl ⟨cmZ, 0, 1, 1, 64, wo2, wh2, fac⟩)
       (_ : exB l.length a b f = ex), R6.NN2 a b f l [] * (2 ^ 20 * 512 ^ l.length) ≤
-        ((fac.getD (R6.grp6 tm) []).getD td []).getD l.length 0 * R8.d2N td l.length a b f * R6.wt62 l := by
+        ((fac.getD (R6.grp6 tm) []).getD td []).getD l.length 0 * R6.c6N td l.length a b f * R6.wt62 l := by
     intro tl ex fac htl rZ hex
     have h := s2_cert (mk := []) htm htd hF hC hcol h30 ha hb hfa hfb (num := 1) (den := 1) (sc := 1) (r := 1) (tys := tyZ) (μ := 0) (N := 16) htl p0Z monoZ tpZ rfl rZ sAZ
       List.mem_cons_self okT_Z hg hex
@@ -82,4 +82,4 @@ theorem z_all {WZ : Ex.L4} (D : DZ WZ) {lo hi : Nat} (hhi : hi ≤ 6) : R8.Table
     refine Nat.le_trans (Nat.le_of_eq ?_) this
     ac_rfl
 
-end Chess.R5.T.Typ.Cg
+end Chess.R5.T.Typ.Cf
