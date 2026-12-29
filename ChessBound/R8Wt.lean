@@ -130,6 +130,49 @@ theorem gc8_ge {e p q : Nat} {K : Sq} {Q : DC.Pat} (X : Bool) (h : Shp u F R df 
     _ ≤ q * (G * (64 * (p * q)) ^ (m + k)) := Nat.mul_le_mul_left _ h1
     _ = q * G * 64 ^ (m + k) * (p * q) ^ (m + k) := by rw [Nat.mul_pow 64]; ac_rfl
 
+/-- The run for the color `X` without the bit of the rank: on a followed line the larger weight of the two classes. -/
+def Wc (p q : Nat) (X : Bool) (DK df dr e f r : Nat) (m : Fl) : Nat := match kpV DK df dr f r with
+  | .rt .. => max (Vc p q X e f r m .o) (Vc p q X e f r m .n)
+  | .lt .. => max (Vc p q X e f r m .o) (Vc p q X e f r m .n)
+  | _ => Vc p q X e f r m (clV df dr f r)
+
+omit u F R mks in
+theorem Wc_g (p q : Nat) (X : Bool) (e f r : Nat) : Wc p q X DK df dr e f r .g = Wc p q X DK df dr e f r .o := by
+  unfold Wc; simp only [Vc_ok p q X e f r]
+
+omit F R mks in
+theorem Wc_ge (p q : Nat) (X : Bool) (e : Nat) (hdr : dr < 8) (hDK : 1 ≤ DK) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f = df ∧ r = dr)) (m : Fl) :
+    Vc p q X e f r m (dclV DK u df dr f r) ≤ Wc p q X DK df dr e f r m := by
+  have key := kd_stepV (u := u) (DK := DK) hdr hDK hf hr hne
+  dsimp only at key
+  unfold Wc
+  cases hp : kpV DK df dr f r with
+  | no => rw [hp] at key; rw [key.2]; exact Nat.le_refl _
+  | kd => rw [hp] at key; exact key.elim
+  | rt b nx =>
+    rw [hp] at key; obtain ⟨o, _, h, _⟩ := key; rw [h]
+    cases o
+    · exact Nat.le_max_right _ _
+    · exact Nat.le_max_left _ _
+  | lt b nx =>
+    rw [hp] at key; obtain ⟨o, _, h, _⟩ := key; rw [h]
+    cases o
+    · exact Nat.le_max_right _ _
+    · exact Nat.le_max_left _ _
+
+theorem gd8_ge {e p q : Nat} {K : Sq} {Q : DC.Pat} (X : Bool) (h : Shp u F R df dr) (hdr : dr < 8) (hDK : 1 ≤ DK) (hm : Mks u ((mkS Q).map sfr))
+    (hq : 0 < q) (hpq : q ≤ p) :
+    EwB F R df dr e * (wt62 (ofl8 DK u F R df dr ((mkS Q).map sfr)) * 512 ^ ((mkS Q).map sfr).length) * ind X (ofl8 DK u F R df dr ((mkS Q).map sfr)) * p ≤
+      q * gA1 u F R (fun _ _ => e) (Wc p q X DK df dr e) (codeQ K Q) * 64 ^ offs u 8 := by
+  refine Nat.le_trans (gc8_ge (DK := DK) (K := K) (e := e) X h hm hq hpq) (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ ?_))
+  refine PP_mono (g := gwC (fun _ _ => e) (Vc p q X e) (codeQ K Q) u DK F R df dr) (h := gw1 u F R (fun _ _ => e) (Wc p q X DK df dr e) (codeQ K Q)) fun f hf r hr => ?_
+  unfold gwC gw1
+  split
+  · exact Nat.le_refl _
+  · unfold gwt
+    cases hu : u f r <;> dsimp only <;> try exact Nat.le_refl _
+    exact Wc_ge p q X e hdr hDK hf hr (fun hd => by rw [(h.other f hf r hr).2 hd] at hu; cases hu) _
+
 theorem gb8_ge {e z : Nat} (h : Shp u F R df dr) (hm : Mks u mks) (hl : mks.length ≤ 2) (hz : 2 ≤ z) :
     EwB F R df dr e * (wt62 (ofl8 DK u F R df dr mks) * 512 ^ mks.length) * bad6 (ofl8 DK u F R df dr mks) * z ≤
       2 * z ^ 2 * gAC (fun _ _ => e) (Vb e z) (fun _ _ => 0) u DK F R df dr * 64 ^ offs u 8 := by

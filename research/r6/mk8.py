@@ -38,7 +38,7 @@ for F in range(8):
         ms=[]
         for t in range(6):
             k=[x for x in kd if ktyp(*x)==t and not adj(F,R,*x)]
-            if k: ms.append(f'R8P{F}{R}t{t}'); w(f'R8P{F}{R}t{t}',['R8Gen','R8Num'+mv(t),'R7Num'+mt(t),f'R8Top{grp(F,R)}{t}']+[f'R8Au{a}{b}' for a,b in k],f"M's king on {F}{R}, D's king of type {t}, two checkers, lines",f'r8_s2 {F} {R} '+' '.join(str(8*a+b) for a,b in k)+'\n')
+            if k: ms.append(f'R8P{F}{R}t{t}'); w(f'R8P{F}{R}t{t}',['R8Gen','R8Num'+mv(t),'R7Num'+mt(t),f'R8Top{grp(F,R)}{t}']+[f'R8Au{a}{b}' for a,b in k]+[f'R7Au{a}{b}' for a,b in k],f"M's king on {F}{R}, D's king of type {t}, two checkers, lines",f'r8_s2 {F} {R} '+' '.join(str(8*a+b) for a,b in k)+'\n')
         w(f'R8Sq{F}{R}',['R8Asm',f'R7S{F}{R}E',f'R7S{F}{R}I']+ms,f"M's king on {F}{R}: all squares of D's king",f'r8_sq {F} {R}\n')
 w('R8All',['R8Asm']+[f'R8Sq{F}{R}' for F in range(8) for R in range(8)],'Two checkers with the own table: all pairs of kings','r8_all\n')
 w('R8Final',['R8All','E7All','R7Cas'],'The count of stage B from the tables and the certificates','r8_count\n')

@@ -6,6 +6,10 @@ import ChessBound.R8Au22
 import ChessBound.R8Au23
 import ChessBound.R8Au32
 import ChessBound.R8Au33
+import ChessBound.R7Au22
+import ChessBound.R7Au23
+import ChessBound.R7Au32
+import ChessBound.R7Au33
 /-! M's king on 25, D's king of type 5, two checkers, lines (generated, checked by the kernel). -/
 set_option maxRecDepth 100000
 set_option Elab.async false

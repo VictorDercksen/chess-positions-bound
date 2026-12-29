@@ -12,10 +12,10 @@ open Count R5 R6 DC
 theorem pair8 {DK F R df dr p q z e K : Nat} {Fa B : Nat → Nat} {c : Nat → Nat → Nat → Nat → Nat} (hDK : 1 ≤ DK) (hdf : df < 8) (hdr : dr < 8)
     (hT : TabN2 (ktyp F R) (ktyp df dr) Fa B c) {hx hy hu : Nat → Nat → Nat → Nat → Nat}
     (kx : ∀ n a b f, Fa n * c n a b f * 2 ^ K ≤ 8 ^ n * hx n a b f) (ky : ∀ n a b f, (B n - Fa n) * c n a b f * 2 ^ K ≤ 8 ^ n * hy n a b f)
-    (ku : ∀ n a b f, B n * c n a b f * 2 ^ K ≤ 8 ^ n * hu n a b f) (hq : 0 < q) (hpq : q ≤ p) (hz : 2 ≤ z) (he : 0 < e) {J : List Nat} {au : Nat → Au} (hA : AuJ DK df dr J au) {D T : List (List Nat)} (hP : prA DK df dr J au D T = true) {X YT YF U ρ : Nat}
+    (ku : ∀ n a b f, B n * c n a b f * 2 ^ K ≤ 8 ^ n * hu n a b f) (hq : 0 < q) (hpq : q ≤ p) (hz : 2 ≤ z) (he : 0 < e) {J : List Nat} {au : Nat → Au} (hA : AuJ DK df dr J au) {D T : List (List Nat)} (hP : prA DK df dr J au D T = true) {au' : Nat → Au} (hA' : AuOK DK df dr au') {X YT YF U ρ : Nat}
     (hX : S J (fun j => S (List.range 8) fun s => VF7 (Hv hx) (fun f => fileQP (cE DK df dr) (Vx DK df dr) DK F R df dr f (au f) (T.getD f [])) 8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ X)
-    (hYT : S J (fun j => S (List.range 8) fun s => VF7 (Hv hy) (fun f => fileQP (fun _ _ => e) (Vc p q true e) DK F R df dr f (au f) (T.getD f [])) 8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ YT)
-    (hYF : S J (fun j => S (List.range 8) fun s => VF7 (Hv hy) (fun f => fileQP (fun _ _ => e) (Vc p q false e) DK F R df dr f (au f) (T.getD f [])) 8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ YF)
+    (hYT : S (List.range 8) (fun s => VF7 (Hv hy) (fun f => fileQN F R df dr (fun _ _ => e) (Wc p q true DK df dr e) f (au' f)) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ YT)
+    (hYF : S (List.range 8) (fun s => VF7 (Hv hy) (fun f => fileQN F R df dr (fun _ _ => e) (Wc p q false DK df dr e) f (au' f)) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ YF)
     (hU : S (List.range 8) (fun s => VF7 (Hv hu) (fileL (fun _ _ => e) (Vb e z) DK F R df dr fun _ _ => 0) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ U)
     (hρ : S (pats DK (qs df dr)) (fun Q0 => rT Q0.ty) ≤ ρ) :
     CardLE (PosP DK F R df dr) ((16 * p * z * EwB F R df dr e * X + 16 * q * z * EwV DK F R df dr * YT + 16 * q * z * EwV DK F R df dr * YF +
@@ -29,16 +29,16 @@ theorem pair8 {DK F R df dr p q z e K : Nat} {Fa B : Nat → Nat} {c : Nat → N
     Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by decide) (Nat.two_pow_pos K)) (by omega)) (by omega)) hEP) hE
   have key := countP8 (DK := DK) (F := F) (R := R) hDK hdf hdr
     [⟨16 * p * z * EwB F R df dr e, fun Q0 u => gAC (cE DK df dr) (Vx DK df dr) (codeQ (qs df dr) Q0) u DK F R df dr, hx, X⟩,
-      ⟨16 * q * z * EwV DK F R df dr, fun Q0 u => gAC (fun _ _ => e) (Vc p q true e) (codeQ (qs df dr) Q0) u DK F R df dr, hy, YT⟩,
-      ⟨16 * q * z * EwV DK F R df dr, fun Q0 u => gAC (fun _ _ => e) (Vc p q false e) (codeQ (qs df dr) Q0) u DK F R df dr, hy, YF⟩,
+      ⟨16 * q * z * EwV DK F R df dr, fun Q0 u => gA1 u F R (fun _ _ => e) (Wc p q true DK df dr e) (codeQ (qs df dr) Q0), hy, YT⟩,
+      ⟨16 * q * z * EwV DK F R df dr, fun Q0 u => gA1 u F R (fun _ _ => e) (Wc p q false DK df dr e) (codeQ (qs df dr) Q0), hy, YF⟩,
       ⟨6 * p * z ^ 2 * EwV DK F R df dr, fun _ u => gAC (fun _ _ => e) (Vb e z) (fun _ _ => 0) u DK F R df dr, hu, ρ * U⟩] hD ?_ ?_
   · simp only [S_cons, S_nil, Nat.add_zero, ← Nat.add_assoc] at key; exact key
   · intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl
     · exact RunP.ofQP (Vx_ok _ _ _) hdr hDK hA hP hX
-    · exact RunP.ofQP (Vc_ok _ _ _ _) hdr hDK hA hP hYT
-    · exact RunP.ofQP (Vc_ok _ _ _ _) hdr hDK hA hP hYF
+    · exact RunP.ofQ (Wc_g _ _ _ _) hA' hYT
+    · exact RunP.ofQ (Wc_g _ _ _ _) hA' hYF
     · exact RunP.ofL (Vb_ok _ _) hdr hDK hρ hU
   · intro b qq hb hqq
     obtain ⟨hn, hk, _⟩ := hb
@@ -66,8 +66,8 @@ theorem pair8 {DK F R df dr p q z e K : Nat} {Fa B : Nat → Nat} {c : Nat → N
     simp only [S_cons, S_nil, Nat.add_zero]
     rw [d8, d8, d8]
     have b0 := gx8_ge (DK := DK) (K := qs df dr) hs hmk
-    have cT := gc8_ge (DK := DK) (K := qs df dr) (e := e) (p := p) (q := q) true hs hmk hq hpq
-    have cF := gc8_ge (DK := DK) (K := qs df dr) (e := e) (p := p) (q := q) false hs hmk hq hpq
+    have cT := gd8_ge (DK := DK) (K := qs df dr) (e := e) (p := p) (q := q) true hs hk.hdr hDK hmk hq hpq
+    have cF := gd8_ge (DK := DK) (K := qs df dr) (e := e) (p := p) (q := q) false hs hk.hdr hDK hmk hq hpq
     have cU := gb8_ge (DK := DK) (e := e) hs hmk (mkS_len qq) hz
     have hfb := facB_le2 (Fa (offs (ub b) 8)) (B (offs (ub b) 8)) (ofl8 DK (ub b) F R df dr ((mkS qq).map sfr))
     have h0 := kx (offs (ub b) 8) (pst (ub b) 8).a (pst (ub b) 8).b (pst (ub b) 8).f
@@ -89,8 +89,8 @@ theorem pair8 {DK F R df dr p q z e K : Nat} {Fa B : Nat → Nat} {c : Nat → N
     generalize hu _ _ _ _ = v3 at h3 ⊢
     generalize c _ _ _ _ = k at ht h0 h1 h3
     generalize gAC (cE DK df dr) (Vx DK df dr) (codeQ (qs df dr) qq) (ub b) DK F R df dr = g0 at b0 ⊢
-    generalize gAC (fun _ _ => e) (Vc p q true e) (codeQ (qs df dr) qq) (ub b) DK F R df dr = gT at cT ⊢
-    generalize gAC (fun _ _ => e) (Vc p q false e) (codeQ (qs df dr) qq) (ub b) DK F R df dr = gF at cF ⊢
+    generalize gA1 (ub b) F R (fun _ _ => e) (Wc p q true DK df dr e) (codeQ (qs df dr) qq) = gT at cT ⊢
+    generalize gA1 (ub b) F R (fun _ _ => e) (Wc p q false DK df dr e) (codeQ (qs df dr) qq) = gF at cF ⊢
     generalize gAC (fun _ _ => e) (Vb e z) (fun _ _ => 0) (ub b) DK F R df dr = gU at cU ⊢
     generalize EwV DK F R df dr = E0 at b0 ⊢
     generalize EwB F R df dr e = EB at cT cF cU ⊢
@@ -135,13 +135,13 @@ theorem hF_le {φ φ' : Nat → Nat} {c c' : Nat → Nat → Nat → Nat → Nat
 /-- Three factors: good shapes, surplus of the shapes bad in one color, bad shapes; the last two with the constants `c'` of another machine. -/
 theorem V3_pair {DK F R df dr p q z e K v ρ : Nat} {Fa B φy φu : Nat → Nat} {c c' : Nat → Nat → Nat → Nat → Nat} {J : List Nat} {au : Nat → Au}
     {X YT YF U : Nat} (hT : TabN2 (ktyp F R) (ktyp df dr) Fa B c)
-    (hy : ∀ n a b f, (B n - Fa n) * c n a b f ≤ φy n * c' n a b f) (hu : ∀ n a b f, B n * c n a b f ≤ φu n * c' n a b f) (hA : AuJ DK df dr J au) {D T : List (List Nat)} (hP : prA DK df dr J au D T = true)
+    (hy : ∀ n a b f, (B n - Fa n) * c n a b f ≤ φy n * c' n a b f) (hu : ∀ n a b f, B n * c n a b f ≤ φu n * c' n a b f) (hA : AuJ DK df dr J au) {D T : List (List Nat)} (hP : prA DK df dr J au D T = true) {au' : Nat → Au} (hA' : AuOK DK df dr au')
     (hX : S J (fun j => S (List.range 8) fun s => VF7 (Hv (hF Fa c K)) (fun f => fileQP (cE DK df dr) (Vx DK df dr) DK F R df dr f (au f) (T.getD f []))
       8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ X)
-    (hYT : S J (fun j => S (List.range 8) fun s => VF7 (Hv (hF φy c' K)) (fun f => fileQP (fun _ _ => e) (Vc p q true e) DK F R df dr f (au f) (T.getD f []))
-      8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ YT)
-    (hYF : S J (fun j => S (List.range 8) fun s => VF7 (Hv (hF φy c' K)) (fun f => fileQP (fun _ _ => e) (Vc p q false e) DK F R df dr f (au f) (T.getD f []))
-      8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ YF)
+    (hYT : S (List.range 8) (fun s => VF7 (Hv (hF φy c' K)) (fun f => fileQN F R df dr (fun _ _ => e) (Wc p q true DK df dr e) f (au' f))
+      8 ⟨0, 0, 0, 0⟩ 0 s) ≤ YT)
+    (hYF : S (List.range 8) (fun s => VF7 (Hv (hF φy c' K)) (fun f => fileQN F R df dr (fun _ _ => e) (Wc p q false DK df dr e) f (au' f))
+      8 ⟨0, 0, 0, 0⟩ 0 s) ≤ YF)
     (hU : S (List.range 8) (fun s => VF7 (Hv (hF φu c' K)) (fileL (fun _ _ => e) (Vb e z) DK F R df dr fun _ _ => 0)
       8 ⟨0, 0, 0, 0⟩ 0 s) ≤ U)
     (hρ : S (pats DK (qs df dr)) (fun q => rT q.ty) ≤ ρ)
@@ -153,12 +153,12 @@ theorem V3_pair {DK F R df dr p q z e K v ρ : Nat} {Fa B φy φu : Nat → Nat}
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := hs
   exact (pair8 (Nat.le_of_ble_eq_true h7) (Nat.le_of_ble_eq_true h1) (Nat.le_of_ble_eq_true h2) hT (hF_ok Fa c K) (hF_le K hy) (hF_le K hu)
     (Nat.le_of_ble_eq_true h3) (Nat.le_of_ble_eq_true h4)
-    (Nat.le_of_ble_eq_true h5) (Nat.le_of_ble_eq_true h6) hA hP hX hYT hYF hU hρ).mono (fun _ h => h) (div_ble hv)
+    (Nat.le_of_ble_eq_true h5) (Nat.le_of_ble_eq_true h6) hA hP hA' hX hYT hYF hU hρ).mono (fun _ h => h) (div_ble hv)
 
 /-- The larger factor for all shapes. -/
 theorem V2_pair {DK F R df dr z e K v ρ : Nat} {Fa B φu : Nat → Nat} {c c' : Nat → Nat → Nat → Nat → Nat} {J : List Nat} {au : Nat → Au}
     {X U : Nat} (hT : TabN2 (ktyp F R) (ktyp df dr) Fa B c) (hB : ∀ n, Fa n ≤ B n)
-    (hu : ∀ n a b f, B n * c n a b f ≤ φu n * c' n a b f) (hA : AuJ DK df dr J au) {D T : List (List Nat)} (hP : prA DK df dr J au D T = true)
+    (hu : ∀ n a b f, B n * c n a b f ≤ φu n * c' n a b f) (hA : AuJ DK df dr J au) {D T : List (List Nat)} (hP : prA DK df dr J au D T = true) {au' : Nat → Au} (hA' : AuOK DK df dr au')
     (hX : S J (fun j => S (List.range 8) fun s => VF7 (Hv (hF B c K)) (fun f => fileQP (cE DK df dr) (Vx DK df dr) DK F R df dr f (au f) (T.getD f []))
       8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ X)
     (hU : S (List.range 8) (fun s => VF7 (Hv (hF φu c' K)) (fileL (fun _ _ => e) (Vb e z) DK F R df dr fun _ _ => 0)
@@ -170,13 +170,12 @@ theorem V2_pair {DK F R df dr z e K v ρ : Nat} {Fa B φu : Nat → Nat} {c c' :
     CardLE (PosP DK F R df dr) v := by
   simp only [Bool.and_eq_true] at hs
   obtain ⟨⟨⟨⟨h1, h2⟩, h5⟩, h6⟩, h7⟩ := hs
-  have h0 : ∀ fl : Nat → Fr, S J (fun j => S (List.range 8) fun s => VF7 (Hv (hF (fun n => B n - B n) c K)) fl 8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ 0 := by
+  have h0 : ∀ fl : Nat → Fr, S (List.range 8) (fun s => VF7 (Hv (hF (fun n => B n - B n) c K)) fl 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ 0 := by
     intro fl
-    rw [Hv_zero]
-    exact Nat.le_of_eq ((S_congr fun j _ => (S_congr fun s _ => VF7_zero fl 8 _ (2 * j) s).trans (S_zero _)).trans (S_zero _))
+    rw [Hv_zero, S_congr (g := fun _ => 0) fun s _ => VF7_zero fl 8 _ 0 s, S_zero]; exact Nat.le_refl _
   exact (pair8 (p := 1) (q := 1) (Nat.le_of_ble_eq_true h7) (Nat.le_of_ble_eq_true h1) (Nat.le_of_ble_eq_true h2) (hT.big hB)
     (hF_ok B c K) (hF_ok (fun n => B n - B n) c K) (hF_le K hu) (by decide) (by decide)
-    (Nat.le_of_ble_eq_true h5) (Nat.le_of_ble_eq_true h6) hA hP hX (h0 _) (h0 _) hU hρ).mono (fun _ h => h) (div_ble (by
+    (Nat.le_of_ble_eq_true h5) (Nat.le_of_ble_eq_true h6) hA hP hA' hX (h0 _) (h0 _) hU hρ).mono (fun _ h => h) (div_ble (by
       simpa only [Nat.mul_one, Nat.mul_zero, Nat.add_zero] using hv))
 
 end Chess.R7.V

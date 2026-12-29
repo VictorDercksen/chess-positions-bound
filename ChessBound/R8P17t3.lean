@@ -3,6 +3,7 @@ import ChessBound.R8NumJ2
 import ChessBound.R7NumIt
 import ChessBound.R8Top13
 import ChessBound.R8Au11
+import ChessBound.R7Au11
 /-! M's king on 17, D's king of type 3, two checkers, lines (generated, checked by the kernel). -/
 set_option maxRecDepth 100000
 set_option Elab.async false
