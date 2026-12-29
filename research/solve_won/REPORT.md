@@ -1,5 +1,11 @@
 # S7 — Reachable positions with a winner
 
+**G1 at M3.** The clean comparator accepted a lower bound of
+**16,776,494,449,661,666,443,497,430,748** distinct reachable positions
+with a winner at commit `ceeeb236c1432b20e7974830ec690f2e678e0521`.
+The M4 candidate at the tip of this branch still needs a completed
+comparison. Run the command below at the tip before grading M4.
+
 ## Submission
 
 - Item S7, run by Victor Dercksen. No issue claim, PR or merge for the trial.
@@ -34,6 +40,12 @@ After creating those empty directories I set
 the workspace disk. The launcher creates a fresh offline network namespace
 first, then runs Bubblewrap inside it. Even dependency resolution is offline.
 The filesystem isolation and Lean binaries are unchanged.
+
+## Milestone log
+
+The commands and next steps below refer to the version at each checkpoint.
+To reproduce the current branch, use the M4 instructions and the comparison
+script above.
 
 ## M1 — Knight mate
 
@@ -140,3 +152,104 @@ have disjoint images.
   The original tables assume eight free dark squares and do not apply.
 - **G1.** The clean standard comparator accepted the combined number
   **16,776,494,449,661,666,443,497,430,748** in 22m49s.
+
+## M4 — Both rook captures
+
+**Pending comparison.** The candidate is
+**14,326,108,128,307,251,291,488,009,682,236**. The clean check against
+`961ed9a` built all 133 jobs and exported the solution. The execution
+environment disconnected during "Running Lean default kernel on solution".
+No acceptance or rejection was observed. The last graded result is M3.
+The clean check used tree `b64143506c1d4810a1f6e8f5f18a790e224e8f5e`.
+The recovery commit adds this report to that tree.
+
+### Handoff
+
+Run `LEAN_NUM_THREADS=3 bash research/solve_won/check.sh` from the root
+of a clean checkout of `work/S7`, with the base commit in history. Allow
+time for the kernel replay after the build. Record the final exit status,
+elapsed time and verdict here. Only update the grade on acceptance.
+The optional offline launcher above is for hosts with restricted loopback.
+There is no need to regenerate any Lean files before running the check.
+
+### What changed
+
+M3's region is a subset of the new one. Only the larger region and the
+disjoint M2 knight family enter the final sum.
+
+- The black rook on b2 can capture a knight, bishop, rook or queen on
+  b1 or a2. A black rook or queen immediately behind the captured man
+  defends the checking rook. The other adjacent square holds a white
+  rook or queen with an empty square behind it, as required for tempo.
+  The two patterns cannot overlap. For example, c1 is occupied in the
+  b1 pattern and empty in the a2 pattern.
+- The bishop on c3 gives the second check. Blocking or capturing only
+  the rook cannot stop it. `Double.lean` checks both tactics with
+  strict safety and shows that every first choice fits one of them.
+- The opposite corner has 49 choices of coarse contents for a7, a6,
+  b8 and c8. The only requirement beyond allowed contents is a black
+  tempo rook or queen with its second square free. There are four
+  choices on b7 and five on each of b3, c2, b6 and c7. An enemy knight
+  that would attack a king is excluded.
+- The first two groups give 75 distinct states of the counting program.
+  Many paths can reach a state. Its continuation count is reusable
+  because the state records the counts by kind and bishop square colour.
+  The final sum keeps the multiplicity of disjoint choices.
+- The old eight-square occupation table could count c3 twice.
+  `tables.py` adapts low2's gentab.py and gencount.py to generate fresh
+  factors and continuation tables. RegTab checks each factor and each
+  batch of five states as lower bounds. Totals.lean replaces M3's direct
+  evaluation in Value.lean. Unused table entries contribute zero.
+
+### Commands and scope
+
+    python3 research/solve_won/generate.py 64
+    python3 research/solve_won/region.py
+    git diff --exit-code
+    lake build ChessSolve.Won
+    bash research/solve_won/check.sh
+
+The generated files are committed, so verification needs neither Python
+nor low2. Regeneration uses Python 3.12, g++ with C++17, the pinned low2
+commit and the base config. M2's graph is unchanged. The region generator
+printed the same candidate twice and reproduced all staged Lean files.
+Its arithmetic is a search aid. The Lean checks do not trust it.
+
+The local build passed. All 43 S7 Lean files are reachable by imports
+from `ChessSolve.Won`. The largest source is 275,147 bytes. The diff
+from the base is confined to the S7 write list. `git diff --check` passed.
+No claim is made about the whole project's default build or the exact
+number of reachable positions with a winner.
+
+A separate local measurement compiled the 43 S7 modules individually
+using already built imports. It finished in 11m43s with a maximum of
+2,096,848 KiB peak RSS for Totals.lean, below 4.4 GB. The clean comparison
+and the measurement each used a separate set of four logical CPUs.
+The measurement script was outside the archived tree. To measure a
+single module again after building, use e.g.
+
+    lake env /usr/bin/time -v lean ChessSolve/Won/Region/Totals.lean
+
+### Failed generalisations and possible extensions
+
+Separate `lake env lean` probes returned false for the strict one-move
+box test after forcing c3 empty, or forcing the defending square empty.
+To repeat them, import `ChessSolve.Won.Double` and open `Chess` and
+`Chess.WonRegion.OA`. Check these equalities with `by decide +kernel`.
+
+```lean
+example : Box.win true .black (.node 9 1 none (.line 3) (.line 0) [])
+    (Box.put (packed false) 18 1) 0 = false := by decide +kernel
+example : Box.win true .black (.node 9 1 none (.line 3) (.line 0) [])
+    (Box.put (packed false) 2 1) 0 = false := by decide +kernel
+example : Box.win true .black (.node 9 8 none (.line 1) (.line 2) [])
+    (Box.put (packed true) 16 1) 0 = false := by decide +kernel
+```
+
+These failures concern the certificates. They say nothing about whether
+an individual board in a larger box has another win.
+
+A next experiment could count White to move with a rook on b7 and a bishop
+on c6. Reserve c6 from the light squares and recompute the placement factors.
+That family would be disjoint by turn. It has not been checked. More king
+pairs would also need their own opening evidence. No maximum is claimed.

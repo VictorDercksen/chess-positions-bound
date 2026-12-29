@@ -4,10 +4,12 @@ Run at the root with the low2 commit available. The source and its generators
 are from this project's low2 branch. No checkout or merge is needed.
 """
 import re
+from itertools import product
 from pathlib import Path
 import sys
 sys.dont_write_bytecode = True
-from count import count, KNIGHT_FAMILY
+from count import count, states, KNIGHT_FAMILY
+from tables import factors, totals
 from subprocess import check_output
 
 REF = "9e811b0e7e7288dba8a7f3e0b430e692f2c388d2"
@@ -63,15 +65,31 @@ def library():
         emit(name, s)
 
 
-def family():
+def choices():
     # The first item fixes the tactic at a1. The second selects the black
     # tempo rook or queen. Remaining choices only affect the board count.
+    attacks = []
+    for man in [4, 8, 48]:
+        attacks.append((man, 3072, 48, 1, 1024, 512))
+        attacks.append((48, 1, man, 3072, 1024, 512))
+    near = [3072, 256, 512, 4, 8]
+    behind = [1, 52, 8, 3328, 512]
+    back = [row for row in product(near, behind, near, behind)
+            if row[:2] == (3072, 1) or row[2:] == (3072, 1)]
     its = [
-        ([1, 2, 8, 16, 9, 18], [(4, 3072, 48, 1, 1024, 512)]),
-        ([57, 58, 48, 40], [(3072, 1, 3072, 1)]),
-        ([49], [(3328,)]),
-        ([17, 10, 41, 50], [(1, 1, 1, 1)]),
+        ([1, 2, 8, 16, 9, 18], attacks),
+        ([57, 58, 48, 40], back),
+        ([49], [(3328,), (512,), (4,), (16,)]),
     ]
+    for sq in [17, 10, 41, 50]:
+        # An enemy knight on one of these squares would check a king.
+        values = [1, 52, 8, 3072, 512] if sq < 32 else [1, 3328, 512, 48, 8]
+        its.append(([sq], [(v,) for v in values]))
+    return its
+
+
+def family():
+    its = choices()
     n = count(its)
     print(f"Region {n}, combined {n + KNIGHT_FAMILY}")
     code = []
@@ -87,6 +105,8 @@ def family():
             ',\n  '.join(code) + ']\n\n')
     s = s.replace('def g :', defs + 'def g :').replace('[11, 18, 25,', '[11, 25,')
     emit('Family', s)
+    emit('Factors', factors(its))
+    emit('Totals', totals(its, n))
 
 
 if __name__ == "__main__":

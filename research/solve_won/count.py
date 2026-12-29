@@ -58,19 +58,23 @@ def placements(total, dw, db, lw, lb):
                for i in range(dw+db, total-lw-lb+1))
 
 
-def value(state):
+def terms(state):
     w, b = state[:6], state[6:]
     total = 26 - sum(state)
-    result = 0
     for (wd, bd), (wl, bl) in product(PAIRS, repeat=2):
         dw, db, lw, lb = wd-w[4], bd-b[4], wl-w[5], bl-b[5]
         x, y = 13-sum(w)-dw-lw, 13-sum(b)-db-lb
         if min(dw, db, lw, lb, x, y) < 0:
             continue
-        result += (placements(total, dw, db, lw, lb) * comb(x+y, x)
-                   * kinds(w[0], w[3]+x, 3, max(0, 2-w[2]), max(0, 2-w[1]))
-                   * kinds(b[0], b[3]+y, 2, max(0, 2-b[2]), max(0, 2-b[1])))
-    return result
+        yield ((total, dw, db, lw, lb), (x+y, x),
+               (w[0], w[3]+x, 3, max(0, 2-w[2]), max(0, 2-w[1])),
+               (b[0], b[3]+y, 2, max(0, 2-b[2]), max(0, 2-b[1])))
+
+
+@cache
+def value(state):
+    return sum(placements(*z) * comb(*c) * kinds(*w) * kinds(*b)
+               for z, c, w, b in terms(state))
 
 
 def count(items):
