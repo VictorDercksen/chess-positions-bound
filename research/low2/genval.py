@@ -42,7 +42,7 @@ if mode=='I':
     f'def g : Gs := ⟨{sq(G[0])},\n  {sq(G[1])},\n  {sq(G[2])}, {sq(G[3])}⟩','',
     '/-- The class for the kings a1, a8. -/','def C (nw nb : Nat) : Cls := ⟨A.fr, pm nw nb, g.a ++ g.b⟩','',
     'theorem gsOk : g.Ok A.fr.G.A0 (allD [] its) where']+[f'  {x} := by decide +kernel' for x in ('nd','la','lb',"la'","lb'",'dkA','dkB','ful','oth')]
-    o+=['','theorem cnt (nw nb : Nat) : (C nw nb).Cnt its g where','  its := itsA',"  t1 := t1A","  t2 := t2A",'  a99 := a99A','  gs := gsOk','  prn := prnA','  W := rfl','',f'end Chess.Reg.U{U}']
+    o+=['','theorem cnt (nw nb : Nat) : (C nw nb).Cnt its g where','  iok := itsA',"  t1 := t1A","  t2 := t2A",'  a99 := a99A','  gs := gsOk','  prn := prnA','  W := rfl','',f'end Chess.Reg.U{U}']
     i=o.index('theorem gsOk : g.Ok A.fr.G.A0 (allD [] its) where')
     o[i:i]=['theorem itsA : itsOK A.fr.G.A0 [] its = true := by decide +kernel',
      'theorem t1A : ∃ it, it ∈ its ∧ tpB 48 A.fr.w1 A.fr.w1\' A.fr.w2 A.fr.w2\' it.2 = true := ⟨its[0], List.getElem_mem _, by decide +kernel⟩',

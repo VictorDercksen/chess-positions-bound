@@ -405,11 +405,11 @@ theorem Cls.reach {C : Cls} {o1 o2 : Nat} (hF : C.Ok c m o1 o2) {t : Tabs} (S : 
       · show 4 ≤ cg b (fun x => x == 4 || x == 5) allSq
         rw [cg_add (g1 := fun x => x == 4) (g2 := fun x => x == 5) (fun x => rfl)
           (fun x h1 h2 => by simp only [beq_iff_eq] at h1 h2; omega)]
-        exact Nat.le_trans mat.1 hk.tw
+        have h1 := hk.tw; have h2 := mat.1; omega
       · show 4 ≤ cg b (fun x => x == 10 || x == 11) allSq
         rw [cg_add (g1 := fun x => x == 10) (g2 := fun x => x == 11) (fun x => rfl)
           (fun x h1 h2 => by simp only [beq_iff_eq] at h1 h2; omega)]
-        exact Nat.le_trans mat.2.2.1 hk.tb
+        have h1 := hk.tb; have h2 := mat.2.2.1; omega
     · cases co
       · exact Nat.le_trans mat.2.1 hk.rw
       · exact Nat.le_trans mat.2.2.2 hk.rb
@@ -541,7 +541,7 @@ theorem tp_of {its : List (List Sq × List Opt)} {b : Board} (hfit : ∀ it, it 
 
 /-- The data for the count. -/
 structure Cls.Cnt (C : Cls) (its : List (List Sq × List Opt)) (g : Gs) : Prop where
-  its : itsOK C.f.G.A0 [] its = true
+  iok : itsOK C.f.G.A0 [] its = true
   t1 : ∃ it, it ∈ its ∧ tpB 48 C.f.w1 C.f.w1' C.f.w2 C.f.w2' it.2 = true
   t2 : ∃ it, it ∈ its ∧ tpB 3072 C.f.b1 C.f.b1' C.f.b2 C.f.b2' it.2 = true
   a99 : (allSq.all fun s => Nat.beq (cls (C.f.G.A0 s) (dk s)) 99) = true
@@ -562,7 +562,7 @@ theorem Cls.size {C : Cls} {its : List (List Sq × List Opt)} {g : Gs} (hF : C.C
     have e : Sn C.f.G.A0 = sumR 12 fun _ => 0 := sumR_congr fun k hk => by rw [this k hk, Nat.zero_mul]
     rw [e]; rfl
   have I0 : InvS C.f.G.A0 [] C.f.G.A0 0 := ⟨fun _ _ => rfl, by simp, fun _ _ h => h, hS0.symm⟩
-  have := specials (Q := FinH C.pm g) h99 its [] C.f.G.A0 0 hF.its I0
+  have := specials (Q := FinH C.pm g) h99 its [] C.f.G.A0 0 hF.iok I0
     fun c st hI => stage1 hI hF.gs C.pm hF.prn
   refine this.mono hn ?_
   rintro b ⟨⟨h1, h2⟩, h3⟩
