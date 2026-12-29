@@ -12,7 +12,8 @@ say start
 machines(){ local D=/home/claude/r3/r7data/stagec z m u
   for z in I3 E3; do m=$D/mach_$z.txt; u=$D/u8_$z.txt
     [ -e $LE/$z.taken ] && continue
-    [ -s $m ] && [ -s $u ] && [ -n "$(find $m $u -mmin +2 | sed -n 2p)" ] || continue
+    # frozen: both files are in the list of checksums with the right sums
+    [ -s $m ] && [ -s $u ] && grep -q "^$(md5sum < $m | cut -d' ' -f1) .*mach_$z.txt" $D/MD5 && grep -q "^$(md5sum < $u | cut -d' ' -f1) .*u8_$z.txt" $D/MD5 || continue
     cp $m $E/research/r6/m13_$z.txt; cp $u $E/research/r6/u8_$z.txt
     if (cd $E/research/r6 && python3 m13.py $z) >> $LE/super9.log 2>&1; then touch $LE/$z.taken; echo " R9C${z}All" >> $TF; say "machine $z taken over: $(head -1 $m)"
       [ -e $LE/I3.taken ] && [ -e $LE/E3.taken ] && { echo " R9All R9Final" >> $TF; say "main runs of stage C are targets"; }
@@ -33,7 +34,8 @@ while true; do
     [ "$H" = "$(cat $LE/super9.run 2>/dev/null)" ] || { [ -e $LE/e7.stop ] || { say "runep.py stops after its modules (new targets or slots)"; touch $LE/e7.stop; }; }
   else
     cd $E; T=$(tr '\n' ' ' < $TF); n=$(python3 research/r6/runep.py -n $T | awk 'NR==1{print $1}')
-    if [ "$n" = 0 ] || [ -z "$n" ]; then [ "$n" = "$(cat $LE/super9.n 2>/dev/null)" ] || say "targets done ($n)"; echo "$n" > $LE/super9.n; sleep 60; continue; fi
+    [ -z "$n" ] && { say "ERROR: runep.py -n fails for the targets"; sleep 60; continue; }
+    if [ "$n" = 0 ]; then [ "$n" = "$(cat $LE/super9.n 2>/dev/null)" ] || say "targets done ($n)"; echo "$n" > $LE/super9.n; sleep 60; continue; fi
     echo "$n" > $LE/super9.n; say "runep.py with $S process(es), $n modules"; echo "$H" > $LE/super9.run; SLOTS=$S research/r6/startep.sh $T >> $LE/super9.log 2>&1
   fi
   sleep 30
