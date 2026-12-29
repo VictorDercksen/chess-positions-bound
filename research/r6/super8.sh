@@ -13,7 +13,8 @@ while true; do
     if [ -e $LE/s1done ] && [ ! -e $LE/casdone ]; then say "R7Cas"; cd $A; rm -f $LA/r7.stop
       setsid nohup bash -c "echo \$\$ > $LA/runall.pid; exec python3 research/r6/runall.py R7Cas" x > $LA/r7.out 2>&1 < /dev/null & touch $LE/casdone; sleep 5; continue; fi
   fi
-  if ! alive $LE/runep.pid research/r6/runep.py; then
+  if [ $S = 1 ]; then :   # memory: runep.py waits until S1 is done
+  elif ! alive $LE/runep.pid research/r6/runep.py; then
     cd $E; n=$(python3 research/r6/runep.py -n $T | awk 'NR==1{print $1}')
     [ "$n" = 0 ] && { say "all done"; break; }
     say "runep.py with $S process(es), $n modules"; SLOTS=$S research/r6/startep.sh $T >> $LE/super8.log 2>&1; echo $S > $LE/slots
