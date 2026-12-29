@@ -65,9 +65,12 @@ def autoW (W : Nat) (P : List (Nat × DC.Pat)) (K : Sq) (c : Nat) : Array Au := 
     out := out.set! f { cd := (L[f+1]!.toList.map fun x => (x.drop f).headD []), inn, out := outs.toList.map some, mx }
   return out
 
+/-- The first states. -/
+def firstJ (au : Array Au) : List Nat := (List.range au[0]!.inn.length).filter fun j => !(au[0]!.inn.getD j []).isEmpty
+
 /-- States that are reached, blocks. `fl` are the files with the bits (any weights). -/
 def blocks8 (au : Array Au) (fl : Nat → Fr) : Option (Array AF8) := Id.run do
-  let mut D : List Nat := [0]
+  let mut D : List Nat := (firstJ au).map (2 * ·)
   let mut out : Array AF8 := #[]
   for f in List.range 8 do
     let fr := fl f

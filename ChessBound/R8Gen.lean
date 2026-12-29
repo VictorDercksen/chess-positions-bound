@@ -2,6 +2,7 @@ import ChessBound.R8Aut
 import ChessBound.R8Cfg
 import ChessBound.R8Pair
 import ChessBound.R8Mix
+import ChessBound.R8Run
 /-!
 # Programs that write the pairs of kings, two checkers, lines on the file and the rank of `D`'s king
 
@@ -121,13 +122,12 @@ where
     | x :: l => mkApp2 (c0 ``And) (eqE natT x x) (andT l)
 
 /-- The result of a run: `nam_x : OK → S (range 8) VF7 ≤ X`, returns `X`. -/
-def finRun8 (X top nam : String) (F g td : Nat) (φ : Ph) (topE flE Vx x : Expr) (p : Expr) (L : List Nat) (h e : Expr) (en val : Nat) : CommandElabM Nat := do
+def finRun8 (X top nam : String) (F g td : Nat) (φ : Ph) (topE flE Vx x : Expr) (p : Expr) (J L : List Nat) (h e : Expr) (en val : Nat) : CommandElabM Nat := do
   let m ← m7 X
-  let j := L.headD 0
   let c := cnt7 m 0
   tim 4 <| addT (c7 (nam ++ "_v")) (isTrue (mkApp2 (c0 ``Nat.beq) x (lit val))) rflB
-  let f7 ← apN ``VecS.fin [(`p, p), (`m, lit c), (`L, lnE L), (`V, Vx), (`H, hcE X topE flE 8), (`e, e), (`v, lit val), (`j, lit j)]
-    [h, mkApp3 (c0 ``Nat.le_of_ble_eq_true) (lit 1) (lit c) rflB, mkApp3 (mkConst ``List.Mem.head [0]) natT (lit j) (lnE (L.drop 1)),
+  let f7 ← apN ``finJ [(`p, p), (`m, lit c), (`L, lnE L), (`V, Vx), (`H, hcE X topE flE 8), (`e, e), (`v, lit val), (`J, lnE J)]
+    [h, mkApp3 (c0 ``Nat.le_of_ble_eq_true) (lit 1) (lit c) rflB, rflB,
       mkApp3 (c0 ``Nat.eq_of_beq_eq_true) x (lit val) (e7 (nam ++ "_v"))]
   let E := 2 ^ (7 * m.sb + m.ua); let E' := 2 ^ m.f1
   let X0 := E' * 64 * (en * val) / E
@@ -137,19 +137,20 @@ def finRun8 (X top nam : String) (F g td : Nat) (φ : Ph) (topE flE Vx x : Expr)
   let cE := c0 (cfg8 X).c
   let n := lit (depth m.top.size)
   let ble := fun (a b : Nat) => mkApp3 (c0 ``Nat.le_of_ble_eq_true) (lit a) (lit b) rflB
-  let pf ← apN ``Mach7.run [(`c, cE), (`K, lit 112), (`sg, C "sg"), (`φ, phi), (`w, lit 80), (`lam, lit 6), (`n, n), (`V, C "L8"), (`B, e7 s!"{X}_BM"),
+  let pf ← apN ``runJ [(`J, lnE J), (`c, cE), (`K, lit 112), (`sg, C "sg"), (`φ, phi), (`w, lit 80), (`lam, lit 6), (`n, n), (`V, C "L8"), (`B, e7 s!"{X}_BM"),
     (`E, lit E), (`E', lit E'), (`T, e7 (top ++ "T")), (`F, lit F), (`fl, flE), (`e, e), (`v, lit val), (`X, lit X0)]
     [.bvar 0, e7 (top ++ "_ok"), ble (F + 1) 8, e7 (nam ++ "_fl"), f7, ble X0 X0]
   let hv := mkApp2 (c0 ``Hv) (mkApp3 (c0 ``hF) phi cE (lit 112))
   let ty := mkApp4 (mkConst ``LE.le [0]) natT (c0 ``instLENat)
-    (mkApp3 (mkConst ``Chess.Count.S [0]) natT (mkApp (c0 ``List.range) (lit 8)) (natLam `s (mkAppN (c0 ``VF7) #[.app (c0 ``Hv) (mkApp3 (c0 ``hF) phi cE (lit 112)), flE, lit 8,
-      mkApp4 (c0 ``PS.mk) (lit 0) (lit 0) (lit 0) (lit 0), lit 0, .bvar 0]))) (lit X0)
+    (mkApp3 (mkConst ``Chess.Count.S [0]) natT (lnE J) (natLam `j
+      (mkApp3 (mkConst ``Chess.Count.S [0]) natT (mkApp (c0 ``List.range) (lit 8)) (natLam `s (mkAppN (c0 ``VF7) #[.app (c0 ``Hv) (mkApp3 (c0 ``hF) phi cE (lit 112)), flE, lit 8,
+        mkApp4 (c0 ``PS.mk) (lit 0) (lit 0) (lit 0) (lit 0), mkApp2 (c0 ``Nat.mul) (lit 2) (.bvar 1), .bvar 0]))))) (lit X0)
   let _ := hv
   addT (c7 (nam ++ "_x")) (.forallE `M (C "OK") ty .default) (.lam `M (C "OK") pf .default)
   return X0
 
 /-- One pair of a family, from the shared vectors. -/
-def famPair8 (φ : Fam) (af : Array AF8) (F g td df dr : Nat) (sh : Array (Option Chess.R7.Gen.Vb)) : CommandElabM Nat := do
+def famPair8 (φ : Fam) (J : List Nat) (af : Array AF8) (F g td df dr : Nat) (sh : Array (Option Chess.R7.Gen.Vb)) : CommandElabM Nat := do
   let X := φ.X
   let m ← m7 X
   let flE := φ.flE df dr
@@ -181,12 +182,12 @@ def famPair8 (φ : Fam) (af : Array AF8) (F g td df dr : Nat) (sh : Array (Optio
     logT s!"{nam} file {d}, evaluations {n}{if low then ", stored" else ""}" 0
   logT s!"{nam}: ms for numbers, packing, functions, tables, checks {← tmRef.get}" 0
   tmRef.set (Array.replicate 6 0)
-  let j := v.L.headD 0
-  let val := dsN7 v.V[0]![j]!
+  let val := (J.map fun j => dsN7 v.V[0]![2 * j]!).sum
   let c := cnt7 m 0
   let Vx := mkApp2 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs)
-  let x := mkApp (c0 ``dsum7) (mkApp4 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs) (lit j) (lit 0))
-  finRun8 X φ.top nam F g td φ.ph topE flE Vx x (mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)) v.L v.h v.e v.en val
+  let x := mkApp3 (mkConst ``Chess.Count.S [0]) natT (lnE J) (natLam `j (mkApp (c0 ``dsum7)
+    (mkApp4 (c0 ``VB) (lit (depth c)) (qsE (depth c) v.Qs) (mkApp2 (c0 ``Nat.mul) (lit 2) (.bvar 0)) (lit 0))))
+  finRun8 X φ.top nam F g td φ.ph topE flE Vx x (mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit v.δ)) J v.L v.h v.e v.en val
 
 /-! ## The runs -/
 
@@ -216,7 +217,7 @@ def auF8 (df dr : Nat) : Expr := natLam `d (mkApp4 (mkConst ``List.getD [0]) (c0
 def addAu8 (DK df dr : Nat) : CommandElabM Unit := do
   let some (c, a) := best8 DK df dr | throwError "no automaton"
   addE (c7 s!"Av{df}{dr}") (lT (c0 ``Au)) (listE (c0 ``Au) (a.toList.map fun x => Chess.R7.Gen.auE x.A))
-  addT (c7 s!"Av{df}{dr}_ok") (mkApp4 (c0 ``AuOK) (lit DK) (lit df) (lit dr) (auF8 df dr)) rflB
+  addT (c7 s!"Av{df}{dr}_ok") (mkApp5 (c0 ``AuJ) (lit DK) (lit df) (lit dr) (lnE (firstJ (a.map (·.A)))) (auF8 df dr)) rflB
   let ρ := S (Chess.DC.pats DK (qs df dr)) fun q => rT q.ty
   let l := mkApp3 (mkConst ``Chess.Count.S [0]) (c0 ``Chess.DC.Pat) (mkApp2 (c0 ``Chess.DC.pats) (lit DK) (mkApp2 (c0 ``qs) (lit df) (lit dr)))
     (.lam `q (c0 ``Chess.DC.Pat) (mkApp (c0 ``rT) (mkApp (c0 ``Chess.DC.Pat.ty) (.bvar 0))) .default)
@@ -269,7 +270,8 @@ def addS8 (DK F R td df dr z : Nat) (af : Array AF8) (shU : Array (Option Chess.
   let big := (← estV DK F R td df dr) < thV
   let φ := famX8 DK F R td df dr af big; let ψ := famU8 DK F R td z
   let g := grp6 (ktyp F R)
-  let x ← famPair8 φ af F g td df dr ((Array.replicate 9 none).set! 8 (some (← topVcF φ g td (φ.flE 100 0))))
+  let J := firstJ (af.map (·.A))
+  let x ← famPair8 φ J af F g td df dr ((Array.replicate 9 none).set! 8 (some (← topVcF φ g td (φ.flE 100 0))))
   let u ← famPair ψ F g td df dr shU
   let ρ := S (Chess.DC.pats DK (qs df dr)) fun q => rT q.ty
   let eb := EwB F R df dr eB; let ep := EwV DK F R df dr
@@ -286,7 +288,7 @@ def addS8 (DK F R td df dr z : Nat) (af : Array AF8) (shU : Array (Option Chess.
   let hyp := fun (e i : Name) => mkApp3 (c0 (if td < 3 then e else i)) (lit tm) (lit td) rflB
   let hU := hyp ``Chess.R8.uE ``Chess.R8.uI
   let com := [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`z, lit z), (`e, lit eB), (`K, lit 112), (`ρ, lit ρ), (`Fa, F1), (`B, F2),
-    (`φu, ph8U.e g td), (`c, c0 C.c), (`c', c0 C'.c), (`au, auF8 df dr), (`X, lit x), (`U, lit u)]
+    (`φu, ph8U.e g td), (`c, c0 C.c), (`c', c0 C'.c), (`J, lnE J), (`au, auF8 df dr), (`X, lit x), (`U, lit u)]
   let add := fun (v : Nat) (pf : Expr) => do
     let ty := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosP) #[lit DK, lit F, lit R, lit df, lit dr]) (lit v)
     addT (c7 nam) (.forallE `T T (.forallE `M ok (.forallE `M' okT ty .default) .default) .default) (.lam `T T (.lam `M ok (.lam `M' okT pf .default) .default) .default)
@@ -302,7 +304,7 @@ def addS8 (DK F R td df dr z : Nat) (af : Array AF8) (shU : Array (Option Chess.
   else
     let (p, q) := pqX
     let ψ3 := fun (X : Bool) => famC8 DK F R td df dr p q X af
-    let run := fun (X : Bool) => do famPair8 (ψ3 X) af F g td df dr ((Array.replicate 9 none).set! 8 (some (← topVcF (ψ3 X) g td ((ψ3 X).flE 100 0))))
+    let run := fun (X : Bool) => do famPair8 (ψ3 X) J af F g td df dr ((Array.replicate 9 none).set! 8 (some (← topVcF (ψ3 X) g td ((ψ3 X).flE 100 0))))
     let yT ← run true
     let yF ← run false
     let den := 1600 * 2 ^ 20 * 2 ^ 112 * p * z * ep * eb

@@ -367,27 +367,34 @@ theorem fileL_code (K : Sq) (q : DC.Pat) (hdr : dr < 8) {f : Nat} (hf : f < 8) :
   apply List.map_congr_left; intro r hr
   rw [this r (List.mem_range.1 hr)]
 
-theorem auto_geV {au : Nat → Au} (h : AuOK DK df dr au) (hdr : dr < 8) (H : PS → Nat → Nat) (s : Nat) :
+end
+
+/-- The automaton with the first states `J` contains the patterns. -/
+def AuJ (DK df dr : Nat) (J : List Nat) (au : Nat → Au) : Prop :=
+  covB ((pats DK (qs df dr)).map fun q => (rT q.ty, rowsQ (qs df dr) q)) (J.flatMap fun j => runs au 8 j) = true
+
+theorem auto_geV (E : Nat → Nat → Nat) (V : Nat → Nat → Fl → Fl → Nat) {DK F R df dr : Nat} {J : List Nat} {au : Nat → Au} (h : AuJ DK df dr J au) (hdr : dr < 8)
+    (H : PS → Nat → Nat) (s : Nat) :
     S (pats DK (qs df dr)) (fun q => rT q.ty * VF7 H (fileL E V DK F R df dr (codeQ (qs df dr) q)) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤
-      VF7 H (fun f => fileQV E V DK F R df dr f (au f)) 8 ⟨0, 0, 0, 0⟩ 0 s := by
-  refine Nat.le_trans ?_ (VF7_runsV E V DK F R df dr H au 8 (Nat.le_refl _) ⟨0, 0, 0, 0⟩ 0 s (b := 0) (by decide))
+      S J fun j => VF7 H (fun f => fileQV E V DK F R df dr f (au f)) 8 ⟨0, 0, 0, 0⟩ (2 * j) s := by
+  refine Nat.le_trans ?_ (S_mono fun j _ => VF7_runsV E V DK F R df dr H au 8 (Nat.le_refl _) ⟨0, 0, 0, 0⟩ j s (b := 0) (by decide))
+  rw [← S_flatMap (fun j => runs au 8 j) J fun z => z.1 * VF7 H (fileCV E V DK F R df dr 8 z.2) 8 ⟨0, 0, 0, 0⟩ 0 s]
   refine Nat.le_trans (Nat.le_of_eq ?_) (covB_ok h fun c => VF7 H (fileCV E V DK F R df dr 8 c) 8 ⟨0, 0, 0, 0⟩ 0 s)
   rw [S_map]
   apply S_congr; intro q _
   dsimp only
   rw [VF7_congr H _ (fileCV E V DK F R df dr 8 (rowsQ (qs df dr) q)) 8 fun d hd => fileL_code E V DK F R df dr _ _ hdr (by omega)]
-end
 
 /-- The run of the automaton. -/
-theorem RunP.ofQV {DK F R df dr : Nat} {E : Nat → Nat → Nat} {V : Nat → Nat → Fl → Fl → Nat} (hV : WOK V) (hdr : dr < 8) (hDK : 1 ≤ DK) {au : Nat → Au}
-    (hA : AuOK DK df dr au) {H : PS → Nat → Nat} {X : Nat}
-    (hX : S (List.range 8) (fun s => VF7 H (fun f => fileQV E V DK F R df dr f (au f)) 8 ⟨0, 0, 0, 0⟩ 0 s) ≤ X) :
+theorem RunP.ofQV {DK F R df dr : Nat} {E : Nat → Nat → Nat} {V : Nat → Nat → Fl → Fl → Nat} (hV : WOK V) (hdr : dr < 8) (hDK : 1 ≤ DK) {J : List Nat}
+    {au : Nat → Au} (hA : AuJ DK df dr J au) {H : PS → Nat → Nat} {X : Nat}
+    (hX : S J (fun j => S (List.range 8) fun s => VF7 H (fun f => fileQV E V DK F R df dr f (au f)) 8 ⟨0, 0, 0, 0⟩ (2 * j) s) ≤ X) :
     RunP DK F R df dr (fun q u => gAC E V (codeQ (qs df dr) q) u DK F R df dr) H X := fun Q g h => by
   refine Nat.le_trans (S_mono fun q _ => Nat.mul_le_mul_left _ (shapesC hV (codeQ (qs df dr) q) DK F R df dr hdr hDK
     H (Q q) (g q) fun l h1 h2 => h q l h1 h2)) (Nat.le_trans ?_ hX)
   simp only [← S_mul_left]
-  rw [S_comm]
-  exact S_mono fun s _ => auto_geV E V DK F R df dr hA hdr H s
+  rw [S_comm, S_comm (l := J)]
+  exact S_mono fun s _ => auto_geV E V hA hdr H s
 
 /-- No forced contents. -/
 theorem RunP.ofL {DK F R df dr : Nat} {E : Nat → Nat → Nat} {V : Nat → Nat → Fl → Fl → Nat} (hV : WOK V) (hdr : dr < 8) (hDK : 1 ≤ DK)
