@@ -505,13 +505,13 @@ def LStep (w M s : Nat) (B : Mch) (v : Nat → Nat → Nat) (k m m' : Nat) {n n'
   ∀ (V : P Nat n') (pre : List Nat) (K : List (List Nat)) (q cK N : Nat), KF q K cK N → Pk w m' V (LL s B v k) pre K →
     preB w M s q cK (k + 1) (τ :: pre) = true → Pk w m (St V) (LL s B v (k + 1)) (τ :: pre) K
 
-theorem LStep.of {w M s k m m' n n' τ msk : Nat} (hw : Nat.ble 1 w = true) (hs : Nat.ble s w = true) {B : Mch}
+theorem LStep.of {w M s k m m' n n' τ τ' msk : Nat} (hw : Nat.ble 1 w = true) (hs : Nat.ble s w = true) {B : Mch}
     {N : Nat → Nat} (hB : MAll B s N 6)
     {v : Nat → Nat → Nat} (hv : ∀ t < N 0, ∀ n, v t n ≤ M) (hk : Nat.blt k 6 = true) (hm : N (k + 1) = m) (hm' : N k = m')
     (hmsk : Dg w msk fun i => if i < 1519 then 2 ^ (w - s) - 1 else 0)
     {St : P Nat n' → P Nat n} {rows : P BR n} {f : P Nat n' → BR → Nat}
-    (hf : ∀ V R, f V R = Nat.land (Nat.shiftRight (sm V (R.2.getD τ [])) s) msk)
-    (hR : ∀ t, B (7 - k) t τ = (rows.get t).2.getD τ []) (hS : ∀ V, St V = P.map (f V) rows) : LStep w M s B v k m m' τ St := by
+    (hf : ∀ V R, f V R = Nat.land (Nat.shiftRight (sm V (R.2.getD τ' [])) s) msk)
+    (hR : ∀ t, B (7 - k) t τ = (rows.get t).2.getD τ' []) (hS : ∀ V, St V = P.map (f V) rows) : LStep w M s B v k m m' τ St := by
   intro V pre K q cK _ hK h hp
   have hL : Nat.ble (31 * K.length) 1519 = true := by
     have := Nat.le_of_ble_eq_true hK.h
@@ -554,19 +554,15 @@ theorem Pk.cutQ {w m n : Nat} {V : P Nat n} {f : Nat → List Nat → Nat → Na
     fun t _ => ?_
   rw [mapQ_get, hF.l, hmk]
 
-/-- Sizes of a row of the machine, for the 13 types. -/
-noncomputable def szQ13 (s m : Nat) (f : Nat → List (Nat × Nat)) : Bool :=
-  (List.range 13).all fun τ => szQ (Nat.pow 2 (Nat.add (len3 τ) s)) m (f τ) 0
+/-- The machine for the certificate: `B` for the types 0 to 9, `B'` with the types 10 to 12 in the places 7 to 9. -/
+def mrg (B B' : Mch) : Mch := fun d t τ => if τ < 10 then B d t τ else B' d t (τ - 3)
 
-theorem MOK.ofL {B : Mch} {s d m m' n : Nat} {rows : P BR n} (hf : ∀ t τ, B d t τ = (rows.get t).2.getD τ [])
-    (h : ∀ t < m, szQ13 s m' (ntQ _ (gtQ BR n rows t).2) = true) : MOK B s d m m' := by
+theorem MOK.ofM {B B' : Mch} {s d m m' : Nat} (h : R6.MOK B s d m m') (h' : R6.MOK B' s d m m') : MOK (mrg B B') s d m m' := by
   intro t ht τ hτ
-  have h1 := h t ht
-  rw [gtQ_eq] at h1
-  have := szQ_ok (List.all_eq_true.1 h1 τ (List.mem_range.2 hτ))
-  rw [Nat.zero_add, ntQ_eq] at this
-  rw [hf]
-  exact this
+  unfold mrg len3
+  split
+  · rename_i h1; exact h t ht τ h1
+  · exact h' t ht (τ - 3) (by omega)
 
 theorem MOK.ofU {B : Mch} {d m m' n n' : Nat} {rows : P Row n} {rows' : P Row n'} (hf : ∀ t, B d t = sel3 rows rows' t)
     (h : ∀ t < m, szQ10 0 m' (selQ (gtQ Row n rows t)) = true) (h' : ∀ t < m, szQ10 0 m' (selQ (gtQ Row n' rows' t)) = true) :
