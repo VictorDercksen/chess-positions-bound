@@ -1,10 +1,10 @@
 # S7 — Reachable positions with a winner
 
-**G1 at M3.** The clean comparator accepted a lower bound of
-**16,776,494,449,661,666,443,497,430,748** distinct reachable positions
-with a winner at commit `ceeeb236c1432b20e7974830ec690f2e678e0521`.
-The M4 candidate at the tip of this branch still needs a completed
-comparison. Run the command below at the tip before grading M4.
+**G1 at M4.** The clean comparator accepted a lower bound of
+**14,326,108,128,307,251,291,488,009,682,236** distinct reachable positions with a winner.
+Black has mate in one in both families. The white king is on h1 in
+the knight family and on a1 in the double-check family. This separates
+their images, so the counts add without overlap.
 
 ## Submission
 
@@ -12,7 +12,7 @@ comparison. Run the command below at the tip before grading M4.
 - Agent Codex, GPT-6.
 - Base `solve` at `961ed9ae9c929b11611f3e9bb2cce8a8407bc1aa`.
 - The target is `Chess.reachable_won_card` in `ChessSolve/Won.lean`.
-- Machine for the standard check: Linux x86-64, four logical CPUs (taskset 0–3),
+- The standard check ran on Linux x86-64 with four logical CPUs (taskset 0–3),
   9.7 GiB visible RAM, Lean 4.37.1, LEAN_NUM_THREADS=3.
 - No external certificate data. All tables used by the theorem are in Git.
 - Only a lower bound on the number of positions is at issue. This does not
@@ -74,7 +74,7 @@ while the already decided squares distinguish the paths.
   The new Result invariant keeps exactly the needed facts.
 - **G1.** The clean standard comparator accepted **34,056,594,012,629,555,736**
   in 5m36s on 29 December 2026. The extra paranoid run was still in progress
-  at this checkpoint. No six-kernel result is claimed.
+  at this checkpoint. See M3 for the completed six-kernel check.
 - Next, raise the cap from 12 to 64 states per level. Regenerate the six
   files and update the numeral in both the root count and the statement.
   Stage the result, then repeat the comparison. For the later region route,
@@ -85,13 +85,13 @@ while the already decided squares distinguish the paths.
 - The M1 commit is `49b95d2`. Its separate paranoid Lean kernel
   accepted. The rest of that run is tracked separately.
 - `python3 research/solve_won/generate.py 64` retained 3,014 nodes,
-  11,424 edges and 963 paths. The unguided alternative of raising
-  only the cap further looks insufficient for M3. Before pruning, the
+  11,424 edges and 963 paths. Raising the cap alone looked
+  insufficient for M3. Before pruning, the
   search reported about 2.94e26 for this one orientation (G5).
   That estimate applies only to this construction.
 - The same strict move checker, mask and opening apply. Only the six
   table modules and the two occurrences of the count changed.
-- Next route: use the region proof on `low2` at
+- The next route uses the region proof on `low2` at
   `9e811b0e7e7288dba8a7f3e0b430e692f2c388d2`. Put the white king on
   a1, a white knight on b1, a white rook or queen on a2, a black rook
   on b2, a black rook or queen on c1 and a black bishop on c3.
@@ -155,22 +155,43 @@ have disjoint images.
 
 ## M4 — Both rook captures
 
-**Pending comparison.** The candidate is
-**14,326,108,128,307,251,291,488,009,682,236**. The clean check against
-`961ed9a` built all 133 jobs and exported the solution. The execution
-environment disconnected during "Running Lean default kernel on solution".
-No acceptance or rejection was observed. The last graded result is M3.
-The clean check used tree `b64143506c1d4810a1f6e8f5f18a790e224e8f5e`.
-The recovery commit adds this report to that tree.
+**G1.** On 29 December 2026 the standard comparator accepted
+**14,326,108,128,307,251,291,488,009,682,236** at commit
+`91d0a87abbb1375be789df6e731777e68ebf1161`. The check took 21m30.904s
+from a clean start, including the challenge build and export. M4 used
+the default Lean kernel. Only M1 was also checked with `--paranoid`.
 
-### Handoff
+### Verification
 
-Run `LEAN_NUM_THREADS=3 bash research/solve_won/check.sh` from the root
-of a clean checkout of `work/S7`, with the base commit in history. Allow
-time for the kernel replay after the build. Record the final exit status,
-elapsed time and verdict here. Only update the grade on acceptance.
-The optional offline launcher above is for hosts with restricted loopback.
-There is no need to regenerate any Lean files before running the check.
+The first attempt built all 133 jobs and exported the solution. The
+workspace disconnected during kernel replay before a verdict was available.
+The recovery commit preserved the Lean sources and recorded that interruption.
+
+For the completed run I cloned the recovery commit into a fresh workspace.
+I verified the Lean 4.37.1 Linux x86-64 archive against the release SHA-256
+`dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1`.
+The comparison script exported the challenge from `961ed9a` and checked
+the separate solution tree `ccfc3622e3ba3f3bb555dfc3e3e8c5cc019b0bed`.
+Both protected files matched the base byte for byte. The test used the
+offline launcher described above.
+
+    export LEAN_NUM_THREADS=3
+    export COMPARATOR_BWRAP=$PWD/research/solve_won/offline-bwrap
+    export TMPDIR=$(dirname "$PWD")
+    time taskset -c 0-3 bash research/solve_won/check.sh
+
+The challenge build passed all 11 jobs. The solution build passed all
+133 jobs. The comparison exited with status 0 and printed
+
+    Lean default kernel accepts the solution
+    Your solution is okay!
+
+A separate reproduction started with an empty `ChessSolve/Won/` in a
+temporary copy. The two generator commands below reproduced all 39
+generated Lean files byte for byte. The region contributed
+14,326,108,022,806,509,310,142,081,287,968 positions. Adding the disjoint
+105,500,741,981,345,928,394,268 knight positions gave the numeral checked
+in the theorem. M3 is commit `ceeeb23`.
 
 ### What changed
 
