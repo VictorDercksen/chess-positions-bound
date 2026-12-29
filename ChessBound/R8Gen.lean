@@ -266,7 +266,6 @@ def famC8 (DK F R td df dr p q : Nat) (X : Bool) (af : Array AF8) : Fam :=
 /-- States that are needed before file `d`, without patterns. -/
 def demL (DK df dr d : Nat) : List Nat :=
   if d == 0 then [0]
-  else if d == df then [(lnX DK df dr false 1 1).toNat]
   else if d == df + 1 then [(lnX DK df dr true 1 1).toNat]
   else if lvF DK df dr d 1 then [0, 1] else [0]
 
