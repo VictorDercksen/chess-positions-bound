@@ -5,7 +5,8 @@
 **G1.** Exactly 7,224 reachable positions have at most two men. The clean
 comparison against the C9 statement passed the default kernel in 1m19s
 and printed `Your solution is okay!`. The independent count agreed.
-The additional paranoid comparison was started separately.
+The paranoid comparison passed in 2m16s. Lean paranoid, lean4lean,
+nanoda, con-leche, con-ron and Lean default all accepted the solution.
 
 Base `ffa033b2f528164acd535e60897901dc82217c40` on main. Work by Codex
 (GPT-6), run by Victor Dercksen. The statement and the 48-ply game come
@@ -76,3 +77,89 @@ Examine missing quiet predecessors, then allow restored captured men,
 promotions and castling. A missing quiet predecessor alone cannot exclude
 a position. Establish reachable seeds for every surviving component before
 trying to certify a larger count.
+
+## M2. Three-man search, no comparator result
+
+**G5 candidate.** The enumerator returns 3,895,474 positions with at most
+three men. This includes the 7,224 from M1. The forward search and the
+retrograde filter agree on membership for every static candidate. They
+share attack and square functions, so this is not an independent G3 check
+of the search. The Lean theorem still states K = 2.
+
+Each row below is for **one** colour owning the third man. The program
+runs both colours from their own games. The two sets have the same sizes.
+The last column counts exclusions after static legality.
+
+| Extra man | Reached | Excluded |
+| --- | ---: | ---: |
+| Pawn | 330,564 | 788 |
+| Knight | 429,424 | 16 |
+| Bishop | 416,482 | 746 |
+| Rook without rights | 399,106 | 6 |
+| Queen | 368,452 | 0 |
+| Rook with a right | 97 | 114 |
+| Total per colour | 1,944,125 | 1,670 |
+
+### How to repeat the search
+
+    python3 research/few/three.py > /tmp/three.txt
+    python3 research/few/three.py --rejected > /tmp/rejected.txt
+    LC_ALL=C sort -u /tmp/three.txt | wc -l
+    sha256sum /tmp/three.txt /tmp/rejected.txt
+    python3 research/few/verify_seeds.py
+
+The first two commands build the search with g++ and replay the seeds with
+research/v4/games/rules_own.py. They emit White king, Black king, turn,
+extra piece and square, then any castling right. Upper case denotes White.
+A dash means absent. There cannot be an en passant target, which needs two
+pawns. The rejection list includes the two-ply bishop exclusions.
+
+The 20 games in seeds.txt are inputs, chosen by cooperative play from the
+initial board using research/v4/games/rules.py. I kept a home pawn and an
+opposing knight, or a home king, rook and friendly knight. I preferred
+captures, broke ties with a seeded random score and discarded games that
+failed to leave exactly the required material and rights. The moves are
+included in full so that reproducing the search needs no randomness.
+
+A clean archive gave 3,895,474 distinct output rows in 31s and 3,340
+distinct rejected rows in 29s. The lists had no overlap. The first list
+was identical to the development run. The SHA-256 digests in command
+order are
+
+    ff11220aa7b5ea4ab6df8cc2981b210ff8a640424e8e918503e371948e1ee314
+    70dc04a3dbee1a034f4254b531f0b384f5c85e4748554d18b777cacca128eec1
+
+The last command generated 20 temporary Lean modules and checked the
+2,400 plies against Low.play_next in 1m47s. All 20 end positions passed
+and each axiom printout contained only the three permitted axioms.
+This tests the openings only. The C++ search after them is unverified.
+
+### Why a quiet search failed
+
+* A king and pawn against a king can enter a checking position by taking
+  a knight diagonally. Playing only quiet moves within three men missed
+  these entries. Keeping a knight through promotion also supplies lost
+  line blockers. For example, with White king b2, White rook a1, Black
+  knight b1 and Black king d1, Rxb1 gives check. Erasing the knight in
+  the predecessor would put Black in check before White's move.
+* With one right left the owner cannot have just moved. Moving either
+  remaining piece would lose the right. Keep the home pair fixed and let
+  the other king take a friendly knight on its last move.
+* One ply of retrograde analysis left six extra bishops per colour. For
+  example, White king c2, White bishop b1, Black king a1, White to move
+  passes that test. Black must have come from a2. The adjacent bishop
+  check on a2 cannot be discovered. The bishop could only have arrived
+  through a2 or c2, occupied by the two kings, and White cannot promote
+  on b1. Restoring a captured man on a1 does not help.
+
+### Remaining G1 work
+
+The check for K = 3 must establish both directions inside Lean. Use
+InvariantShape to restrict the last move, and repeat it for the forced
+adjacent bishop checks. With a fixed pair of kings, represent available
+third squares by a 64-bit mask. Sum the row counts over king pairs, turns,
+material and rights. For the lower direction, avoid certifying the full
+four-man search. Extract paths only for the three-man components that
+need an opening, a capture or a promotion. The K = 2 predecessor induction
+can then be reused in concept. The mask counts and the coverage of these
+paths have not been verified in Lean.
