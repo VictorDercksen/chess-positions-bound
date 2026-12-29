@@ -1,5 +1,6 @@
-import ChessBound.R9Fam
+import ChessBound.R9PIface
 import ChessBound.E7Gen
+import ChessBound.R9CGen
 /-!
 # Programs that write the main runs of stage C
 
@@ -18,9 +19,19 @@ def sqOf (flE : Expr) : Nat × Nat × Nat × Nat :=
     | e => (e.getAppArgs[1]!.rawNatLit?).getD 0
   (n 0, n 1, n 2, n 3)
 def sqE (flE : Expr) : Array Expr := let a := flE.getAppArgs; a.extract (a.size - 4) a.size
+/-- File of the forced pawn, for the files of a pawn run. -/
+def pwQ (flE : Expr) : Option Expr :=
+  let a := flE.getAppArgs
+  if flE.isAppOf ``W.fileP || flE.isAppOf ``W.fileP1 then some a[a.size - 5]! else none
 /-- The machine of file `d`. -/
-def xF (X : String) (flE : Expr) (d : Nat) : String := let (F, R, df, dr) := sqOf flE; if W.fD F R df dr d then X ++ "f" else X
-def bmE (X : String) (flE : Expr) : Expr := mkAppN (c0 ``W.BK) (#[e7 s!"{X}_BM", e7 s!"{X}f_BM"] ++ sqE flE)
+def xF (X : String) (flE : Expr) (d : Nat) : String :=
+  match pwQ flE with
+  | some (.lit (.natVal q)) => if d == q then X ++ "z" else X
+  | _ => let (F, R, df, dr) := sqOf flE; if W.fD F R df dr d then X ++ "f" else X
+def bmE (X : String) (flE : Expr) : Expr :=
+  match pwQ flE with
+  | some q => mkApp3 (c0 ``W.BZ) q (e7 s!"{X}_BM") (e7 s!"{X}z_BM")
+  | none => mkAppN (c0 ``W.BK) (#[e7 s!"{X}_BM", e7 s!"{X}f_BM"] ++ sqE flE)
 def hcE (X : String) (topE flE : Expr) (k : Nat) : Expr := mkApp4 (c0 ``HC7) (bmE X flE) topE flE (lit k)
 
 /-- File `d = 7 - k` for all blocks. -/
@@ -231,6 +242,20 @@ def finRun (X top nam : String) (sh : RunX) (g td : Nat) (φ : Ph) (topE flE Vx 
       mkApp3 (c0 ``Nat.eq_of_beq_eq_true) x (lit val) (e7 (nam ++ "_v"))]
   let E := 2 ^ (7 * m.sb + m.ua); let E' := 2 ^ m.f1
   let X0 := E' * 64 * (en * val) / E
+  if let some q := pwQ flE then
+    let x := W.xQ sh.F sh.R (q.rawNatLit?.getD 0)
+    addT (c7 (nam ++ "_fl")) (isTrue (mkApp2 (c0 ``W.flP) (lit x) flE)) rflB
+    let C := fun (s : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ Name.mkSimple s)
+    let phi := φ.e g td
+    let cE := c0 (cfg X).c
+    let n := lit (depth m.top.size)
+    let ble := fun (a b : Nat) => mkApp3 (c0 ``Nat.le_of_ble_eq_true) (lit a) (lit b) rflB
+    let pf ← apN ``W.runP [(`c, cE), (`K, lit 112), (`sg, C "sg"), (`φ, phi), (`w, lit 80), (`lam, lit 6), (`n, n), (`V, C "L8"), (`B, e7 s!"{X}_BM"), (`B', e7 s!"{X}z_BM"),
+      (`E, lit E), (`E', lit E'), (`T, e7 (top ++ "T")), (`q, q), (`x, lit x), (`fl, flE), (`e, e), (`v, lit val), (`X, lit X0)]
+      [.bvar 0, e7 s!"{X}_eqZ", e7 (top ++ "_ok"), ble (x + 1) 8, e7 (nam ++ "_fl"), f7, ble X0 X0]
+    let ty := mkApp4 (c0 ``W.RunQ) q flE (mkApp (c0 ``Hv) (mkApp3 (c0 ``hF) phi cE (lit 112))) (lit X0)
+    addT (c7 (nam ++ "_x")) (.forallE `M (C "OK") ty .default) (.lam `M (C "OK") pf .default)
+    return X0
   let psi := mkAppN (c0 ``W.fD) #[lit sh.F, lit sh.R, lit sh.df, lit sh.dr]
   addT (c7 (nam ++ "_fl")) (isTrue (mkApp4 (c0 ``W.flB) psi (lit sh.F) (lit sh.df) flE)) rflB
   let C := fun (s : String) => c0 (`Chess.C7 ++ Name.mkSimple X ++ Name.mkSimple s)
@@ -365,6 +390,87 @@ def addSqW (X : Nat → String) (DK F R : Nat) (tds : List Nat) (only : List Nat
       for i in kds do
         discard <| addW1 (X td) DK F R td (i / 8) (i % 8) sh
         logT s!"  pair {F}{R} {i / 8}{i % 8} done" t0
+
+/-! ## Pawn runs -/
+
+def phP : Ph := .fac ``W.hBX W.hBX
+def eBp : Nat := 16
+
+/-- Values at the end for the pawn runs, and the tables without three to six pawns. -/
+def addTopP (g td : Nat) : CommandElabM Unit := Chess.R7.Gen.addTopL (machP td) s!"ptop{g}{td}" phP g td
+
+/-- Pawn on file `q`; `z = 0`: the values, exact classes, otherwise the old term, one state. For the shared files the pawn stands on no file (`q = 100`). -/
+def famQ (DK F R td z q : Nat) : Fam :=
+  let X := machP td
+  let q' := fun (df : Nat) => if df == 100 then 100 else q
+  let nm := (if z == 0 then "Q" else s!"QU{z}_") ++ (if q == 100 then "" else s!"{q}_") ++ s!"{F}{R}"
+  if z == 0 then
+    let fl := fun (df dr : Nat) => W.fileP W.valP (W.cellP DK df dr) 64 DK (q' df) F R df dr
+    { X, top := s!"ptop{grp6 (ktyp F R)}{td}", nm, far := DK + 1, ph := phP, lim := 12
+      rx := fun df dr => { F, R, df, dr, val := c0 ``W.valP, E := nmE' ``W.cellP [DK, df, dr], W := lit 0, K := 64 }
+      fl, flE := fun df dr => mkAppN (c0 ``W.fileP) #[c0 ``W.valP, nmE' ``W.cellP [DK, df, dr], lit 64, lit DK, lit (q' df), lit F, lit R, lit df, lit dr]
+      af := fun df dr d => oneBk (fl df dr d) (demS DK df dr d) }
+  else
+    let fl := fun (df dr : Nat) => W.fileP1 (W.valPU z) eBp (64 * z) DK (q' df) F R df dr
+    { X, top := s!"ptop{grp6 (ktyp F R)}{td}", nm, far := DK + 1, ph := phP, lim := 3, keep := 6
+      rx := fun df dr => { F, R, df, dr, val := nmE' ``W.valPU [z], E := lit eBp, W := lit 0, K := 64 * z }
+      fl, flE := fun df dr => mkAppN (c0 ``W.fileP1) #[nmE' ``W.valPU [z], lit eBp, lit (64 * z), lit DK, lit (q' df), lit F, lit R, lit df, lit dr]
+      af := fun df dr d => oneBk (fl df dr d) [0] }
+
+/-- `p1_F R_df dr_q : Tab1P → OK → CardLE (PosA (AP q (dr - 1)) ...) v`. -/
+def addP1 (DK F R td df dr q z : Nat) : CommandElabM Nat := do
+  let g := grp6 (ktyp F R)
+  let b := min 8 (df + DK + 1)
+  let run := fun (z : Nat) => do
+    famPair (famQ DK F R td z q) g td df dr ((Array.replicate 9 none).set! b (some (← topShared (famQ DK F R td z 100) g td b)))
+  let x ← run 0
+  let u ← run z
+  let X := machP td
+  let eb := EwB F R df dr eBp; let e0 := PP (eK7 (W.cellP DK df dr) F R df dr)
+  let v := cdiv (16 * z * eb * x + 6 * e0 * u) (2 ^ 24 * 2 ^ 112 * z * e0 * eb)
+  let C := cfg X
+  let ok := c0 (`Chess.C7 ++ Name.mkSimple X ++ `OK)
+  let nam := s!"p1_{F}{R}_{df}{dr}_{q}"
+  let T := mkAppN (c0 ``W.Tab1P) #[lit C.lo, lit C.hi, c0 ``W.hBX, c0 C.c]
+  let tb ← apN ``W.Tab1P.at [(`lo, lit C.lo), (`hi, lit C.hi), (`L, c0 ``W.hBX), (`c, c0 C.c), (`tm, lit (ktyp F R)), (`td, lit td)] [.bvar 1, rflB]
+  let H := mkApp (c0 ``Hv) (mkApp3 (c0 ``hF) (phP.e g td) (c0 C.c) (lit 112))
+  let base := [(`q, lit q), (`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr)]
+  let h0 ← apN ``W.RunQ.rba (base ++ [(`val, c0 ``W.valP), (`E, nmE' ``W.cellP [DK, df, dr]), (`K, lit 64), (`H, H), (`X, lit x)])
+    [.app (e7 s!"{(famQ DK F R td 0 q).nm}_{df}{dr}_x") (.bvar 0), c0 ``W.valP_ok, rflB]
+  let hU ← apN ``W.RunQ.rba1 (base ++ [(`val, nmE' ``W.valPU [z]), (`e, lit eBp), (`K, lit (64 * z)), (`H, H), (`X, lit u)])
+    [.app (e7 s!"{(famQ DK F R td z q).nm}_{df}{dr}_x") (.bvar 0), nmE' ``W.valPU_ok [z], rflB]
+  let pf ← apN ``W.P1_pair (base ++ [(`r0, lit (dr - 1)), (`z, lit z), (`E0, lit e0), (`e, lit eBp), (`K, lit 112), (`v, lit v), (`L, c0 ``W.hBX), (`g, lit g), (`c, c0 C.c),
+    (`E, nmE' ``W.cellP [DK, df, dr]), (`X, lit x), (`U, lit u)]) [tb, h0, hU, rflB, rflB, rflB]
+  let ty := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``W.PosA) #[mkApp2 (c0 ``W.AP) (lit q) (lit (dr - 1)), lit DK, lit F, lit R, lit df, lit dr]) (lit v)
+  addT (c7 nam) (.forallE `T T (.forallE `M ok ty .default) .default) (.lam `T T (.lam `M ok pf .default) .default)
+  logT s!"{nam} {v} old term {1000000 * 6 * e0 * u / (16 * z * eb * x)} ppm, z {z}" 0
+  return v
+
+/-- Pawn runs for all squares of `D`'s king of the types `tds` for one square of `M`'s king. -/
+def addSqQ (DK F R : Nat) (tds : List Nat) (only : List Nat := []) : CommandElabM Unit := do
+  let t0 ← IO.monoMsNow
+  for td in tds do
+    for i in List.range 32 do
+      let df := i / 8; let dr := i % 8
+      if ktyp df dr == td && !adjK F R df dr && (only.isEmpty || only.contains i) then
+        for q in [df - 1, df + 1] do
+          if (q == df + 1 || df == q + 1) && W.fD F R df dr q && 3 ≤ dr then
+            discard <| addP1 DK F R td df dr q 4
+            logT s!"  pawn run {F}{R} {df}{dr} {q} done" t0
+
+elab "r9_ptop " g:num t:num : command => addTopP g.getNat t.getNat
+elab "r9_p1 " f:num r:num ts:num+ : command => addSqQ 4 f.getNat r.getNat (ts.toList.map (·.getNat))
+elab "r9_p1_test " f:num r:num a:num b:num : command => addSqQ 4 f.getNat r.getNat [ktyp a.getNat b.getNat] [8 * a.getNat + b.getNat]
+/-- The tables `Xz_*` without three to six pawns, and `X_eqZ`. -/
+def addZ (X : String) : CommandElabM Unit := do
+  let m ← m7 X
+  let fn := m.fn.map fun f => f.map fun r => (Array.range 10).map fun τ => (if 3 ≤ τ && τ < 7 then default else r[τ]! : Lt2)
+  Chess.R7.W.C.CGen.addTabs (X ++ "z") fn
+  let ns := (Array.range 8).map fun d => lit (depth (cnt7 m d))
+  for d in List.range 8 do addT (c7 s!"{X}_eqZ_{d}") (isTrue (mkApp4 (c0 ``W.eqZB) ns[d]! ns[d]! (e7 s!"{X}_Bt{d}") (e7 s!"{X}z_Bt{d}"))) rflB
+  addT (c7 s!"{X}_eqZ") (mkApp2 (c0 ``W.EqZ) (e7 s!"{X}_BM") (e7 s!"{X}z_BM")) (mkAppN (c0 ``W.EqZ.of) (ns ++ ns ++ (Array.range 8).map (fun d => e7 s!"{X}_Bt{d}") ++
+    (Array.range 8).map (fun d => e7 s!"{X}z_Bt{d}") ++ (Array.range 8).map fun d => e7 s!"{X}_eqZ_{d}"))
+elab "r9_z " x:str : command => addZ x.getString
 
 elab "r9_top " x:str g:num t:num : command => addTopW x.getString g.getNat t.getNat
 elab "r9_s1 " f:num r:num ts:num+ : command => addSqW machW 4 f.getNat r.getNat (ts.toList.map (·.getNat))

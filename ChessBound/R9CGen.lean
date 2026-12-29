@@ -198,7 +198,7 @@ def addSizes : CommandElabM Unit := do
       let nam := s!"mokL{z}{d}_1"
       addT (c6 nam) (mkAppN (c0 ``R6.MOK) #[BY, lit m.sb, lit d, lit (cntL m d), lit (cntL m (d+1))]) pf
       hL := hL ++ [e6 nam]
-    addT (c6 s!"mokL{d}") (mkAppN (c0 ``MOK) #[e6 "BM", lit m.sb, lit d, lit (cntL m d), lit (cntL m (d+1))]) (← apN ``MOK.ofM [] hL)
+    addT (c6 s!"mokL{d}") (mkAppN (c0 ``MOK) #[e6 "BM", lit m.sb, lit d, lit (cntL m d), lit (cntL m (d+1))]) (← apN ``MOK.ofM [(`B, c0 (`Chess.R7 ++ Name.mkSimple s!"{X}_BM")), (`B', c0 (`Chess.R7 ++ Name.mkSimple s!"{X}f_BM")), (`s, lit m.sb), (`d, lit d), (`m, lit (cntL m d)), (`m', lit (cntL m (d+1)))] hL)
   let hs := fun s => [7, 6, 5, 4, 3, 2].map fun d => e6 s!"{s}{d}"
   addI (c6 "mallU") (← apN ``MAll.of [(`B, e6 "UM"), (`s, lit 0), (`N, e6 "NU")] (hs "mokU"))
   addI (c6 "mallL") (← apN ``MAll.of [(`B, e6 "BM"), (`s, lit m.sb), (`N, e6 "NL")] (hs "mokL"))
