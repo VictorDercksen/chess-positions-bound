@@ -8,7 +8,18 @@ S1L="$(cd $A/ChessBound; ls R7S[0-9]*.lean R7Ca[0-9]*.lean | sed 's/.lean//' | t
 left(){ cd $A; python3 research/r6/runall.py -n $* | awk 'NR==1{print $1}'; }
 queue(){ cd $A; rm -f $LA/r7.stop; setsid nohup bash -c "echo \$\$ > $LA/runall.pid; exec python3 research/r6/runall.py $*" x > $LA/r7.out 2>&1 < /dev/null & sleep 5; }
 say start
+# machines of stage C: taken over when the design side has written them; with both of them the main runs and the assembly become targets
+machines(){ local D=/home/claude/r3/r7data/stagec z m u
+  for z in I3 E3; do m=$D/mach_$z.txt; u=$D/u8_$z.txt
+    [ -e $LE/$z.taken ] && continue
+    [ -s $m ] && [ -s $u ] && [ -n "$(find $m $u -mmin +2 | sed -n 2p)" ] || continue
+    cp $m $E/research/r6/m13_$z.txt; cp $u $E/research/r6/u8_$z.txt
+    if (cd $E/research/r6 && python3 m13.py $z) >> $LE/super9.log 2>&1; then touch $LE/$z.taken; echo " R9C${z}All" >> $TF; say "machine $z taken over: $(head -1 $m)"
+      [ -e $LE/I3.taken ] && [ -e $LE/E3.taken ] && { echo " R9All R9Final" >> $TF; say "main runs of stage C are targets"; }
+    else say "machine $z: m13.py failed"; touch $LE/$z.taken; fi
+  done; }
 while true; do
+  machines
   if alive $LA/runall.pid research/r6/runall.py; then S=1
   elif [ ! -e $LE/s1done ]; then
     if [ "$(left $S1L)" = 0 ]; then say "S1 and castling done"; touch $LE/s1done; continue; fi
@@ -21,7 +32,7 @@ while true; do
   if alive $LE/runep.pid research/r6/runep.py; then
     [ "$H" = "$(cat $LE/super9.run 2>/dev/null)" ] || { [ -e $LE/e7.stop ] || { say "runep.py stops after its modules (new targets or slots)"; touch $LE/e7.stop; }; }
   else
-    cd $E; T=$(cat $TF); n=$(python3 research/r6/runep.py -n $T | awk 'NR==1{print $1}')
+    cd $E; T=$(tr '\n' ' ' < $TF); n=$(python3 research/r6/runep.py -n $T | awk 'NR==1{print $1}')
     if [ "$n" = 0 ] || [ -z "$n" ]; then [ "$n" = "$(cat $LE/super9.n 2>/dev/null)" ] || say "targets done ($n)"; echo "$n" > $LE/super9.n; sleep 60; continue; fi
     echo "$n" > $LE/super9.n; say "runep.py with $S process(es), $n modules"; echo "$H" > $LE/super9.run; SLOTS=$S research/r6/startep.sh $T >> $LE/super9.log 2>&1
   fi
