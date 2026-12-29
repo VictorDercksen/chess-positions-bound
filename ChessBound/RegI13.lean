@@ -1,4 +1,5 @@
 import ChessBound.RegQ13
+import ChessBound.RegTr
 import ChessBound.RegEnd
 import ChessBound.RegA
 
@@ -155,8 +156,8 @@ abbrev tbs : Tbs := ⟨Q13.tZ, 5786, Q13.tF, Q13.tF, Q13.tC⟩
 def i1 : List (List Opt) := (its.take 4).map (·.2)
 def i2 : List (List Opt) := (its.drop 4).map (·.2)
 
-theorem hH (nw nb : Nat) : ∀ s, Vs (Ht (pm nw nb) tbs) i2 s ≤ Vs (Hh (pm nw nb)) i2 s :=
-  Vs_mono (Ht_le (p := pm nw nb) (t := tbs) (O := tb Q13.tO 1024) Q13.hO Q13.hZ Q13.hF Q13.hF Q13.hC) _
+theorem hT (nw nb : Nat) : ∀ s, Ht (pm nw nb) tbs s ≤ Hh (pm nw nb) s :=
+  Ht_le (p := pm nw nb) (t := tbs) (O := tb Q13.tO 1024) Q13.hO Q13.hZ Q13.hF Q13.hF Q13.hC
 
 def g : Gs := ⟨A.sqs [4, 6, 13, 15, 20, 22, 29, 31, 36, 38, 45, 47, 52, 54, 61, 63],
   A.sqs [5, 7, 12, 14, 21, 23, 28, 30, 37, 39, 44, 46, 53, 55, 60, 62],
