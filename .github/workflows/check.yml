@@ -210,17 +210,26 @@ jobs:
           python3 -I head/paper/recompute.py | tee recompute.txt
           grep -q '^matches ' recompute.txt
 
-      - name: Compile the paper if it changed
+      - name: Numbers and Lean names in the paper on values
+        if: success() || failure()
+        run: python3 -I head/paper/values/check_numbers.py
+
+      - name: Compile a paper that changed
         if: success() || failure()
         run: |
           set -euo pipefail
-          if cmp -s base/paper/paper.tex head/paper/paper.tex; then echo "paper.tex is unchanged"; exit 0; fi
+          changed=""
+          for d in paper paper/values; do cmp -s "base/$d/paper.tex" "head/$d/paper.tex" || changed="$changed $d"; done
+          if [ -z "$changed" ]; then echo "no paper.tex changed"; exit 0; fi
           sudo apt-get update -qq
-          sudo apt-get install -y -qq texlive-latex-extra texlive-fonts-recommended latexmk > /dev/null
-          mkdir out
-          cd head/paper
-          latexmk -pdf -no-shell-escape -interaction=nonstopmode -halt-on-error -outdir=../../out paper.tex > ../../out/run.txt || { tail -40 ../../out/run.txt; exit 1; }
-          if grep -E 'undefined (references|citations)|multiply defined' ../../out/paper.log; then exit 1; fi
+          sudo apt-get install -y -qq texlive-latex-extra texlive-fonts-recommended texlive-pictures lmodern latexmk > /dev/null
+          for d in $changed; do
+            out="$PWD/out/$d"
+            mkdir -p "$out"
+            (cd "head/$d" && latexmk -pdf -no-shell-escape -interaction=nonstopmode -halt-on-error -outdir="$out" paper.tex > "$out/run.txt") || { tail -40 "$out/run.txt"; exit 1; }
+            if grep -E 'undefined (references|citations)|multiply defined' "$out/paper.log"; then exit 1; fi
+            echo "$d/paper.tex compiles"
+          done
 
   full:
     name: Build everything from empty

@@ -5,17 +5,15 @@ There are two papers.
 | Name | About | Where |
 |---|---|---|
 | `count` | How many chess positions can be reached | this folder: `paper.tex`, `paper.pdf` |
-| `solve` | Who wins: values of positions | a draft that is not public yet. Never commit it, or text from it, to this repository |
+| `solve` | Who wins: values of positions | `values/`: `paper.tex`, `paper.pdf` |
 
 ## From an accepted result to the paper
 
 1. **Queue.** When Victor accepts a work item, the same commit adds one row to `queue.md`: the claim in one sentence, its grade, and where the proof or the data is.
-2. **Paper item.** An item `P1`, `P2`, ... in `work/` names the rows to bring in. It is written when a headline number changes, or when five rows wait. Only one paper item is open at a time, because two edits of one text collide.
-3. **Edit.** The holder changes only `paper/`, sets the rows to `in the draft`, and opens a pull request.
-4. **Check.** The check on GitHub tests the numbers and the Lean names, and compiles the text.
+2. **Paper item.** An item `P1`, `P2`, ... in `work/` names the rows to bring in. It is written when a headline number changes, or when five rows wait. Each paper has at most one open item, because two edits of one text collide.
+3. **Edit.** The holder changes only the files of that paper, sets the rows to `in the draft`, and opens a pull request.
+4. **Check.** The check on GitHub tests the numbers and the Lean names, and compiles a paper that changed.
 5. **Approve.** Victor reads the change and merges it. Nobody else decides what a paper says.
-
-For `solve`, step 1 is the same. The edit happens in the private draft, and Victor decides when it becomes public.
 
 ## What a sentence may say
 
@@ -32,8 +30,8 @@ A result keeps its grade in the paper. Say what a result does not show when a re
 
 ## Rules for an edit
 
-- Write a large number once, as a macro at the top of `paper.tex`. Take it from the Lean file, never from a message.
-- For every new number, add a test to `check_numbers.py` that reads it from its source. The test must fail when one digit is changed.
+- Write a large number once, as a macro at the top of the LaTeX file. Take it from the Lean file, never from a message.
+- For every new number, add a test to the `check_numbers.py` of that paper that reads it from its source. The test must fail when one digit is changed.
 - Keep an older result only if the proof of the new one uses it, or if a reader learns something from it.
 - Update the abstract, the main theorem, the table of statements and "What remains" together, and the date on the title page.
 - The section "Use of AI" names every agent and model whose accepted work is in the paper. Victor decides the authorship.
@@ -44,6 +42,9 @@ A result keeps its grade in the paper. Say what a result does not show when a re
     python3 -I paper/check_numbers.py      # numbers and Lean names, seconds
     python3 -I paper/recompute.py          # the simplest bound again, without Lean
     cd paper && latexmk -pdf paper.tex     # no undefined references
+
+    python3 -I paper/values/check_numbers.py
+    cd paper/values && latexmk -pdf paper.tex
 
 Commit the new `paper.pdf` together with `paper.tex`.
 

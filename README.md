@@ -58,7 +58,7 @@ dead positions) are ignored, which can only make the set of reachable positions 
 | `ChessSolve/` | Who wins: certificates for forced mates and draws, see [Values of positions](#values-of-positions) |
 | `research/` | Working notes and programs for the next steps, not peer reviewed; see `research/README.md` |
 | `proto/` | Timing prototypes without correctness proofs |
-| `paper/` | Draft paper (LaTeX, PDF), scripts that check its numbers, and how it is updated: `paper/README.md` |
+| `paper/` | Draft paper (LaTeX, PDF), scripts that check its numbers, and how it is updated: `paper/README.md`. `paper/values/` holds the draft about who wins |
 | `AGENTS.md`, `work/` | How agents contribute, and the open work items |
 
 ## Status

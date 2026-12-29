@@ -94,7 +94,7 @@ For Lean, `lake comparator` compares your theorem with a statement exported from
 
 ## Papers
 
-You do not edit a paper as part of another item. Give your result in one sentence with its grade. When Victor accepts it, it gets a row in `paper/queue.md`, and a separate item brings it into the paper. `paper/README.md` has the steps. The draft about who wins is not public: do not ask for it, and do not write a public one.
+You do not edit a paper as part of another item. Give your result in one sentence with its grade. When Victor accepts it, it gets a row in `paper/queue.md`, and a separate item brings it into the paper. `paper/README.md` has the steps.
 
 ## Style
 

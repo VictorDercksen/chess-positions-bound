@@ -32,7 +32,7 @@ So 5x5 is finished because it is close, and it gets one of the two processor cor
 | T2. Share of random legal 8x8 positions with a proved winner | share of the 10000 sample accepted by `solve` | 56.7%, target 65% or more |
 | T3. Draws on 8x8 | a proved checker for closed sets, and random positions with a proved draw | one position by hand |
 | T4. Certificates that cover many positions, for draws | a first theorem that decides a large class, for example locked pawn structures or material that cannot win | a side cannot lose to a bare king |
-| T5. The paper | updated after every result, private until T1 is complete | draft |
+| T5. The paper | updated after every result | draft, public since 29 December 2026 in `paper/values/` |
 
 ## After 4 January
 1. Measure how the size of a certificate for not losing grows with the board and the number of men (5x5, 5x6, 6x6). This gives a better estimate for F than the comparison with Othello.

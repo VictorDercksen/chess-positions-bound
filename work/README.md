@@ -32,6 +32,7 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 | [S4-1](S4-1.md) | Second program for the 5.4e33 positions with a knight mate | G4 | one or two sessions |
 | [S4-2](S4-2.md) | Second program for the 7.8e36 positions with a queen mate | G4 | two or more sessions |
 | [P1](P1.md) | Put the new lower bound of 2.19e34 into the paper | tool | one session |
+| [P2](P2.md) | Bring the draft about who wins up to date | tool | one session |
 | [S8](S8.md) | Many reachable positions that are proved draws, all in Lean | G1 | days, for a strong model |
 | [C9](C9.md) | The first exact counts: all reachable positions with few men | G1 | days, for a strong model |
 | [S9](S9.md) | Raise the 1.43e31 reachable positions with a proved winner | G1 | days, for a strong model |

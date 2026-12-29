@@ -1,0 +1,561 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,booktabs,tikz,listings,caption}
+\usepackage[a4paper,margin=2.9cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% DRAFT. Every number below is either checked by check_numbers.py or listed there with its source.
+
+% ---- 5x5 chess: change these at every milestone, see UPDATE.md
+\newcommand{\draftdate}{29 December 2026}
+\newcommand{\nBranches}{seven}           % complete branches in total
+\newcommand{\nWhiteDone}{four}           % of the seven replies to 1.a3
+\newcommand{\nBlackDone}{three}          % of the seven first moves of White
+\newcommand{\nWhiteOpen}{three}
+\newcommand{\nBlackOpen}{four}
+\newcommand{\whiteOpen}{bxa3, b3 and c3}   % open replies to 1.a3
+\newcommand{\blackOpen}{1.a3, 1.c3, 1.d3 and 1.e3}  % open first moves
+\newcommand{\whiteBranches}{\textup{1.a3 d3}, \textup{1.a3 e3}, \textup{1.a3 Nc3} and \textup{1.a3 Nxa3}}
+\newcommand{\blackBranches}{\textup{1.Na3}, \textup{1.Nc3} and \textup{1.b3}}
+\newcommand{\nFairyChecked}{six}         % sets with a pyffish sample
+\newcommand{\branchrows}{%
+1.a3 d3   & White & 958\,294 & 1\,488\,683 & yes\\
+1.a3 e3   & White & 674\,852 & 1\,052\,355 & yes\\
+1.a3 Nc3  & White & 164\,792 & 224\,082 & yes\\
+1.a3 Nxa3 & White & 635\,978 & 991\,625 & yes\\
+1.Na3     & Black & 765\,772 & 1\,113\,337 & yes\\
+1.Nc3     & Black & 994\,736 & 1\,538\,936 & no\\
+1.b3      & Black & 2\,614\,991 & 3\,989\,607 & yes\\}
+% ---- end of the 5x5 block
+
+% ---- random sample of positions of ordinary chess, see UPDATE.md
+\newcommand{\nSample}{10\,000}
+\newcommand{\nProved}{5669}
+\newcommand{\shareSample}{56.7\%}               % \nProved / \nSample
+\newcommand{\shareAll}{56.8\%\pm1.0\%}          % weighted estimate for all legal positions
+\newcommand{\bars}{0/382,1/1522,2/897,3/632,4/450,5/381,6/311,7/247,8/179,9/141,10/150,11/115,12/80,13/55,14/42,15/85} % last: 15 or more
+
+\newcommand{\nwin}{7774056364532394274910630195907451956}
+\newcommand{\nwinapprox}{7.8\times10^{36}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{result}[theorem]{Result}
+\crefname{result}{Result}{Results}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\ev}[1]{\textup{[#1]}}
+\captionsetup{skip=8pt}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  literate={∀}{{$\forall$}}1 {→}{{$\to$}}1 {∈}{{$\in$}}1 {¬}{{$\neg$}}1 {∧}{{$\wedge$}}1}
+\tikzset{wm/.style={circle,draw,fill=white,inner sep=0pt,minimum size=10.5pt,font=\scriptsize\sffamily},
+  bm/.style={circle,draw,fill=black!75,text=white,inner sep=0pt,minimum size=10.5pt,font=\scriptsize\sffamily}}
+\newcommand{\boxsq}[4]{\fill[black!#4] (#1,#2) rectangle (#1+1,#2+1);
+  \node[font=\scriptsize] at (#1+.5,#2+.5) {#3};}
+\newcommand{\files}[1]{\foreach \x/\l in {#1} \node[font=\scriptsize] at (\x+.5,-.45) {\l};}
+\newcommand{\ranks}[1]{\foreach \y in {1,...,#1} \node[font=\scriptsize] at (-.4,\y-.5) {\y};}
+
+\title[Certificates for the values of chess positions]
+  {Certificates for the values of chess positions,\\ and a proved checker for every position}
+\author{Victor Dercksen}
+\date{Draft of \draftdate. Not peer reviewed.}
+
+\begin{document}
+\begin{abstract}
+The value of a chess position is a win for White, a win for Black, or a draw. The value of the initial position is
+unknown, and this paper does not determine it. We define the value in Lean~4 on top of an executable definition of the rules of chess, and we give a
+checker that takes any position and any strategy tree. We prove in Lean that whenever the checker names a winner, that side can force mate. In a random sample of
+\nSample{} legal positions the compiled checker confirms a winner in \nProved{} (\shareSample). Two further results concern sets of positions. One certificate can cover many
+positions, and 11\,716 such certificates are checked by the Lean kernel. At least $\nwinapprox$ reachable positions have a known winner; here the winner is proved in
+Lean, the reachability on paper, and the number comes from a program. As a test on a complete game we study chess on a 5x5 board, where \nBranches{} opening branches are done.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Our first paper \cite{first} bounds the number of chess positions that can occur in a game. This paper asks who wins from them.
+The two questions are different: the number of positions does not determine the value of any of them. We found no
+method that would decide the initial position, and we claim nothing about it.
+
+Our results rest on four kinds of evidence, and we mark every result with the kinds it uses.
+\begin{itemize}
+\item[\ev{L}] Proved in Lean~4 \cite{lean} from the rules of chess; the proof is checked by the Lean kernel.
+\item[\ev{P}] Proved on paper, with parts of the proof left to computer programs.
+\item[\ev{C}] Computed or checked by a program that runs outside the Lean kernel.
+\item[\ev{S}] Estimated from random samples.
+\end{itemize}
+
+\begin{theorem}[\ev{L}]\label{thm:solve}
+There is a program, given in Lean, that takes a position $p$ and a strategy tree and answers ``White'', ``Black'' or nothing. For every position and
+every tree, if the answer is a side, then this side can force mate from $p$ and the other side cannot.
+\end{theorem}
+
+\begin{result}[\ev{L}, \ev{C}]\label{res:sample}
+In a random sample of \nSample{} legal positions, \nProved{} have a known winner. For each of them the program of \cref{thm:solve} accepts a strategy tree.
+\end{result}
+
+The theorem is checked by the Lean kernel. That the program accepts the \nProved{} trees was found by running it as compiled code (\cref{sec:solver}). Weighted for the way the sample was drawn, the share is an estimate
+for all legal positions: a winner can be found in this way in $\shareAll$ of them \ev{S}.
+
+\begin{result}[\ev{L}, \ev{P}, \ev{C}]\label{res:count}
+At least $\nwin$ (about $\nwinapprox$) reachable positions have a known winner. In each of them the side to move mates on the next move.
+\end{result}
+
+That the side to move wins is \cref{thm:queen}, proved in Lean. That the positions are reachable is proved on paper. The
+number is computed by a C++ program. \Cref{sec:count} gives the details.
+
+\begin{result}[\ev{C}]\label{res:mini}
+In 5x5 chess, White does not lose after \whiteBranches, and Black does not lose after
+\blackBranches.
+\end{result}
+
+The value of 5x5 chess was published as a draw by Mhalla and Prost in 2013 \cite{mhalla}. We use this game to test methods for proving that a side does not lose (\cref{sec:mini}).
+
+\subsection*{What is not new}
+Checkers \cite{checkers} and Othello \cite{othello} are solved games; both are draws. Closed sets of positions as proofs that a side does not lose are a standard idea.
+Hurd verified endgame databases for chess in the HOL4 system \cite{hurd}, and Marzion a generator of such databases in Coq, applied to a smaller game
+\cite{marzion}. In Lean, \cite{dwrensha} contains a proof of a forced mate from a single position, and the project \cite{solvechess}
+proves, among other things, that a side with only a king never wins, and checks certificates for the values of six small endgames. Reusing one proof for all positions that agree on part of the board is known from
+Go, where the part is called a relevance zone \cite{shih,lin}. Untrusted search whose output is confirmed by a small verified
+checker, with hints that make the check cheap, is common for SAT solvers \cite{lrat}. In a short search we found no earlier
+proved checker that was applied to random chess positions, and no earlier work in
+which one certificate, checked in a proof assistant, covers a whole family of chess boards.
+
+\section{The game}\label{sec:game}
+
+Positions, legal moves and reachability are those of \cite{first}: a position is a placement of the men, the side to move, the castling rights and a
+possible en passant target. We use no move counters. Play that never ends is a draw, and so is stalemate.
+
+\begin{definition}\label{def:wins}
+A side $c$ \emph{wins} from a position $p$ if one of the following holds, where the definition is read inductively.
+\begin{enumerate}\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\item The other side is to move and is checkmated.
+\item Side $c$ is to move and has a legal move after which it wins.
+\item The other side is to move, has a legal move, and $c$ wins after each of its legal moves.
+\end{enumerate}
+A position is a \emph{draw} if neither side wins from it.
+\end{definition}
+
+The actual rules also end the game after repetitions and long sequences without a capture or pawn move. We model any such rule
+as a condition on the position and the positions before it, under which play stops with a draw unless the side to move is checkmated.
+
+\begin{proposition}[\ev{L}]\label{prop:extra}
+If $c$ wins with additional drawing rules of this kind, then $c$ wins without them.
+\end{proposition}
+
+So a draw in our game is a draw under every such rule. The converse does not follow, and a win in our game may be a draw under
+the rules of a tournament.
+
+\begin{proposition}[\ev{L}]\label{prop:length}
+If at most $N$ positions are reachable, then every win from a reachable position can be forced in fewer than $N$ moves,
+counting the moves of both sides.
+\end{proposition}
+\begin{proof}
+Let the shortest win from $p$ take $n$ moves. Then for every $k\le n$ some reachable position has a shortest win of exactly $k$ moves.
+These $n+1$ positions are different.
+\end{proof}
+
+This is the only use we found for the number of positions in the question of values. With the bound of \cite{first} it gives
+$N\approx9.90\times10^{44}$. That is too large to be of practical use.
+
+\section{Certificates}\label{sec:cert}
+
+A win is proved by a finite strategy tree that ends in checkmates. For the claim that a side does not lose we use a set.
+
+\begin{definition}\label{def:safe}
+A set $S$ of positions is \emph{safe} for $c$ if for every position in $S$
+\begin{enumerate}\renewcommand{\labelenumi}{\textup{(\roman{enumi})}}
+\item $c$ is not checkmated;
+\item if $c$ is to move and has a legal move, then some legal move leads to a position in $S$;
+\item if the other side is to move, then all its legal moves lead to positions in $S$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[\ev{L}]\label{thm:safe}
+The opponent of $c$ does not win from $p$ if and only if $p$ lies in a set that is safe for $c$. Hence $p$ is a draw if and only
+if it lies in a set that is safe for White and in a set that is safe for Black.
+\end{theorem}
+\begin{proof}
+Induction over \cref{def:wins} shows that the opponent wins from no position of a safe set. Conversely, the set of all positions
+from which the opponent does not win is safe for $c$.
+\end{proof}
+
+A draw is therefore two separate claims, each with its own certificate. A safe set may contain repetitions, so
+the certificate does not need a bound on the length of play. It can be described by a rule. For example, the
+positions in which the opponent has only a king and no castling right, with that king not attacked if $c$ is to move, are safe for $c$; so nobody
+loses to a bare king \ev{L}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.47]
+ \begin{scope}
+  \draw[gray] (0,0) grid (8,8); \files{0/a,1/b,2/c,3/d,4/e,5/f,6/g,7/h}\ranks{8}
+  \node[wm] at (3.5,5.5){K}; \node[wm] at (.5,5.5){P}; \node[bm] at (1.5,7.5){K};
+ \end{scope}
+ \begin{scope}[xshift=11cm]
+  \draw[gray] (0,0) grid (8,8); \files{0/a,1/b,2/c,3/d,4/e,5/f,6/g,7/h}\ranks{8}
+  \node[bm] at (.5,.5){K}; \node[wm] at (1.5,5.5){Q}; \node[wm] at (3.5,.5){N};
+  \draw[->,thick] (1.5,4.9)--(1.5,1.3);
+ \end{scope}
+\end{tikzpicture}
+\caption{Left: a draw with White to move, proved by two safe sets. Right: the pattern of \cref{thm:queen}. The white queen moves to b2, protected by the knight. The other
+squares may hold further men, as long as the queen's path is free, Black cannot capture on b2 except with the king, and White's own king is safe.}\label{fig:two}
+\end{figure}
+
+\begin{proposition}[\ev{L}]\label{prop:corner}
+The position on the left of \cref{fig:two}, with White to move, is a draw.
+\end{proposition}
+For Black the safe set consists of 67 listed positions and all positions of the kind just described, with a bare white king. For White it is the bare king rule alone. The position
+is not dead in the sense of the Laws of Chess: we also prove in Lean that White can give mate if Black helps.
+
+\section{A checker for every position}\label{sec:solver}
+
+\subsection{The checker}
+A \emph{strategy tree} for a side $c$ is a finite tree of moves. Where $c$ is to move, it names one move. Where the other side is to move, it lists replies, each with a tree of its own. A leaf
+claims checkmate. The checker plays through the tree. It tests that each move of $c$ is legal, that the list of replies is not empty, that the listed replies are legal and include all legal replies, and that the
+side to move at a leaf is checkmated. The moves of $c$ need not give check. \Cref{thm:solve} follows by induction over the tree from \cref{def:wins}; that the other side cannot win as well is a separate
+statement about the game.
+
+The definition of the rules is written to be read, and it is slow. For the checker we replace it by code with tables and arrays. Lean proves that this code computes the same results as the definition \ev{L}, so \cref{thm:solve} is a statement about the original
+rules.
+
+\subsection{Random positions}\label{sec:random}
+Tromp \cite{tromp} published two sets of random positions for which the legality was determined by \"Osterlund and himself. They contain 112\,754 legal positions, of which we drew \nSample{} at random. For each we searched for a
+strategy tree with a proof-number search \cite{pns}, an untrusted C++ program. It found trees for \nProved{} positions: in 2806 of them the side to move wins, and in 2863 the other side. The checker accepted all of them in about 15 seconds. The
+trees contain 766\,184 moves.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.62cm,y=.0019cm]
+ \foreach \k/\v in \bars {\fill[black!35] (\k-.38,0) rectangle (\k+.38,\v); \node[font=\tiny,above,inner sep=1.5pt] at (\k,\v) {\v};
+  \ifnum\k<15 \node[font=\scriptsize,below] at (\k,0) {\k};\else \node[font=\scriptsize,below] at (\k,0) {$\ge15$};\fi}
+ \draw (-.6,0)--(15.6,0);
+\end{tikzpicture}
+\caption{The \nProved{} positions by the number of moves of the winner on the longest line of the tree. At 0 the position is already checkmate. The longest tree needs 24 moves. The shortest mate may be shorter.}\label{fig:length}
+\end{figure}
+
+What has to be trusted differs from the theorem. The program was compiled and not evaluated by the kernel. So for \cref{res:sample} one has to trust the Lean compiler with its runtime and a program of 78 lines that reads the positions and trees from a file and prints the
+answers. As a further check, a separate program that uses the rules of the library python-chess \cite{pychess} confirmed 1000 of the trees, chosen at random.
+
+The other 4331 positions are undecided by our search; nothing is claimed about them. In a small test the engine Stockfish \cite{stockfish} reported a mate, or the game had ended, in about 65\% of 200 random positions \ev{S}. An engine report is not a proof.
+Random legal positions also differ from those of real games: in about 96\% of them each side has at least two promoted men \ev{S}. The share says nothing
+about the initial position. The use of these samples to estimate shares of values was discussed on the TalkChess forum in 2025 \cite{talkchess}.
+
+\section{One certificate for many positions}\label{sec:boxes}
+
+\subsection{Boxes}
+A \emph{box} assigns to each of the 64 squares a set of allowed contents, out of 13 possible contents: empty, or one of the
+twelve kinds of men. \Cref{fig:box} shows an example. A board lies in the box if the content of each square is allowed. In our boxes the king of the losing side
+has a fixed square. The certificate is a strategy tree in which every move of the winner gives check. A second checker,
+also written in Lean and here evaluated by the kernel, walks through the tree and tests that each move of the winner is possible on every board of the box
+and gives check there, and that every reply that is legal on some board of the box is answered.
+
+\begin{theorem}[\ev{L}]\label{thm:box}
+Suppose that this checker accepts a strategy tree for a box and a side $c$. Then $c$ wins from every position with $c$ to move whose board lies in
+the box and in which the moves of $c$ in the tree do not leave its own king attacked. This holds for all castling rights and en passant targets.
+\end{theorem}
+
+The last condition is needed because the king of the winner may stand on many squares. If its square is fixed, a stricter
+version of the checker proves the condition as well. A second theorem covers boxes in which the losing side is to move and is in check; there the position must have no en passant
+target. The 64 sets are packed into one integer of 1024 bits, so that the kernel works on them with its fast arithmetic. In a
+test with single positions the kernel needed about 35 milliseconds for each move of the winner in a tree.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.5]
+% win black (.node 23 15 none (.line 3) (.line 2) []) 7
+\boxsq{0}{0}{10}{10}
+\boxsq{1}{0}{10}{10}
+\boxsq{2}{0}{10}{10}
+\boxsq{3}{0}{10}{10}
+\boxsq{4}{0}{10}{10}
+\boxsq{5}{0}{9}{15}
+\boxsq{6}{0}{8}{20}
+\boxsq{7}{0}{1}{55}
+\boxsq{0}{1}{12}{0}
+\boxsq{1}{1}{12}{0}
+\boxsq{2}{1}{12}{0}
+\boxsq{3}{1}{12}{0}
+\boxsq{4}{1}{12}{0}
+\boxsq{5}{1}{12}{0}
+\boxsq{6}{1}{2}{50}
+\boxsq{7}{1}{6}{30}
+\boxsq{0}{2}{12}{0}
+\boxsq{1}{2}{12}{0}
+\boxsq{2}{2}{12}{0}
+\boxsq{3}{2}{12}{0}
+\boxsq{4}{2}{12}{0}
+\boxsq{5}{2}{11}{5}
+\boxsq{6}{2}{10}{10}
+\boxsq{7}{2}{2}{50}
+\boxsq{0}{3}{12}{0}
+\boxsq{1}{3}{12}{0}
+\boxsq{2}{3}{12}{0}
+\boxsq{3}{3}{12}{0}
+\boxsq{4}{3}{12}{0}
+\boxsq{5}{3}{10}{10}
+\boxsq{6}{3}{11}{5}
+\boxsq{7}{3}{10}{10}
+\boxsq{0}{4}{12}{0}
+\boxsq{1}{4}{12}{0}
+\boxsq{2}{4}{12}{0}
+\boxsq{3}{4}{12}{0}
+\boxsq{4}{4}{10}{10}
+\boxsq{5}{4}{12}{0}
+\boxsq{6}{4}{12}{0}
+\boxsq{7}{4}{9}{15}
+\boxsq{0}{5}{12}{0}
+\boxsq{1}{5}{12}{0}
+\boxsq{2}{5}{12}{0}
+\boxsq{3}{5}{10}{10}
+\boxsq{4}{5}{12}{0}
+\boxsq{5}{5}{12}{0}
+\boxsq{6}{5}{12}{0}
+\boxsq{7}{5}{12}{0}
+\boxsq{0}{6}{12}{0}
+\boxsq{1}{6}{12}{0}
+\boxsq{2}{6}{10}{10}
+\boxsq{3}{6}{12}{0}
+\boxsq{4}{6}{12}{0}
+\boxsq{5}{6}{12}{0}
+\boxsq{6}{6}{12}{0}
+\boxsq{7}{6}{12}{0}
+\boxsq{0}{7}{10}{10}
+\boxsq{1}{7}{8}{20}
+\boxsq{2}{7}{10}{10}
+\boxsq{3}{7}{10}{10}
+\boxsq{4}{7}{10}{10}
+\boxsq{5}{7}{10}{10}
+\boxsq{6}{7}{10}{10}
+\boxsq{7}{7}{10}{10}
+ \draw[gray] (0,0) grid (8,8); \files{0/a,1/b,2/c,3/d,4/e,5/f,6/g,7/h}\ranks{8}
+\end{tikzpicture}
+\caption{One of the boxes in the library: the number of allowed contents for each square. White's king stands on h1. Each of g2 and h3 holds a black queen or rook. Black moves from
+h3 to h2 and mates. At most 12 contents are possible, because the king of the loser is fixed, and at most 10 on the first and last rank, where no pawn can stand.}\label{fig:box}
+\end{figure}
+
+\subsection{A library}
+A search program produced boxes from random legal positions with a forced mate. It starts from the board of such a position and adds contents to the squares
+as long as the mate can still be proved. This gave 3000 boxes. We added their images under reflection of the files, under exchange of the colours, and under both. Without duplicates
+these are 8716 further boxes. Each image has a certificate of its own, so the proof uses no symmetry of the rules.
+
+\begin{result}[\ev{L}]\label{res:lib}
+The checker for boxes accepts a library of 11\,716 boxes with their certificates. By \cref{thm:box} and its second version, each position covered by one of them has the winner that the certificate names.
+\end{result}
+
+The mates in the library are short. In 2836 boxes the losing side is already checkmated. In the other 8880 the winner mates with its next move. For 100 single positions the kernel accepted
+trees of the same kind with mates in one to five moves.
+
+The search program is not trusted, and this mattered. Lean rejected 75 of the 3000 boxes in a first version. The program had overlooked that a
+square between the checking man and the king can hold a second attacker, which a pawn can capture. After the correction all
+boxes of a new library were accepted.
+
+\subsection{How much is covered}
+We built the 3000 boxes from the first of the two sets and measured the coverage on the second, which has
+56\,743 legal positions. The library covers
+$0.57\%\pm0.06\%$ of the legal positions \ev{S}. All errors in this paper are at 95\% confidence. With the estimate of $4.82\times10^{44}$ legal positions \cite{tromp} this is
+about $2.8\times10^{42}$ positions. The 3000 boxes without their images cover $0.17\%\pm0.04\%$ \ev{S}.
+
+\section{Counting positions with a known winner}\label{sec:count}
+
+A share measured by sampling is not a proof. This section derives \cref{res:count} for a set of positions that can be counted. It combines a mate with a set of positions known to be reachable.
+
+\begin{theorem}[\ev{L}]\label{thm:queen}
+Let the king of the side that is not to move stand in a corner, and let $t$ be the square diagonally next to it. Suppose that the side to move
+has a queen that can legally go to $t$, that on $t$ the queen is protected, and that no man of the other side except the king can then capture on $t$. Then the side to
+move wins: the queen move is mate.
+\end{theorem}
+\begin{proof}
+From $t$ the queen attacks the corner and every other square next to it. The king cannot capture the queen, because it is protected. No
+square lies between the queen and the king, and no other man can capture the queen.
+\end{proof}
+
+\subsection*{Reachability}
+In the notes of the first paper's repository \cite{repo} we define a set $V_1$ of positions with 28 men, no pawns and no castling rights, in which both kings stand on the edge at distance at least 4. The full definition has
+several further conditions and is given by a program and a data file. The proof that all positions in $V_1$ are reachable is \ev{P}. A second check with
+separately written programs confirmed it after corrections, one of which closed a gap in the proof. The corrections did not change the set.
+
+This must not be confused with the lower bound in \cite{first}. There a different family of $1.69\times10^{30}$ positions is
+proved to be reachable entirely in Lean, and nothing is said about their values.
+
+\subsection*{The number}
+The positions of $V_1$ are divided into classes according to the squares of the two kings. For three classes a program counts positions in which the pattern of \cref{thm:queen} occurs. It uses exact integer arithmetic
+and leaves out cases that are awkward to count, so the result is a lower bound for the pattern. Each class
+has several images under the symmetries of the board and the exchange of colours, and $V_1$ contains all of them. \Cref{tab:count} shows the five counts. Their sum, weighted
+by the number of images, is the integer in \cref{res:count}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llrcrr}
+\toprule
+Kings & Mated & Positions for one pair of king squares & Images & Expected & Found\\
+\midrule
+a1, h1 & a1 & 347746451194761952854519825894947500 & 8 & 221.1 & 223\\
+a1, h1 & h1 & 331837195945467524913782108121385109 & 8 & 211.0 & 228\\
+a1, h8 & a1 & 168227658366996652266138588245365874 & 4 & 53.5 & 42\\
+a1, h8 & h8 & 168308750662039583652365451961132069 & 4 & 53.5 & 58\\
+a1, g1 & a1 & 61952596955900844318137410184424957 & 16 & 78.8 & 86\\
+\bottomrule
+\end{tabular}
+\caption{The counts behind \cref{res:count}, and a test by sampling.}\label{tab:count}
+\end{table}
+
+No second program has counted these positions. We tested the count on 520\,000 random placements from $V_1$, each with either side to move. The last two columns
+compare the number of accepted positions with the number that the count predicts if $V_1$ has $1.309\times10^{40}$ positions, a size that is itself estimated by sampling \ev{S}: 637 in total against 618. A separate mate search confirmed the mate in
+all 637. The test and the count use different code for the pattern but share the description of $V_1$.
+
+The set is about $1.6\times10^{-8}$ of the estimated number of legal positions. An earlier set of $5.4\times10^{33}$ positions uses knight mates against
+enclosed kings. For it the winner is proved in Lean by $2\cdot928$ boxes, half of them for each side to move, and the other two parts have the same standing as here.
+
+\section{A complete game: chess on a 5x5 board}\label{sec:mini}
+
+The previous sections prove wins. To prove a draw one has to show that neither side loses. We test methods for this on a small game. Gardner's 5x5 chess uses the pieces and pawns of the files a to e of
+the ordinary initial position, with the pawns on the second and fourth rank. Pawns move one square at a time, and there is no castling and no en passant. Mhalla
+and Prost estimate about $9\times10^{18}$ legal positions and give strategies for both sides that hold the draw \cite{mhalla}. Many
+lines of their proof end with a mate found by an engine, or with a short remark why one side cannot make progress. We want a proof in which no position is left to such a judgement.
+
+\subsection*{The certificate}
+For a side $c$ we list positions with $c$ to move, each with one legal move. The list is \emph{closed} if after the listed move every
+reply leads to a position that is listed, or in which a table shows that $c$ does not lose, or in which the opponent has only a king. Positions are identified with their mirror
+images. If $c$ has no legal move in a listed position, it must be stalemate. By the first part of the proof of \cref{thm:safe}, $c$ never loses from a position of a closed list. For 5x5 chess this
+argument is made on paper; \cref{thm:safe} is proved in Lean for the ordinary board only.
+
+To prove the draw, White needs one good first move and an answer to each reply. We chose 1.a3, to which Black has seven replies. Black needs a closed list for each of White's seven first
+moves. \Cref{tab:mini} shows the \nBranches{} branches that are complete: \nWhiteDone{} of the seven for White and \nBlackDone{} of the seven for Black. In the four branches
+that begin with a knight move of the opponent, the knight is given up at once, so they are easy. The others begin with pawn moves. Open are \nWhiteOpen{} replies to 1.a3 (\whiteOpen) and \nBlackOpen{} first moves (\blackOpen). We have not proved the value of the initial
+position here.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llrrc}
+\toprule
+After & Does not lose & Positions & Replies checked & Sample\\
+\midrule
+\branchrows
+\bottomrule
+\end{tabular}
+\caption{Complete branches of 5x5 chess \ev{C}. The last column says whether a random sample of 20\,000 positions was also checked with
+pyffish, the Python interface of Fairy-Stockfish \cite{fairy}, which has its own implementation of the rules.}\label{tab:mini}
+\end{table}
+
+\subsection*{Check and search}
+The lists are checked by a separate C++ program that shares no code with the search. The tables hold the values of all positions with at most four men and of those with three men against two. They are produced by our own programs, so they are checked as well: the
+table positions in which White does not lose form a safe set, and the same holds for Black. These two runs covered 713\,641\,360 and 204\,839\,110 positions without a failure, and both are needed for either claim.
+
+The search assumes that a position is safe until it is refuted, and treats listed positions as goals. It prefers moves that lead to cheap positions. In a model fitted to the work for 64\,071 positions, each enemy knight, bishop, rook or queen multiplies
+the work by 1.6 to 2.0, and each enemy pawn by 1.2; the model explains only about 24\% of the variance on positions that were not used for the fit. For positions with many men the search may also ask Fairy-Stockfish for moves. This advice is not trusted. Errors of the search
+can make it fail, but cannot make a wrong list pass the checker.
+
+\section{The formal proofs}\label{sec:formal}
+
+Only statements marked \ev{L} alone are checked completely by the kernel, and only in the form in which Lean states them. The text of this paper describes these statements and
+their proofs for readers. \Cref{tab:names} gives the Lean names. \Cref{thm:solve} and the statement for boxes are
+\begin{lstlisting}
+theorem solve_sound {t p c} (h : solve t p = some c) : Wins c p ∧ ¬ Wins c.opp p
+
+theorem box_sound {strict : Bool} {c : Color} : ∀ (T : Tree) (n : Nat) (t : Sq),
+    win strict c T n t = true → ∀ p : Position, Mem n p.board → p.turn = c →
+    (strict = false → Side c T p) → Wins c p
+\end{lstlisting}
+Here \lean{solve t p} is the answer of the checker for the tree \lean{t} and the position \lean{p}, \lean{win} is the checker for boxes, \lean{Mem} says that the board lies in the box, \lean{t} in the second theorem is the square of the losing king, and \lean{Side} is the condition on the winner's own king.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ll}
+\toprule
+This paper & Lean\\
+\midrule
+rules of chess, reachable positions & \lean{legal}, \lean{Reachable}\\
+\cref{thm:solve} & \lean{solve\_sound}, \lean{accept\_sound}\\
+\cref{def:wins}, \cref{def:safe} & \lean{Wins}, \lean{SafeSet}\\
+\cref{prop:extra} & \lean{WinsD.wins}\\
+\cref{prop:length} & \lean{Wins.length\_lt}\\
+\cref{thm:safe} & \lean{holds\_iff}, \lean{draw\_iff}\\
+at most one side wins & \lean{not\_both}\\
+bare king & \lean{Bare.not\_wins}\\
+\cref{prop:corner}, mate with help & \lean{corner\_draw}, \lean{mate\_possible}\\
+\cref{thm:box}, second version & \lean{Box.box\_sound}, \lean{Box.lost\_sound}\\
+\cref{res:lib} & \lean{Box.library\_sound}\\
+100 single positions & \lean{Box.pos1} to \lean{Box.pos100}\\
+knight mates of \cref{sec:count} & \lean{Box.enclosedW\_sound}, \lean{Box.enclosedB\_sound}\\
+\cref{thm:queen}, the four corners & \lean{queen\_mate}, \lean{corners}\\
+\bottomrule
+\end{tabular}
+\caption{Statements in this paper and in Lean. All names are in the namespace \lean{Chess}. The first line is in the folder \lean{ChessBound}, the others are in \lean{ChessSolve}.}\label{tab:names}
+\end{table}
+
+A reader who wants to trust the statements has to check the definitions \lean{Position}, \lean{legal}, \lean{Reachable}, \lean{Mated}, \lean{Wins} and \lean{SafeSet}, and for boxes \lean{Mem} and \lean{Side}. The
+first three are in the 231 lines of \lean{Rules.lean}, the same file as in \cite{first}. The code with tables and arrays does not have to be read, because it is proved equal to the rules. The proofs depend only on Lean's standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, and do not use \lean{native\_decide}. They
+do not need the counting proofs of \cite{first}. In one measurement on a busy machine with two cores the build took about ten minutes.
+
+\section{Checks outside the proofs}\label{sec:checks}
+
+\begin{itemize}
+\item The type checker nanoda \cite{nanoda}, which is independent of Lean's own kernel, accepts the theorems in \cref{tab:names}; of the 100 single positions we gave it two.
+\item The rules of chess in Lean were tested against published numbers of move sequences and a separate move generator \cite{first}.
+\item A separate search program found the mate in all 325 positions of the second sample that the library covers.
+\item For 5x5 chess the numbers of move sequences of length 1 to 5 from the initial position are 7, 53, 506, 4775 and 52\,512 in our move generator and in pyffish.
+\end{itemize}
+
+\section{What remains}\label{sec:remains}
+
+\emph{The initial position.} We know of no feasible method. Othello has about $10^{28}$ positions, and its solution searched about $1.5\times10^{18}$ \cite{othello}. Chess has
+about $4.8\times10^{44}$ legal positions. The claims ``White does not lose'' and ``Black does not lose'' could be proved separately, but we have a proof of neither.
+
+\emph{More positions.} The other 43\% of the sample need a stronger search, and some of them may be draws. In a first test a search guided by Stockfish found trees for 6 of 33 undecided positions, and the checker accepted these. For draws we have safe sets
+as certificates (\cref{thm:safe}) and one example (\cref{prop:corner}), but no checker for large sets on the ordinary board.
+
+\emph{5x5 chess.} The open branches of \cref{sec:mini} have to be completed. After that the closed lists should be checked by a proved checker, which needs the
+rules of the small board in Lean and a proof for the tables.
+
+\emph{The counted set.} In \cref{res:count} only the winner is proved in Lean. The next steps are a second counting program and a formal proof of reachability. The set can also be enlarged: in 45\% of 20\,000 random positions from $V_1$ a
+mate in at most 5 moves by checks exists \ev{S}, and we count only one kind of mate in one.
+
+\section*{Data availability}
+The Lean files, the programs and the notes are on the branch \lean{solve} of
+\url{https://github.com/VictorDercksen/chess-positions-bound}, in the folders \lean{ChessSolve} and \lean{research/solve}. The strategy trees of \cref{res:sample} are included. For 5x5 chess, the closed list for 1.a3 Nc3 and the output of the checker for all branches are included there. The larger lists are not yet published; their SHA-256 hashes are in the notes.
+
+The code is available under the Apache License 2.0 and this paper under CC BY 4.0.
+
+\section*{Use of AI}
+The Lean proofs, the programs and the text of this draft were written by Claude (Anthropic), running as several agents, under the direction of the author. The second check of the
+reachability proof in \cref{sec:count} was also made by such an agent. No person has refereed this work.
+
+\begin{thebibliography}{99}
+\bibitem{pns} L.~V. Allis, M.~van~der~Meulen and H.~J. van~den~Herik, Proof-number search, \emph{Artificial Intelligence} \textbf{66} (1994), no.~1, 91--124.
+\bibitem{lrat} L.~Cruz-Filipe, M.~Heule, W.~Hunt, M.~Kaufmann and P.~Schneider-Kamp, Efficient certified RAT verification,
+ \href{https://arxiv.org/abs/1612.02353}{arXiv:1612.02353}.
+\bibitem{first} V.~Dercksen, At most $9.90\times10^{44}$ chess positions are reachable: a machine-checked bound, draft, 2026, in \cite{repo}.
+\bibitem{repo} V.~Dercksen, \emph{chess-positions-bound}, Lean~4 development and notes, 2026,
+ \url{https://github.com/VictorDercksen/chess-positions-bound}.
+\bibitem{solvechess} ElodinLaarz, \emph{solve-chess}, Lean~4 development, \url{https://github.com/ElodinLaarz/solve-chess}.
+\bibitem{fairy} \emph{Fairy-Stockfish}, chess variant engine with the Python library pyffish,
+ \url{https://github.com/fairy-stockfish/Fairy-Stockfish}.
+\bibitem{hurd} J.~Hurd, Formal verification of chess endgame databases, in \emph{Theorem Proving in Higher Order Logics: Emerging Trends
+ Proceedings}, Report PRG-RR-05-02, Oxford University Computing Laboratory, 2005, 85--100.
+\bibitem{lin} C.-H. Lin, T.~H. Wei, C.-J. Wang, H.~Guei, C.-C. Shih, Y.-J. Tsai, I-C.~Wu and T.-R. Wu, Relevance-zone reduction in game solving,
+ \href{https://arxiv.org/abs/2510.00689}{arXiv:2510.00689}.
+\bibitem{marzion} E.~Marzion, \emph{Formally verified tablebase generator in Coq}, \url{https://emarzion.github.io/TB-Generator}.
+\bibitem{mhalla} M.~Mhalla and F.~Prost, Gardner's minichess variant is solved, 2013, \href{https://arxiv.org/abs/1307.7118}{arXiv:1307.7118}.
+\bibitem{lean} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in
+ \emph{Automated Deduction, CADE 28}, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
+\bibitem{nanoda} \emph{nanoda\_lib}, a type checker for Lean~4, \url{https://github.com/ammkrn/nanoda_lib}.
+\bibitem{dwrensha} dwrensha, \emph{Chess.lean}, Lean~4 development, \url{https://github.com/dwrensha/Chess.lean}.
+\bibitem{pychess} N.~Fiekas, \emph{python-chess}, a chess library for Python, \url{https://github.com/niklasf/python-chess}.
+\bibitem{checkers} J.~Schaeffer, N.~Burch, Y.~Bj\"ornsson, A.~Kishimoto, M.~M\"uller, R.~Lake, P.~Lu and S.~Sutphen, Checkers is solved,
+ \emph{Science} \textbf{317} (2007), 1518--1522.
+\bibitem{shih} C.-C. Shih, T.-R. Wu, T.~H. Wei and I-C.~Wu, A novel approach to solving goal-achieving problems for board games,
+ \emph{Proceedings of the AAAI Conference on Artificial Intelligence} \textbf{36} (2022), 10362--10369,
+ \href{https://arxiv.org/abs/2112.02563}{arXiv:2112.02563}.
+\bibitem{stockfish} \emph{Stockfish}, chess engine, \url{https://github.com/official-stockfish/Stockfish}.
+\bibitem{othello} H.~Takizawa, Othello is solved, \href{https://arxiv.org/abs/2310.19387}{arXiv:2310.19387}.
+\bibitem{talkchess} TalkChess forum, thread ``idea to estimate the percentage of drawn positions in chess'', April 2025,
+ \url{https://talkchess.com/viewtopic.php?p=978500}.
+\bibitem{tromp} J.~Tromp, \emph{ChessPositionRanking}, software, 2021, with legality analysis by P.~\"Osterlund,
+ \url{https://github.com/tromp/ChessPositionRanking}.
+\end{thebibliography}
+\end{document}
