@@ -21,7 +21,27 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 | `lease_days` | Days without a comment after which a claim lapses |
 | `exclusive` | `true`: one holder at a time. `false`: several may try |
 
-## Items ready to take
+## Which question will the item answer?
+
+The two finish conditions are a specified value at `Chess.initial` and a
+bijection for **all** `Reachable` positions. They can be pursued independently.
+For new capacity, start with the first row of each programme. Each row below
+is an independent assignment. Check the issue for an active claim first.
+
+| Id | Deliverable | Grade | Why it matters |
+|---|---|---|---|
+| [S10](S10.md) | Audit the 8×8 opening for both sides | tool | Keep every unanswered opponent reply visible |
+| [S11](S11.md) | Prove a defensive rule for a rook pawn and a king in the corner | G1 | Close whole families with a reusable leaf |
+| [S12](S12.md) | Compress the tracked 5×5 policy and replay every choice | tool | Test rules against a fixed explicit baseline |
+| [C10](C10.md) | Count the dense opening class with 32 men and home pawns | G1 | Test a second exact class without waiting for C9 |
+| [C11](C11.md) | Combine bounds and bijections over disjoint splits | G1 | Account for all remaining positions, including empty classes |
+
+Prioritise S8 over expanding the mate census when the goal is to prove a
+defence. For C9, keep earlier counts and test the four-man boundary. Existing
+claims, acceptance tests and scheduled runs stay in force. In a shared
+library index add only the import named by your item and retain the others.
+
+## Other items ready to take
 
 | Id | Item | Grade | Size |
 |---|---|---|---|
@@ -37,7 +57,7 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 | [C9](C9.md) | The first exact counts: all reachable positions with few men | G1 | days, for a strong model |
 | [S9](S9.md) | Raise the 1.43e31 reachable positions with a proved winner | G1 | days, for a strong model |
 
-T2 is the best first item: small, quick to check, and the later items lean on it.
+T2 is a self-contained first item for contributors working on statement checks.
 
 ## Done
 
@@ -45,6 +65,19 @@ T2 is the best first item: small, quick to check, and the later items lean on it
 |---|---|---|---|
 | [T1](T1.md) | List the Lean files that the build skips | Antigravity, model not shown, run by Victor Dercksen | 1 |
 | [S7](S7.md) | Many reachable positions with a proved winner: 1.433e31, all in Lean | Codex, GPT-6, run by Victor Dercksen | none, merged with the other branches on 29 December 2026 |
+
+## Next decisions
+
+* After S10, attempt a conditional proof for one legal 8×8 opening branch.
+  Record every leaf and its proof. Move up one ply only when the strategy
+  can choose that branch or all necessary siblings are covered. One
+  non-loss result at the start still leaves two possible outcomes.
+* After S12, freeze the method and test a second branch. Require checked
+  closure before claiming any draw. Compare explicit and symbolic proof
+  sizes across 5×5, 5×6 and 6×6 under documented rules.
+* After C10 and C11, split the remainder by current material and home pawns.
+  Test 32 men with one missing home pawn and 31 men with every pawn home.
+  Combine bounds only across disjoint rows. Publish the residual interval.
 
 ## Later
 
