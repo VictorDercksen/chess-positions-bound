@@ -109,11 +109,11 @@ theorem SubM.of {m m' : Nat} (h : m &&& m' = m) : SubM m m' := by
   rw [← h, Nat.testBit_and, Bool.and_eq_true] at hj; exact hj.2
 
 /-- `k` squares of the list get the set `m1`, the others the set `m2`. -/
-theorem choose {m1 m2 : Nat} (hd : m1 &&& m2 = 0) (n : Nat) : ∀ (L : List Sq) (k : Nat) (c : Abs),
+theorem choose {m1 m2 : Nat} (hd : m1 &&& m2 = 0) (n : Nat) (Q : Board → Prop) : ∀ (L : List Sq) (k : Nat) (c : Abs),
     L.Nodup → (∀ s, s ∈ L → SubM m1 (c s) ∧ SubM m2 (c s)) →
     (∀ L1 L2, (L1 ++ L2).Perm L → L1.length = k →
-      Mny (Mem (pset (pset c L1 m1) L2 m2)) n) →
-    Mny (fun b => Mem c b ∧ L.countP (fun s => m1.testBit (cod (b s))) = k ∧
+      Mny (fun b => Mem (pset (pset c L1 m1) L2 m2) b ∧ Q b) n) →
+    Mny (fun b => (Mem c b ∧ Q b) ∧ L.countP (fun s => m1.testBit (cod (b s))) = k ∧
       ∀ s, s ∈ L → (m1.testBit (cod (b s)) || m2.testBit (cod (b s))) = true) (ch L.length k * n)
   | [], 0, c, _, _, h => by
     have := h [] [] (by simp) rfl
@@ -126,10 +126,10 @@ theorem choose {m1 m2 : Nat} (hd : m1 &&& m2 = 0) (n : Nat) : ∀ (L : List Sq) 
     rw [List.nodup_cons] at hl
     have ha := hs a (by simp)
     -- the first square gets `m2`
-    have h2 : Mny (fun b => (Mem c b ∧ L.countP (fun s => m1.testBit (cod (b s))) = k ∧
+    have h2 : Mny (fun b => ((Mem c b ∧ Q b) ∧ L.countP (fun s => m1.testBit (cod (b s))) = k ∧
         ∀ s, s ∈ L → (m1.testBit (cod (b s)) || m2.testBit (cod (b s))) = true) ∧
         m2.testBit (cod (b a)) = true) (ch L.length k * n) := by
-      refine (choose hd n L k (aset c a m2) hl.2 ?_ ?_).mono (Nat.le_refl _) ?_
+      refine (choose hd n Q L k (aset c a m2) hl.2 ?_ ?_).mono (Nat.le_refl _) ?_
       · intro s hsL
         have : s ≠ a := by rintro rfl; exact hl.1 hsL
         simp only [aset, this, ite_false]; exact hs s (by simp [hsL])
@@ -143,9 +143,9 @@ theorem choose {m1 m2 : Nat} (hd : m1 &&& m2 = 0) (n : Nat) : ∀ (L : List Sq) 
           · subst h4; simp [hn]
           · simp [h4]
         rw [e]; exact h3
-      · rintro b ⟨h4, h5, h6⟩
+      · rintro b ⟨⟨h4, hQ⟩, h5, h6⟩
         have hba : m2.testBit (cod (b a)) = true := by have := h4 a; simpa [aset] using this
-        refine ⟨⟨h4.le fun s j hj => ?_, h5, h6⟩, hba⟩
+        refine ⟨⟨⟨h4.le fun s j hj => ?_, hQ⟩, h5, h6⟩, hba⟩
         simp only [aset] at hj; split at hj
         · subst_vars; exact ha.2 j hj
         · exact hj
@@ -166,10 +166,10 @@ theorem choose {m1 m2 : Nat} (hd : m1 &&& m2 = 0) (n : Nat) : ∀ (L : List Sq) 
       · simp [h6]
       · exact h5 s hs
     | succ k =>
-      have h1 : Mny (fun b => (Mem c b ∧ L.countP (fun s => m1.testBit (cod (b s))) = k ∧
+      have h1 : Mny (fun b => ((Mem c b ∧ Q b) ∧ L.countP (fun s => m1.testBit (cod (b s))) = k ∧
           ∀ s, s ∈ L → (m1.testBit (cod (b s)) || m2.testBit (cod (b s))) = true) ∧
           m1.testBit (cod (b a)) = true) (ch L.length k * n) := by
-        refine (choose hd n L k (aset c a m1) hl.2 ?_ ?_).mono (Nat.le_refl _) ?_
+        refine (choose hd n Q L k (aset c a m1) hl.2 ?_ ?_).mono (Nat.le_refl _) ?_
         · intro s hsL
           have : s ≠ a := by rintro rfl; exact hl.1 hsL
           simp only [aset, this, ite_false]; exact hs s (by simp [hsL])
@@ -182,9 +182,9 @@ theorem choose {m1 m2 : Nat} (hd : m1 &&& m2 = 0) (n : Nat) : ∀ (L : List Sq) 
             · subst h4; simp
             · simp [h4]
           rw [e]; exact h3
-        · rintro b ⟨h4, h5, h6⟩
+        · rintro b ⟨⟨h4, hQ⟩, h5, h6⟩
           have hba : m1.testBit (cod (b a)) = true := by have := h4 a; simpa [aset] using this
-          refine ⟨⟨h4.le fun s j hj => ?_, h5, h6⟩, hba⟩
+          refine ⟨⟨⟨h4.le fun s j hj => ?_, hQ⟩, h5, h6⟩, hba⟩
           simp only [aset] at hj; split at hj
           · subst_vars; exact ha.1 j hj
           · exact hj
@@ -227,23 +227,23 @@ def mX (c : Color) : Nat := 2 ^ pc c .queen + 2 ^ pc c .rook + 2 ^ pc c .knight
 def cntK (b : Board) (p : Piece) (L : List Sq) : Nat := L.countP fun s => b s == some p
 
 /-- The kinds of the men on the squares of a list are chosen. -/
-theorem kinds (co : Color) (n0 : Nat) : ∀ (Lo Lx : List Sq) (q r n : Nat) (c : Abs),
+theorem kinds (co : Color) (n0 : Nat) (Q : Board → Prop) : ∀ (Lo Lx : List Sq) (q r n : Nat) (c : Abs),
     (Lo ++ Lx).Nodup → (∀ s, s ∈ Lo → c s = mO co) → (∀ s, s ∈ Lx → c s = mX co) →
     (∀ c' : Abs, (∀ s, s ∉ Lo ++ Lx → c' s = c s) → (∀ s, s ∈ Lo ++ Lx → ∃ p : Piece,
-      c' s = 2 ^ cod (some p)) → Mny (Mem c') n0) →
-    Mny (fun b => Mem c b ∧ q ≤ cntK b ⟨co, .queen⟩ (Lo ++ Lx) ∧ r ≤ cntK b ⟨co, .rook⟩ (Lo ++ Lx) ∧
+      c' s = 2 ^ cod (some p)) → Mny (fun b => Mem c' b ∧ Q b) n0) →
+    Mny (fun b => (Mem c b ∧ Q b) ∧ q ≤ cntK b ⟨co, .queen⟩ (Lo ++ Lx) ∧ r ≤ cntK b ⟨co, .rook⟩ (Lo ++ Lx) ∧
       n ≤ cntK b ⟨co, .knight⟩ (Lo ++ Lx)) (fk Lo.length Lx.length q r n * n0) := by
   -- one square gets a kind
   have one : ∀ (k : Kind) (a : Sq) (L : List Sq) (c : Abs) (N : Nat) (q r n : Nat),
       SubM (2 ^ pc co k) (c a) →
-      Mny (fun b => Mem (aset c a (2 ^ pc co k)) b ∧ q ≤ cntK b ⟨co, .queen⟩ L ∧
+      Mny (fun b => (Mem (aset c a (2 ^ pc co k)) b ∧ Q b) ∧ q ≤ cntK b ⟨co, .queen⟩ L ∧
         r ≤ cntK b ⟨co, .rook⟩ L ∧ n ≤ cntK b ⟨co, .knight⟩ L) N →
-      Mny (fun b => (Mem c b ∧ b a = some ⟨co, k⟩) ∧ q ≤ cntK b ⟨co, .queen⟩ L ∧
+      Mny (fun b => ((Mem c b ∧ Q b) ∧ b a = some ⟨co, k⟩) ∧ q ≤ cntK b ⟨co, .queen⟩ L ∧
         r ≤ cntK b ⟨co, .rook⟩ L ∧ n ≤ cntK b ⟨co, .knight⟩ L) N := by
     intro k a L c N q r n hs h
     refine h.mono (Nat.le_refl _) ?_
-    rintro b ⟨h1, h2⟩
-    refine ⟨⟨h1.le fun s j hj => ?_, ?_⟩, h2⟩
+    rintro b ⟨⟨h1, hQ⟩, h2⟩
+    refine ⟨⟨⟨h1.le fun s j hj => ?_, hQ⟩, ?_⟩, h2⟩
     · simp only [aset] at hj; split at hj
       · subst_vars; exact hs j hj
       · exact hj
@@ -269,7 +269,7 @@ theorem kinds (co : Color) (n0 : Nat) : ∀ (Lo Lx : List Sq) (q r n : Nat) (c :
       simp only [List.nil_append, List.nodup_cons] at hl
       have ha := hX a (by simp)
       have step : ∀ (k : Kind), SubM (2 ^ pc co k) (mX co) → ∀ q r n,
-          Mny (fun b => (Mem c b ∧ b a = some ⟨co, k⟩) ∧ q ≤ cntK b ⟨co, .queen⟩ L ∧
+          Mny (fun b => ((Mem c b ∧ Q b) ∧ b a = some ⟨co, k⟩) ∧ q ≤ cntK b ⟨co, .queen⟩ L ∧
             r ≤ cntK b ⟨co, .rook⟩ L ∧ n ≤ cntK b ⟨co, .knight⟩ L) (fk 0 L.length q r n * n0) := by
         intro k hk q r n
         refine one k a L c _ q r n (by rw [ha]; exact hk) ?_
@@ -286,7 +286,7 @@ theorem kinds (co : Color) (n0 : Nat) : ∀ (Lo Lx : List Sq) (q r n : Nat) (c :
       have sr := step .rook (by cases co <;> exact SubM.of (by decide)) q (r - 1) n
       have sn := step .knight (by cases co <;> exact SubM.of (by decide)) q r (n - 1)
       simp only [List.length_nil, List.length_cons, fk, Nat.add_mul, List.nil_append]
-      refine Mny.add sq (Mny.add sr sn (S := fun b => Mem c b ∧ (b a = some ⟨co, .rook⟩ ∨
+      refine Mny.add sq (Mny.add sr sn (S := fun b => (Mem c b ∧ Q b) ∧ (b a = some ⟨co, .rook⟩ ∨
         b a = some ⟨co, .knight⟩) ∧ q ≤ cntK b ⟨co, .queen⟩ (a :: L) ∧
         r ≤ cntK b ⟨co, .rook⟩ (a :: L) ∧ n ≤ cntK b ⟨co, .knight⟩ (a :: L)) ?_ ?_ ?_) ?_ ?_ ?_
       · rintro b ⟨⟨-, h1⟩, -⟩ ⟨⟨-, h2⟩, -⟩; rw [h1] at h2; simp at h2
@@ -303,7 +303,7 @@ theorem kinds (co : Color) (n0 : Nat) : ∀ (Lo Lx : List Sq) (q r n : Nat) (c :
     simp only [List.cons_append, List.nodup_cons] at hl
     have ha := hO a (by simp)
     have step : ∀ (k : Kind), SubM (2 ^ pc co k) (mO co) → ∀ q r n,
-        Mny (fun b => (Mem c b ∧ b a = some ⟨co, k⟩) ∧ q ≤ cntK b ⟨co, .queen⟩ (L ++ Lx) ∧
+        Mny (fun b => ((Mem c b ∧ Q b) ∧ b a = some ⟨co, k⟩) ∧ q ≤ cntK b ⟨co, .queen⟩ (L ++ Lx) ∧
           r ≤ cntK b ⟨co, .rook⟩ (L ++ Lx) ∧ n ≤ cntK b ⟨co, .knight⟩ (L ++ Lx))
           (fk L.length Lx.length q r n * n0) := by
       intro k hk q r n
