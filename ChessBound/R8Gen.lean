@@ -12,7 +12,7 @@ namespace Chess.R7.V.Gen
 open Lean Elab Command Meta Chess Chess.Count Chess.R5 Chess.R6 Chess.R7 Chess.R5.Gen Chess.R6.Gen Chess.R7.Gen
 
 /-- File `d = 7 - k` for all blocks. -/
-def stepP8 (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF8) (v : Vb) (low : Bool) : CommandElabM Vb := do
+def stepP8 (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF8) (v : Chess.R7.Gen.Vb) (low : Bool) : CommandElabM Chess.R7.Gen.Vb := do
   let m ← m7 X
   let d := 7 - v.k
   let c := cnt7 m d; let c' := cnt7 m (d+1); let n := depth c; let n' := depth c'
@@ -97,7 +97,7 @@ def stepP8 (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF8) (v : Vb) (low
   let e' := mulP e (m.sb + s)
   let (L1, h1) ← joinE (mkApp2 (c0 ``Nat.add) (c0 ``Pb7) (lit δ)) (lit c) (mkApp2 (c0 ``VB) (lit n) (qsE n Qn)) H e' hs
   let V' ← tim 0 (do let V' := rndA s W; if (V'[0]!.getD 0 0) == 1 then { logT "" 0 }; return V')
-  return Vb.mk Qn h1 L1 e' (en * 2 ^ (m.sb + s)) V' (v.k + 1) δ ""
+  return Chess.R7.Gen.Vb.mk Qn h1 L1 e' (en * 2 ^ (m.sb + s)) V' (v.k + 1) δ ""
 where
   andRfl : List Expr → Expr
     | [] => c0 ``True.intro
@@ -137,7 +137,7 @@ def finRun8 (X top nam : String) (F g td : Nat) (φ : Ph) (topE flE Vx x : Expr)
   return X0
 
 /-- One pair of a family, from the shared vectors. -/
-def famPair8 (φ : Fam) (af : Array AF8) (F g td df dr : Nat) (sh : Array (Option Vb)) : CommandElabM Nat := do
+def famPair8 (φ : Fam) (af : Array AF8) (F g td df dr : Nat) (sh : Array (Option Chess.R7.Gen.Vb)) : CommandElabM Nat := do
   let X := φ.X
   let m ← m7 X
   let flE := φ.flE df dr
@@ -196,7 +196,7 @@ def addTop8 (g td : Nat) : CommandElabM Unit := do
 def cEE (DK df dr : Nat) : Expr := nmE' ``cE [DK, df, dr]
 def VxE (DK df dr : Nat) : Expr := nmE' ``Vx [DK, df, dr]
 def VcE (p q : Nat) (X : Bool) : Expr := mkAppN (c0 ``Vc) #[lit p, lit q, boolE X, lit eB]
-def VbE (z : Nat) : Expr := nmE' ``Vb [eB, z]
+def VbE (z : Nat) : Expr := nmE' ``Chess.R7.V.Vb [eB, z]
 
 /-- Constants for the automaton of a square of `D`'s king with the check, and the sum of the factors. -/
 def auC8 (df dr : Nat) : Expr := e7 s!"Av{df}{dr}"
@@ -233,7 +233,7 @@ def demL (DK df dr d : Nat) : List Nat :=
 
 /-- The old term: no patterns. -/
 def famU8 (DK F R td z : Nat) : Fam :=
-  let fl := fun (df dr : Nat) => fileL (fun _ _ => eB) (Vb eB z) DK F R df dr fun _ _ => 0
+  let fl := fun (df dr : Nat) => fileL (fun _ _ => eB) (Chess.R7.V.Vb eB z) DK F R df dr fun _ _ => 0
   { X := machT td, top := s!"vtop{grp6 (ktyp F R)}{td}", nm := s!"U{F}{R}", far := DK + 1
     fl := fl
     flE := fun df dr => mkAppN (c0 ``fileL) #[cstE eB, VbE z, lit DK, lit F, lit R, lit df, lit dr, cstE 0]
@@ -253,7 +253,7 @@ def estV (DK F R td df dr : Nat) : CommandElabM Nat := do
   return ρ * (2 ^ m.f1 * 64 * (y * 2 ^ e) / 2 ^ (7 * m.sb + m.ua)) / (26 * 100 * 2 ^ 132 * EwP F R df dr)
 
 /-- `s8_F R_df dr : Tab2 → OK → OK → CardLE (PosP ...) v`. -/
-def addS8 (DK F R td df dr z : Nat) (af : Array AF8) (shU : Array (Option Vb)) : CommandElabM Nat := do
+def addS8 (DK F R td df dr z : Nat) (af : Array AF8) (shU : Array (Option Chess.R7.Gen.Vb)) : CommandElabM Nat := do
   let big := (← estV DK F R td df dr) < thV
   let φ := famX8 DK F R td df dr af big; let ψ := famU8 DK F R td z
   let g := grp6 (ktyp F R)

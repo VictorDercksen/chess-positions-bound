@@ -1,5 +1,5 @@
 import ChessBound.R7RunGen
-import ChessBound.R8Auto
+import ChessBound.R8Wt
 /-!
 # Programs: the automaton of the patterns with the bit of the rank of `D`'s king, in blocks
 

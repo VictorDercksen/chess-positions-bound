@@ -41,7 +41,7 @@ elab "r8_factors" : command => do
   let l3 := fun (L : List (List (List Nat))) => listE (lT (lT natT)) (L.map llE)
   addE (nm "sY") (lT (lT (lT natT))) (l3 (tab (surL gX gXB)))
   addE (nm "sU") (lT (lT (lT natT))) (l3 (tab (facL gXB)))
-  logInfo m!"{rE}\n{rI}"
+  liftCoreM <| compileDecls #[nm "rE", nm "rI", nm "sY", nm "sU"]
 r8_factors
 
 /-- Values outside of the lists are zero. -/
