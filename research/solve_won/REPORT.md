@@ -67,3 +67,29 @@ while the already decided squares distinguish the paths.
   files and update the numeral in both the root count and the statement.
   Stage the result, then repeat the comparison. For the later region route,
   test a black rook on b2 and a black bishop on c3 against the king on a1.
+
+## M2 — Larger graph
+
+- The M1 commit is `49b95d2`. Its separate paranoid Lean kernel
+  accepted. The rest of that run is tracked separately.
+- `python3 research/solve_won/generate.py 64` retained 3,014 nodes,
+  11,424 edges and 963 paths. The unguided alternative of raising
+  only the cap further looks insufficient for M3. Before pruning, the
+  search reported about 2.94e26 for this one orientation (G5).
+  That estimate applies only to this construction.
+- The same strict move checker, mask and opening apply. Only the six
+  table modules and the two occurrences of the count changed.
+- Next route: use the region proof on `low2` at
+  `9e811b0e7e7288dba8a7f3e0b430e692f2c388d2`. Put the white king on
+  a1, a white knight on b1, a white rook or queen on a2, a black rook
+  on b2, a black rook or queen on c1 and a black bishop on c3.
+  Rxb1 uncovers the c3 bishop. The c1 slider guards the rook.
+  A separate Lean probe accepted the box check. It did not count
+  positions. Remove c3 from the eight ordinary dark squares outside
+  the windows before counting it as fixed. Retain the special-square
+  choices all the way through the proof of reachability.
+- A second generation from a fresh archive followed by `diff -qr` matched
+  every file. **G1.** The clean standard comparator accepted
+  **105,500,741,981,345,928,394,268** in 6m50s. This and subsequent
+  larger runs use the default kernel. The M1 replay also passed
+  lean4lean and nanoda by this checkpoint.
