@@ -19,8 +19,4 @@ if [ $R = 0 ]; then for x in "LinesMain reachable_card_lines" "LinesMainB reacha
  [ -e .lake/build/lib/lean/ChessBound/$1.olean ] || continue
  printf "import ChessBound.$1\n#check @Chess.$2\n#print axioms Chess.$2\n" > .lake/ax.lean; lake env lean .lake/ax.lean; done
 fi
-exit $R"
-if [ $R = 0 ] && [ -e .lake/build/lib/lean/ChessBound/LinesMain.olean ]; then
- printf 'import ChessBound.LinesMain\n#check @Chess.reachable_card_lines\n#print axioms Chess.reachable_card_lines\n' > .lake/ax.lean; lake env lean .lake/ax.lean
-fi
 exit $R
