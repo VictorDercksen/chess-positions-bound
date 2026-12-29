@@ -90,7 +90,7 @@ reachable and have a side that can force mate. In all of them Black mates in one
 
 ## Check it
 
-    lake build            # everything the theorems above need; needs elan, no other dependencies
+    lake build            # everything the theorems above need: 80 minutes with 4 cores and LEAN_NUM_THREADS=3, 16 GB of memory, 9 GB of disk; needs elan, no other dependencies
     lake build ChessBound.R5Special  # only the bound 1.40 * 10^45, about 35 minutes
     lake build ChessSolve  # certificates for the values of positions
     lake build ChessBound.LowMain  # only the earlier lower bound, about 16 minutes, 2.2 GB of memory

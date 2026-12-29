@@ -50,10 +50,11 @@ You need [elan](https://github.com/leanprover/elan) (it reads `lean-toolchain`),
 
     lake build ChessBound.Rules ChessBound.Invariant   # seconds
     lake exe perft                                     # move-count tests, seconds
-    lake build                                         # everything: hours, 9 GB of disk
+    lake build                                         # everything: 80 minutes on 4 cores with 16 GB, 9 GB of disk
 
 - A large proof module needs up to 4.4 GB of memory. With 16 GB, set `LEAN_NUM_THREADS=3`. With 8 GB, set it to 1.
 - `lake build` checks only what `ChessBound.lean` and `ChessSolve.lean` import. New files must be reached from there. The 580 files that were skipped on 29 December 2026, nearly all named `R6*`, belong to an unfinished proof. `python3 tools/reach.py` lists them. Claim nothing from them.
+- No Lean file can import `ChessBound.KInvariant` and `ChessSolve.FastPos` together, because both define `Chess.Arr`. So import single modules, never `ChessBound` and `ChessSolve` as a whole in one file.
 - Two of Victor's own runs still work on the branches `r6t`, `low2` and `solve`. Start from `main`, and leave those branches alone.
 - Older scripts contain paths under `/home/claude`, the machine they were written on. Replace such a path by one relative to the repository when you need the script. Add no new ones.
 

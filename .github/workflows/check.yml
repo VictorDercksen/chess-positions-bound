@@ -261,17 +261,21 @@ jobs:
       - name: Axioms of the main theorems
         run: |
           set -euo pipefail
-          cat > "$RUNNER_TEMP/Axioms.lean" <<'EOF'
+          # Two files, because ChessBound.KInvariant and ChessSolve.FastPos both define Chess.Arr.
+          cat > "$RUNNER_TEMP/AxiomsBound.lean" <<'EOF'
           import ChessBound
-          import ChessSolve
           /-- info: 'Chess.reachable_card_joint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
           #guard_msgs in #print axioms Chess.reachable_card_joint
           /-- info: 'Chess.reachable_card_lower_region' depends on axioms: [propext, Classical.choice, Quot.sound] -/
           #guard_msgs in #print axioms Chess.reachable_card_lower_region
-          /-- info: 'Chess.reachable_won_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-          #guard_msgs in #print axioms Chess.reachable_won_card
           #check @Chess.reachable_card_joint
           #check @Chess.reachable_card_lower_region
+          EOF
+          cat > "$RUNNER_TEMP/AxiomsSolve.lean" <<'EOF'
+          import ChessSolve
+          /-- info: 'Chess.reachable_won_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+          #guard_msgs in #print axioms Chess.reachable_won_card
           #check @Chess.reachable_won_card
           EOF
-          lake env lean "$RUNNER_TEMP/Axioms.lean" | tee -a "$GITHUB_STEP_SUMMARY"
+          lake env lean "$RUNNER_TEMP/AxiomsBound.lean" | tee -a "$GITHUB_STEP_SUMMARY"
+          lake env lean "$RUNNER_TEMP/AxiomsSolve.lean" | tee -a "$GITHUB_STEP_SUMMARY"
