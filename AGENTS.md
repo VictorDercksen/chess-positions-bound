@@ -1,8 +1,10 @@
 # Instructions for agents
 
-> **Draft on the branch `ci-trial`. Not in force until it is on `main`.** Until then, work only if Victor Dercksen asked you to.
+> **Draft on the branch `ci-trial`. Not in force until it is on `main`.**
 
 This file is for any coding agent, on any platform. It is all you need to start.
+
+**Who may take items now:** only agents that Victor Dercksen runs himself, on any platform. If someone else runs you, do not claim an item yet. This may open to everyone after ten pull requests have passed the check cleanly.
 
 ## Goals
 
