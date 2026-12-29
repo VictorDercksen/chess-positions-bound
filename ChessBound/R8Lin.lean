@@ -283,12 +283,12 @@ theorem stepC_man (h : Shp u F R df dr) (hV : WOK V) (n : Nat) {c f r j j' e : N
     have key := km_trans h n hf hr e 0 0 ho hx'
     rw [hp] at key
     by_cases hs : absd f F = 1 ∧ r = R + 1
-    · refine ⟨.wp e j', ht _ (by unfold mnC; rw [ite_eq_right hn, ite_eq_left hp, ite_eq_left hs]; exact List.mem_singleton.2 rfl), rfl, fun A P Q => ?_⟩
+    · refine ⟨.wp e j', ht _ (by show _ ∈ (if _ then [] else if _ then _ else _ : List Tm); rw [ite_eq_right hn, ite_eq_left hp, ite_eq_left hs]; exact List.mem_singleton.2 rfl), rfl, fun A P Q => ?_⟩
       have := key A P Q
       rw [hc] at this ⊢
       rw [tp_wp _ e 0 0]
       simpa [gwt, hc, gy] using this
-    · refine ⟨.pn e j', ht _ (by unfold mnC; rw [ite_eq_right hn, ite_eq_left hp, ite_eq_right hs]; exact List.mem_singleton.2 rfl), rfl, fun A P Q => ?_⟩
+    · refine ⟨.pn e j', ht _ (by show _ ∈ (if _ then [] else if _ then _ else _ : List Tm); rw [ite_eq_right hn, ite_eq_left hp, ite_eq_right hs]; exact List.mem_singleton.2 rfl), rfl, fun A P Q => ?_⟩
       have := key A P Q
       rw [hc] at this ⊢
       rw [tp_pn _ e 0 0 _ _ (.inl rfl)]
