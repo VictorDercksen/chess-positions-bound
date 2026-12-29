@@ -18,14 +18,14 @@ set_option maxRecDepth 8000
 namespace Chess.Reg.U13
 open Chess.Low
 
-def tS (l : List Nat) (s : Sq) : Sq := Fin.ofNat 64 (l.getD s.val 0)
+def tq (l : List Nat) (s : Sq) : Sq := Fin.ofNat 64 (l.getD s.val 0)
 
 /-- The exchange of the colours. -/
 theorem prsS : ∀ p, p ∈ (pm 0 0).prs → (p.2, p.1) ∈ (pm 0 0).prs := by decide +kernel
 
 def tS : List Nat := [56, 57, 58, 59, 60, 61, 62, 63, 48, 49, 50, 51, 52, 53, 54, 55, 40, 41, 42, 43, 44, 45, 46, 47, 32, 33, 34, 35, 36, 37, 38, 39, 24, 25, 26, 27, 28, 29, 30, 31, 16, 17, 18, 19, 20, 21, 22, 23, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7]
 def tS' : List Nat := [56, 57, 58, 59, 60, 61, 62, 63, 48, 49, 50, 51, 52, 53, 54, 55, 40, 41, 42, 43, 44, 45, 46, 47, 32, 33, 34, 35, 36, 37, 38, 39, 24, 25, 26, 27, 28, 29, 30, 31, 16, 17, 18, 19, 20, 21, 22, 23, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7]
-theorem imS0 : Img (C 0 0) (C 0 0) true true (tS tS) (tS tS') where
+theorem imS0 : Img (C 0 0) (C 0 0) true true (tq tS) (tq tS') where
   inv := by decide +kernel
   dk := by decide +kernel
   mask := by decide +kernel
@@ -38,7 +38,7 @@ theorem imS0 : Img (C 0 0) (C 0 0) true true (tS tS) (tS tS') where
   U := rfl
   W := by decide +kernel
 
-theorem imS (nw nb : Nat) : Img (C nb nw) (C nw nb) true true (tS tS) (tS tS') :=
+theorem imS (nw nb : Nat) : Img (C nb nw) (C nw nb) true true (tq tS) (tq tS') :=
   ⟨imS0.inv, imS0.dk, imS0.mask, imS0.tw, imS0.tb, imS0.prs, rfl, rfl, rfl, rfl, imS0.W⟩
 
 abbrev CA := C
@@ -51,15 +51,15 @@ theorem okA {nw nb : Nat} (h : nw + nb = 26) : (CA nw nb).Ok 6 3 4 36 where
   num := by show nw + nb + 2 + 17 ≤ _; rw [h]; exact numA
   win := (by decide +kernel : 4 ∈ wins A.fr.G.ns ∧ 36 ∈ wins A.fr.G.ns ∧ (cells 4 ++ cells 36).Perm (CA 0 0).W ∧ 13 ≤ 2 * 6 + 1)
   kin := (by decide +kernel : (allSq.all fun s => s == A.fr.wk || s == A.fr.bk || Nat.beq (Nat.land (A.fr.G.A0 s) 4290) 0) = true)
-  kne := by decide
-  mat := ⟨by decide, by decide, by decide, by decide⟩
+  kne := (by decide : A.fr.wk ≠ A.fr.bk)
+  mat := (by decide : 4 ≤ (pm 0 0).d.tw ∧ 2 ≤ (pm 0 0).d.rw ∧ 4 ≤ (pm 0 0).d.tb ∧ 2 ≤ (pm 0 0).d.rb)
 
 /-- The class of the frame B. -/
 def CB (nw nb : Nat) : Cls := ⟨B.fr, pm nw nb, cells 0 ++ cells 32⟩
 
 def tB : List Nat := [7, 6, 5, 4, 3, 2, 1, 0, 15, 14, 13, 12, 11, 10, 9, 8, 23, 22, 21, 20, 19, 18, 17, 16, 31, 30, 29, 28, 27, 26, 25, 24, 39, 38, 37, 36, 35, 34, 33, 32, 47, 46, 45, 44, 43, 42, 41, 40, 55, 54, 53, 52, 51, 50, 49, 48, 63, 62, 61, 60, 59, 58, 57, 56]
 def tB' : List Nat := [7, 6, 5, 4, 3, 2, 1, 0, 15, 14, 13, 12, 11, 10, 9, 8, 23, 22, 21, 20, 19, 18, 17, 16, 31, 30, 29, 28, 27, 26, 25, 24, 39, 38, 37, 36, 35, 34, 33, 32, 47, 46, 45, 44, 43, 42, 41, 40, 55, 54, 53, 52, 51, 50, 49, 48, 63, 62, 61, 60, 59, 58, 57, 56]
-theorem imB0 : Img (C 0 0) (CB 0 0) false true (tS tB) (tS tB') where
+theorem imB0 : Img (C 0 0) (CB 0 0) false true (tq tB) (tq tB') where
   inv := by decide +kernel
   dk := by decide +kernel
   mask := by decide +kernel
@@ -72,7 +72,7 @@ theorem imB0 : Img (C 0 0) (CB 0 0) false true (tS tB) (tS tB') where
   U := rfl
   W := by decide +kernel
 
-theorem imB (nw nb : Nat) : Img (C nw nb) (CB nw nb) false true (tS tB) (tS tB') :=
+theorem imB (nw nb : Nat) : Img (C nw nb) (CB nw nb) false true (tq tB) (tq tB') :=
   ⟨imB0.inv, imB0.dk, imB0.mask, imB0.tw, imB0.tb, imB0.prs, rfl, rfl, rfl, rfl, imB0.W⟩
 
 theorem setB : Setting B.fr.G 6 3 := ⟨B.okNs, hw63, by decide, by decide, by decide⟩
@@ -83,15 +83,15 @@ theorem okB {nw nb : Nat} (h : nw + nb = 26) : (CB nw nb).Ok 6 3 0 32 where
   num := by show nw + nb + 2 + 17 ≤ _; rw [h]; exact numB
   win := (by decide +kernel : 0 ∈ wins B.fr.G.ns ∧ 32 ∈ wins B.fr.G.ns ∧ (cells 0 ++ cells 32).Perm (CB 0 0).W ∧ 13 ≤ 2 * 6 + 1)
   kin := (by decide +kernel : (allSq.all fun s => s == B.fr.wk || s == B.fr.bk || Nat.beq (Nat.land (B.fr.G.A0 s) 4290) 0) = true)
-  kne := by decide
-  mat := ⟨by decide, by decide, by decide, by decide⟩
+  kne := (by decide : B.fr.wk ≠ B.fr.bk)
+  mat := (by decide : 4 ≤ (pm 0 0).d.tw ∧ 2 ≤ (pm 0 0).d.rw ∧ 4 ≤ (pm 0 0).d.tb ∧ 2 ≤ (pm 0 0).d.rb)
 
 /-- The class of the frame C. -/
 def CC (nw nb : Nat) : Cls := ⟨C.fr, pm nw nb, cells 36 ++ cells 4⟩
 
 def tC : List Nat := [56, 57, 58, 59, 60, 61, 62, 63, 48, 49, 50, 51, 52, 53, 54, 55, 40, 41, 42, 43, 44, 45, 46, 47, 32, 33, 34, 35, 36, 37, 38, 39, 24, 25, 26, 27, 28, 29, 30, 31, 16, 17, 18, 19, 20, 21, 22, 23, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7]
 def tC' : List Nat := [56, 57, 58, 59, 60, 61, 62, 63, 48, 49, 50, 51, 52, 53, 54, 55, 40, 41, 42, 43, 44, 45, 46, 47, 32, 33, 34, 35, 36, 37, 38, 39, 24, 25, 26, 27, 28, 29, 30, 31, 16, 17, 18, 19, 20, 21, 22, 23, 8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7]
-theorem imC0 : Img (C 0 0) (CC 0 0) false true (tS tC) (tS tC') where
+theorem imC0 : Img (C 0 0) (CC 0 0) false true (tq tC) (tq tC') where
   inv := by decide +kernel
   dk := by decide +kernel
   mask := by decide +kernel
@@ -104,7 +104,7 @@ theorem imC0 : Img (C 0 0) (CC 0 0) false true (tS tC) (tS tC') where
   U := rfl
   W := by decide +kernel
 
-theorem imC (nw nb : Nat) : Img (C nw nb) (CC nw nb) false true (tS tC) (tS tC') :=
+theorem imC (nw nb : Nat) : Img (C nw nb) (CC nw nb) false true (tq tC) (tq tC') :=
   ⟨imC0.inv, imC0.dk, imC0.mask, imC0.tw, imC0.tb, imC0.prs, rfl, rfl, rfl, rfl, imC0.W⟩
 
 theorem setC : Setting C.fr.G 6 3 := ⟨C.okNs, hw63, by decide, by decide, by decide⟩
@@ -115,15 +115,15 @@ theorem okC {nw nb : Nat} (h : nw + nb = 26) : (CC nw nb).Ok 6 3 36 4 where
   num := by show nw + nb + 2 + 17 ≤ _; rw [h]; exact numC
   win := (by decide +kernel : 36 ∈ wins C.fr.G.ns ∧ 4 ∈ wins C.fr.G.ns ∧ (cells 36 ++ cells 4).Perm (CC 0 0).W ∧ 13 ≤ 2 * 6 + 1)
   kin := (by decide +kernel : (allSq.all fun s => s == C.fr.wk || s == C.fr.bk || Nat.beq (Nat.land (C.fr.G.A0 s) 4290) 0) = true)
-  kne := by decide
-  mat := ⟨by decide, by decide, by decide, by decide⟩
+  kne := (by decide : C.fr.wk ≠ C.fr.bk)
+  mat := (by decide : 4 ≤ (pm 0 0).d.tw ∧ 2 ≤ (pm 0 0).d.rw ∧ 4 ≤ (pm 0 0).d.tb ∧ 2 ≤ (pm 0 0).d.rb)
 
 /-- The class of the frame D. -/
 def CD (nw nb : Nat) : Cls := ⟨D.fr, pm nw nb, cells 32 ++ cells 0⟩
 
 def tD : List Nat := [63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
 def tD' : List Nat := [63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
-theorem imD0 : Img (C 0 0) (CD 0 0) false false (tS tD) (tS tD') where
+theorem imD0 : Img (C 0 0) (CD 0 0) false false (tq tD) (tq tD') where
   inv := by decide +kernel
   dk := by decide +kernel
   mask := by decide +kernel
@@ -136,7 +136,7 @@ theorem imD0 : Img (C 0 0) (CD 0 0) false false (tS tD) (tS tD') where
   U := rfl
   W := by decide +kernel
 
-theorem imD (nw nb : Nat) : Img (C nw nb) (CD nw nb) false false (tS tD) (tS tD') :=
+theorem imD (nw nb : Nat) : Img (C nw nb) (CD nw nb) false false (tq tD) (tq tD') :=
   ⟨imD0.inv, imD0.dk, imD0.mask, imD0.tw, imD0.tb, imD0.prs, rfl, rfl, rfl, rfl, imD0.W⟩
 
 theorem setD : Setting D.fr.G 6 3 := ⟨D.okNs, hw63, by decide, by decide, by decide⟩
@@ -147,15 +147,15 @@ theorem okD {nw nb : Nat} (h : nw + nb = 26) : (CD nw nb).Ok 6 3 32 0 where
   num := by show nw + nb + 2 + 17 ≤ _; rw [h]; exact numD
   win := (by decide +kernel : 32 ∈ wins D.fr.G.ns ∧ 0 ∈ wins D.fr.G.ns ∧ (cells 32 ++ cells 0).Perm (CD 0 0).W ∧ 13 ≤ 2 * 6 + 1)
   kin := (by decide +kernel : (allSq.all fun s => s == D.fr.wk || s == D.fr.bk || Nat.beq (Nat.land (D.fr.G.A0 s) 4290) 0) = true)
-  kne := by decide
-  mat := ⟨by decide, by decide, by decide, by decide⟩
+  kne := (by decide : D.fr.wk ≠ D.fr.bk)
+  mat := (by decide : 4 ≤ (pm 0 0).d.tw ∧ 2 ≤ (pm 0 0).d.rw ∧ 4 ≤ (pm 0 0).d.tb ∧ 2 ≤ (pm 0 0).d.rb)
 
 /-- The class of the frame E. -/
 def CE (nw nb : Nat) : Cls := ⟨E.fr, pm nw nb, cells 32 ++ cells 36⟩
 
 def tE : List Nat := [0, 8, 16, 24, 32, 40, 48, 56, 1, 9, 17, 25, 33, 41, 49, 57, 2, 10, 18, 26, 34, 42, 50, 58, 3, 11, 19, 27, 35, 43, 51, 59, 4, 12, 20, 28, 36, 44, 52, 60, 5, 13, 21, 29, 37, 45, 53, 61, 6, 14, 22, 30, 38, 46, 54, 62, 7, 15, 23, 31, 39, 47, 55, 63]
 def tE' : List Nat := [0, 8, 16, 24, 32, 40, 48, 56, 1, 9, 17, 25, 33, 41, 49, 57, 2, 10, 18, 26, 34, 42, 50, 58, 3, 11, 19, 27, 35, 43, 51, 59, 4, 12, 20, 28, 36, 44, 52, 60, 5, 13, 21, 29, 37, 45, 53, 61, 6, 14, 22, 30, 38, 46, 54, 62, 7, 15, 23, 31, 39, 47, 55, 63]
-theorem imE0 : Img (C 0 0) (CE 0 0) false false (tS tE) (tS tE') where
+theorem imE0 : Img (C 0 0) (CE 0 0) false false (tq tE) (tq tE') where
   inv := by decide +kernel
   dk := by decide +kernel
   mask := by decide +kernel
@@ -168,7 +168,7 @@ theorem imE0 : Img (C 0 0) (CE 0 0) false false (tS tE) (tS tE') where
   U := rfl
   W := by decide +kernel
 
-theorem imE (nw nb : Nat) : Img (C nw nb) (CE nw nb) false false (tS tE) (tS tE') :=
+theorem imE (nw nb : Nat) : Img (C nw nb) (CE nw nb) false false (tq tE) (tq tE') :=
   ⟨imE0.inv, imE0.dk, imE0.mask, imE0.tw, imE0.tb, imE0.prs, rfl, rfl, rfl, rfl, imE0.W⟩
 
 theorem setE : Setting E.fr.G 6 3 := ⟨E.okNs, hw63, by decide, by decide, by decide⟩
@@ -179,15 +179,15 @@ theorem okE {nw nb : Nat} (h : nw + nb = 26) : (CE nw nb).Ok 6 3 32 36 where
   num := by show nw + nb + 2 + 17 ≤ _; rw [h]; exact numE
   win := (by decide +kernel : 32 ∈ wins E.fr.G.ns ∧ 36 ∈ wins E.fr.G.ns ∧ (cells 32 ++ cells 36).Perm (CE 0 0).W ∧ 13 ≤ 2 * 6 + 1)
   kin := (by decide +kernel : (allSq.all fun s => s == E.fr.wk || s == E.fr.bk || Nat.beq (Nat.land (E.fr.G.A0 s) 4290) 0) = true)
-  kne := by decide
-  mat := ⟨by decide, by decide, by decide, by decide⟩
+  kne := (by decide : E.fr.wk ≠ E.fr.bk)
+  mat := (by decide : 4 ≤ (pm 0 0).d.tw ∧ 2 ≤ (pm 0 0).d.rw ∧ 4 ≤ (pm 0 0).d.tb ∧ 2 ≤ (pm 0 0).d.rb)
 
 /-- The class of the frame F. -/
 def CF (nw nb : Nat) : Cls := ⟨F.fr, pm nw nb, cells 36 ++ cells 32⟩
 
 def tF : List Nat := [56, 48, 40, 32, 24, 16, 8, 0, 57, 49, 41, 33, 25, 17, 9, 1, 58, 50, 42, 34, 26, 18, 10, 2, 59, 51, 43, 35, 27, 19, 11, 3, 60, 52, 44, 36, 28, 20, 12, 4, 61, 53, 45, 37, 29, 21, 13, 5, 62, 54, 46, 38, 30, 22, 14, 6, 63, 55, 47, 39, 31, 23, 15, 7]
 def tF' : List Nat := [7, 15, 23, 31, 39, 47, 55, 63, 6, 14, 22, 30, 38, 46, 54, 62, 5, 13, 21, 29, 37, 45, 53, 61, 4, 12, 20, 28, 36, 44, 52, 60, 3, 11, 19, 27, 35, 43, 51, 59, 2, 10, 18, 26, 34, 42, 50, 58, 1, 9, 17, 25, 33, 41, 49, 57, 0, 8, 16, 24, 32, 40, 48, 56]
-theorem imF0 : Img (C 0 0) (CF 0 0) false true (tS tF) (tS tF') where
+theorem imF0 : Img (C 0 0) (CF 0 0) false true (tq tF) (tq tF') where
   inv := by decide +kernel
   dk := by decide +kernel
   mask := by decide +kernel
@@ -200,7 +200,7 @@ theorem imF0 : Img (C 0 0) (CF 0 0) false true (tS tF) (tS tF') where
   U := rfl
   W := by decide +kernel
 
-theorem imF (nw nb : Nat) : Img (C nw nb) (CF nw nb) false true (tS tF) (tS tF') :=
+theorem imF (nw nb : Nat) : Img (C nw nb) (CF nw nb) false true (tq tF) (tq tF') :=
   ⟨imF0.inv, imF0.dk, imF0.mask, imF0.tw, imF0.tb, imF0.prs, rfl, rfl, rfl, rfl, imF0.W⟩
 
 theorem setF : Setting F.fr.G 6 3 := ⟨F.okNs, hw63, by decide, by decide, by decide⟩
@@ -211,15 +211,15 @@ theorem okF {nw nb : Nat} (h : nw + nb = 26) : (CF nw nb).Ok 6 3 36 32 where
   num := by show nw + nb + 2 + 17 ≤ _; rw [h]; exact numF
   win := (by decide +kernel : 36 ∈ wins F.fr.G.ns ∧ 32 ∈ wins F.fr.G.ns ∧ (cells 36 ++ cells 32).Perm (CF 0 0).W ∧ 13 ≤ 2 * 6 + 1)
   kin := (by decide +kernel : (allSq.all fun s => s == F.fr.wk || s == F.fr.bk || Nat.beq (Nat.land (F.fr.G.A0 s) 4290) 0) = true)
-  kne := by decide
-  mat := ⟨by decide, by decide, by decide, by decide⟩
+  kne := (by decide : F.fr.wk ≠ F.fr.bk)
+  mat := (by decide : 4 ≤ (pm 0 0).d.tw ∧ 2 ≤ (pm 0 0).d.rw ∧ 4 ≤ (pm 0 0).d.tb ∧ 2 ≤ (pm 0 0).d.rb)
 
 /-- The class of the frame G. -/
 def CG (nw nb : Nat) : Cls := ⟨G.fr, pm nw nb, cells 0 ++ cells 4⟩
 
 def tG : List Nat := [7, 15, 23, 31, 39, 47, 55, 63, 6, 14, 22, 30, 38, 46, 54, 62, 5, 13, 21, 29, 37, 45, 53, 61, 4, 12, 20, 28, 36, 44, 52, 60, 3, 11, 19, 27, 35, 43, 51, 59, 2, 10, 18, 26, 34, 42, 50, 58, 1, 9, 17, 25, 33, 41, 49, 57, 0, 8, 16, 24, 32, 40, 48, 56]
 def tG' : List Nat := [56, 48, 40, 32, 24, 16, 8, 0, 57, 49, 41, 33, 25, 17, 9, 1, 58, 50, 42, 34, 26, 18, 10, 2, 59, 51, 43, 35, 27, 19, 11, 3, 60, 52, 44, 36, 28, 20, 12, 4, 61, 53, 45, 37, 29, 21, 13, 5, 62, 54, 46, 38, 30, 22, 14, 6, 63, 55, 47, 39, 31, 23, 15, 7]
-theorem imG0 : Img (C 0 0) (CG 0 0) false true (tS tG) (tS tG') where
+theorem imG0 : Img (C 0 0) (CG 0 0) false true (tq tG) (tq tG') where
   inv := by decide +kernel
   dk := by decide +kernel
   mask := by decide +kernel
@@ -232,7 +232,7 @@ theorem imG0 : Img (C 0 0) (CG 0 0) false true (tS tG) (tS tG') where
   U := rfl
   W := by decide +kernel
 
-theorem imG (nw nb : Nat) : Img (C nw nb) (CG nw nb) false true (tS tG) (tS tG') :=
+theorem imG (nw nb : Nat) : Img (C nw nb) (CG nw nb) false true (tq tG) (tq tG') :=
   ⟨imG0.inv, imG0.dk, imG0.mask, imG0.tw, imG0.tb, imG0.prs, rfl, rfl, rfl, rfl, imG0.W⟩
 
 theorem setG : Setting G.fr.G 6 3 := ⟨G.okNs, hw63, by decide, by decide, by decide⟩
@@ -243,15 +243,15 @@ theorem okG {nw nb : Nat} (h : nw + nb = 26) : (CG nw nb).Ok 6 3 0 4 where
   num := by show nw + nb + 2 + 17 ≤ _; rw [h]; exact numG
   win := (by decide +kernel : 0 ∈ wins G.fr.G.ns ∧ 4 ∈ wins G.fr.G.ns ∧ (cells 0 ++ cells 4).Perm (CG 0 0).W ∧ 13 ≤ 2 * 6 + 1)
   kin := (by decide +kernel : (allSq.all fun s => s == G.fr.wk || s == G.fr.bk || Nat.beq (Nat.land (G.fr.G.A0 s) 4290) 0) = true)
-  kne := by decide
-  mat := ⟨by decide, by decide, by decide, by decide⟩
+  kne := (by decide : G.fr.wk ≠ G.fr.bk)
+  mat := (by decide : 4 ≤ (pm 0 0).d.tw ∧ 2 ≤ (pm 0 0).d.rw ∧ 4 ≤ (pm 0 0).d.tb ∧ 2 ≤ (pm 0 0).d.rb)
 
 /-- The class of the frame H. -/
 def CH (nw nb : Nat) : Cls := ⟨H.fr, pm nw nb, cells 4 ++ cells 0⟩
 
 def tH : List Nat := [63, 55, 47, 39, 31, 23, 15, 7, 62, 54, 46, 38, 30, 22, 14, 6, 61, 53, 45, 37, 29, 21, 13, 5, 60, 52, 44, 36, 28, 20, 12, 4, 59, 51, 43, 35, 27, 19, 11, 3, 58, 50, 42, 34, 26, 18, 10, 2, 57, 49, 41, 33, 25, 17, 9, 1, 56, 48, 40, 32, 24, 16, 8, 0]
 def tH' : List Nat := [63, 55, 47, 39, 31, 23, 15, 7, 62, 54, 46, 38, 30, 22, 14, 6, 61, 53, 45, 37, 29, 21, 13, 5, 60, 52, 44, 36, 28, 20, 12, 4, 59, 51, 43, 35, 27, 19, 11, 3, 58, 50, 42, 34, 26, 18, 10, 2, 57, 49, 41, 33, 25, 17, 9, 1, 56, 48, 40, 32, 24, 16, 8, 0]
-theorem imH0 : Img (C 0 0) (CH 0 0) false false (tS tH) (tS tH') where
+theorem imH0 : Img (C 0 0) (CH 0 0) false false (tq tH) (tq tH') where
   inv := by decide +kernel
   dk := by decide +kernel
   mask := by decide +kernel
@@ -264,7 +264,7 @@ theorem imH0 : Img (C 0 0) (CH 0 0) false false (tS tH) (tS tH') where
   U := rfl
   W := by decide +kernel
 
-theorem imH (nw nb : Nat) : Img (C nw nb) (CH nw nb) false false (tS tH) (tS tH') :=
+theorem imH (nw nb : Nat) : Img (C nw nb) (CH nw nb) false false (tq tH) (tq tH') :=
   ⟨imH0.inv, imH0.dk, imH0.mask, imH0.tw, imH0.tb, imH0.prs, rfl, rfl, rfl, rfl, imH0.W⟩
 
 theorem setH : Setting H.fr.G 6 3 := ⟨H.okNs, hw63, by decide, by decide, by decide⟩
@@ -275,7 +275,7 @@ theorem okH {nw nb : Nat} (h : nw + nb = 26) : (CH nw nb).Ok 6 3 4 0 where
   num := by show nw + nb + 2 + 17 ≤ _; rw [h]; exact numH
   win := (by decide +kernel : 4 ∈ wins H.fr.G.ns ∧ 0 ∈ wins H.fr.G.ns ∧ (cells 4 ++ cells 0).Perm (CH 0 0).W ∧ 13 ≤ 2 * 6 + 1)
   kin := (by decide +kernel : (allSq.all fun s => s == H.fr.wk || s == H.fr.bk || Nat.beq (Nat.land (H.fr.G.A0 s) 4290) 0) = true)
-  kne := by decide
-  mat := ⟨by decide, by decide, by decide, by decide⟩
+  kne := (by decide : H.fr.wk ≠ H.fr.bk)
+  mat := (by decide : 4 ≤ (pm 0 0).d.tw ∧ 2 ≤ (pm 0 0).d.rw ∧ 4 ≤ (pm 0 0).d.tb ∧ 2 ≤ (pm 0 0).d.rb)
 
 end Chess.Reg.U13
