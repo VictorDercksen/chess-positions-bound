@@ -33,4 +33,4 @@ for k,s in S.items():
     it=list(XD.items())
     for i,(a,(v,y,Z,p1,pa,pb,pc,p3)) in enumerate(it): o.append(f"    | {s(a) if i<len(it)-1 else '_'} => ⟨{org(v)}, {s(y)}, sqs {L(Z)}, sqs {L(p1)}, k {L(pa)} {L(pb)} {L(pc)}, sqs {L(p3)}⟩")
     o+=['','theorem okNs : okN G.ns = true := by decide +kernel','','theorem ck : fr.ck = true := by decide +kernel','',f'end Chess.Reg.{k}']
-    open(f'ChessBound/Reg{k}.lean','w').write('\n'.join(o)+'\n')
+    open(f'ChessBound/RegF{k}.lean','w').write('\n'.join(o)+'\n')
