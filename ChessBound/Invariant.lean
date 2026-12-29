@@ -402,6 +402,6 @@ theorem inv_initial : Inv initial := by
 theorem reachable_inv {p : Position} (h : Reachable p) : Inv p := by
   induction h with
   | start => exact inv_initial
-  | step _ _ x _ => exact x.elim
+  | step _ hl ih => exact inv_step ih hl
 
 end Chess
