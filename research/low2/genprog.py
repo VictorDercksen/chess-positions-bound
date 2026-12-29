@@ -36,7 +36,7 @@ o+=[f'def codes : List Nat := {[cc(s) for s in range(64)]}','theorem codes0 : (a
 IX={'P':1,'N':2,'B':3,'R':4,'Q':5,'K':6}; bit=lambda c,k:1<<(IX[k]+6*c)
 ins=r['ins']; n=0; pros=[]
 # weights of the instructions
-wt=lambda i: max(1,len(i[4])) if i[0] in('go','kg') else 8 if i[0]=='pr' else 1
+wt=lambda i: max(1,len(i[4])) if i[0] in('go','kg') else 8 if i[0] in('pr','gw') else 1
 parts=[];cur=[];W=0
 for i in ins:
     cur.append(i); W+=wt(i)
@@ -55,6 +55,10 @@ for n,pt in enumerate(parts):
             _,co,x,y,w_,z,A1=i; assert A[x]==bit(co,'P'); A[x]=1; assert A[z]==1; A[z]=0x3c<<(6*co); assert A==A1; pros.append((co,y))
             f=lambda k:sq(w_[k])
             ln.append(f'.pr ⟨{CO[co]}, none, {x}, {y}, fun k => match k with | .knight => {f("N")} | .bishop => {f("B")} | .rook => {f("R")} | _ => {f("Q")},\n    0x{pk(A):x}⟩')
+        elif i[0]=='gw':
+            _,co,x,w_,z,A1=i; assert A[x]==0x3c<<(6*co); A[x]=1; assert A[z]==1; A[z]=0x3c<<(6*co); assert A==A1
+            f=lambda k:sq(w_[k])
+            ln.append(f'.gw {CO[co]} {x} (fun k => match k with | .knight => {f("N")} | .bishop => {f("B")} | .rook => {f("R")} | _ => {f("Q")})\n    0x{pk(A):x}')
         else:
             a,a1,ka,b,b1,kb=T; A[a]=bit(0,ka); A[b]=bit(1,kb); T=i[1:]; assert A[T[0]]==bit(0,T[2]) and A[T[3]]==bit(1,T[5]); A[T[0]]=1; A[T[3]]=1; ln.append(f'.tm {tm(T)}')
     o+=[f'def p{n} : List Ins := [','  '+',\n  '.join(ln)+']',f'def T{n+1} : Tm := {tm(T)}',f'def N{n+1} : Nat := 0x{pk(A):x}',f'def K{n+1} : Ks := ({K1[0]}, {K1[1]})',

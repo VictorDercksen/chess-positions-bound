@@ -107,11 +107,11 @@ class S:
     def promo(s,c,x,ok,score):
         """promotion with all kinds; ok: squares where the new man may stay"""
         y=x+(8 if c==0 else -8)
-        if s.A[y]!=1 or y in s.tsq(): return False
+        if s.A[y]!=1 or y in s.tsq(): s.why='occ'; return False
         s.A[x]=1; pars={}
         for k in (N,B,R,Q):
             s.A[y]=bit(c,k); good=safeT(s.A,s.T,s.K); s.A[y]=1
-            if not good: s.A[x]=bit(c,P); return False
+            if not good: s.A[x]=bit(c,P); s.why='safe'; return False
             pars[k]=s.reach(bit(c,k),y,k,c)
         z=[t for t in range(64) if all(t in pars[k] for k in pars) and ok(t) and dk(t)==dk(y)]
         good=[]
@@ -119,9 +119,17 @@ class S:
             s.A[t]=ANY[c]
             if safeT(s.A,s.T,s.K): good.append(t)
             s.A[t]=1
-        if not good: s.A[x]=bit(c,P); return False
+        if not good: s.A[x]=bit(c,P); s.why='path' if not z else 'safe'; return False
         t=min(good,key=lambda t:score(t)+s.rng.random()); s.A[t]=ANY[c]
         s.ins.append(('pr',c,x,y,{k:s.way(pars[k],t) for k in pars},t,list(s.A))); return True
+    def gwalk(s,x,c,ok,score):
+        """a man of any kind goes to another square"""
+        pars={}; s.A[x]=1
+        for k in (N,B,R,Q): pars[k]=s.reach(bit(c,k),x,k,c)
+        z=[t for t in range(64) if t!=x and all(t in pars[k] for k in pars) and ok(t) and dk(t)==dk(x)]
+        if not z: s.A[x]=ANY[c]; return None
+        t=min(z,key=lambda t:score(t)+s.rng.random()); s.A[t]=ANY[c]
+        s.ins.append(('gw',c,x,{k:s.way(pars[k],t) for k in pars},t,list(s.A))); return t
     def retempo(s,avoid,want=None):
         """other tempo men away from the squares avoid"""
         a,a1,ka,c,c1,kc=s.T; s.A[a]=bit(0,ka); s.A[c]=bit(1,kc)
@@ -208,7 +216,12 @@ def start(nw,rng):
                         return caps,L,n1,t1,A2,T,KS
     raise Fail()
 def solve(fr,nw,seed,verbose=0):
-    rng=random.Random(seed*1000003+nw*101+ord(fr)); st=start(nw,rng); caps,L,n1,t1,A2,T,KS=st
+    rng=random.Random(seed*1000003+nw*101+ord(fr))
+    for _ in range(300):
+        try: st=start(nw,rng); break
+        except Fail: pass
+    else: raise Fail()
+    caps,L,n1,t1,A2,T,KS=st
     s=S(list(A2),T,KS,fr,rng); A0list=list(A2); T0=T
     near={s.wk,s.w1,s.w2,s.wd,s.bk,s.b1,s.b2,s.bd}; retr={s.w1_,s.w2_,s.b1_,s.b2_}
     budget=[400]
@@ -222,11 +235,13 @@ def solve(fr,nw,seed,verbose=0):
             for x in s.pawns(c): w|=set(ahead(c,x))
         return w
     def okz(c,extra=()):
-        w=ways()|near|retr|set(extra)
+        w=near|retr|set(extra)
         return lambda t:t not in w and (ANY[c]&~s.A0[t])==0
     def kick(x,avoid):
         """the known man or king on x leaves the squares avoid"""
         m=s.A[x]
+        if m in ANY:
+            c=ANY.index(m); w=ways(); return s.gwalk(x,c,okz(c,avoid),lambda t:3*(t in w)) is not None
         for c in (0,1):
             for k in (N,B,R,Q,K):
                 if m==bit(c,k):
@@ -236,7 +251,12 @@ def solve(fr,nw,seed,verbose=0):
     def perturb(lock=()):
         budget[0]-=1
         if budget[0]<0: raise Fail()
-        c=rng.randrange(2); l=[(x,k) for x,k in s.known(c) if x not in lock]
+        c=rng.randrange(2)
+        if rng.random()<.25:
+            l=[x for x in s.pawns(c) if x not in lock]
+            if l: s.push(c,rng.choice(l))
+            return
+        l=[(x,k) for x,k in s.known(c) if x not in lock]
         if s.K[c] not in lock: l+=[(s.K[c],K)]*2
         if not l: return
         x,k=rng.choice(l); m=s.A[x]; s.A[x]=1; par=s.reach(m,x,k,c); s.A[x]=m
@@ -258,15 +278,27 @@ def solve(fr,nw,seed,verbose=0):
             if stop is not None and stop(x): return x
             y=x+(8 if c==0 else -8)
             if s.A[y]!=1 or y in s.tsq():
-                if s.A[y] in (bit(0,P),bit(1,P)) or s.A[y] in ANY: raise Fail()
+                if s.A[y] in (bit(0,P),bit(1,P)): raise Fail()
                 free([y],lock); continue
             if y//8 in (0,7):
-                sc=lambda t:rng.random()*2+(3 if t in s.wins_low else 0)
+                ww=ways(); sc=lambda t:rng.random()+(2 if t in s.wins_low else 0)+3*(t in ww)
                 if s.promo(c,x,okz(c),sc): return y
                 if rng.random()<.4 and not set(s.tsq())&set(lock): s.retempo(set(f)|set(lock))
+                if s.why=='safe' and s.K[1-c] not in lock and rng.random()<.8:
+                    k=s.K[1-c]; m=s.A[k]; s.A[k]=1; par=s.reach(m,k,K,1-c); s.A[k]=m; z=[u for u in par if u!=k]
+                    if z: s.move(k,K,{rng.choice(z)}); continue
+                if s.why=='path' and rng.random()<.8:
+                    ex=[u for u in NB_[y]+KB_[y] if s.A[u]!=1 and u!=x and u not in lock]
+                    if ex:
+                        u=rng.choice(ex)
+                        if s.A[u] in (bit(0,P),bit(1,P)): s.push(0 if s.A[u]<128 and s.A[u]==bit(0,P) else 1,u)
+                        else: kick(u,NB_[y]+KB_[y]+[y])
+                        continue
+                    if set(s.tsq())&set(NB_[y]+KB_[y]): s.retempo(set(f)|set(lock)|set(NB_[y]+KB_[y])); continue
                 perturb(lock)
             elif s.push(c,x): x=y
             else: perturb(lock)
+        if DBG: print('drive',c,x,'T',s.T,'K',s.K); show(s.A,s.T,s.K)
         raise Fail()
     low=rng.choice(s.wins); s.wins_low=set(cells(low))
     # early promotions
@@ -345,7 +377,7 @@ def solve(fr,nw,seed,verbose=0):
         if min(sum(d),len(d)-sum(d))<2: raise Fail()
     assert all(s.A[x]&~s.A0[x]==0 or x in ts for x in range(64)) 
     return {'frame':fr,'nw':nw,'caps':caps,'game':L,'n1':n1,'t1':t1,'A0':A0list,'T0':T0,'K0':KS,'ins':s.ins,'A9':s.A,'T9':s.T}
-C_=6
+C_=6; DBG=0
 def show(A,T,KS):
     o=''
     for y in range(7,-1,-1):
@@ -368,7 +400,7 @@ if __name__=='__main__':
         try: r=solve(fr,nw,sd)
         except Fail as e:
             import traceback; ln=traceback.extract_tb(e.__traceback__)[1].lineno if len(traceback.extract_tb(e.__traceback__))>1 else 0; why[ln]=why.get(ln,0)+1; continue
-        ok+=1; r['seed']=sd; w=sum(len(i[4]) if i[0] in('go','kg') else 8 if i[0]=='pr' else 1 for i in r['ins'])
+        ok+=1; r['seed']=sd; w=sum(len(i[4]) if i[0] in('go','kg') else 8 if i[0] in('pr','gw') else 1 for i in r['ins'])
         if best is None or w<best[0]: best=(w,r)
     print(fr,nw,'tries',sd,'found',ok,'best',best and (best[0],len(best[1]['ins']),best[1]['n1']),'fail lines',sorted(why.items(),key=lambda t:-t[1])[:8])
     if best:

@@ -231,6 +231,42 @@ theorem kwalk_sound (hP : QC P) (hK : QK P) (hT : T.ok = true) {K : Ks} {N : Nat
       rw [e, e] at this
       rw [r1]; omega
 
+/-- A man of any of the four kinds walks, each kind on its own way. -/
+noncomputable def gwN (K : Ks) (T : Tm) (N N' : Nat) (c : Color) (x : Sq) (pt : Kind → List Sq) : Bool :=
+  Nat.beq (fldN N x.val) (2 ^ pc c .knight + 2 ^ pc c .bishop + 2 ^ pc c .rook + 2 ^ pc c .queen) &&
+  [Kind.knight, .bishop, .rook, .queen].all fun k => force (asetN N x.val (2 ^ pc c k)) fun N1 =>
+    walkN K T N1 ⟨c, k⟩ x (pt k) &&
+    force (putN N1 x (lastD x (pt k)) ⟨c, k⟩) fun N2 => Nat.beq (Nat.land N2 N') N2
+
+theorem gw_sound (hP : QC P) (hT : T.ok = true) {K : Ks} {N N' : Nat} {c : Color} {x : Sq}
+    {pt : Kind → List Sq} (h : gwN K T N N' c x pt = true) {b : Board} (hb : Kn P T N b) :
+    ∃ b', Kn P T N' b' ∧ Eqc b b' := by
+  simp only [gwN, Bool.and_eq_true, List.all_eq_true, force_eq] at h
+  obtain ⟨h1, h2⟩ := h
+  have h1 : ofN N x = _ := Nat.eq_of_beq_eq_true h1
+  have hx := hb.mem x
+  rw [h1] at hx
+  have : ∃ k, k ∈ [Kind.knight, .bishop, .rook, .queen] ∧ b x = some ⟨c, k⟩ := by
+    cases hp : b x with
+    | none => rw [hp] at hx; cases c <;> exact absurd hx (by decide)
+    | some p =>
+      obtain ⟨c', k⟩ := p
+      rw [hp] at hx
+      cases c <;> cases c' <;> cases k <;>
+        first | exact absurd hx (by decide) | exact ⟨.knight, by simp, rfl⟩ | exact ⟨.bishop, by simp, rfl⟩ |
+          exact ⟨.rook, by simp, rfl⟩ | exact ⟨.queen, by simp, rfl⟩
+  obtain ⟨k, hk, hp⟩ := this
+  have h3 := h2 k hk
+  have hm : Mem (ofN (asetN N x.val (2 ^ pc c k))) b := by
+    rw [ofN_aset _ _ (pow_pc_lt _ _)]
+    intro s
+    simp only [aset]
+    split
+    · rename_i e; rw [e, hp]; exact Nat.testBit_two_pow_self
+    · exact hb.mem s
+  obtain ⟨b', k1, k2⟩ := walk_sound hP hT h3.1 ⟨hb.r, hm, hb.free, hb.ks⟩
+  exact ⟨b', ⟨k1.r, k1.mem.sub (Nat.eq_of_beq_eq_true h3.2), k1.free, k1.ks⟩, k2⟩
+
 /-! ## Programs -/
 
 inductive Ins where
@@ -239,6 +275,7 @@ inductive Ins where
   | pu (c : Color) (x y : Sq)
   | pr (p : Pro)
   | tm (T' : Tm)
+  | gw (c : Color) (x : Sq) (pt : Kind → List Sq) (N' : Nat)
 
 /-- The packed board with the tempo men on their first squares. -/
 noncomputable def allN (T : Tm) (N : Nat) : Nat :=
@@ -265,13 +302,14 @@ noncomputable def prg (T9 : Tm) (N9 : Nat) (l : List Ins) : Ks → Tm → Nat �
       | .kg c x l => kwalkN K T N c x l && force (putN N x (lastD x l) ⟨c, .king⟩) (ih (kup K c (lastD x l)) T)
       | .pu c x y => force (putN N x y ⟨c, .pawn⟩) fun N' => pushN K T N N' c x y none && ih K T N'
       | .pr p => p.ok K T N && ih K T p.N'
-      | .tm T' => tmN K T T' N (ih K T')) l
+      | .tm T' => tmN K T T' N (ih K T')
+      | .gw c x pt N' => gwN K T N N' c x pt && ih K T N') l
 
 /-- The promotions of a program. -/
 def prs : List Ins → List Pro
   | [] => []
   | .pr p :: l => p :: prs l
-  | .go .. :: l | .kg .. :: l | .pu .. :: l | .tm _ :: l => prs l
+  | .go .. :: l | .kg .. :: l | .pu .. :: l | .tm _ :: l | .gw .. :: l => prs l
 
 /-- What a program does. -/
 def Rel (P : Position → Prop) (T : Tm) (N : Nat) (T' : Tm) (N' : Nat) (ps : List Pro) : Prop :=
@@ -328,6 +366,12 @@ theorem prg_sound (hP : QC P) (hK : QK P) {T9 : Tm} {N9 : Nat} : ∀ {l : List I
     rw [Bool.and_eq_true, force_eq] at h
     refine Rel.trans (Rel.of_eq fun b hT hb => ?_) (prg_sound hP hK h.2)
     obtain ⟨b', h1, h2⟩ := kwalk_sound hP hK hT h.1 hb
+    exact ⟨b', h1, fun g h0 _ _ => h2 g h0⟩
+  | .gw c x pt N' :: r, K, T, N, h => by
+    have h : (gwN K T N N' c x pt && prg T9 N9 r K T N') = true := h
+    rw [Bool.and_eq_true] at h
+    refine Rel.trans (Rel.of_eq fun b hT hb => ?_) (prg_sound hP hK h.2)
+    obtain ⟨b', h1, h2⟩ := gw_sound hP hT h.1 hb
     exact ⟨b', h1, fun g h0 _ _ => h2 g h0⟩
   | .pu c x y :: r, K, T, N, h => by
     have h : (force (putN N x y ⟨c, .pawn⟩) fun N' => pushN K T N N' c x y none && prg T9 N9 r K T N') = true := h
