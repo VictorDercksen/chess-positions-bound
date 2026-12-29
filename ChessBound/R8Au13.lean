@@ -1,0 +1,5 @@
+import ChessBound.R8Gen
+/-! Automaton of the patterns with lines, D's king on 13 (generated, checked by the kernel). -/
+set_option maxRecDepth 100000
+set_option Elab.async false
+r8_au 1 3

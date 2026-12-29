@@ -1,0 +1,10 @@
+import ChessBound.R8CF2T2
+import ChessBound.R8CF2U2
+import ChessBound.R8CF2U3
+import ChessBound.R8CF2U4
+import ChessBound.R8CF2U5
+/-! Certificate of machine F2: blocks, class 2, type 5 on file 5 (generated, checked by the kernel). -/
+set_option maxRecDepth 100000
+set_option Elab.async false
+r8c_tag "F2"
+r8c_blk 2 5 1200
