@@ -32,6 +32,7 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 | [C3-1](C3-1.md) | Second-kernel check of the upper bound from an empty clone | tool | one session |
 | [S4-1](S4-1.md) | Second program for the 5.4e33 positions with a knight mate | G4 | one or two sessions |
 | [S4-2](S4-2.md) | Second program for the 7.8e36 positions with a queen mate | G4 | two or more sessions |
+| [S7](S7.md) | Many reachable positions with a proved winner, all in Lean | G1 | days, for a strong model |
 
 T2 is the best first item: small, quick to check, and the later items lean on it.
 
@@ -48,7 +49,7 @@ These have no file yet. The live runs are on some of them until 4 January 2027, 
 | Id | Item | Waits for |
 |---|---|---|
 | C3-2 | All 101 parts of the second-kernel check on GitHub's machines | C3-1 |
-| C4 | Rebuild `low2` and `r6t` from an empty clone, all files included | runs in `.github/workflows/ci-trial.yml` for `low2` |
+| C4 | Rebuild `r6t` from an empty clone, all files included. `low2` at 9e811b0 passed on 29 December: 320 files, 67 minutes | 4 January |
 | C5 | The region method of `low2`, one item for each pair of king squares | 4 January |
 | C6 | The next upper bound, one item for each king square | 4 January |
 | C7 | A reachability rule that is exact on every small test board | a set of boards kept hidden from the contributor |
