@@ -1,5 +1,11 @@
 # Research notes (work in progress)
 
+Start with the [two research goals](ROADMAP.md), the [exact count plan](EXACT_PLAN.md)
+and the [programme for solving the initial position](solve/PROGRAMME.md).
+The reports below record experiments at particular revisions.
+
+## Earlier counting notes
+
 Notes and programs for lowering the bound below the one proved in `ChessBound/MainSafe.lean`. They are working
 material, written by Claude (Anthropic) at the request of Victor Dercksen, and have not been peer reviewed.
 

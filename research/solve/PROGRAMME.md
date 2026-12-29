@@ -1,31 +1,93 @@
-# Research programme: solving chess
+# Solve from the initial position
 
-Written 29 December 2026. Deadline set by Victor: 4 January 2027. The plan with all tracks is in `PLAN.md`; this file says what leads towards the goal, what is missing, and what is done by the deadline.
+29 December 2026 · [Project roadmap](../ROADMAP.md) · [Evidence and experiments](REPORT.md)
 
-## Goal
-The proved value of the initial position of chess: White wins, Black wins, or draw.
+## What counts as a solution
 
-## What is needed
-| Part | Needed for | State |
+Fix the game in [ChessSolve/Game.lean](../../ChessSolve/Game.lean). A win
+means forced checkmate. Infinite play is drawn. For the final G1 challenge,
+import `ChessSolve.Game`, open namespace `Chess` and prove **one particular**
+conclusion below. The final comparison must say which one.
+
+| Result | Type of the theorem |
+|---|---|
+| White wins | `Wins .white initial` |
+| Black wins | `Wins .black initial` |
+| Draw | `¬ Wins .white initial ∧ ¬ Wins .black initial` |
+
+A disjunction that leaves the outcome unspecified does not solve the game.
+Keep both win searches available. The first proof of non-loss eliminates one
+outcome. It leaves two possibilities. By `WinsD.wins`, extra automatic draws
+cannot create a forced win. A base-game draw thus survives such rules. A
+base-game win would require a separate check against the proposed draw rules.
+
+## Two different obligations at the root
+
+For each colour c, try to prove `¬ Wins c.opp initial`. The two strategies
+can disagree about which positions to enter.
+
+* **White holds.** White may choose one legal first move. For that choice
+  account for every Black reply. On later White turns supply a legal defence
+  whenever a move exists.
+* **Black holds.** Cover every legal White first move. Black may choose a
+  different defence against each. A proof after a single White opening
+  cannot settle this half.
+* **A forced win.** Choose a winning move on the winner's turns. On the
+  opponent's turns cover every legal reply, with at least one reply or an
+  actual checkmate. Give a well-founded descent to mate. A cycle or stalemate
+  cannot close a winning branch.
+
+For non-loss, a position with no legal move needs a terminal check. The
+protected side may be stalemated but may never be mated. Cycles are valid
+only inside a verified safe set. A repeated position on one search line
+does not discharge other exits.
+
+## Milestones in proof order
+
+| Stage | Deliverable | Decision |
 |---|---|---|
-| A. The game and its values, defined in Lean | every claim | done |
-| B. A checker, proved correct, that is fast enough for large certificates | trust in a large search | done for wins, for every position: about 0.5 ms per random position. Missing: draws, and shared subtrees |
-| C. A search that finds certificates for wins | positions with a decisive advantage | 56.7% of random legal positions proved. Guided search for the rest is being tuned |
-| D. A search that finds certificates for not losing | the initial position, if it is a draw | works on 5x5 boards: closed sets of up to 2.6 million positions. Not yet used on 8x8 |
-| E. Certificates that cover many positions at once | the size of the initial position | boxes for short mates: 11716 in Lean. Nothing comparable for draws |
-| F. A way to cut the search for the initial position to a feasible size | the goal itself | **missing. No known method** |
+| 1. Opening audit (S10) | Two partial strategy graphs from `initial`. Regenerate legal moves at every expanded node and record each missing continuation. | Reject dropped replies, illegal choices, fake terminal claims and conflated state keys. Keep the unresolved set explicit. |
+| 2. Reusable defence (S11, S8) | Prove a rule for a whole family on 8×8. Supply a membership test with a soundness proof and use it from another position. | Measure how many actual boundary positions the rule closes. If none, keep the theorem and choose the next family from the boundary. |
+| 3. Compress and generalise (S12) | Replace explicit choices on a fixed checked 5×5 branch by rules. Recheck all members. Freeze the method before a second branch. | Count predicate, move, exception and dependency costs. If a rule needs a large lookup table, charge for it. Test against ordinary shared subtrees. |
+| 4. Closed branch on 8×8 | Starting from a legal opening prefix, prove non-loss for one side with no unproved leaves. Replay the prefix and the certificate. | Record the exact conditional claim. To move it one ply nearer the start, choose a move or cover all siblings according to whose turn it is. |
+| 5. One half | Prove non-loss at `initial` for a named colour in Lean. | A win by that colour or non-loss for the other colour would settle the game. Keep searching both. |
+| 6. Value | Obtain comparator acceptance for one of the three fixed types above. | Publish the root, proof dependencies and replay instructions. A direct win may finish before stage 5. |
 
-## The gap in F
-If chess behaves like Othello, about 1e29 positions have to be searched (see `PLAN.md`). One machine at 1e6 positions per second handles about 5e11 in a week. The gap is a factor of about 1e17. Faster programs win a factor of 10 to 1000. More machines win perhaps 1e5. The rest, 1e9 or more, can only come from E: certificates that each cover very many positions. So E for draws is the main open question of this programme, not speed.
+Stages 1–3 can run concurrently. No particular small game or endgame is a
+logical prerequisite. There is no demonstrated way to make stage 4 scale to
+the initial position.
 
-This means that the initial position will not be proved by 4 January.
+## What to build on
 
-## Does 5x5 lead there?
-Yes for B, C and D: it is the test of the method on a complete game with the same pieces. It showed what works: positions of the certificate as goals of the search, advice from a strong engine, easy replies first with growing budgets, more candidate moves when the options run out. The same ideas now drive the 8x8 search.
-No for F: a complete 5x5 proof lists its positions one by one, and that does not scale to 8x8.
-So 5x5 is finished because it is close, and it gets one of the two processor cores.
+[Closed.lean](../../ChessSolve/Closed.lean) already proves `closed_safe` and
+`closed_sound` for a list of choices and a certified `Leaf`. Start there.
+The open problem is to discover strategies and check many choices together.
+A symbolic region needs a defence legal for every member to which it applies.
+Check every legal opponent reply against the union of regions or previously
+proved leaves. Split on a counterexample. For a cycle of regions, prove
+closure of their union together. Do not assume each region safe in turn.
+The two non-loss proofs may use different unions.
 
-## By 4 January
+Use [the 5×5 branch data](mini/README.md) as a replay benchmark. For 5×5,
+5×6 and 6×6, first publish the starting array, promotion rules, special moves,
+draw convention and independently checked move counts. Match side, task,
+material and budget where possible. Report explicit states, edges, distinct
+choices, encoded bytes, peak memory and checking time. Record table rebuild
+cost and unfinished cases. The rule changes between variants make a single
+extrapolation to 8×8 unreliable.
+
+The [sample report](REPORT.md) measures tactical coverage. It gives no
+distribution of positions forced by an opening strategy. Use the census
+to find useful leaves and failures. Measure progress towards the start
+by which named obligations have been discharged under a recorded policy.
+
+## Existing commitments through 4 January 2027
+
+Keep the live runs on their own branches. The previous short-term targets
+are reproduced below for comparison. They are goals from the original
+schedule, not acceptance criteria for solving 8×8. In particular the
+draw-checker baseline predates `Closed.lean`.
+
 | Target | Measure | Now |
 |---|---|---|
 | T1. 5x5 chess proved a draw | both closed sets accepted by the checker | 7 of 14 opening branches complete; 3 positions open below 1.a3 bxa3 |
@@ -33,8 +95,3 @@ So 5x5 is finished because it is close, and it gets one of the two processor cor
 | T3. Draws on 8x8 | a proved checker for closed sets, and random positions with a proved draw | one position by hand |
 | T4. Certificates that cover many positions, for draws | a first theorem that decides a large class, for example locked pawn structures or material that cannot win | a side cannot lose to a bare king |
 | T5. The paper | updated after every result | draft, public since 29 December 2026 in `paper/values/` |
-
-## After 4 January
-1. Measure how the size of a certificate for not losing grows with the board and the number of men (5x5, 5x6, 6x6). This gives a better estimate for F than the comparison with Othello.
-2. Boxes for closed sets: one move that is right on a whole box of positions, with a proof that all replies stay in the family. The first test is on 5x5, where the lists are known and can be compressed.
-3. Openings that lose or draw quickly on 8x8, to see how far D reaches from the initial position.
