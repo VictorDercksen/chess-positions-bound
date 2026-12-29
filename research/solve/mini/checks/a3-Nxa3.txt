@@ -1,0 +1,3 @@
+start position: kqb1r/ppppp/4n/PPPP1/KQBNR w
+set 635978 positions, 991625 replies, 8 stalemates; start position covered: yes
+VERIFIED: this side never loses from this position

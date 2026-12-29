@@ -4,6 +4,13 @@ defaultTargets = ["ChessBound"]
 [[lean_lib]]
 name = "ChessBound"
 
+[[lean_lib]]
+name = "ChessSolve"
+
 [[lean_exe]]
 name = "perft"
 root = "Perft"
+
+[[lean_exe]]
+name = "solvecheck"
+root = "SolveCheck"

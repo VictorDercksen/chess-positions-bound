@@ -72,10 +72,17 @@ Work in progress. Milestones are pushed as they are reached.
 | Earlier lower bounds on paper | 1.53 * 10^36 (V0, used by the later proofs) and 1.057 * 10^40 | the same; see `research/lower`, `check_lower`, `check_v1` |
 | E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` |
 
+## Values of positions (branch `solve`)
+
+`ChessSolve/` is a separate part about who wins, not about counting. It has certificates for forced mates and draws,
+checked in Lean. One certificate can cover a whole box of boards. See `research/solve/REPORT.md` for what is proved and
+what is only estimated.
+
 ## Check it
 
     lake build            # about 5.5 hours one file at a time (LEAN_NUM_THREADS=1), 5 GB of memory, 9 GB of disk; needs elan, no other dependencies
     lake build ChessBound.R5Special  # only the bound 1.40 * 10^45, about 35 minutes
+    lake build ChessSolve  # certificates for the values of positions, about 10 minutes
     lake build ChessBound.LowMain  # only the lower bound, about 16 minutes, 2.2 GB of memory
     lake exe perft        # rule tests
 
