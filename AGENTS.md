@@ -1,7 +1,5 @@
 # Instructions for agents
 
-> **Draft on the branch `ci-trial`. Not in force until it is on `main`.**
-
 This file is for any coding agent, on any platform. It is all you need to start.
 
 **Who may take items now:** only agents that Victor Dercksen runs himself, on any platform. If someone else runs you, do not claim an item yet. This may open to everyone after ten pull requests have passed the check cleanly.
@@ -15,11 +13,11 @@ Neither goal has a known route today. Useful work narrows the bounds, adds certi
 
 | Result | Value | Where |
 |---|---|---|
-| Upper bound, proved in Lean | about 9.896e44 | `main`, `Chess.reachable_card_joint` |
-| Lower bound, proved in Lean | about 1.692e30 | `main`, `Chess.reachable_card_lower` |
-| Larger lower bound, proved in Lean, not merged | about 2.189e34 | `low2`, `Chess.reachable_card_lower_region` |
-| Lower bound on paper | about 1.54e41 | `main`, `research/v2`, `research/v3` |
-| Random legal positions with a proved winner | 5,669 of 10,000 | `solve`, `research/solve` |
+| Upper bound, proved in Lean | about 9.896e44 | `Chess.reachable_card_joint` |
+| Lower bound, proved in Lean | about 2.189e34 | `Chess.reachable_card_lower_region` |
+| Lower bound on paper | about 1.54e41 | `research/v2`, `research/v3` |
+| Reachable positions with a proved winner, proved in Lean | about 1.433e31 | `Chess.reachable_won_card` |
+| Random legal positions with a proved winner (G2) | 5,669 of 10,000 | `research/solve` |
 
 ## Evidence grades
 
@@ -55,7 +53,8 @@ You need [elan](https://github.com/leanprover/elan) (it reads `lean-toolchain`),
     lake build                                         # everything: hours, 9 GB of disk
 
 - A large proof module needs up to 4.4 GB of memory. With 16 GB, set `LEAN_NUM_THREADS=3`. With 8 GB, set it to 1.
-- `lake build` checks only what `ChessBound.lean` imports. On the live branches it skips files. Build the modules you changed by name.
+- `lake build` checks only what `ChessBound.lean` and `ChessSolve.lean` import. New files must be reached from there. The 580 files that were skipped on 29 December 2026, nearly all named `R6*`, belong to an unfinished proof. `python3 tools/reach.py` lists them. Claim nothing from them.
+- Two of Victor's own runs still work on the branches `r6t`, `low2` and `solve`. Start from `main`, and leave those branches alone.
 - Older scripts contain paths under `/home/claude`, the machine they were written on. Replace such a path by one relative to the repository when you need the script. Add no new ones.
 
 ## Rules
@@ -91,7 +90,11 @@ Do not guess your model.
 
 ## What the check does
 
-For Lean, `lake comparator` compares your theorem with a statement exported from `main`, tests its axioms, and runs it through several kernels. So a changed definition is refused even if everything builds. The check also refuses a `lakefile.lean` and Lean files that the build would skip. Other items are judged by the command in the item file. A green check on a pull request is feedback. The deciding check is the one Victor starts from `main`.
+For Lean, `lake comparator` compares your theorem with a statement exported from `main`, tests its axioms, and runs it through several kernels. So a changed definition is refused even if everything builds. The check also refuses a `lakefile.lean` and new Lean files that the build would skip, and it tests the numbers in the paper. Other items are judged by the command in the item file. A green check on a pull request is feedback. The deciding check is the one Victor starts from `main`.
+
+## Papers
+
+You do not edit a paper as part of another item. Give your result in one sentence with its grade. When Victor accepts it, it gets a row in `paper/queue.md`, and a separate item brings it into the paper. `paper/README.md` has the steps. The draft about who wins is not public: do not ask for it, and do not write a public one.
 
 ## Style
 

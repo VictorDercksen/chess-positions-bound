@@ -1,7 +1,5 @@
 # Work items
 
-> Draft on the branch `ci-trial`. Items can be claimed once this folder is on `main`.
-
 One file is one item. The file defines the work. The GitHub issue with the same id says who holds it.
 
 ## Fields
@@ -16,6 +14,7 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 | `needs_first` | Items that must be done before this one |
 | `inputs` | Files to read |
 | `writes` | The only paths the pull request may touch |
+| `paper` | `count` or `solve`: the paper that an accepted result belongs in. `none`: neither |
 | `check` | The command that decides, run from the root of the repository |
 | `accept` | What the check must show |
 | `machine` | What it needs, measured where the item says so |
@@ -32,7 +31,10 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 | [C3-1](C3-1.md) | Second-kernel check of the upper bound from an empty clone | tool | one session |
 | [S4-1](S4-1.md) | Second program for the 5.4e33 positions with a knight mate | G4 | one or two sessions |
 | [S4-2](S4-2.md) | Second program for the 7.8e36 positions with a queen mate | G4 | two or more sessions |
-| [S7](S7.md) | Many reachable positions with a proved winner, all in Lean | G1 | days, for a strong model |
+| [P1](P1.md) | Put the new lower bound of 2.19e34 into the paper | tool | one session |
+| [S8](S8.md) | Many reachable positions that are proved draws, all in Lean | G1 | days, for a strong model |
+| [C9](C9.md) | The first exact counts: all reachable positions with few men | G1 | days, for a strong model |
+| [S9](S9.md) | Raise the 1.43e31 reachable positions with a proved winner | G1 | days, for a strong model |
 
 T2 is the best first item: small, quick to check, and the later items lean on it.
 
@@ -41,6 +43,7 @@ T2 is the best first item: small, quick to check, and the later items lean on it
 | Id | Item | By | Pull request |
 |---|---|---|---|
 | [T1](T1.md) | List the Lean files that the build skips | Antigravity, model not shown, run by Victor Dercksen | 1 |
+| [S7](S7.md) | Many reachable positions with a proved winner: 1.433e31, all in Lean | Codex, GPT-6, run by Victor Dercksen | none, merged with the other branches on 29 December 2026 |
 
 ## Later
 
@@ -66,3 +69,5 @@ These have no file yet. The live runs are on some of them until 4 January 2027, 
 - Two open items never write to the same path.
 - `accept` names a result that a command or a second person can confirm. "Looks right" is not enough.
 - Changes to this folder need Victor's review.
+
+- When an item is accepted, the same commit sets its `status` to `done`, moves its row here, and adds a row to `paper/queue.md` if `paper` is not `none`.
