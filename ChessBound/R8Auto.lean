@@ -37,7 +37,7 @@ theorem mnT_lt {e f r j k : Nat} {W : Fl → Nat} (hj : j < k) : ∀ tm ∈ mnT 
   intro tm h
   unfold mnT at h
   repeat' split at h
-  all_goals simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false, false_or] at h
+  all_goals simp only [List.mem_cons, List.not_mem_nil, or_false] at h
   all_goals first
     | exact h.elim
     | (rcases h with h | h | h <;> subst h <;> exact hj)
@@ -125,9 +125,10 @@ theorem cellC_lt {c f r j : Nat} (hj : j < 2) : ∀ tm ∈ cellC E V DK F R df d
       · exact mnC_lt h1 tm h
   | kd =>
     rw [hp] at h; dsimp only at h
-    split at h
-    · refine mnC_lt ?_ tm h; split <;> decide
-    · cases h
+    by_cases h0 : j = (if 1 ≤ dr then 1 else 0)
+    · rw [ite_eq_left h0] at h
+      refine mnC_lt ?_ tm h; split <;> decide
+    · rw [ite_eq_right h0] at h; cases h
 end
 
 /-! ## One inner state of the automaton -/
@@ -147,6 +148,7 @@ theorem vc7_emb {α : Type} (k : Nat) (c c' : α → Cl) (hp : ∀ a, (c a).p = 
     rw [shT_val, shT_j, hp a, ih w hlt, ih (w ++ [true]) hlt]
     congr 1
     funext i
+    dsimp only
     rw [ih (w ++ [true]) hlt, ih (w ++ [false]) hlt]
 
 section
@@ -359,6 +361,7 @@ theorem fileL_code (K : Sq) (q : DC.Pat) (hdr : dr < 8) {f : Nat} (hf : f < 8) :
     unfold rowsQ
     rw [Nat.add_sub_cancel, getD_range_map _ _ hf, getD_rangeN _ _ _ hr]
   unfold fileL
+  dsimp only
   rw [this dr hdr]
   simp only [Fr.mk.injEq, true_and, and_true]
   apply List.map_congr_left; intro r hr

@@ -95,7 +95,8 @@ theorem okZ_board8 (hDK : 1 ≤ DK) (hn : Nrm b) (hk : Kg b F R df dr) (h : Shw 
     · rw [List.all_eq_true] at h1 ⊢
       intro y hy
       obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hy
-      exact h1 _ (List.mem_map.2 ⟨p, (List.mem_filter.1 hp).1, rfl⟩)
+      have := h1 _ (List.mem_map.2 ⟨p, (List.mem_filter.1 hp).1, rfl⟩)
+      exact this
     · rw [List.all_eq_true]; intro y hy
       obtain ⟨s, _, rfl⟩ := List.mem_map.1 hy
       simp
