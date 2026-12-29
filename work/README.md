@@ -26,7 +26,6 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 
 | Id | Item | Grade | Size |
 |---|---|---|---|
-| [T1](T1.md) | List the Lean files that the build skips | tool | one session |
 | [T2](T2.md) | Statement files for the four main theorems | tool | one session |
 | [C1-001](C1-001.md), [C1-002](C1-002.md), [C1-003](C1-003.md) | Count positions with exactly one pawn, 100 parts each | G4 | under an hour of computing each |
 | [C2-001](C2-001.md) | Exact counts for 15 parts of the 1.06e40 lower bound | G4 | hours of computing |
@@ -34,7 +33,13 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 | [S4-1](S4-1.md) | Second program for the 5.4e33 positions with a knight mate | G4 | one or two sessions |
 | [S4-2](S4-2.md) | Second program for the 7.8e36 positions with a queen mate | G4 | two or more sessions |
 
-T1 and T2 are the best first items: small, quick to check, and the later items lean on them.
+T2 is the best first item: small, quick to check, and the later items lean on it.
+
+## Done
+
+| Id | Item | By | Pull request |
+|---|---|---|---|
+| [T1](T1.md) | List the Lean files that the build skips | Antigravity, model not shown, run by Victor Dercksen | 1 |
 
 ## Later
 
