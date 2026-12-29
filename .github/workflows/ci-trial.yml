@@ -1,0 +1,226 @@
+# Trial of the first CI check. It runs for pushes to the branch ci-trial and for pull requests
+# into it. For a pull request it judges the merge of the request with ci-trial. GitHub takes this
+# file from that merge too, so a green result is feedback and not the deciding check.
+#
+#   files  refuses a lakefile.lean, and Lean files that the build would skip. The script for
+#          this, tools/reach.py, comes from the target branch, never from the pull request.
+#   entry  judges the commit in minutes:
+#          1. `lake comparator --paranoid` on `Chess.reachable_inv`. The statement, and the
+#             rules of chess that it speaks about, are exported from `main`, never from the
+#             commit that is judged. A commit that changes the rules is refused.
+#          2. the move-count tests: Perft.lean from `main` against the rules judged.
+#   low2   rebuilds every Lean file of the branch low2 from an empty build folder. It takes
+#          hours, so it runs only when the commit message contains "[rebuild low2]".
+#
+# No secrets, a read-only token, no caches. Until `main` holds statement files, the text of
+# the statement stands in this file.
+name: ci-trial
+
+on:
+  push:
+    branches: [ci-trial]
+  pull_request:
+    branches: [ci-trial]
+
+permissions:
+  contents: read
+
+env:
+  LEAN_VERSION: 4.37.1
+  LEAN_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+
+jobs:
+  files:
+    name: No skipped files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the commit to judge
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+
+      - name: Check out the target branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.base_ref || github.ref }}
+          path: target
+          persist-credentials: false
+
+      - name: No lakefile.lean
+        run: |
+          if [ -e head/lakefile.lean ] || [ -L head/lakefile.lean ]; then
+            echo "::error::lakefile.lean is not allowed: it runs code when the project loads, and it replaces lakefile.toml"
+            exit 1
+          fi
+
+      - name: Every Lean file is reached by the build
+        if: success() || failure()
+        run: |
+          if [ ! -f target/tools/reach.py ]; then
+            echo "::warning::tools/reach.py is not on the target branch yet, so skipped files were NOT checked"
+            exit 0
+          fi
+          if ! python3 -I target/tools/reach.py head; then
+            echo "::error::The build would skip the files listed above. Import them from ChessBound.lean or from a module it reaches."
+            exit 1
+          fi
+
+  entry:
+    name: Rules, move counts, comparator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the commit to judge
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: base
+          persist-credentials: false
+
+      - name: Install Lean
+        run: &install_lean |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" \
+            "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_SHA256  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+
+      - name: Install the sandbox
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap apparmor
+          # Ubuntu 24.04 blocks user namespaces for programs without a profile. Allow bwrap only.
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' \
+            'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' \
+            | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all true
+
+      - name: Export the statement from main
+        run: |
+          set -euo pipefail
+          test "$(cat base/lean-toolchain)" = "leanprover/lean4:v$LEAN_VERSION"
+          mkdir statement
+          cp -r base/ChessBound base/lakefile.toml base/lake-manifest.json base/lean-toolchain statement/
+          cat >> statement/lakefile.toml <<'EOF'
+
+          [[lean_lib]]
+          name = "Challenge"
+          EOF
+          cat > statement/Challenge.lean <<'EOF'
+          import ChessBound.Inv
+          namespace Chess
+          theorem reachable_inv {p : Position} (h : Reachable p) : Inv p := sorry
+          end Chess
+          EOF
+          cat > statement/comparator.json <<'EOF'
+          {"challenge_module": "Challenge",
+           "solution_module": "ChessBound.Invariant",
+           "theorem_names": ["Chess.reachable_inv"],
+           "definition_names": [],
+           "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}
+          EOF
+          cd statement
+          lake build Challenge
+          lake env leanexport Challenge > ../challenge.ndjson
+
+      - name: Compare the proof with the statement from main
+        run: |
+          set -euo pipefail
+          # Only Lean sources come from the commit to judge. The build settings come from main.
+          mkdir judge
+          cp -r head/ChessBound judge/
+          cp statement/lakefile.toml statement/lake-manifest.json statement/lean-toolchain \
+            statement/comparator.json statement/Challenge.lean judge/
+          cd judge
+          lake comparator --paranoid --challenge-from-export=../challenge.ndjson
+
+      - name: Move-count tests on the rules
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          mkdir counts
+          cp -r head/ChessBound counts/
+          cp base/Perft.lean base/lakefile.toml base/lake-manifest.json base/lean-toolchain counts/
+          cd counts
+          lake exe perft
+
+      - name: Record what was judged
+        if: always()
+        run: |
+          {
+            echo "Commit judged: \`$(git -C head rev-parse HEAD)\`"
+            echo
+            echo "Statement and build settings from main: \`$(git -C base rev-parse HEAD)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  low2:
+    name: Rebuild low2 from empty
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[rebuild low2]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      # The large proof modules need up to 4.4 GB each, and the machine has 16 GB.
+      LEAN_NUM_THREADS: 3
+    steps:
+      - name: Check out low2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: low2
+          path: low2
+          persist-credentials: false
+
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: base
+          persist-credentials: false
+
+      - name: Install Lean
+        run: *install_lean
+
+      - name: Same rules and build settings as main
+        run: |
+          set -euo pipefail
+          echo "low2: \`$(git -C low2 rev-parse HEAD)\`, main: \`$(git -C base rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
+          for f in ChessBound/Rules.lean lakefile.toml lake-manifest.json lean-toolchain; do cmp "base/$f" "low2/$f"; done
+          test ! -e low2/lakefile.lean
+          test ! -e low2/.lake
+
+      - name: Build the lower bound
+        working-directory: low2
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v lake build ChessBound.RegOne
+          cat > "$RUNNER_TEMP/Axioms.lean" <<'EOF'
+          import ChessBound.RegOne
+          /-- info: 'Chess.reachable_card_lower_region' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+          #guard_msgs in #print axioms Chess.reachable_card_lower_region
+          #check @Chess.reachable_card_lower_region
+          EOF
+          lake env lean "$RUNNER_TEMP/Axioms.lean" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Build every other Lean file
+        if: success() || failure()
+        working-directory: low2
+        run: |
+          set -euo pipefail
+          targets=$(cd ChessBound && ls ./*.lean | sed 's|^\./|ChessBound.|; s|\.lean$||')
+          echo "$(echo "$targets" | wc -l) Lean files" | tee -a "$GITHUB_STEP_SUMMARY"
+          # shellcheck disable=SC2086
+          /usr/bin/time -v lake build $targets
+          du -sh .lake
+          df -h .
