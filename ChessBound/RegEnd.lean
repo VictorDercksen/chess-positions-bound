@@ -414,11 +414,13 @@ theorem Fdat.reach {F : Fdat} (hF : F.Ok c m) {t : Tabs} (S : Setting F.f.G c m)
 def Tag (wk bk : Sq) (n : Nat) (b : Board) : Prop :=
   b wk = some ⟨.white, .king⟩ ∧ b bk = some ⟨.black, .king⟩ ∧ cg b gWn allSq = n
 
+theorem ble_le (n k : Nat) (h : Nat.ble n k = true) : n ≤ k := Nat.ble_eq.mp h
+
 /-- **The size of the family.** -/
 theorem Fdat.size {F : Fdat} (hF : F.Ok c m) {t : Tabs} (S : Setting F.f.G c m) (hP : QC P) (hf : F.f.Ok t)
     {K : Ks} {N0 N9 : Nat} {F0 : Board} {i j : Bool}
     (O : Opn P F.f c K N0 N9 (F.pw ++ F.pb) F0 F.codes i j) {n : Nat}
-    (hn : Nat.ble n (Vs (Hh F.pm) (F.its.map (·.2)) 0) = true) :
+    (hn : n ≤ Vs (Hh F.pm) (F.its.map (·.2)) 0) :
     Mny (fun b => RP P b ∧ Tag F.f.wk F.f.bk F.pm.NW b) n := by
   have h99 : ∀ s, cls (F.f.G.A0 s) (dk s) = 99 := fun s =>
     Nat.eq_of_beq_eq_true (List.all_eq_true.mp hF.a99 s (mem_all s))
@@ -432,7 +434,7 @@ theorem Fdat.size {F : Fdat} (hF : F.Ok c m) {t : Tabs} (S : Setting F.f.G c m) 
   have I0 : InvS F.f.G.A0 [] F.f.G.A0 0 := ⟨fun _ _ => rfl, by simp, fun _ _ h => h, hS0.symm⟩
   have := specials (Q := FinH F.pm F.g) h99 F.its [] F.f.G.A0 0 hF.its I0
     fun c st hI => stage1 hI hF.gs F.pm hF.prn
-  refine this.mono (Nat.ble_eq.mp hn) ?_
+  refine this.mono hn ?_
   rintro b ⟨⟨h1, h2⟩, h3⟩
   have hck := hf.ck
   simp only [Frame.ck, Bool.and_eq_true, beq_iff_eq] at hck

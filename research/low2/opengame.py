@@ -130,7 +130,7 @@ def attempt(c,seed):
     pri2=True
     # tasks: kings, box men, stock
     tasks=[(0,K,c['wk']),(1,K,c['bk'])]
-    tasks+=[(col,-1,f) for col,f in c['early']]+[(col,k,s) for col in (0,1) for k,s in need[col]]
+    tasks+=[(col,-1,(f,k)) for (col,f),k in zip(c['early'],c.get('ek',[Q]*9))]+[(col,k,s) for col in (0,1) for k,s in need[col]]
     tasks+=[(0,P,s) for s in c['wo']]+[(1,P,s) for s in c['bo']]
     tasks+=[(0,'t',0),(1,'t',0)]
     def light(s): return (s%8+s//8)%2
@@ -148,11 +148,11 @@ def attempt(c,seed):
                 for y in g.tm[col]:
                     if y in g.b and y not in g.lock and g.b[y][1] not in (P,K): g.go(y,set(range(64))-allt,rng)
         elif k==-1:
-            x=[x for x,v in g.b.items() if v==(col,P) and x%8==s]
+            x=[x for x,v in g.b.items() if v==(col,P) and x%8==s[0]]
             if not x: continue
             x=max(x) if col==0 else min(x)
             free=set(range(64))-allt
-            ok=g.go(x,free,rng,frozenset(),Q) is not None
+            ok=g.go(x,free,rng,frozenset(),s[1]) is not None
         else:
             occ=g.b.get(s)
             if k==P:
