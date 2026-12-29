@@ -7,11 +7,12 @@ sys.path.insert(0,'/home/claude/wt-r6j/research/join')
 import closure
 from need import proved
 # class: regular expression, CPU seconds for one module (measured or estimated from Lean), modules in one run, start limit in MB
-CLS=[(r'R7S\d',300,1,3000),(r'R7P\d\dt[024]',300,1,3000),(r'R7P\d',100,2,3000),(r'R7Ca\d',30,4,2400),(r'R7C(E|I|Es|Et|It)B\d',93,4,1400),
- (r'R7C(E|I|Es|Et|It)T\d',40,3,2400),(r'R7C(E|I|Es|Et|It)U\d',60,6,2400),(r'R7C(E|I|Es|Et|It)All',60,1,2400),
- (r'R7(Top|Sop|Mop|Rop)',30,6,2400),(r'R7Num',20,1,2400),
- (r'R6X[SAQ]t\d',60,27,2400),(r'R6X.p',40,1,2400),(r'R6X[SAQ]r\d',70,6,2400),(r'R6X.c',35,4,2400),
- (r'R6Cf[cd].\d',36,8,1400),(r'R6CrR\d',55,6,1400),(r'R6CrP',35,8,1400),(r'R6Cr[MD]\d',60,2,1400),(r'R6CrX\d',10,10,1400)]
+CX=r'(R7CE|R7CI|R7CEs|R7CEt|R7CIt|R8CF2|R8CJ2|E7CP|E7CPt|R9CE3|R9CI3)'
+CLS=[(r'(R7|R9)S\d',300,1,3000),(r'R[78]P\d\dt[0245]',400,1,3000),(r'R[78]P\d',100,2,3000),(r'(E7S|R9Q)\d',200,1,3000),(r'R7Ca\d',30,4,2400),
+ (CX+r'B\d',93,4,1400),(CX+r'T\d',40,3,2400),(CX+r'U\d',60,6,2400),(CX+r'All',60,1,2400),
+ (r'(R[789]P?|E7)(Top|Sop|Mop|Rop|Tab\d|PTop)',30,6,2400),(r'(R[789]|E7)Num',20,1,2400),(r'R[78]Au\d',20,6,2400),(r'(R[789]|E7)Sq',5,16,2400),
+ (r'R6X[SAQ]t\d',60,27,2400),(r'R6X.p',40,1,2400),(r'R[68]X[SAQ]r\d',70,6,2400),(r'R6X.c',35,4,2400),
+ (r'R[68]Cf[cd].\d',36,8,1400),(r'R6CrR\d',55,6,1400),(r'R6CrP',35,8,1400),(r'R6Cr[MD]\d',60,2,1400),(r'R6CrX\d',10,10,1400)]
 def cls(m):
     for i,(r,c,k,l) in enumerate(CLS):
         if re.match(r,m): return i
@@ -23,7 +24,7 @@ def main():
         if n not in P: th.setdefault(m,[]).append(n)
     core=[m for m in th if not m.startswith('ChessBound')]
     mods=[m[11:] for m in th if m.startswith('ChessBound')]
-    for m in ['R7Hy']+sorted(mods): closure.go(m)
+    for m in sorted(mods): closure.go(m)
     runs=[]; cur=[]; cc=None; w=0
     def flush():
         nonlocal cur,w
@@ -32,7 +33,7 @@ def main():
     for m in closure.order:
         if 'ChessBound.'+m not in th: continue
         c=cls(m); z=os.path.getsize(closure.L+m+'.olean')/1e6; k=len(th['ChessBound.'+m])
-        if c>=0: full=c!=cc or len(cur)>=CLS[c][2] or (cur and m.startswith('R6X') and m[:4]!=cur[-1][:4])
+        if c>=0: full=c!=cc or len(cur)>=CLS[c][2] or (cur and re.match('R[68]X',m) and m[:4]!=cur[-1][:4])
         else: full=c!=cc or (cur and (w+k>300 or z>4))
         if full: flush()
         cc=c; cur.append(m); w+=k

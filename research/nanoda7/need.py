@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """need.py DEPS : theorems of DEPS that no finished run (old library runs, runs here) has accepted; per module: number, size of the .olean."""
 import json,glob,sys,os,collections
+def runs():
+    skip=set(open('/home/claude/r3/tracks/nanoda7/skip.txt').read().split()) if os.path.exists('/home/claude/r3/tracks/nanoda7/skip.txt') else set()
+    return [f for f in sorted(glob.glob('/home/claude/r3/tracks/nanoda/runs/lib*.json')+glob.glob('/home/claude/r3/tracks/nanoda7/runs/*.json')) if os.path.basename(f)[:-5] not in skip]
 def proved():
     s=set()
-    for f in glob.glob('/home/claude/r3/tracks/nanoda/runs/lib*.json')+glob.glob('/home/claude/r3/tracks/nanoda7/runs/*.json'):
-        s|={n for n,(k,h) in json.load(open(f))['decls'].items() if k=='thm'}
+    for f in runs(): s|={n for n,(k,h) in json.load(open(f))['decls'].items() if k=='thm'}
     return s
 if __name__=='__main__':
     P=proved(); c=collections.Counter(); a=0

@@ -84,6 +84,19 @@ while todo or run:
 log(f'plan finished, not accepted: {bad}')
 if bad: sys.exit(1)
 if os.environ.get('NOCLOSE'): sys.exit(0)
-fs=sorted(glob.glob('/home/claude/r3/tracks/nanoda/runs/lib*.json')+glob.glob('runs/*.json'))
+sys.path.insert(0,B)
+from need import runs   # without the runs of skip.txt
+fs=runs()
+# only runs that the target needs: else a run of another stage with open assumptions would keep the books open
+ax={f:json.load(open(f))['decls'] for f in fs}; by={}
+for f in fs:
+    for s,(k,h) in ax[f].items():
+        if k=='thm': by.setdefault(s,f)
+need,st=set(),[by[T]] if T in by else []
+while st:
+    f=st.pop()
+    if f in need: continue
+    need.add(f); st+=[by[s] for s,(k,h) in ax[f].items() if k=='axiom' and s in by]
+fs=sorted(need) or fs; del ax
 r=subprocess.run(['python3','-I','ledger.py','close',T]+fs,capture_output=True,text=True)
-open('closing.txt','w').write(r.stdout+r.stderr); log('closing: '+(r.stdout+r.stderr)[:600])
+open(f'closing_{T.split(".")[-1]}.txt','w').write(r.stdout+r.stderr); log('closing: '+(r.stdout+r.stderr)[:600])
