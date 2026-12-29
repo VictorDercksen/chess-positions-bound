@@ -65,7 +65,7 @@ theorem pair8 {DK F R df dr p q z e K : Nat} {Fa B : Nat → Nat} {c : Nat → N
     rw [hlen'] at ht
     simp only [S_cons, S_nil, Nat.add_zero]
     rw [d8, d8, d8]
-    have b0 := gx8_ge (K := qs df dr) hs hk.hdr hDK hmk
+    have b0 := gx8_ge (DK := DK) (K := qs df dr) hs hmk
     have cT := gc8_ge (DK := DK) (K := qs df dr) (e := e) (p := p) (q := q) true hs hmk hq hpq
     have cF := gc8_ge (DK := DK) (K := qs df dr) (e := e) (p := p) (q := q) false hs hmk hq hpq
     have cU := gb8_ge (DK := DK) (e := e) hs hmk (mkS_len qq) hz

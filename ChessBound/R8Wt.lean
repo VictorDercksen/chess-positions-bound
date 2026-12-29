@@ -9,12 +9,12 @@ open Count R5 R6 DC
 
 /-! ## Weights -/
 
-/-- Factor of a cell: 64 on a followed line and on the neighbouring squares, 8 on the knight squares. -/
+/-- Factor of a cell: 32 on a followed line and on the neighbouring squares, 8 on the knight squares. Then almost all weights are whole numbers. -/
 def cE (DK df dr f r : Nat) : Nat := match kpV DK df dr f r with
-  | .rt .. => 64 | .lt .. => 64 | _ => match clV df dr f r with | .n => 1 | .h => 8 | _ => 64
+  | .rt .. => 32 | .lt .. => 32 | _ => match clV df dr f r with | .n => 1 | .h => 8 | _ => 32
 
 /-- Weight of an officer with the factor of its cell, times 8. -/
-def Vx (DK df dr f r : Nat) (m d : Fl) : Nat := cE DK df dr f r * (wM m * wD2 d) / 64
+def Vx (DK df dr f r : Nat) (m d : Fl) : Nat := (cE DK df dr f r * (wM m * wD2 d) + (64 - 1)) / 64
 /-- The run for the color `X`. -/
 def Vc (p q : Nat) (X : Bool) (e f r : Nat) (m d : Fl) : Nat :=
   (e * (wM m * wD2 d * betN p q X ⟨m, d, (f + r) % 2 == 0⟩) + (64 * (p * q) - 1)) / (64 * (p * q))
@@ -46,21 +46,7 @@ theorem len8 (hm : Mks u mks) : (ofl8 DK u F R df dr mks).length + mks.length = 
   rw [List.length_append] at this
   unfold ofl8; rw [List.length_map, this, length_opos]
 
-theorem Vx_ge (hdr : dr < 8) (hDK : 1 ≤ DK) {f r : Nat} (hf : f < 8) (hr : r < 8) (hne : ¬(f = df ∧ r = dr)) (m : Fl) :
-    cE DK df dr f r * (wM m * wD2 (dclV DK u df dr f r)) ≤ Vx DK df dr f r m (dclV DK u df dr f r) * 64 := by
-  have key := kd_stepV (u := u) (DK := DK) hdr hDK hf hr hne
-  dsimp only at key
-  have h64 : ∀ x, 64 * x ≤ 64 * x / 64 * 64 := fun x => by rw [Nat.mul_div_cancel_left _ (by decide)]; omega
-  unfold Vx cE
-  cases hp : kpV DK df dr f r with
-  | rt b nx => exact h64 _
-  | lt b nx => exact h64 _
-  | kd => rw [hp] at key; exact key.elim
-  | no =>
-    rw [hp] at key
-    rw [key.2]
-    dsimp only
-    cases clV df dr f r <;> cases m <;> decide
+theorem Vx_ge (f r : Nat) (m d : Fl) : cE DK df dr f r * (wM m * wD2 d) ≤ Vx DK df dr f r m d * 64 := ceil_ge _ (by decide)
 
 /-- From the weights `w` of the officers that are not marked to the weight of the shape. -/
 theorem gC_ge {E : Nat → Nat → Nat} {V : Nat → Nat → Fl → Fl → Nat} {w : Of → Nat} {D : Nat} {K : Sq} {Q : DC.Pat} (h : Shp u F R df dr)
@@ -108,10 +94,10 @@ theorem gC_ge {E : Nat → Nat → Nat} {V : Nat → Nat → Fl → Fl → Nat} 
     · exact prod_const _ _ _ fun x hx => ite_eq_left hx
   rw [← h2]; exact h1
 
-theorem gx8_ge {K : Sq} {Q : DC.Pat} (h : Shp u F R df dr) (hdr : dr < 8) (hDK : 1 ≤ DK) (hm : Mks u ((mkS Q).map sfr)) :
+theorem gx8_ge {K : Sq} {Q : DC.Pat} (h : Shp u F R df dr) (hm : Mks u ((mkS Q).map sfr)) :
     EwV DK F R df dr * (wt62 (ofl8 DK u F R df dr ((mkS Q).map sfr)) * 512 ^ ((mkS Q).map sfr).length) ≤
       gAC (cE DK df dr) (Vx DK df dr) (codeQ K Q) u DK F R df dr * 64 ^ offs u 8 :=
-  gC_ge (w := fun x => wM x.m * wD2 x.d) (D := 64) h hm fun _ hf _ hr hne => Vx_ge hdr hDK hf hr hne _
+  gC_ge (w := fun x => wM x.m * wD2 x.d) (D := 64) h hm fun _ _ _ _ _ => Vx_ge _ _ _ _
 
 theorem prod_mul2 (l : List Of) (a b : Of → Nat) : (l.map fun x => a x * b x).prod = (l.map a).prod * (l.map b).prod := by
   induction l with
