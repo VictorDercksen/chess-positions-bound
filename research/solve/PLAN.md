@@ -1,8 +1,33 @@
-# Plan: the value of chess positions (stage S)
+# Solving experiments and earlier estimates
+
+Use [the solve programme](PROGRAMME.md) for current milestones. The benchmark
+below tests whether a short rule actually replaces search.
+
+## Experiment record
+
+1. Freeze a root, protected colour, rules, search budget and input digest.
+   Give a complete position key, including turn, rights and en passant.
+2. Save a baseline with one choice per distinct state. Record all reply edges
+   and transpositions. Save the exact boundary of open obligations.
+3. Replace repeated choices by a rule. Use the same leaves and policy first.
+   Compare the decoded choices on every state. If the policy changes, recheck
+   closure from the root and report the new boundary separately.
+4. Compare total bytes, including exceptions and required tables, and time to
+   check the result. Show a failure case by dropping a legal opponent reply.
+   A smaller file alone gives no evidence that fewer positions need checking.
+5. Freeze the rule generator before changing branch or board. Report failures
+   and timeouts alongside successes.
+
+## Historical plan
+
+The remaining notes record the original estimates and targets. The Othello
+analogy is a sensitivity exercise from one game. It gives neither a cost
+bound nor a forecast for chess. The percentage target has been retired as
+a measure of distance to a solution.
 
 Written 27 December 2026, updated 28 December 2026. Companion to `exact-count-plan.md`. "e44" means times 10^44.
 
-## Refined question
+### Original question
 Original idea: use the exact number N of reachable positions to solve chess.
 
 Correction: N is a size. It does not say who wins from any position. Two games can have the same N and different results. N helps in three places only:
@@ -12,10 +37,10 @@ Correction: N is a size. It does not say who wins from any position. Two games c
 
 Refined goal: prove values from both sides, and measure progress as the share of all reachable positions whose value is proved. The initial position is the last milestone, not the first.
 
-## The game
+### The game
 Rules of `ChessBound/Rules.lean`, no move counters, infinite play is a draw. Proved: automatic drawing rules (repetition, move counters) can only turn wins into draws (`WinsD.wins`). So a proof that the base game is a draw also covers those rules. A proof of a win would not.
 
-## Principle: two one-sided proofs
+### Principle: two one-sided proofs
 | Claim | Certificate |
 |---|---|
 | A side wins | A finite strategy tree ending in checkmate |
@@ -24,10 +49,10 @@ Rules of `ChessBound/Rules.lean`, no move counters, infinite play is a draw. Pro
 
 Safe sets always exist when the claim is true (`holds_iff`, `draw_iff`). They can be described by a rule and need not be listed.
 
-## Cost of the initial position
+### Cost of the initial position
 Othello has about 1e28 positions, and its solution searched about 1.5e18 (arXiv:2310.19387). That is size to the power 0.65. The same power for chess gives about 1e29 positions. At 1e9 positions per second this is about 3e12 years. One data point, so only a rough scale. No known method makes this feasible.
 
-## Tracks
+### Historical tracks
 | Track | Goal | State |
 |---|---|---|
 | S1 | A fast certificate checker, proved against the rules | about 15 to 35 ms per node, goal 10 ms |
@@ -36,7 +61,7 @@ Othello has about 1e28 positions, and its solution searched about 1.5e18 (arXiv:
 | S4 | A complete small board: Gardner 5x5 chess, about 9e18 positions, known draw since 2013 (arXiv:1307.7118), as a certificate that a separate program checks, later in Lean | search running; seven opening branches complete, the largest with 2614991 positions |
 | S5 | The initial position: "White does not lose" and "Black does not lose" as separate goals | no known route |
 
-## Milestones
+### Historical milestones
 1. Definitions, certificates and checker in Lean. **Done.**
 2. Checker below 10 ms per node. Partly: 15 to 35 ms.
 3. 60%, then 65%, then 75% of the sample decided. Now 56.7%, with every winner checked in Lean. A search guided by Stockfish is being tuned for the rest. The first target of 75% by mates was too high: Stockfish reports mates in about 65%.
