@@ -1,31 +1,19 @@
-import ChessBound.LowOpening
-import ChessSolve.Won.LowG5
+import ChessSolve.Won.Knight
+import ChessSolve.Won.Double
+import ChessSolve.Won.Value
 
-/-! A reachable family with a smothered mate. The g3 square may hold
-a white piece. In either case the knight from h5 mates immediately. -/
-
-namespace Chess.Low.Won
-
-/-- The box covers every square at the root of the decision graph. -/
-theorem wins {p} (h : Result mask l0 p) : Wins .black p :=
-  Chess.Box.box_sound (strict := true) (.node 39 22 none .knight (.knight 22) [])
-    mask 7 (by decide +kernel) p (fun z => h.inside z (Classical.em _)) h.turn (by intro e; cases e)
-
-/-- Apply the first table to the opening and retain its injective numbering. -/
-theorem counted : Many 105500741981345928394268 (Result mask l0) := by
-  have hi := start_inv (l := l0) T_ok (by decide +kernel) images_ok
-  have hm := r0 0 _ hi
-  exact hm.mono (by decide +kernel) fun _ h => h.1
-
-end Chess.Low.Won
-
+/-! Two disjoint families. The white king distinguishes their boards. -/
 namespace Chess
 
-/-- Different reachable positions where one side has a forced win. -/
+/-- Add the knight and double-check families, keeping reachability and a winning strategy. -/
 theorem reachable_won_card :
-    ∃ g : Fin 105500741981345928394268 → {p : Position // Reachable p ∧ ∃ c, Wins c p}, Function.Injective g := by
-  obtain ⟨f, hf, h⟩ := Low.Won.counted
-  exact ⟨fun i => ⟨f i, (h i).reach, .black, Low.Won.wins (h i)⟩,
+    ∃ g : Fin 16776494449661666443497430748 → {p : Position // Reachable p ∧ ∃ c, Wins c p}, Function.Injective g := by
+  have all := Low.Won.counted.add (WonRegion.OA.positions WonRegion.OA.value)
+    (S := fun p => Reachable p ∧ Wins .black p)
+    (fun _ h k => Low.Won.apart h k.2.2)
+    (fun _ h => ⟨h.reach, Low.Won.wins h⟩) (fun _ h => ⟨h.1, h.2.1⟩)
+  obtain ⟨f, hf, h⟩ := all
+  exact ⟨fun i => ⟨f i, (h i).1, .black, (h i).2⟩,
     fun i j e => hf i j (congrArg Subtype.val e)⟩
 
 end Chess

@@ -93,3 +93,50 @@ while the already decided squares distinguish the paths.
   **105,500,741,981,345,928,394,268** in 6m50s. This and subsequent
   larger runs use the default kernel. The M1 replay also passed
   lean4lean and nanoda by this checkpoint.
+
+## M3 — Region and double check
+
+M1's `--paranoid` comparison finished successfully in 19m51s. Lean
+paranoid, lean4lean, nanoda, con-leche, con-ron and Lean default all
+accepted the M1 number. M2 is commit `fb60372`.
+
+### Construction
+
+The graph alone did not give a promising path to the target. I used
+the region method a milestone early. The source is the same repository,
+`low2` at the hash above, under the project's Apache 2.0 licence.
+`region.py` copies the necessary Reg modules to the Won directory,
+rewrites imports and uses namespace Chess.WonRegion to keep the code
+separate from low2. In particular, RegH counts seven ordinary dark
+squares outside the windows after c3 becomes special. RegEnd retains
+the original tag and additionally returns membership and every special
+choice. The original frame, opening, rules and legality checks are intact.
+
+The choice at the white corner forces the double check described in M2.
+The initial version fixes a7 and b8 to black rooks or queens, b7 to a
+black queen, rook or knight, and leaves c2, b3, c7 and b6 empty. The
+proof checks that each permitted board fits the exact masks used by
+`Box.box_sound`. Only Black to move is counted. We add the entire M2
+family. Its mask at a1 excludes the white king, so the two injections
+have disjoint images.
+
+### Reproduction
+
+- Fetch the stated low2 commit if absent. Run
+  `python3 research/solve_won/region.py`. The script reads the pinned
+  commit using `git show`. Running it twice followed by `git diff
+  --exit-code` against the staged sources showed identical files.
+- `count.py` adapts low2's count2.py and proposes the numeral using
+  integer binomial coefficients. For M3 the term in Value.lean checks
+  the full sum directly with the kernel. No Python output is trusted.
+- `lake build ChessSolve.Won` passed. A draft mask lemma had tried to
+  project an implication from a Boolean equality. Rewriting with
+  `Bool.or_eq_true` fixed it. Linter warnings in the original sources
+  include unused simp arguments and unused variables.
+- Next, vary the first row among disjoint choices and allow Rxa2 as
+  well as Rxb1. Exchange b1 with a2 and c1 with a3 to get the other
+  pattern. Restore more of the black corner and the four knight squares.
+  If direct evaluation is too big, use RegTab with new occupation values.
+  The original tables assume eight free dark squares and do not apply.
+- **G1.** The clean standard comparator accepted the combined number
+  **16,776,494,449,661,666,443,497,430,748** in 22m49s.
