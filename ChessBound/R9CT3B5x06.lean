@@ -1,0 +1,10 @@
+import ChessBound.R9CT3T5
+import ChessBound.R9CT3U2
+import ChessBound.R9CT3U3
+import ChessBound.R9CT3U4
+import ChessBound.R9CT3U5
+/-! Certificate of machine T3: blocks, class 5, type 6 on file 5 (generated, checked by the kernel). -/
+set_option maxRecDepth 100000
+set_option Elab.async false
+r9c_tag "T3"
+r9c_blk 5 6 1200
