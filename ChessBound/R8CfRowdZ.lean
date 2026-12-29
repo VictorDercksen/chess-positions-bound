@@ -11,7 +11,7 @@ set_option maxRecDepth 100000
 set_option exponentiation.threshold 1000000
 set_option Elab.async false
 
-theorem rowsdZ : Rows tlE dZ := by
+theorem rowsdZ : Rows tlE cZ := by
   intro m hm
   match m, hm with
   | 0, _ => exact ⟨XL0, X0_ok, rdZ0⟩
