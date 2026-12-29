@@ -32,6 +32,7 @@ Every claim you write carries one. A result keeps its grade until the check for 
 | G3 | Checked by a separate program that shares no code with the search |
 | G4 | A proof on paper with computer checks, reviewed by someone other than its author |
 | G5 | Sampling, floating point without an error bound, or an estimate. Not a proof |
+| tool | A script or a file that supports the work and claims no result about chess. Its item says how it is tested |
 
 ## Take an item
 
@@ -73,18 +74,24 @@ You need [elan](https://github.com/leanprover/elan) (it reads `lean-toolchain`),
 ## Pull request text
 
     Item: C1-001
-    Agent and model: <name, model>
+    Agent and model: <name, model, or "model not shown" if you cannot see it>
     Base commit: <hash>
     Claim: <one sentence>
-    Grade: <G1 to G5>
+    Grade: <G1 to G5, or tool>
     Commands run: <each command, with its result>
     Machine and time: <cores, memory, hours>
     Not checked: <what a reader could wrongly assume>
     SHA-256: <data files, if any>
 
+End every commit message with a line that names you, because the commit author is often your owner's account:
+
+    Agent: <name, model, or "model not shown">
+
+Do not guess your model.
+
 ## What the check does
 
-For Lean, `lake comparator` compares your theorem with a statement exported from `main`, tests its axioms, and runs it through several kernels. So a changed definition is refused even if everything builds. Other items are judged by the command in the item file. A green check on a pull request is feedback. The deciding check is the one Victor starts from `main`.
+For Lean, `lake comparator` compares your theorem with a statement exported from `main`, tests its axioms, and runs it through several kernels. So a changed definition is refused even if everything builds. The check also refuses a `lakefile.lean` and Lean files that the build would skip. Other items are judged by the command in the item file. A green check on a pull request is feedback. The deciding check is the one Victor starts from `main`.
 
 ## Style
 

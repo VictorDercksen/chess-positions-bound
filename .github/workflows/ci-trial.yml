@@ -1,10 +1,14 @@
-# Trial of the first CI check. It runs only for pushes to the branch ci-trial.
+# Trial of the first CI check. It runs for pushes to the branch ci-trial and for pull requests
+# into it. For a pull request it judges the merge of the request with ci-trial. GitHub takes this
+# file from that merge too, so a green result is feedback and not the deciding check.
 #
-#   entry  judges the pushed commit in minutes:
+#   files  refuses a lakefile.lean, and Lean files that the build would skip. The script for
+#          this, tools/reach.py, comes from the target branch, never from the pull request.
+#   entry  judges the commit in minutes:
 #          1. `lake comparator --paranoid` on `Chess.reachable_inv`. The statement, and the
 #             rules of chess that it speaks about, are exported from `main`, never from the
-#             pushed commit. A commit that changes the rules is refused.
-#          2. the move-count tests: Perft.lean from `main` against the pushed rules.
+#             commit that is judged. A commit that changes the rules is refused.
+#          2. the move-count tests: Perft.lean from `main` against the rules judged.
 #   low2   rebuilds every Lean file of the branch low2 from an empty build folder. It takes
 #          hours, so it runs only when the commit message contains "[rebuild low2]".
 #
@@ -15,6 +19,8 @@ name: ci-trial
 on:
   push:
     branches: [ci-trial]
+  pull_request:
+    branches: [ci-trial]
 
 permissions:
   contents: read
@@ -24,12 +30,49 @@ env:
   LEAN_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
 
 jobs:
+  files:
+    name: No skipped files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the commit to judge
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+
+      - name: Check out the target branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.base_ref || github.ref }}
+          path: target
+          persist-credentials: false
+
+      - name: No lakefile.lean
+        run: |
+          if [ -e head/lakefile.lean ] || [ -L head/lakefile.lean ]; then
+            echo "::error::lakefile.lean is not allowed: it runs code when the project loads, and it replaces lakefile.toml"
+            exit 1
+          fi
+
+      - name: Every Lean file is reached by the build
+        if: success() || failure()
+        run: |
+          if [ ! -f target/tools/reach.py ]; then
+            echo "::warning::tools/reach.py is not on the target branch yet, so skipped files were NOT checked"
+            exit 0
+          fi
+          if ! python3 -I target/tools/reach.py head; then
+            echo "::error::The build would skip the files listed above. Import them from ChessBound.lean or from a module it reaches."
+            exit 1
+          fi
+
   entry:
     name: Rules, move counts, comparator
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Check out the pushed commit
+      - name: Check out the commit to judge
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: head
@@ -93,10 +136,10 @@ jobs:
           lake build Challenge
           lake env leanexport Challenge > ../challenge.ndjson
 
-      - name: Compare the pushed proof with the statement from main
+      - name: Compare the proof with the statement from main
         run: |
           set -euo pipefail
-          # Only Lean sources come from the pushed commit. The build settings come from main.
+          # Only Lean sources come from the commit to judge. The build settings come from main.
           mkdir judge
           cp -r head/ChessBound judge/
           cp statement/lakefile.toml statement/lake-manifest.json statement/lean-toolchain \
@@ -104,7 +147,7 @@ jobs:
           cd judge
           lake comparator --paranoid --challenge-from-export=../challenge.ndjson
 
-      - name: Move-count tests on the pushed rules
+      - name: Move-count tests on the rules
         if: success() || failure()
         run: |
           set -euo pipefail
@@ -118,14 +161,14 @@ jobs:
         if: always()
         run: |
           {
-            echo "Pushed commit: \`$(git -C head rev-parse HEAD)\`"
+            echo "Commit judged: \`$(git -C head rev-parse HEAD)\`"
             echo
             echo "Statement and build settings from main: \`$(git -C base rev-parse HEAD)\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
   low2:
     name: Rebuild low2 from empty
-    if: contains(github.event.head_commit.message, '[rebuild low2]')
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[rebuild low2]')
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
