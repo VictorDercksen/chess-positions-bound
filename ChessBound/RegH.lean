@@ -39,8 +39,8 @@ noncomputable def tmH (p : Pm) (st : Nat) (D L : Nat × Nat) : Nat :=
     force (Nat.sub L.1 (dgS st 5)) fun lw => force (Nat.sub L.2 (dgS st 11)) fun lb =>
     Nat.mul (Zz p.U dw db lw lb (Nat.add (Nat.add (Nat.add dw db) (Nat.add lw lb)) (Nat.add x y)))
       (Nat.mul (ch (Nat.add x y) x)
-        (Nat.mul (fk (dgS st 0) (Nat.add (dgS st 3) x) p.d.qw (Nat.sub p.d.rw (dgS st 2)) (Nat.sub p.d.nw (dgS st 1)))
-          (fk (dgS st 6) (Nat.add (dgS st 9) y) p.d.qb (Nat.sub p.d.rb (dgS st 8)) (Nat.sub p.d.nb (dgS st 7)))))
+        (Nat.mul (fk (dgS st 0) (Nat.add (dgS st 3) x) p.d.qw (Nat.sub p.d.rw (dgS st 2)) (Nat.sub p.d.nw (dgS st 1)) (Nat.sub p.d.tw (dgS st 2)))
+          (fk (dgS st 6) (Nat.add (dgS st 9) y) p.d.qb (Nat.sub p.d.rb (dgS st 8)) (Nat.sub p.d.nb (dgS st 7)) (Nat.sub p.d.tb (dgS st 8)))))
   else 0
 
 noncomputable def Hh (p : Pm) (st : Nat) : Nat :=
@@ -118,8 +118,8 @@ theorem stage1 {A0 : Abs} {D : List Sq} {c : Abs} {st : Nat} (hI : InvS A0 D c s
         Kd p.d b)) ∧ men b g.a = ud ∧ men b g.a' = rd ∧ men b g.b = ul ∧ men b g.b' = rl)
       (ch 16 ud * (ch 8 rd * (ch 16 ul * (ch 8 rl *
         (ch (ud + rd) dw * (ch (ud + rd - dw) db * (ch (ul + rl) lw * (ch (ul + rl - lw) lb *
-        (ch (x + y) x * (fk (Nc c 0) (Nc c 3 + x) p.d.qw (p.d.rw - Nc c 2) (p.d.nw - Nc c 1) *
-          fk (Nc c 6) (Nc c 9 + y) p.d.qb (p.d.rb - Nc c 8) (p.d.nb - Nc c 7))))))))))) := by
+        (ch (x + y) x * (fk (Nc c 0) (Nc c 3 + x) p.d.qw (p.d.rw - Nc c 2) (p.d.nw - Nc c 1) (p.d.tw - Nc c 2) *
+          fk (Nc c 6) (Nc c 9 + y) p.d.qb (p.d.rb - Nc c 8) (p.d.nb - Nc c 7) (p.d.tb - Nc c 8))))))))))) := by
     intro dw db lw lb x y ud rd ul rl hsum
     let Qf : Board → Prop := fun b => cg b (fun j => j == 3) allSq = Nc c 4 + dw ∧
         cg b (fun j => j == 19) allSq = Nc c 5 + lw ∧ cg b (fun j => j == 9) allSq = Nc c 10 + db ∧
@@ -303,8 +303,8 @@ theorem stage1 {A0 : Abs} {D : List Sq} {c : Abs} {st : Nat} (hI : InvS A0 D c s
     generalize hdb : D2 - Nc c 10 = db
     generalize hlw : L1 - Nc c 5 = lw
     generalize hlb : L2 - Nc c 11 = lb
-    generalize hR : ch (x + y) x * (fk (Nc c 0) (Nc c 3 + x) p.d.qw (p.d.rw - Nc c 2) (p.d.nw - Nc c 1) *
-      fk (Nc c 6) (Nc c 9 + y) p.d.qb (p.d.rb - Nc c 8) (p.d.nb - Nc c 7)) = R
+    generalize hR : ch (x + y) x * (fk (Nc c 0) (Nc c 3 + x) p.d.qw (p.d.rw - Nc c 2) (p.d.nw - Nc c 1) (p.d.tw - Nc c 2) *
+      fk (Nc c 6) (Nc c 9 + y) p.d.qb (p.d.rb - Nc c 8) (p.d.nb - Nc c 7) (p.d.tb - Nc c 8)) = R
     generalize hn : dw + db + (lw + lb) + (x + y) = n
     rw [Zz, sumR_mul]
     refine (Mny.sumR (fun b => men b g.a + men b g.a') _ (fun i b => (Mem c b ∧

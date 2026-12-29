@@ -126,14 +126,16 @@ theorem Fc.of {c : Abs} {b : Board} (hd : ∀ s, Dn (c s) (dk s)) (h : Mem c b) 
   · rw [cong gBn (fun k => decide (6 ≤ k) && decide (k < 6 + 6)) fun s => (p s).2.2.2.2.2.1]
     exact countP_or6 _ 6 _
 
-/-- Lower bounds for the numbers of kinds. -/
+/-- Lower bounds for the numbers of queens, rooks, knights, and of queens and rooks together. -/
 structure Nd where
   qw : Nat
   rw : Nat
   nw : Nat
+  tw : Nat
   qb : Nat
   rb : Nat
   nb : Nat
+  tb : Nat
 
 structure Kd (d : Nd) (b : Board) : Prop where
   qw : d.qw ≤ cg b (fun j => j == 5) allSq
@@ -142,6 +144,8 @@ structure Kd (d : Nd) (b : Board) : Prop where
   qb : d.qb ≤ cg b (fun j => j == 11) allSq
   rb : d.rb ≤ cg b (fun j => j == 10) allSq
   nb : d.nb ≤ cg b (fun j => j == 8) allSq
+  tw : d.tw ≤ cg b (fun j => j == 5) allSq + cg b (fun j => j == 4) allSq
+  tb : d.tb ≤ cg b (fun j => j == 11) allSq + cg b (fun j => j == 10) allSq
 
 /-- Men on two lists and fixed men on a third one. -/
 theorem need {c : Abs} {b : Board} (hd : ∀ s, Dn (c s) (dk s)) (h : Mem c b) {p : Piece} {j k0 k3 k1 n : Nat}
@@ -181,20 +185,21 @@ theorem need {c : Abs} {b : Board} (hd : ∀ s, Dn (c s) (dk s)) (h : Mem c b) {
 
 theorem stage3 {c : Abs} (hd : ∀ s, Dn (c s) (dk s)) (d : Nd) :
     Mny (fun b => Mem c b ∧ Fc c b ∧ Kd d b)
-      (fk (Nc c 0) (Nc c 3) d.qw (d.rw - Nc c 2) (d.nw - Nc c 1) *
-        fk (Nc c 6) (Nc c 9) d.qb (d.rb - Nc c 8) (d.nb - Nc c 7)) := by
+      (fk (Nc c 0) (Nc c 3) d.qw (d.rw - Nc c 2) (d.nw - Nc c 1) (d.tw - Nc c 2) *
+        fk (Nc c 6) (Nc c 9) d.qb (d.rb - Nc c 8) (d.nb - Nc c 7) (d.tb - Nc c 8)) := by
   have hm := fun s k (h : cls (c s) (dk s) = k) (hk : k < 12) => cls_lt_mask h hk
   -- the kinds of Black, after those of White
   have hb : ∀ c' : Abs, (∀ s, s ∉ Lk c 0 ++ Lk c 3 → c' s = c s) → (∀ s, s ∈ Lk c 0 ++ Lk c 3 →
       ∃ p : Piece, c' s = 2 ^ cod (some p)) →
       Mny (fun b => Mem c' b ∧ (d.qb ≤ cntK b ⟨.black, .queen⟩ (Lk c 6 ++ Lk c 9) ∧
         d.rb - Nc c 8 ≤ cntK b ⟨.black, .rook⟩ (Lk c 6 ++ Lk c 9) ∧
-        d.nb - Nc c 7 ≤ cntK b ⟨.black, .knight⟩ (Lk c 6 ++ Lk c 9)))
-        (fk (Nc c 6) (Nc c 9) d.qb (d.rb - Nc c 8) (d.nb - Nc c 7)) := by
+        d.nb - Nc c 7 ≤ cntK b ⟨.black, .knight⟩ (Lk c 6 ++ Lk c 9) ∧
+        d.tb - Nc c 8 ≤ cntK b ⟨.black, .queen⟩ (Lk c 6 ++ Lk c 9) + cntK b ⟨.black, .rook⟩ (Lk c 6 ++ Lk c 9)))
+        (fk (Nc c 6) (Nc c 9) d.qb (d.rb - Nc c 8) (d.nb - Nc c 7) (d.tb - Nc c 8)) := by
     intro c' h1 h2
     have hn : ∀ s k, cls (c s) (dk s) = k → k ≠ 0 → k ≠ 3 → c' s = c s := fun s k h h0 h3 => h1 s (by
       rw [List.mem_append, mem_Lk, mem_Lk, h]; omega)
-    have := kinds .black 1 (fun _ => True) (Lk c 6) (Lk c 9) d.qb (d.rb - Nc c 8) (d.nb - Nc c 7) c'
+    have := kinds .black 1 (fun _ => True) (Lk c 6) (Lk c 9) d.qb (d.rb - Nc c 8) (d.nb - Nc c 7) (d.tb - Nc c 8) c'
       (nodup_Lk2 c (by decide)) (fun s hs => by
         have hs := mem_Lk.mp hs
         rw [hn s 6 hs (by decide) (by decide), (hm s 6 hs (by decide)).2.2.1 rfl]; decide)
@@ -226,15 +231,25 @@ theorem stage3 {c : Abs} (hd : ∀ s, Dn (c s) (dk s)) (d : Nd) :
             · exact ⟨some ⟨.black, .king⟩, rfl⟩)
     rw [Lk_len, Lk_len, Nat.mul_one] at this
     exact this.mono (Nat.le_refl _) fun b hb => ⟨hb.1.1, hb.2⟩
-  have hw := kinds .white _ _ (Lk c 0) (Lk c 3) d.qw (d.rw - Nc c 2) (d.nw - Nc c 1) c
+  have hw := kinds .white _ _ (Lk c 0) (Lk c 3) d.qw (d.rw - Nc c 2) (d.nw - Nc c 1) (d.tw - Nc c 2) c
     (nodup_Lk2 c (by decide)) (fun s hs => by
       rw [(hm s 0 (mem_Lk.mp hs) (by decide)).1 rfl]; decide)
     (fun s hs => by rw [(hm s 3 (mem_Lk.mp hs) (by decide)).2.1 rfl]; decide) hb
   rw [Lk_len, Lk_len] at hw
   refine hw.mono (Nat.le_refl _) ?_
-  rintro b ⟨⟨h1, h5, h6, h7⟩, h2, h3, h4⟩
+  rintro b ⟨⟨h1, h5, h6, h7, t2⟩, h2, h3, h4, t1⟩
   have p := fun s => pt' (hd s) (h1 s)
-  refine ⟨h1, Fc.of hd h1, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have w5 := (need hd h1 (p := ⟨.white, .queen⟩) (j := 5) (k0 := 0) (k3 := 3) (k1 := 0) (n := 0)
+      rfl rfl (by decide) (by omega) (.inl rfl) (fun _ => .inr trivial)).2
+  have w4 := (need hd h1 (p := ⟨.white, .rook⟩) (j := 4) (k0 := 0) (k3 := 3) (k1 := 2)
+      (n := cntK b ⟨.white, .rook⟩ (Lk c 0 ++ Lk c 3) + Nc c 2) rfl rfl (by decide) (by omega)
+      (.inr ⟨by decide, by decide, fun s => (p s).2.2.2.2.2.2.2.1⟩) (fun _ => .inr trivial)).1 (by decide)
+  have b5 := (need hd h1 (p := ⟨.black, .queen⟩) (j := 11) (k0 := 6) (k3 := 9) (k1 := 6) (n := 0)
+      rfl rfl (by decide) (by omega) (.inl rfl) (fun _ => .inr trivial)).2
+  have b4 := (need hd h1 (p := ⟨.black, .rook⟩) (j := 10) (k0 := 6) (k3 := 9) (k1 := 8)
+      (n := cntK b ⟨.black, .rook⟩ (Lk c 6 ++ Lk c 9) + Nc c 8) rfl rfl (by decide) (by omega)
+      (.inr ⟨by decide, by decide, fun s => (p s).2.2.2.2.2.2.2.2.2⟩) (fun _ => .inr trivial)).1 (by decide)
+  refine ⟨h1, Fc.of hd h1, ?_, ?_, ?_, ?_, ?_, ?_, by omega, by omega⟩
   · exact Nat.le_trans h2 (need hd h1 (p := ⟨.white, .queen⟩) (j := 5) (k0 := 0) (k3 := 3) (k1 := 0) (n := 0)
       rfl rfl (by decide) (by omega) (.inl rfl) (fun _ => .inr trivial)).2
   · exact (need hd h1 (p := ⟨.white, .rook⟩) (j := 4) (k0 := 0) (k3 := 3) (k1 := 2) rfl rfl (by decide) h3

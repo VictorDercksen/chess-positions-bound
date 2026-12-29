@@ -136,8 +136,10 @@ theorem Zo_le {U : Nat} {O : Nat → Nat} (h : ∀ k, O k ≤ Of U k) (dw db lw 
 noncomputable def Zf (O : Nat → Nat) (k : Nat) : Nat :=
   Zo O (Nat.mod k 4) (Nat.mod (Nat.div k 4) 4) (Nat.mod (Nat.div k 16) 4) (Nat.mod (Nat.div k 64) 4) (Nat.div k 256)
 
-noncomputable def ff (q k : Nat) : Nat :=
-  fk (Nat.mod k 8) (Nat.mod (Nat.div k 8) 16) q (Nat.mod (Nat.div k 128) 4) (Nat.div k 512)
+/-- Kinds, for needs `q r n t`; the key has the numbers of fixed rooks and knights. -/
+noncomputable def ff (q r n t k : Nat) : Nat :=
+  fk (Nat.mod k 8) (Nat.mod (Nat.div k 8) 16) q (Nat.sub r (Nat.mod (Nat.div k 128) 4))
+    (Nat.sub n (Nat.div k 512)) (Nat.sub t (Nat.mod (Nat.div k 128) 4))
 
 noncomputable def cf (k : Nat) : Nat := ch (Nat.div k 32) (Nat.mod k 32)
 
@@ -160,14 +162,14 @@ noncomputable def tmT (p : Pm) (t : Tbs) (st : Nat) (D L : Nat × Nat) : Nat :=
     force (Nat.sub L.1 (dgS st 5)) fun lw => force (Nat.sub L.2 (dgS st 11)) fun lb =>
     bif Nat.blt dw 4 && Nat.blt db 4 && Nat.blt lw 4 && Nat.blt lb 4 && Nat.blt (dgS st 0) 8 &&
         Nat.blt (dgS st 6) 8 && Nat.blt (Nat.add (dgS st 3) x) 16 && Nat.blt (Nat.add (dgS st 9) y) 16 &&
-        Nat.blt x 32 && Nat.blt p.d.rw 4 && Nat.blt p.d.rb 4 then
+        Nat.blt x 32 && Nat.blt (dgS st 2) 4 && Nat.blt (dgS st 8) 4 then
       Nat.mul (tb t.z t.nz (Nat.add (Nat.add dw (Nat.mul 4 db)) (Nat.add (Nat.add (Nat.mul 16 lw) (Nat.mul 64 lb))
           (Nat.mul 256 (Nat.add (Nat.add (Nat.add dw db) (Nat.add lw lb)) (Nat.add x y))))))
         (Nat.mul (tb t.c 1024 (Nat.add x (Nat.mul 32 (Nat.add x y))))
-          (Nat.mul (tb t.w 2048 (Nat.add (Nat.add (dgS st 0) (Nat.mul 8 (Nat.add (dgS st 3) x)))
-              (Nat.add (Nat.mul 128 (Nat.sub p.d.rw (dgS st 2))) (Nat.mul 512 (Nat.sub p.d.nw (dgS st 1))))))
-            (tb t.b 2048 (Nat.add (Nat.add (dgS st 6) (Nat.mul 8 (Nat.add (dgS st 9) y)))
-              (Nat.add (Nat.mul 128 (Nat.sub p.d.rb (dgS st 8))) (Nat.mul 512 (Nat.sub p.d.nb (dgS st 7))))))))
+          (Nat.mul (tb t.w 4096 (Nat.add (Nat.add (dgS st 0) (Nat.mul 8 (Nat.add (dgS st 3) x)))
+              (Nat.add (Nat.mul 128 (dgS st 2)) (Nat.mul 512 (dgS st 1)))))
+            (tb t.b 4096 (Nat.add (Nat.add (dgS st 6) (Nat.mul 8 (Nat.add (dgS st 9) y)))
+              (Nat.add (Nat.mul 128 (dgS st 8)) (Nat.mul 512 (dgS st 7)))))))
     else 0
   else 0
 
@@ -181,8 +183,8 @@ theorem sum_le {α : Type} {f g : α → Nat} : ∀ {l : List α}, (∀ x, x ∈
     exact Nat.add_le_add (h a (by simp)) (sum_le fun x hx => h x (by simp [hx]))
 
 theorem Ht_le {p : Pm} {t : Tbs} {O : Nat → Nat} (hO : ∀ k, O k ≤ Of p.U k)
-    (hz : ∀ k, tb t.z t.nz k ≤ Zf O k) (hw : ∀ k, tb t.w 2048 k ≤ ff p.d.qw k)
-    (hb : ∀ k, tb t.b 2048 k ≤ ff p.d.qb k) (hc : ∀ k, tb t.c 1024 k ≤ cf k) (st : Nat) :
+    (hz : ∀ k, tb t.z t.nz k ≤ Zf O k) (hw : ∀ k, tb t.w 4096 k ≤ ff p.d.qw p.d.rw p.d.nw p.d.tw k)
+    (hb : ∀ k, tb t.b 4096 k ≤ ff p.d.qb p.d.rb p.d.nb p.d.tb k) (hc : ∀ k, tb t.c 1024 k ≤ cf k) (st : Nat) :
     Ht p t st ≤ Hh p st := by
   refine sum_le fun D _ => sum_le fun L _ => ?_
   simp only [tmT, tmH, force_eq, Bool.cond_eq_ite, Nat.add_eq, Nat.sub_eq, Nat.mul_eq]
@@ -199,10 +201,12 @@ theorem Ht_le {p : Pm} {t : Tbs} {O : Nat → Nat} (hO : ∀ k, O k ≤ Of p.U k
   generalize D.2 - _ = db at *
   generalize L.1 - _ = lw at *
   generalize L.2 - _ = lb at *
-  have fkey : ∀ o z q r n, o < 8 → z < 16 → r < 4 → ff q (o + 8 * z + (128 * r + 512 * n)) = fk o z q r n := by
-    intro o z q r n h1 h2 h3
+  have fkey : ∀ o z q r' n' t r n, o < 8 → z < 16 → r < 4 →
+      ff q r' n' t (o + 8 * z + (128 * r + 512 * n)) = fk o z q (r' - r) (n' - n) (t - r) := by
+    intro o z q r' n' t r n h1 h2 h3
     show fk ((o + 8 * z + (128 * r + 512 * n)) % 8) ((o + 8 * z + (128 * r + 512 * n)) / 8 % 16) q
-      ((o + 8 * z + (128 * r + 512 * n)) / 128 % 4) ((o + 8 * z + (128 * r + 512 * n)) / 512) = _
+      (r' - (o + 8 * z + (128 * r + 512 * n)) / 128 % 4) (n' - (o + 8 * z + (128 * r + 512 * n)) / 512)
+      (t - (o + 8 * z + (128 * r + 512 * n)) / 128 % 4) = _
     rw [show (o + 8 * z + (128 * r + 512 * n)) % 8 = o by omega,
       show (o + 8 * z + (128 * r + 512 * n)) / 8 % 16 = z by omega,
       show (o + 8 * z + (128 * r + 512 * n)) / 128 % 4 = r by omega,
@@ -224,9 +228,9 @@ theorem Ht_le {p : Pm} {t : Tbs} {O : Nat → Nat} (hO : ∀ k, O k ≤ Of p.U k
     show ch ((x + 32 * (x + y)) / 32) ((x + 32 * (x + y)) % 32) = _
     rw [show (x + 32 * (x + y)) / 32 = x + y by omega, show (x + 32 * (x + y)) % 32 = x by omega]
   · refine Nat.le_trans (hw _) (Nat.le_of_eq ?_)
-    exact fkey _ _ _ _ _ a5 a7 (by omega)
+    exact fkey _ _ _ _ _ _ _ _ a5 a7 a10
   · refine Nat.le_trans (hb _) (Nat.le_of_eq ?_)
-    exact fkey _ _ _ _ _ a6 a8 (by omega)
+    exact fkey _ _ _ _ _ _ _ _ a6 a8 a11
 
 theorem tabOK_mono {V V' : Nat → Nat} (h : ∀ s, V s ≤ V' s) : ∀ {l : List (Nat × Nat)}, tabOK V l = true →
     tabOK V' l = true

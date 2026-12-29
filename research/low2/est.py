@@ -4,6 +4,7 @@ from functools import lru_cache
 from math import comb
 from collections import defaultdict
 var=sys.argv[1];U,m,qw,qb,NW=map(int,sys.argv[2:7]);NB=28-2-NW
+rw,nw,rb,nb=map(int,sys.argv[7:11]) if len(sys.argv)>7 else (2,2,2,2)
 def cl(x,e): return {48:0,4:1,16:2,52:3,8:4 if e else 5,3072:6,256:7,1024:8,3328:9,512:10 if e else 11,1:99}[x]
 O,N,R,X,B=(48,3072),(4,256),(16,1024),(52,3328),(8,512)
 edge=lambda a:[O[a],N[a],B[a],N[1-a],B[1-a]]
@@ -48,7 +49,7 @@ def H(st):
             sw=sum(d[:4])+a+u; sb=sum(d[6:10])+b+v
             if d[5]>u or d[11]>v or sw>NW or sb>NB: continue
             x,y=NW-sw,NB-sb; dw,db,lw,lb=a-d[4],b-d[10],u-d[5],v-d[11]
-            t+=Zz(dw,db,lw,lb,dw+db+lw+lb+x+y)*comb(x+y,x)*fk(d[0],d[3]+x,qw,max(0,2-d[2]),max(0,2-d[1]))*fk(d[6],d[9]+y,qb,max(0,2-d[8]),max(0,2-d[7]))
+            t+=Zz(dw,db,lw,lb,dw+db+lw+lb+x+y)*comb(x+y,x)*fk(d[0],d[3]+x,qw,max(0,rw-d[2]),max(0,nw-d[1]))*fk(d[6],d[9]+y,qb,max(0,rb-d[8]),max(0,nb-d[7]))
     return t
 L=[(v*H(s),s) for s,v in S.items()]; t=sum(x for x,_ in L); nz=sum(x>0 for x,_ in L)
 L.sort(reverse=True); c=0; o=[]

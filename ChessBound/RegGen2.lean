@@ -42,8 +42,8 @@ theorem stage2 {c : Abs} {Od Ol : List Sq} (hn : (Od ++ Ol).Nodup) (hd : ∀ s, 
         (Nc c 0 + Nc c 1 + Nc c 2 + (Nc c 3 + x) + (Nc c 4 + dw) + (Nc c 5 + lw))
         (Nc c 6 + Nc c 7 + Nc c 8 + (Nc c 9 + y) + (Nc c 10 + db) + (Nc c 11 + lb)))
       (ch Od.length dw * (ch (Od.length - dw) db * (ch Ol.length lw * (ch (Ol.length - lw) lb *
-        (ch (x + y) x * (fk (Nc c 0) (Nc c 3 + x) d.qw (d.rw - Nc c 2) (d.nw - Nc c 1) *
-          fk (Nc c 6) (Nc c 9 + y) d.qb (d.rb - Nc c 8) (d.nb - Nc c 7))))))) := by
+        (ch (x + y) x * (fk (Nc c 0) (Nc c 3 + x) d.qw (d.rw - Nc c 2) (d.nw - Nc c 1) (d.tw - Nc c 2) *
+          fk (Nc c 6) (Nc c 9 + y) d.qb (d.rb - Nc c 8) (d.nb - Nc c 7) (d.tb - Nc c 8))))))) := by
   -- impossible numbers give nothing
   by_cases hdw : dw ≤ Od.length
   case neg =>
