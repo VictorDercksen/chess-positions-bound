@@ -28,8 +28,8 @@ def load(m):
     imp[m]=re.findall(r'^import ChessBound\.(\w+)',t,re.M)
     for i in imp[m]: load(i)
 def data(t):  # machine files read by the generated modules
-    return ''.join(hashlib.sha1(open(R+f'research/r6/{f}_{x}.txt','rb').read()).hexdigest() for x in re.findall(r'"(\w+)"',t) for f in ('mach','u8') if os.path.exists(R+f'research/r6/{f}_{x}.txt'))
-OLD=re.compile(r'^(E7|R8)')  # modules before R7 are taken as they are
+    return ''.join(hashlib.sha1(open(R+f'research/r6/{f}_{x}.txt','rb').read()).hexdigest() for x in re.findall(r'"(\w+)"',t) for f in ('mach','u8','m13') if os.path.exists(R+f'research/r6/{f}_{x}.txt'))
+OLD=re.compile(r'^(E7|R8|R9|HomePawn)')  # modules before R7 are taken as they are
 def k(m):
     if m in key: return key[m]
     if not OLD.match(m): key[m]=m; return m
@@ -70,9 +70,15 @@ def save(m):
 def avail():
     for l in open('/proc/meminfo'):
         if l.startswith('MemAvailable'): return int(l.split()[1])/1e6
-def other():  # the queue of wt-r6 is running
-    try: return b'runall.py' in open('/proc/'+open('/home/claude/wt-r6/.lake/build/runall.pid').read().strip()+'/cmdline','rb').read()
-    except OSError: return False
+def other():  # what the Lean processes of the queue of wt-r6 may still grow (GB)
+    try:
+        q=open('/home/claude/wt-r6/.lake/build/runall.pid').read().strip()
+        if b'runall.py' not in open(f'/proc/{q}/cmdline','rb').read(): return 0
+        g=0; n=0
+        for c in open(f'/proc/{q}/task/{q}/children').read().split():
+            n+=1; g+=max(0.2,3.3-int(re.search(r'RssAnon:\s*(\d+)',open(f'/proc/{c}/status').read())[1])/1e6)
+        return g if n else 3.3
+    except (OSError,TypeError): return 0
 def held(p='/tmp/r6t.lock'):  # another job holds the lock
     if not os.path.exists(p): return False
     with open(p) as f:
@@ -118,10 +124,10 @@ def lock(m):
     try: fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); return f
     except OSError: f.close(); return None
 def room(m):
-    if not run: return avail()>need(m,False)+1.0+(1.7 if other() else 0)
+    if not run: return avail()>need(m,False)+0.6+other()
     j=run[0]; h=held() or time.time()-freeT<60
     grow=max(0,(peaks.get(cls(j.m)) or [2.6,3.6])[0]-j.a)
-    return avail()>need(m,h)+grow+1.0
+    return avail()>need(m,h)+grow+1.0+other()
 slots=int(os.environ.get('SLOTS','2')); full=False
 while True:
     if held(): freeT=time.time()

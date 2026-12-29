@@ -18,9 +18,9 @@ def ok(c,t):
     return True
 for X in sys.argv[1:]:
     p='R9C'+X; tag=f'r9c_tag "{X}"\n'
-    w('R7Bt'+X,['R9CGen'],f'Machine {X}: tables',tag+'r9c_mach\n')
-    for z in ('','f'): w(f'R9Num{X}{z}',['R7Gen','R7Bt'+X],f'Machine {X}{z}: steps written out',f'run_cmd do for k in List.range 8 do Chess.R7.Gen.addTab7 "{X}{z}" (7 - k)\n')
-    w(p+'Num',['R7Bt'+X]+[f'R9Tab{d}' for d in range(2,8)],f'Certificate of machine {X}: values at the end and sizes',tag+'r9c_base\n')
+    w('R9Bt'+X,['R9CGen'],f'Machine {X}: tables',tag+'r9c_mach\n')
+    for z in ('','f'): w(f'R9Num{X}{z}',['R7Gen','R9Bt'+X],f'Machine {X}{z}: steps written out',f'run_cmd do for k in List.range 8 do Chess.R7.Gen.addTab7 "{X}{z}" (7 - k)\n')
+    w(p+'Num',['R9Bt'+X]+[f'R9Tab{d}' for d in range(2,8)],f'Certificate of machine {X}: values at the end and sizes',tag+'r9c_base\n')
     w(p+'L',[p+'Num'],f'Certificate of machine {X}: steps of the machine, comparison',tag+'r9c_stl\nr9c_ck\n')
     for d in range(7,1,-1): w(p+f'U{d}',[p+'Num'],f'Certificate of machine {X}: exact pawn states, file {d}',tag+f'r9c_stu {d}\n')
     for c in range(7): w(p+f'T{c}',[p+'L',p+'U6',p+'U7'],f'Certificate of machine {X}: files 6 and 7, class {c}',tag+f'r9c_top6 {c}\n')
