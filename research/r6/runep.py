@@ -118,7 +118,7 @@ def lock(m):
     try: fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB); return f
     except OSError: f.close(); return None
 def room(m):
-    if not run: return avail()>need(m,False)+1.0+(1.0 if other() else 0)
+    if not run: return avail()>need(m,False)+1.0+(1.7 if other() else 0)
     j=run[0]; h=held() or time.time()-freeT<60
     grow=max(0,(peaks.get(cls(j.m)) or [2.6,3.6])[0]-j.a)
     return avail()>need(m,h)+grow+1.0
@@ -130,6 +130,7 @@ while True:
         if j.p.poll() is not None:
             run.remove(j)
             if j.end(): todo.remove(j.m)
+            elif j.p.returncode==-9: young=time.time(); log(f'{j.m} killed (memory), queued again')
             elif not j.again:
                 tries[j.m]=tries.get(j.m,0)+1
                 if tries[j.m]>1: bad.add(j.m); todo.remove(j.m)
