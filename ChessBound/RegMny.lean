@@ -215,10 +215,16 @@ theorem Mny.single {c : Abs} (h : ∀ s, ∃ p : Option Piece, c s = 2 ^ cod p) 
 
 /-- Strings of queens, rooks and knights on `o` squares without and `x` squares with knights,
 with at least `q` queens, `r` rooks, `n` knights. -/
-def fk : Nat → Nat → Nat → Nat → Nat → Nat
-  | 0, 0, q, r, n => if q = 0 ∧ r = 0 ∧ n = 0 then 1 else 0
-  | 0, x + 1, q, r, n => fk 0 x (q - 1) r n + (fk 0 x q (r - 1) n + fk 0 x q r (n - 1))
-  | o + 1, x, q, r, n => fk o x (q - 1) r n + fk o x q (r - 1) n
+def fk (o x : Nat) : Nat → Nat → Nat → Nat :=
+  Nat.rec (motive := fun _ => Nat → Nat → Nat → Nat)
+    (Nat.rec (motive := fun _ => Nat → Nat → Nat → Nat) (fun q r n => if q = 0 ∧ r = 0 ∧ n = 0 then 1 else 0)
+      (fun _ ih q r n => ih (q - 1) r n + (ih q (r - 1) n + ih q r (n - 1))) x)
+    (fun _ ih q r n => ih (q - 1) r n + ih q (r - 1) n) o
+
+theorem fk_zero (q r n : Nat) : fk 0 0 q r n = if q = 0 ∧ r = 0 ∧ n = 0 then 1 else 0 := rfl
+theorem fk_x (x q r n : Nat) :
+    fk 0 (x + 1) q r n = fk 0 x (q - 1) r n + (fk 0 x q (r - 1) n + fk 0 x q r (n - 1)) := rfl
+theorem fk_o (o x q r n : Nat) : fk (o + 1) x q r n = fk o x (q - 1) r n + fk o x q (r - 1) n := rfl
 
 /-- The set of a queen or rook, and of a queen, rook or knight. -/
 def mO (c : Color) : Nat := 2 ^ pc c .queen + 2 ^ pc c .rook
@@ -257,7 +263,7 @@ theorem kinds (co : Color) (n0 : Nat) (Q : Board → Prop) : ∀ (Lo Lx : List S
     induction Lx with
     | nil =>
       intro q r n c _ _ _ h
-      simp only [List.length_nil, fk]
+      simp only [List.length_nil, fk_zero]
       split
       · rename_i h1
         obtain ⟨rfl, rfl, rfl⟩ := h1
@@ -285,7 +291,7 @@ theorem kinds (co : Color) (n0 : Nat) (Q : Board → Prop) : ∀ (Lo Lx : List S
       have sq := step .queen (by cases co <;> exact SubM.of (by decide)) (q - 1) r n
       have sr := step .rook (by cases co <;> exact SubM.of (by decide)) q (r - 1) n
       have sn := step .knight (by cases co <;> exact SubM.of (by decide)) q r (n - 1)
-      simp only [List.length_nil, List.length_cons, fk, Nat.add_mul, List.nil_append]
+      simp only [List.length_nil, List.length_cons, fk_x, Nat.add_mul, List.nil_append]
       refine Mny.add sq (Mny.add sr sn (S := fun b => (Mem c b ∧ Q b) ∧ (b a = some ⟨co, .rook⟩ ∨
         b a = some ⟨co, .knight⟩) ∧ q ≤ cntK b ⟨co, .queen⟩ (a :: L) ∧
         r ≤ cntK b ⟨co, .rook⟩ (a :: L) ∧ n ≤ cntK b ⟨co, .knight⟩ (a :: L)) ?_ ?_ ?_) ?_ ?_ ?_
@@ -320,7 +326,7 @@ theorem kinds (co : Color) (n0 : Nat) (Q : Board → Prop) : ∀ (Lo Lx : List S
           · exact h2 s hs
     have sq := step .queen (by cases co <;> exact SubM.of (by decide)) (q - 1) r n
     have sr := step .rook (by cases co <;> exact SubM.of (by decide)) q (r - 1) n
-    simp only [List.length_cons, fk, Nat.add_mul]
+    simp only [List.length_cons, fk_o, Nat.add_mul]
     refine Mny.add sq sr ?_ ?_ ?_
     · rintro b ⟨⟨-, h1⟩, -⟩ ⟨⟨-, h2⟩, -⟩; rw [h1] at h2; simp at h2
     · rintro b ⟨⟨h0, h1⟩, h2, h3, h4⟩
