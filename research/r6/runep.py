@@ -29,7 +29,7 @@ def load(m):
     for i in imp[m]: load(i)
 def data(t):  # machine files read by the generated modules
     return ''.join(hashlib.sha1(open(R+f'research/r6/{f}_{x}.txt','rb').read()).hexdigest() for x in re.findall(r'"(\w+)"',t) for f in ('mach','u8') if os.path.exists(R+f'research/r6/{f}_{x}.txt'))
-OLD=re.compile(r'^E7')  # modules before R7 are taken as they are
+OLD=re.compile(r'^(E7|R8)')  # modules before R7 are taken as they are
 def k(m):
     if m in key: return key[m]
     if not OLD.match(m): key[m]=m; return m

@@ -13,6 +13,28 @@ the smallest machines `Et`, `It` for the old constants. Results `s8_F R_df dr`. 
 namespace Chess.R7.V.Gen
 open Lean Elab Command Meta Chess Chess.Count Chess.R5 Chess.R6 Chess.R7 Chess.R5.Gen Chess.R6.Gen Chess.R7.Gen
 
+/-- The file with the inner states `T` only, numbered from 0: the native step takes at most 64 inner states. -/
+def subF (f : Fr) (T : List Nat) : Fr :=
+  let ix := fun (s : Nat) => (T.idxOf? s).getD 63
+  let mv := fun (t : Tm) => match t with
+    | .em e j => Tm.em e (ix j) | .of o w j => .of o w (ix j) | .pn e j => .pn e (ix j) | .wp e j => .wp e (ix j) | .kd j => .kd (ix j) | .km j => .km (ix j)
+  { f with
+    cs := f.cs.map fun c => ⟨c.p, T.map fun s => (c.tm s).map mv⟩
+    inn := f.inn.map fun l => (l.filter T.contains).map ix
+    out := T.map fun s => f.out.getD s none }
+
+/-- As `stepNB`, block by block. -/
+def stepB (m : M7) (d : Nat) (f : Fr) (bs : Array Bk) (V : Array (Array Nat)) : IO (Array (Array Nat)) := do
+  let N := 8 * bs.size
+  let mut W : Array (Array Nat) := #[]
+  for b in List.range bs.size do
+    let B := bs[b]!
+    if B.T.length > 63 then throw (IO.userError "too many inner states in a block")
+    let W1 ← stepNB m d (subF f B.T) (B.Lo.filterMap id) V N
+    if b == 0 then W := W1.map fun x => (Array.range N).map fun j => x.getD j 0
+    else W := (Array.range W.size).map fun i => (List.range 8).foldl (fun x j => x.set! (8 * b + j) (W1[i]!.getD (8 * b + j) 0)) W[i]!
+  return W
+
 def idxL (l : List Nat) (x : Nat) : Nat := (l.idxOf? x).getD 0
 
 /-- File `d = 7 - k` for all blocks. -/
@@ -69,8 +91,7 @@ def stepP8 (X nam : String) (f0 : Fr) (flE topE : Expr) (af : AF8) (v : Chess.R7
     let (L1, h1) ← joinE (c0 ``Pb7) (lit c') V' H (mulP e s) hs
     Qs := Qn; h := h1; L := L1; e := mulP e s; en := en * 2 ^ s; V := mixN s af.mx V
   -- the file
-  let L0 := af.bs.toList.flatMap fun B => B.Lo.filterMap id
-  let W ← tim 0 (do let W ← stepNB m d f L0 V (8 * af.bs.size); if (W[0]!.getD 0 0) == 1 then { logT "" 0 }; return W)
+  let W ← tim 0 (do let W ← stepB m d f af.bs V; if (W[0]!.getD 0 0) == 1 then { logT "" 0 }; return W)
   let s0 := Nat.log2 f.gr + 1
   -- a stored vector gets as many bits as possible
   let s := if low then min s0 (maxBits W - 128) else s0
