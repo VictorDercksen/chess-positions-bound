@@ -2,7 +2,7 @@ from opengame import *
 A={'tw':(8,16),'tb':(57,58),'caps':[(0,0,1),(0,2,3),(1,4,5),(1,6,7)],'early':[(0,1),(0,1),(1,0)],
  'wo':[51,43,52,54],'bo':[10,13,21,15,23],'wk':0,'bk':56,'near':{0,1,8,9,48,49,56,57},
  'need':[[(R,1),(B,9),(Q,24),(Q,25),(Q,26),(N,17),(N,18),(B,33)],[(R,48),(B,49),(Q,32),(Q,34),(N,40),(N,41),(B,27)]]}
-A.update({'frame':'A','T':(8,16,57,58),'Tl':'⟨8, 16, .rook, 57, 58, .rook⟩','pros':[ # colour, square before, square, last rank, ways of knight, bishop, rook and queen
+A.update({'frame':'A','wins':(4,36),'T':(8,16,57,58),'Tl':'⟨8, 16, .rook, 57, 58, .rook⟩','pros':[ # colour, square before, square, last rank, ways of knight, bishop, rook and queen
  (0,None,51,59,[42],[50],[51,50]),(0,43,51,59,[],[],[]),(0,None,52,60,[],[],[]),(0,None,54,62,[],[],[]),
  (1,None,10,2,[],[],[]),(1,None,13,5,[11],[12],[4]),(1,21,13,5,[],[],[]),(1,None,15,7,[22],[14],[6]),(1,23,15,7,[],[],[])]})
 if __name__=='__main__':

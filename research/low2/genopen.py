@@ -85,10 +85,11 @@ for col,x0,x,y,pn,pb,pq in c['pros']:
     if len(allz)==1: z=allz.pop(); res[z]&=~1
     A=res
     P.append(f'⟨{[".white",".black"][col]}, {"none" if x0 is None else f"some ({x0}, 0x{N1:x})"}, {x}, {y},\n    fun k => match k with | .knight => {sqn(pn)} | .bishop => {sqn(pb)} | _ => {sqn(pq)},\n    0x{pk(A):x}⟩')
-o+=['/-- The promotions. -/','def ps : List Pro := [\n  '+',\n  '.join(P)+']','',f'def N9 : Nat := 0x{pk(A):x}','']
+nw=sum(1 for q in c['pros'] if q[0]==0)
+o+=['/-- The promotions of White and of Black. -/','def pw : List Pro := [\n  '+',\n  '.join(P[:nw])+']','def pb : List Pro := [\n  '+',\n  '.join(P[nw:])+']','def ps : List Pro := pw ++ pb','',f'def N9 : Nat := 0x{pk(A):x}','']
 cc=lambda s: RC(F0[s])+(16 if F0[s] and F0[s][1]=='B' and (s//8+s%8)%2 else 0)
 o+=['theorem prosOK : prosOK K T N0 ps = true := by decide +kernel','theorem lastN9 : lastN N0 ps = N9 := by decide +kernel',
- f'theorem codes0 : (allSq.map fun s => ccod (F0 s) s) = {[cc(s) for s in range(64)]} := by decide +kernel','',
+ f'def codes : List Nat := {[cc(s) for s in range(64)]}','theorem codes0 : (allSq.map fun s => ccod (F0 s) s) = codes := by decide +kernel','',
  'theorem has0 : Has T F0 := ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩','',
  'theorem mem0 : Mem (ofN N0) (strip T F0) := by','  have : ∀ s : Sq, (fldN N0 s.val).testBit (cod (strip T F0 s)) = true := by decide +kernel','  exact this','',
  'theorem kn0 : Kn Reachable T N0 (strip T F0) := by','  have hs := safeTN_sound (K := K) (T := T) (N := N0) (by decide +kernel)',
