@@ -7,7 +7,8 @@ import ChessBound.R8Iface
 -/
 
 namespace Chess.R5.T.Typ.Cg
-open Count Typ Cf (exB)
+open Count Typ
+open Chess.R5.T.Typ.Cf (exB)
 set_option maxRecDepth 100000
 
 noncomputable def cE (n a b f : Nat) : Nat := nth (nth (nth (nth R8.dXE [] n) [] a) [] b) 0 f

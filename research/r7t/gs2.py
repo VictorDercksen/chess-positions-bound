@@ -112,11 +112,11 @@ def sub(s):
     for a,b in SUB: s=re.sub(re.escape(a)+r'(?![0-9A-Za-z])',b,s)
     return s
 def cut(s,a,b): i=s.index(a); return s[:i]+s[s.index(b,i):]
-s=sub(rd('R6CfTup')); s=cut(s,'/-- The constant is an exact one. -/','noncomputable def cE').replace('open Count Typ\n','open Count Typ Cf (exB)\n').replace('# Colour-free table for the new constants','# Own table for two checkers, colour-free part')
+s=sub(rd('R6CfTup')); s=cut(s,'/-- The constant is an exact one. -/','noncomputable def cE').replace('open Count Typ\n','open Count Typ\nopen Chess.R5.T.Typ.Cf (exB)\n').replace('# Colour-free table for the new constants','# Own table for two checkers, colour-free part')
 s=s.replace('import ChessBound.R6TabChk\n','import ChessBound.R6TabChk\nimport ChessBound.R6CfTup\n')
 W('R8CfTup',s)
 s=sub(rd('R6CfEnd')); s=re.sub(r'abbrev woS.*\n','',s); s=re.sub(r'abbrev whS.*\n\n','',s); s=re.sub(r'abbrev [cd]S : .*\n','',s)
-s=s.replace('open Count Typ\n','open Count Typ Cf (exB)\n').replace('# Colour-free table for the new constants','# Own table for two checkers, colour-free part').replace('`cS`, `cA`','`cA`').replace('`dS`, ...','`dA`, ...')
+s=s.replace('open Count Typ\n','open Count Typ\nopen Chess.R5.T.Typ.Cf (exB)\n').replace('# Colour-free table for the new constants','# Own table for two checkers, colour-free part').replace('`cS`, `cA`','`cA`').replace('`dS`, ...','`dA`, ...')
 W('R8CfEnd',s)
 mods=[]
 for K in 'cd':
@@ -128,12 +128,24 @@ for K in 'cd':
 s=rd('R6ExRg'); g=s[s.index('/-! ## The generator -/'):]
 g=g[:g.index('def tuT')]+g[g.index('def tuN'):]                       # tuT, tuE are used from R6ExRg
 g=sub(g)
-g=re.sub(r'\bTU(\d\d)\b',r'TV\1',g.replace('s!"TU{n}"','s!"TV{n}"')).replace('TU n','TV n')
+g=re.sub(r'\bTU(\d\d)\b',r'TV\1',g.replace('s!"TU{n}"','s!"TV{n}"')).replace('`TU n`','`TV n`')
 g=g.replace('tuN','tvN').replace('mkTU','mkTV').replace('tups n','tupt n').replace('"mkR "','"mkR2 "').replace('"mkRa "','"mkRa2 "').replace('``prA','``prA2').replace('``prQ','``prQ2')
 g=g.replace('s!"r{n}_{i}_{c}{a}"','s!"q{n}_{i}_{c}{a}"').replace('s!"R{n}_{i}"','s!"Q{n}_{i}"').replace('s!"Ra{n}"','s!"Qa{n}"').replace('tuC','tvC').replace('Typ.Cg.exB','Typ.Cf.exB')
 g=re.sub(r'\btu(\d\d)\b',r'tv\1',g)
 tp=rd('R6ExGen'); k=tp.index('def tups (n : Nat)'); tp='/-- As `tups`, constants of `R8Const`. -/\n'+tp[k:tp.index('def rootK')].replace('def tups','def tupt').replace('R6.c6N','R8.d2N')
 g=g.replace('elab "mkTV"',tp+'elab "mkTV"')
+# one theorem for each c, a, b instead of each c, a: less memory
+old='''      thmN nm (eqT (mkAppN (mkConst ``ckA) #[LL, P, kE, t, mkRawNatLit x.2.2.2.1, mkRawNatLit x.2.2.2.2, mkRawNatLit c, mkRawNatLit a])) rflT
+'''
+assert old in g
+g=g.replace(old,'''      let ar := #[LL, P, kE, t, mkRawNatLit x.2.2.2.1, mkRawNatLit x.2.2.2.2, mkRawNatLit c]
+      let mut bs : Array Expr := #[]
+      for b in [0:5 - a] do
+        let nb := nmS s s!"q{n}_{i}_{c}{a}{b}"
+        thmN nb (eqT (mkAppN (mkConst ``ckB) (#[mkConst `Chess.R5.T.Ex.JT, mkConst `Chess.R5.T.Ex.ML] ++ ar ++ #[mkRawNatLit a, mkRawNatLit b]))) rflT
+        bs := bs.push (mkConst nb)
+      thmN nm (eqT (mkAppN (mkConst ``ckA) (ar ++ #[mkRawNatLit a]))) (mkAppN (mkConst (.str `Chess.R5.T.Ex s!"ckA{a}")) (ar ++ bs))
+''')
 W('R8Rg','''import ChessBound.R6ExRg
 import ChessBound.R8CfTup
 /-!
@@ -150,6 +162,33 @@ set_option maxRecDepth 100000
 
 def prA2 : Pr := ⟨R8.gX, 2, 40, 1⟩
 def prQ2 : Pr := ⟨R8.gX, 1, 74, 10⟩
+
+/-! ## A row from its parts -/
+
+theorem ckA0 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 0 0 = true) (h1 : ckB JT ML LL P k t cE cI c 0 1 = true) (h2 : ckB JT ML LL P k t cE cI c 0 2 = true) (h3 : ckB JT ML LL P k t cE cI c 0 3 = true) (h4 : ckB JT ML LL P k t cE cI c 0 4 = true) : ckA LL P k t cE cI c 0 = true := by
+  show (List.range 5).all (fun b => ckB JT ML LL P k t cE cI c 0 b) = true
+  rw [show List.range 5 = [0, 1, 2, 3, 4] by decide]
+  simp only [List.all_cons, List.all_nil, h0, h1, h2, h3, h4, Bool.and_true]
+
+theorem ckA1 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 1 0 = true) (h1 : ckB JT ML LL P k t cE cI c 1 1 = true) (h2 : ckB JT ML LL P k t cE cI c 1 2 = true) (h3 : ckB JT ML LL P k t cE cI c 1 3 = true) : ckA LL P k t cE cI c 1 = true := by
+  show (List.range 4).all (fun b => ckB JT ML LL P k t cE cI c 1 b) = true
+  rw [show List.range 4 = [0, 1, 2, 3] by decide]
+  simp only [List.all_cons, List.all_nil, h0, h1, h2, h3, Bool.and_true]
+
+theorem ckA2 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 2 0 = true) (h1 : ckB JT ML LL P k t cE cI c 2 1 = true) (h2 : ckB JT ML LL P k t cE cI c 2 2 = true) : ckA LL P k t cE cI c 2 = true := by
+  show (List.range 3).all (fun b => ckB JT ML LL P k t cE cI c 2 b) = true
+  rw [show List.range 3 = [0, 1, 2] by decide]
+  simp only [List.all_cons, List.all_nil, h0, h1, h2, Bool.and_true]
+
+theorem ckA3 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 3 0 = true) (h1 : ckB JT ML LL P k t cE cI c 3 1 = true) : ckA LL P k t cE cI c 3 = true := by
+  show (List.range 2).all (fun b => ckB JT ML LL P k t cE cI c 3 b) = true
+  rw [show List.range 2 = [0, 1] by decide]
+  simp only [List.all_cons, List.all_nil, h0, h1, Bool.and_true]
+
+theorem ckA4 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 4 0 = true) : ckA LL P k t cE cI c 4 = true := by
+  show (List.range 1).all (fun b => ckB JT ML LL P k t cE cI c 4 b) = true
+  rw [show List.range 1 = [0] by decide]
+  simp only [List.all_cons, List.all_nil, h0, Bool.and_true]
 
 '''+g)
 for q in 'AQ':
@@ -223,4 +262,4 @@ end Chess.R5.T.Typ.Cg
 #print axioms Chess.R5.T.Typ.Cg.tableS2ME
 #print axioms Chess.R5.T.Typ.Cg.tableS2MI
 ''')
-open('/home/claude/r3/tracks/tableT8/order.txt','w').write('\n'.join(['R8Const','R8Iface','R8CfList','R8CfTup','R8CfEnd','R8Rg','R8Fin']+mods+['R8Tab'])+'\n'); print(len(mods),'modules')
+open('/home/claude/r3/tracks/tableT8/orderB.txt','w').write('\n'.join(['R8Const','R8Iface','R8CfList','R8CfTup','R8CfEnd','R8Rg','R8Fin']+mods+['R8Tab'])+'\n'); print(len(mods),'modules')

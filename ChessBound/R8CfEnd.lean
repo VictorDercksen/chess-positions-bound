@@ -8,7 +8,8 @@ import ChessBound.R6TabCt
 -/
 
 namespace Chess.R5.T.Typ.Cg
-open Count Typ Cf (exB)
+open Count Typ
+open Chess.R5.T.Typ.Cf (exB)
 set_option linter.constructorNameAsVariable false
 set_option exponentiation.threshold 1000000
 set_option maxRecDepth 100000

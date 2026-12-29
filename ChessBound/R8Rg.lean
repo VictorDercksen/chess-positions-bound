@@ -15,6 +15,33 @@ set_option maxRecDepth 100000
 def prA2 : Pr := ⟨R8.gX, 2, 40, 1⟩
 def prQ2 : Pr := ⟨R8.gX, 1, 74, 10⟩
 
+/-! ## A row from its parts -/
+
+theorem ckA0 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 0 0 = true) (h1 : ckB JT ML LL P k t cE cI c 0 1 = true) (h2 : ckB JT ML LL P k t cE cI c 0 2 = true) (h3 : ckB JT ML LL P k t cE cI c 0 3 = true) (h4 : ckB JT ML LL P k t cE cI c 0 4 = true) : ckA LL P k t cE cI c 0 = true := by
+  show (List.range 5).all (fun b => ckB JT ML LL P k t cE cI c 0 b) = true
+  rw [show List.range 5 = [0, 1, 2, 3, 4] by decide]
+  simp only [List.all_cons, List.all_nil, h0, h1, h2, h3, h4, Bool.and_true]
+
+theorem ckA1 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 1 0 = true) (h1 : ckB JT ML LL P k t cE cI c 1 1 = true) (h2 : ckB JT ML LL P k t cE cI c 1 2 = true) (h3 : ckB JT ML LL P k t cE cI c 1 3 = true) : ckA LL P k t cE cI c 1 = true := by
+  show (List.range 4).all (fun b => ckB JT ML LL P k t cE cI c 1 b) = true
+  rw [show List.range 4 = [0, 1, 2, 3] by decide]
+  simp only [List.all_cons, List.all_nil, h0, h1, h2, h3, Bool.and_true]
+
+theorem ckA2 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 2 0 = true) (h1 : ckB JT ML LL P k t cE cI c 2 1 = true) (h2 : ckB JT ML LL P k t cE cI c 2 2 = true) : ckA LL P k t cE cI c 2 = true := by
+  show (List.range 3).all (fun b => ckB JT ML LL P k t cE cI c 2 b) = true
+  rw [show List.range 3 = [0, 1, 2] by decide]
+  simp only [List.all_cons, List.all_nil, h0, h1, h2, Bool.and_true]
+
+theorem ckA3 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 3 0 = true) (h1 : ckB JT ML LL P k t cE cI c 3 1 = true) : ckA LL P k t cE cI c 3 = true := by
+  show (List.range 2).all (fun b => ckB JT ML LL P k t cE cI c 3 b) = true
+  rw [show List.range 2 = [0, 1] by decide]
+  simp only [List.all_cons, List.all_nil, h0, h1, Bool.and_true]
+
+theorem ckA4 (LL : List Lm) (P : Pr) (k : Kt) (t cE cI c : Nat) (h0 : ckB JT ML LL P k t cE cI c 4 0 = true) : ckA LL P k t cE cI c 4 = true := by
+  show (List.range 1).all (fun b => ckB JT ML LL P k t cE cI c 4 b) = true
+  rw [show List.range 1 = [0] by decide]
+  simp only [List.all_cons, List.all_nil, h0, Bool.and_true]
+
 /-! ## The generator -/
 
 open Lean Elab Command
@@ -48,7 +75,13 @@ elab "mkR2 " s:str T:num n:num lo:num hi:num : command => do
     let mut hs : Array Expr := #[]
     for c in [0:2] do for a in [0:5] do
       let nm := nmS s s!"q{n}_{i}_{c}{a}"
-      thmN nm (eqT (mkAppN (mkConst ``ckA) #[LL, P, kE, t, mkRawNatLit x.2.2.2.1, mkRawNatLit x.2.2.2.2, mkRawNatLit c, mkRawNatLit a])) rflT
+      let ar := #[LL, P, kE, t, mkRawNatLit x.2.2.2.1, mkRawNatLit x.2.2.2.2, mkRawNatLit c]
+      let mut bs : Array Expr := #[]
+      for b in [0:5 - a] do
+        let nb := nmS s s!"q{n}_{i}_{c}{a}{b}"
+        thmN nb (eqT (mkAppN (mkConst ``ckB) (#[mkConst `Chess.R5.T.Ex.JT, mkConst `Chess.R5.T.Ex.ML] ++ ar ++ #[mkRawNatLit a, mkRawNatLit b]))) rflT
+        bs := bs.push (mkConst nb)
+      thmN nm (eqT (mkAppN (mkConst ``ckA) (ar ++ #[mkRawNatLit a]))) (mkAppN (mkConst (.str `Chess.R5.T.Ex s!"ckA{a}")) (ar ++ bs))
       hs := hs.push (mkConst nm)
     let rw := mkAppN (mkConst ``rws_mk) (#[LL, P, kE, t, mkRawNatLit x.2.2.2.1, mkRawNatLit x.2.2.2.2] ++ hs)
     let args := #[w, mkRawNatLit T, mkRawNatLit D.μ]
@@ -79,7 +112,7 @@ noncomputable def tvC (TU : List Tu) (n : Nat) : Bool :=
     TU.any fun x => Nat.beq x.1 a && (Nat.beq x.2.1 b && (Nat.beq x.2.2.1 (min (38 + f - (2 * a + 2 * b + n)) (16 - a - b)) &&
       (Nat.beq x.2.2.2.1 (Typ.Cg.cE n a b f) && Nat.beq x.2.2.2.2 (Typ.Cg.cI n a b f))))
 
-theorem tvC_ok {TU : List Tu} {n a b f : Nat} (h : tvC TV n = true) (ha : a ≤ 8) (hb : b ≤ 8) (hfa : f ≤ a) (hfb : f ≤ b) (h1 : n + a + b ≤ 30)
+theorem tvC_ok {TU : List Tu} {n a b f : Nat} (h : tvC TU n = true) (ha : a ≤ 8) (hb : b ≤ 8) (hfa : f ≤ a) (hfb : f ≤ b) (h1 : n + a + b ≤ 30)
     (h2 : 2 * a + 2 * b + n ≤ 38 + f) (h3 : n ≤ 14 + (38 + f - (2 * a + 2 * b + n))) (h4 : Typ.Cf.exB n a b f = true) :
     ((a, b, min (38 + f - (2 * a + 2 * b + n)) (16 - a - b), Typ.Cg.cE n a b f, Typ.Cg.cI n a b f) : Tu) ∈ TU := by
   have h := List.all_eq_true.1 (List.all_eq_true.1 (List.all_eq_true.1 h a (List.mem_range.2 (by omega))) b
