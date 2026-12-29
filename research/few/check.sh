@@ -17,7 +17,7 @@ cat > Challenge.lean <<'LEAN'
 import ChessBound.Rules
 namespace Chess
 theorem reachable_men_card :
-    ∃ g : Fin 7224 → {p : Position // Reachable p ∧ allSq.countP (fun s => (p.board s).isSome) ≤ 2},
+    ∃ g : Fin 3895474 → {p : Position // Reachable p ∧ allSq.countP (fun s => (p.board s).isSome) ≤ 3},
       Function.Injective g ∧ Function.Surjective g := sorry
 end Chess
 LEAN
@@ -30,7 +30,7 @@ lake build Challenge
 lake env leanexport Challenge > ../challenge.ndjson
 cp lakefile.toml Challenge.lean comparator.json ../judge/
 cd ../judge
-python3 research/few/kings.py > ../positions
-test "$(wc -l < ../positions)" -eq 7224
-test "$(LC_ALL=C sort -u ../positions | wc -l)" -eq 7224
+python3 research/few/three.py > ../positions
+test "$(wc -l < ../positions)" -eq 3895474
+test "$(LC_ALL=C sort -u ../positions | wc -l)" -eq 3895474
 lake comparator "$@" --challenge-from-export=../challenge.ndjson

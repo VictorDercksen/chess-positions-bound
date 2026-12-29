@@ -34,7 +34,8 @@ research/EXACT_PLAN.md.
 
 ### Reproduction
 
-Run from the repository root with Lean 4.37.1. The check archives the Git
+For the M1 challenge use commit `ff5bf48` with Lean 4.37.1. The current
+check targets M2. Run from the repository root. The check archives the Git
 index and the base independently. Stage the intended files first if editing.
 
     python3 research/few/tree.py
@@ -65,26 +66,22 @@ threads. The commands for this host were
     time taskset -c 0-3 research/few/check.sh --paranoid
     time taskset -c 4-7 research/few/check.sh
 
-### What failed and what comes next
+### What failed in M1
 
 A trial descent towards two opposite corner boxes had 16 non-root pairs
 without a decreasing step. The checked predecessor tree eliminates the
 need for geometric case splits. The full default library build and perft
 were not run. No outside data are required.
 
-For M2, separate the owner of the extra man from the side to move.
-Examine missing quiet predecessors, then allow restored captured men,
-promotions and castling. A missing quiet predecessor alone cannot exclude
-a position. Establish reachable seeds for every surviving component before
-trying to certify a larger count.
+## M2. Three men
 
-## M2. Three-man search, no comparator result
-
-**G5 candidate.** The enumerator returns 3,895,474 positions with at most
-three men. This includes the 7,224 from M1. The forward search and the
-retrograde filter agree on membership for every static candidate. They
-share attack and square functions, so this is not an independent G3 check
-of the search. The Lean theorem still states K = 2.
+**G1.** Exactly 3,895,474 reachable positions have at most three men.
+Of these, 3,888,250 have exactly three men and 7,224 have only the
+kings. The default comparator accepted `Chess.reachable_men_card` and
+printed `Your solution is okay!`. The independent listing agreed.
+The statement counts positions, including the turn,
+castling rights and en passant field. It does not count different games
+to the same position separately.
 
 Each row below is for **one** colour owning the third man. The program
 runs both colours from their own games. The two sets have the same sizes.
@@ -107,6 +104,7 @@ The last column counts exclusions after static legality.
     LC_ALL=C sort -u /tmp/three.txt | wc -l
     sha256sum /tmp/three.txt /tmp/rejected.txt
     python3 research/few/verify_seeds.py
+    python3 research/few/compare_lists.py /tmp/three.txt /tmp/rejected.txt
 
 The first two commands build the search with g++ and replay the seeds with
 research/v4/games/rules_own.py. They emit White king, Black king, turn,
@@ -129,10 +127,11 @@ order are
     ff11220aa7b5ea4ab6df8cc2981b210ff8a640424e8e918503e371948e1ee314
     70dc04a3dbee1a034f4254b531f0b384f5c85e4748554d18b777cacca128eec1
 
-The last command generated 20 temporary Lean modules and checked the
+The seed verification generated 20 temporary Lean modules and checked the
 2,400 plies against Low.play_next in 1m47s. All 20 end positions passed
 and each axiom printout contained only the three permitted axioms.
-This tests the openings only. The C++ search after them is unverified.
+This command tests the openings only. The two directions of the C++
+search share geometry code. Neither is used as a premise in Lean.
 
 ### Why a quiet search failed
 
@@ -152,14 +151,107 @@ This tests the openings only. The C++ search after them is unverified.
   through a2 or c2, occupied by the two kings, and White cannot promote
   on b1. Restoring a captured man on a1 does not help.
 
-### Remaining G1 work
+### From games to an exact count
 
-The check for K = 3 must establish both directions inside Lean. Use
-InvariantShape to restrict the last move, and repeat it for the forced
-adjacent bishop checks. With a fixed pair of kings, represent available
-third squares by a 64-bit mask. Sum the row counts over king pairs, turns,
-material and rights. For the lower direction, avoid certifying the full
-four-man search. Extract paths only for the three-man components that
-need an opening, a capture or a promotion. The K = 2 predecessor induction
-can then be reused in concept. The mask counts and the coverage of these
-paths have not been verified in Lean.
+1. **Classify the board.** `Placement.lean` removes both kings. When
+   three men are present the remaining list has length one. Its member
+   determines the owner, kind and square of the extra man. King uniqueness
+   uses the singleton argument from `ChessBound/CheckRule.lean`. A surviving
+   right requires a rook at its home square and its king at home. Two
+   opposite pawns would be required for en passant.
+2. **Build the static masks.** A layer fixes owner, kind, square and whether
+   a right remains. Each of the 612 layers has a mask per turn. Bit
+   `64 * b + w` records the owner's king on w and the other king on b.
+   The static tests exclude overlaps, touching kings, back-rank pawns,
+   inconsistent rights and attacks on the side that just moved.
+   `Masks.lean` and `Bits.lean` relate the bit operations to the rules.
+3. **Find enough entry points.** Starting from provisional a1/h8 king
+   pairs, `proof.py` identifies gaps in the reach of quiet moves. It asks
+   `routes.cpp` for games to those targets, the starting pawn placements
+   and the placements with a right. The four-man search keeps a knight
+   until a capture. The generated Games modules replay all 20 openings
+   and 5,525 further plies along 438 paths with `Low.play_next`. The
+   provisional pairs supply no reachability assumptions.
+4. **Grow the forward masks.** The generator prioritises incoming moves
+   adding the most new king pairs and alternates king steps to closure.
+   `Forward.lean` checks the starts, transfers between layers including
+   promotions, and each round of legal king moves. Every set bit therefore
+   has a path from the initial position. The argument needs no assumption
+   that the search exhausted its graph.
+5. **Exclude the difference.** `Last.lean` uses `InvariantShape` to
+   classify the last move. `Undo.lean` allows the captured man to have
+   occupied the destination. `Retro.lean` proves the resulting necessary
+   conditions, including the earlier bishop arrival and the loss of
+   castling rights when a home square is touched. For each layer and
+   turn, `Finish.lean` checks that the forward mask is contained in the
+   static mask, the listed exceptions fill the difference exactly, and
+   every exception fails the necessary test. Only 3,340 positions need
+   that test.
+6. **Count without duplication.** `Population.lean` relates recursive
+   counts of set bits to filtered lists of bit indices. The generated
+   table checks all the layers against a filtered Cartesian product.
+   `Chess.Few.Three.readBack` in `Placement.lean` recovers the key from
+   the position. Board size separates this list from the two-king list.
+   `Combine.lean` indexes their concatenation by Fin and proves both
+   injectivity and surjectivity.
+
+### Reproduce M2
+
+From the repository root with Python 3, g++ and Lean 4.37.1, run
+
+    export LEAN_NUM_THREADS=3
+    python3 research/few/proof.py
+    git diff --exit-code -- ChessBound/Few/
+    lake build ChessBound.Few
+    python3 tools/reach.py
+    research/few/check.sh
+
+The generator refuses to overwrite a file without its generated header.
+The comparator script uses the Git index, so stage intended edits before
+testing a changed version. It exports the challenge from the M1 base on
+main, checks the independent listing and its distinct count, then invokes
+`lake comparator --challenge-from-export=../challenge.ndjson`. On this host
+use the same offline launcher, TMPDIR and CPU affinity as in M1.
+
+### M2 checks and setbacks
+
+* The first regeneration used a different heartbeat limit for the Games
+  modules. The generator now preserves their lower limit of 8,000,000.
+  A clean rerun reproduced every generated Lean module byte for byte.
+  Regeneration during a development build caused Lake to reject two
+  changed files. The subsequent build with stable inputs passed.
+* A first combined mask proof exhausted resources during reduction.
+  Separating the static membership lemma avoids expanding a large mask
+  when the turn has not yet been fixed. The final build of
+  `ChessBound.Few` passed all 228 jobs. The axiom printout for
+  `Chess.reachable_men_card` lists only propext, Classical.choice and
+  Quot.sound. The import audit returned the same 580 skipped modules
+  as main, with no new ones.
+* In the comparison archive the independent listing took 53s. It again
+  had 3,895,474 distinct rows and the digest above. As an additional
+  diagnostic, `compare_lists.py` reads the generated mask declarations
+  and compares every bit with the listings by square, turn, man and
+  castling right. Both lists matched in 3.6s. Separate negative tests
+  detected a duplicate, a missing row, an altered right and a changed
+  turn. This diagnostic is outside the proof and the enumerator.
+* The comparison used a clean archive for each side, four logical CPUs,
+  three Lean threads and a host with 9.7 GiB of RAM. The solution build
+  started with the game and forward modules. Before comparison I checked
+  all sources against a fresh archive and verified `Rules.lean` against
+  main. The workspace restarted during the first comparison. I reran the
+  comparator on the clean build with the same exported challenge. The
+  solution exports before and after the restart were byte-identical.
+  The clean build took about 14 minutes. The default comparator rerun
+  accepted the solution in 29m17s. The judged Lean files are unchanged.
+  The final generator adjustment, diagnostic and report do not enter the
+  Lean imports.
+
+The M2 proof is much larger than M1. I used the default comparator for
+M2 and did not run the paranoid kernels, the full library build or perft
+for this milestone. No external data are required.
+
+### Beyond three men
+
+For K = 4 the one-man layer no longer determines a unique owner. A
+candidate extension would need to handle en passant, pairs of checking
+men and interacting pawn paths. No count for K = 4 is claimed here.
