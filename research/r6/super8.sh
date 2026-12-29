@@ -1,7 +1,7 @@
 #!/bin/bash
 # super8.sh : keeps the driver runep.py going for stage B; ends the queue of wt-r6 before the old S2 modules (replaced by R8P*), when S1 and castling are done;
 # then compiles R7Cas and gives both processes to runep.py. pid in .lake/build/super8.pid. Ends when runep.py reports that everything is done.
-A=/home/claude/wt-r6; E=/home/claude/wt-r6e; LE=$E/.lake/build; LA=$A/.lake/build; T="E7CPAll E7CPtAll R8CF2All R8CJ2All R8All E7All"
+A=/home/claude/wt-r6; E=/home/claude/wt-r6e; LE=$E/.lake/build; LA=$A/.lake/build; T="R8CF2L R8CJ2L R8P44t2 R8P77t5 E7CPAll E7CPtAll R8CF2All R8CJ2All R8All E7All"
 echo $$ > $LE/super8.pid; say(){ echo "$(date '+%F %T') $*" >> $LE/super8.log; }
 alive(){ local p=$(cat $1 2>/dev/null); [[ "$p" =~ ^[0-9]+$ ]] && tr '\0' ' ' </proc/$p/cmdline 2>/dev/null | grep -q "$2"; }
 left(){ cd $A; python3 research/r6/runall.py -n $(cd ChessBound; ls R7S[0-9]*.lean R7Ca[0-9]*.lean | sed 's/.lean//') | awk 'NR==1{print $1}'; }
