@@ -218,6 +218,10 @@ def addAu8 (DK df dr : Nat) : CommandElabM Unit := do
   let some (c, a) := best8 DK df dr | throwError "no automaton"
   addE (c7 s!"Av{df}{dr}") (lT (c0 ``Au)) (listE (c0 ``Au) (a.toList.map fun x => Chess.R7.Gen.auE x.A))
   addT (c7 s!"Av{df}{dr}_ok") (mkApp5 (c0 ``AuJ) (lit DK) (lit df) (lit dr) (lnE (firstJ (a.map (·.A)))) (auF8 df dr)) rflB
+  let D := a.toList.map (·.D) ++ [(let x := a[7]!; if x.mx.isEmpty then x.rows else (x.rows.flatMap fun s => (x.mx.getD s []).map (·.2)).eraseDups)]
+  addE (c7 s!"Av{df}{dr}_D") (lT (lT natT)) (llE D)
+  addE (c7 s!"Av{df}{dr}_T") (lT (lT natT)) (llE (a.toList.map (·.T)))
+  addT (c7 s!"Av{df}{dr}_pr") (isTrue (mkAppN (c0 ``prA) #[lit DK, lit df, lit dr, lnE (firstJ (a.map (·.A))), auF8 df dr, e7 s!"Av{df}{dr}_D", e7 s!"Av{df}{dr}_T"])) rflB
   let ρ := S (Chess.DC.pats DK (qs df dr)) fun q => rT q.ty
   let l := mkApp3 (mkConst ``Chess.Count.S [0]) (c0 ``Chess.DC.Pat) (mkApp2 (c0 ``Chess.DC.pats) (lit DK) (mkApp2 (c0 ``qs) (lit df) (lit dr)))
     (.lam `q (c0 ``Chess.DC.Pat) (mkApp (c0 ``rT) (mkApp (c0 ``Chess.DC.Pat.ty) (.bvar 0))) .default)
@@ -227,8 +231,9 @@ def addAu8 (DK df dr : Nat) : CommandElabM Unit := do
 /-- A family with the automaton; `EV`: factors and weights with their expressions. -/
 def famV (X top nm : String) (ph : Ph) (lim keep : Nat) (E : Nat → Nat → Nat) (V : Nat → Nat → Fl → Fl → Nat) (eE eV : Expr) (DK F R df dr : Nat) (af : Array AF8) : Fam :=
   { X, top, nm, far := 8, ph, lim, keep
-    fl := fun a b f => fileQV E V DK F R a b f af[f]!.A
-    flE := fun a b => .lam `d natT (mkAppN (c0 ``fileQV) #[eE, eV, lit DK, lit F, lit R, lit a, lit b, .bvar 0, (Expr.app (auF8 df dr) (.bvar 0)).headBeta]) .default
+    fl := fun a b f => fileQP E V DK F R a b f af[f]!.A af[f]!.T
+    flE := fun a b => .lam `d natT (mkAppN (c0 ``fileQP) #[eE, eV, lit DK, lit F, lit R, lit a, lit b, .bvar 0, (Expr.app (auF8 df dr) (.bvar 0)).headBeta,
+      mkApp4 (mkConst ``List.getD [0]) (lT natT) (e7 s!"Av{df}{dr}_T") (.bvar 0) (listE natT [])]) .default
     af := fun _ _ _ => default }
 
 def famX8 (DK F R td df dr : Nat) (af : Array AF8) (big : Bool) : Fam :=
@@ -288,7 +293,7 @@ def addS8 (DK F R td df dr z : Nat) (af : Array AF8) (shU : Array (Option Chess.
   let hyp := fun (e i : Name) => mkApp3 (c0 (if td < 3 then e else i)) (lit tm) (lit td) rflB
   let hU := hyp ``Chess.R8.uE ``Chess.R8.uI
   let com := [(`DK, lit DK), (`F, lit F), (`R, lit R), (`df, lit df), (`dr, lit dr), (`z, lit z), (`e, lit eB), (`K, lit 112), (`ρ, lit ρ), (`Fa, F1), (`B, F2),
-    (`φu, ph8U.e g td), (`c, c0 C.c), (`c', c0 C'.c), (`J, lnE J), (`au, auF8 df dr), (`X, lit x), (`U, lit u)]
+    (`φu, ph8U.e g td), (`c, c0 C.c), (`c', c0 C'.c), (`J, lnE J), (`D, e7 s!"Av{df}{dr}_D"), (`T, e7 s!"Av{df}{dr}_T"), (`au, auF8 df dr), (`X, lit x), (`U, lit u)]
   let add := fun (v : Nat) (pf : Expr) => do
     let ty := mkApp3 (mkConst ``Chess.Count.CardLE [0]) (c0 ``Board) (mkAppN (c0 ``PosP) #[lit DK, lit F, lit R, lit df, lit dr]) (lit v)
     addT (c7 nam) (.forallE `T T (.forallE `M ok (.forallE `M' okT ty .default) .default) .default) (.lam `T T (.lam `M ok (.lam `M' okT pf .default) .default) .default)
@@ -297,7 +302,7 @@ def addS8 (DK F R td df dr z : Nat) (af : Array AF8) (shU : Array (Option Chess.
     let v := cdiv (16 * z * eb * x + 6 * z ^ 2 * ep * (ρ * u)) den
     let pf ← apN ``V2_pair (com ++ [(`v, lit v)])
       [tb, mkApp3 (c0 ``Chess.R8.gX_le) (lit tm) (lit td) (mkApp3 (c0 ``Nat.le_of_ble_eq_true) (lit (td + 1)) (lit 6) rflB), hU,
-        e7 s!"Av{df}{dr}_ok", r φ 1, r ψ 0, e7 s!"Av{df}{dr}_rho", rflB, rflB]
+        e7 s!"Av{df}{dr}_ok", e7 s!"Av{df}{dr}_pr", r φ 1, r ψ 0, e7 s!"Av{df}{dr}_rho", rflB, rflB]
     add v pf
     logT s!"{nam} {v} larger factor for all shapes; old term {1000000 * 6 * z * ep * (ρ * u) / (16 * eb * x)} ppm, z {z}" 0
     return v
@@ -310,7 +315,7 @@ def addS8 (DK F R td df dr z : Nat) (af : Array AF8) (shU : Array (Option Chess.
     let den := 1600 * 2 ^ 20 * 2 ^ 112 * p * z * ep * eb
     let v := cdiv (16 * p * z * eb * x + 16 * q * z * ep * yT + 16 * q * z * ep * yF + 6 * p * z ^ 2 * ep * (ρ * u)) den
     let pf ← apN ``V3_pair (com ++ [(`v, lit v), (`p, lit p), (`q, lit q), (`φy, ph8Y.e g td), (`YT, lit yT), (`YF, lit yF)])
-      [tb, hyp ``Chess.R8.yE ``Chess.R8.yI, hU, e7 s!"Av{df}{dr}_ok", r φ 1, r (ψ3 true) 0, r (ψ3 false) 0, r ψ 0, e7 s!"Av{df}{dr}_rho", rflB, rflB]
+      [tb, hyp ``Chess.R8.yE ``Chess.R8.yI, hU, e7 s!"Av{df}{dr}_ok", e7 s!"Av{df}{dr}_pr", r φ 1, r (ψ3 true) 0, r (ψ3 false) 0, r ψ 0, e7 s!"Av{df}{dr}_rho", rflB, rflB]
     add v pf
     logT s!"{nam} {v} surplus {1000000 * q * ep * (yT + yF) / (p * eb * x)} ppm, {p}/{q}; old term {1000000 * 6 * z * ep * (ρ * u) / (16 * eb * x)} ppm, z {z}" 0
     return v

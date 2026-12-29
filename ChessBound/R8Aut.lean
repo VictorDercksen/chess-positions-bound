@@ -16,6 +16,9 @@ structure AF8 where
   mx : List (List (Nat × Nat)) := []
   rows : List Nat := []
   bs : Array Bk := #[]
+  /-- states before the file, inner states -/
+  D : List Nat := []
+  T : List Nat := []
   deriving Inhabited
 
 /-- The automaton with the cut `c ≥ 1`, blocks of `W` states. -/
@@ -86,7 +89,7 @@ def blocks8 (au : Array Au) (fl : Nat → Fr) : Option (Array AF8) := Id.run do
       if src.length > 8 then return none
       rows := (rows ++ src).eraseDups
       bs := bs.push { Lo, T, src }
-    out := out.push { A := au[f]!, mx := fr.mx, rows, bs }
+    out := out.push { A := au[f]!, mx := fr.mx, rows, bs, D, T := (bs.toList.flatMap (·.T)).eraseDups }
     D := if fr.mx.isEmpty then rows else (rows.flatMap fun s => (fr.mx.getD s []).map (·.2)).eraseDups
     unless fr.mx.isEmpty do
       for b in List.range ((fr.mx.length + 7) / 8) do
