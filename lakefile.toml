@@ -1,5 +1,5 @@
 name = "chess-positions-bound"
-defaultTargets = ["ChessBound"]
+defaultTargets = ["ChessBound", "ChessSolve"]
 
 [[lean_lib]]
 name = "ChessBound"

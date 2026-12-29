@@ -21,6 +21,9 @@ The files in `proto/` are timing prototypes without correctness proofs.
 | `v4/`, `check_v4/` | a more general method for the lower bound, and the independent check of its main lemma. Paused: the class it reaches is not much larger than the one of `v3/`; the reasons are measured in `v4/REPORT.md` |
 | `v3/`, `check_v3/` | lower bound for positions with exactly one pawn, and its independent check. `wt.txt` is the same table as in `v2/` |
 | `lowlean/` | the lower bound that is proved in Lean |
+| `low2/` | programs for the lower bound of `ChessBound/RegOne.lean` (region method) |
+| `r6/`, `r6t/` | design and generators of the next upper bound, in progress |
+| `solve/`, `solve_won/` | values of positions: see `solve/REPORT.md` and `solve_won/REPORT.md` |
 | `v2/` | a larger lower bound without pawns, 7.45e40, with a simpler definition; confirmed with corrections, see `check_v2/`. The files `vecB_i.txt` (inputs of the count, large) are not included; `enumX.cpp` writes them |
 | `cegar/` | a rule for reachability that is always sound, tested on small boards: exact on most of them, not on all |
 | `check_lower/` | independent check of V0: confirmed, with corrections to the written proof |

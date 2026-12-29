@@ -6,7 +6,7 @@ A Lean 4 proof that at most
 
 chess positions are reachable from the initial position by legal moves, and that at least
 
-    1692096019191359544948018317024   (about 1.69 * 10^30)
+    21894940609163855688761132182836480   (about 2.19 * 10^34)
 
 are reachable. The lower bound is far from the likely truth; larger ones are proved on paper only, see [Status](#status).
 
@@ -20,8 +20,9 @@ see [Prior work and credits](#prior-work-and-credits).
 `Chess.reachable_card_joint` in `ChessBound/R5Final.lean`: there is an injective function from
 reachable positions into `Fin 989628016790905109130406427680813272172134616`.
 
-`Chess.reachable_card_lower` in `ChessBound/LowMain.lean` is the lower bound: there is an injective function from
-`Fin 1692096019191359544948018317024` into the reachable positions, for the same definition of reachable.
+`Chess.reachable_card_lower_region` in `ChessBound/RegOne.lean` is the lower bound: there is an injective function from
+`Fin 21894940609163855688761132182836480` into the reachable positions, for the same definition of reachable. The earlier
+`Chess.reachable_card_lower` in `ChessBound/LowMain.lean` gives 1692096019191359544948018317024 (about 1.69 * 10^30).
 
 Earlier upper bounds are kept: `Chess.reachable_card_special` in `ChessBound/R5Special.lean` gives
 1400306986842889221938821583220425915361075558 (about 1.40 * 10^45), `Chess.reachable_card_safe` in `ChessBound/MainSafe.lean` gives
@@ -51,10 +52,14 @@ dead positions) are ignored, which can only make the set of reachable positions 
 | `ChessBound/R5Table*.lean` | The bound for the kinds and colours of the officers, given the squares |
 | `ChessBound/R5Sq*.lean` | The sum over the board, one file for each square of a king |
 | `ChessBound/R5Final.lean` | The final theorem for the upper bound |
-| `ChessBound/Low*.lean` | The lower bound: a family of positions, each with an explicit way to reach it |
+| `ChessBound/Low*.lean` | The earlier lower bound: a family of positions, each with an explicit way to reach it |
+| `ChessBound/Reg*.lean` | The lower bound by the region method. The files `RegF*` are not used by the theorem |
+| `ChessBound/R6*.lean` | The next upper bound, in progress. `lake build` does not reach these files |
+| `ChessSolve/` | Who wins: certificates for forced mates and draws, see [Values of positions](#values-of-positions) |
 | `research/` | Working notes and programs for the next steps, not peer reviewed; see `research/README.md` |
 | `proto/` | Timing prototypes without correctness proofs |
-| `paper/` | Draft paper (LaTeX, PDF) and scripts that check its numbers |
+| `paper/` | Draft paper (LaTeX, PDF), scripts that check its numbers, and how it is updated: `paper/README.md` |
+| `AGENTS.md`, `work/` | How agents contribute, and the open work items |
 
 ## Status
 
@@ -68,22 +73,28 @@ Work in progress. Milestones are pushed as they are reached.
 | R5, part S | 1.40 * 10^45, with a better count of castling and en passant positions | proved in Lean |
 | R5 | 9.90 * 10^44, from the conditions of R2, R3 and R4 together | proved in Lean |
 | Lower bound L1 | at least 1.69 * 10^30 positions are reachable | proved in Lean |
+| Lower bound L2 | at least 2.19 * 10^34 positions are reachable | proved in Lean |
+| Reachable and won | at least 1.43 * 10^31 reachable positions have a proved winner | proved in Lean |
 | Lower bound on paper | at least 1.54 * 10^41 positions are reachable: 7.45 * 10^40 without pawns and 7.99 * 10^40 with exactly one pawn (partial count) | proofs on paper with computer checks, confirmed with corrections by independent checks, **not in Lean**; see `research/v2`, `check_v2`, `v3`, `check_v3` |
 | Earlier lower bounds on paper | 1.53 * 10^36 (V0, used by the later proofs) and 1.057 * 10^40 | the same; see `research/lower`, `check_lower`, `check_v1` |
 | E | an exact count by proving bounds from both sides | started, plan in `research/EXACT_PLAN.md` |
 
-## Values of positions (branch `solve`)
+## Values of positions
 
 `ChessSolve/` is a separate part about who wins, not about counting. It has certificates for forced mates and draws,
 checked in Lean. One certificate can cover a whole box of boards. See `research/solve/REPORT.md` for what is proved and
 what is only estimated.
 
+`Chess.reachable_won_card` in `ChessSolve/Won.lean`: at least 14326108128307251291488009682236 (about 1.43 * 10^31) positions are
+reachable and have a side that can force mate. In all of them Black mates in one move. See `research/solve_won/REPORT.md`.
+
 ## Check it
 
-    lake build            # about 5.5 hours one file at a time (LEAN_NUM_THREADS=1), 5 GB of memory, 9 GB of disk; needs elan, no other dependencies
+    lake build            # everything the theorems above need; needs elan, no other dependencies
     lake build ChessBound.R5Special  # only the bound 1.40 * 10^45, about 35 minutes
-    lake build ChessSolve  # certificates for the values of positions, about 10 minutes
-    lake build ChessBound.LowMain  # only the lower bound, about 16 minutes, 2.2 GB of memory
+    lake build ChessSolve  # certificates for the values of positions
+    lake build ChessBound.LowMain  # only the earlier lower bound, about 16 minutes, 2.2 GB of memory
+    lake build ChessBound.RegOne   # only the lower bound
     lake exe perft        # rule tests
 
 The proof uses only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`.

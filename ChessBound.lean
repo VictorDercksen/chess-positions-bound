@@ -13,3 +13,4 @@ import ChessBound.MainSafe
 import ChessBound.R5Special
 import ChessBound.R5Final
 import ChessBound.LowMain
+import ChessBound.RegOne

@@ -1,31 +1,38 @@
-# Trial of the first CI check. It runs for pushes to the branch ci-trial and for pull requests
-# into it. For a pull request it judges the merge of the request with ci-trial. GitHub takes this
-# file from that merge too, so a green result is feedback and not the deciding check.
+# The check for `main`. It runs for pushes to main and for pull requests into it. For a pull
+# request it judges the merge of the request with main. GitHub takes this file from that merge
+# too, so a green result is feedback and not the deciding check.
 #
-#   files  refuses a lakefile.lean, and Lean files that the build would skip. The script for
+#   files  refuses a lakefile.lean, and new Lean files that the build would skip. The script for
 #          this, tools/reach.py, comes from the target branch, never from the pull request.
+#          Files that the target branch already skips are listed, not refused.
 #   entry  judges the commit in minutes:
 #          1. `lake comparator --paranoid` on `Chess.reachable_inv`. The statement, and the
-#             rules of chess that it speaks about, are exported from `main`, never from the
-#             commit that is judged. A commit that changes the rules is refused.
-#          2. the move-count tests: Perft.lean from `main` against the rules judged.
-#   low2   rebuilds every Lean file of the branch low2 from an empty build folder. It takes
-#          hours, so it runs only when the commit message contains "[rebuild low2]".
+#             rules of chess that it speaks about, are exported from the trusted copy, never
+#             from the commit that is judged. A commit that changes the rules is refused.
+#          2. the move-count tests: the trusted Perft.lean against the rules judged.
+#   paper  checks the numbers in the paper against the Lean files, and compiles the paper if the
+#          commit changes it.
+#   full   builds everything from an empty build folder and prints the axioms of the main
+#          theorems. It takes one to three hours, so it runs only by hand (Actions, "check",
+#          "Run workflow") or for a push to main whose message contains "[full build]".
 #
+# The trusted copy is main for a pull request, and the previous main for a push.
 # No secrets, a read-only token, no caches. Until `main` holds statement files, the text of
 # the statement stands in this file.
-name: ci-trial
+name: check
 
 on:
   push:
-    branches: [ci-trial]
+    branches: [main, merge-check]
   pull_request:
-    branches: [ci-trial]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
+  TRUSTED: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before || 'main' }}
   LEAN_VERSION: 4.37.1
   LEAN_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
 
@@ -44,7 +51,7 @@ jobs:
       - name: Check out the target branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.base_ref || github.ref }}
+          ref: ${{ env.TRUSTED }}
           path: target
           persist-credentials: false
 
@@ -55,15 +62,24 @@ jobs:
             exit 1
           fi
 
-      - name: Every Lean file is reached by the build
+      - name: Every new Lean file is reached by the build
         if: success() || failure()
         run: |
+          set -euo pipefail
           if [ ! -f target/tools/reach.py ]; then
-            echo "::warning::tools/reach.py is not on the target branch yet, so skipped files were NOT checked"
+            echo "::warning::tools/reach.py is not in the trusted copy yet, so skipped files were NOT checked"
             exit 0
           fi
-          if ! python3 -I target/tools/reach.py head; then
-            echo "::error::The build would skip the files listed above. Import them from ChessBound.lean or from a module it reaches."
+          # Exit code 1 means that files are skipped. Anything else but 0 is a failure of the script.
+          python3 -I target/tools/reach.py target > known.txt || [ $? -eq 1 ]
+          python3 -I target/tools/reach.py head > now.txt || [ $? -eq 1 ]
+          LC_ALL=C sort -o known.txt known.txt
+          LC_ALL=C sort -o now.txt now.txt
+          echo "$(wc -l < now.txt) Lean files are skipped by the build, $(wc -l < known.txt) of them before this change" | tee -a "$GITHUB_STEP_SUMMARY"
+          LC_ALL=C comm -13 known.txt now.txt > new.txt
+          if [ -s new.txt ]; then
+            cat new.txt
+            echo "::error::The build would skip the new files listed above. Import them from ChessBound.lean, ChessSolve.lean or a module that these reach."
             exit 1
           fi
 
@@ -78,10 +94,10 @@ jobs:
           path: head
           persist-credentials: false
 
-      - name: Check out main
+      - name: Check out the trusted copy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ env.TRUSTED }}
           path: base
           persist-credentials: false
 
@@ -108,7 +124,7 @@ jobs:
           sudo apparmor_parser -r /etc/apparmor.d/bwrap
           bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all true
 
-      - name: Export the statement from main
+      - name: Export the statement from the trusted copy
         run: |
           set -euo pipefail
           test "$(cat base/lean-toolchain)" = "leanprover/lean4:v$LEAN_VERSION"
@@ -136,10 +152,10 @@ jobs:
           lake build Challenge
           lake env leanexport Challenge > ../challenge.ndjson
 
-      - name: Compare the proof with the statement from main
+      - name: Compare the proof with the trusted statement
         run: |
           set -euo pipefail
-          # Only Lean sources come from the commit to judge. The build settings come from main.
+          # Only Lean sources come from the commit to judge. The build settings come from the trusted copy.
           mkdir judge
           cp -r head/ChessBound judge/
           cp statement/lakefile.toml statement/lake-manifest.json statement/lean-toolchain \
@@ -163,64 +179,90 @@ jobs:
           {
             echo "Commit judged: \`$(git -C head rev-parse HEAD)\`"
             echo
-            echo "Statement and build settings from main: \`$(git -C base rev-parse HEAD)\`"
+            echo "Statement and build settings from: \`$(git -C base rev-parse HEAD)\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  low2:
-    name: Rebuild low2 from empty
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[rebuild low2]')
+  paper:
+    name: Numbers in the paper
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the commit to judge
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          persist-credentials: false
+
+      - name: Check out the trusted copy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TRUSTED }}
+          path: base
+          persist-credentials: false
+
+      - name: Numbers and Lean names
+        run: python3 -I head/paper/check_numbers.py
+
+      - name: Recompute the simplest bound
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          python3 -I head/paper/recompute.py | tee recompute.txt
+          grep -q '^matches ' recompute.txt
+
+      - name: Compile the paper if it changed
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          if cmp -s base/paper/paper.tex head/paper/paper.tex; then echo "paper.tex is unchanged"; exit 0; fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive-latex-extra texlive-fonts-recommended latexmk > /dev/null
+          mkdir out
+          cd head/paper
+          latexmk -pdf -no-shell-escape -interaction=nonstopmode -halt-on-error -outdir=../../out paper.tex > ../../out/run.txt || { tail -40 ../../out/run.txt; exit 1; }
+          if grep -E 'undefined (references|citations)|multiply defined' ../../out/paper.log; then exit 1; fi
+
+  full:
+    name: Build everything from empty
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full build]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
       # The large proof modules need up to 4.4 GB each, and the machine has 16 GB.
       LEAN_NUM_THREADS: 3
     steps:
-      - name: Check out low2
+      - name: Check out the commit to judge
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: low2
-          path: low2
-          persist-credentials: false
-
-      - name: Check out main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-          path: base
           persist-credentials: false
 
       - name: Install Lean
         run: *install_lean
 
-      - name: Same rules and build settings as main
+      - name: Build
         run: |
           set -euo pipefail
-          echo "low2: \`$(git -C low2 rev-parse HEAD)\`, main: \`$(git -C base rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
-          for f in ChessBound/Rules.lean lakefile.toml lake-manifest.json lean-toolchain; do cmp "base/$f" "low2/$f"; done
-          test ! -e low2/lakefile.lean
-          test ! -e low2/.lake
-
-      - name: Build the lower bound
-        working-directory: low2
-        run: |
-          set -euo pipefail
-          /usr/bin/time -v lake build ChessBound.RegOne
-          cat > "$RUNNER_TEMP/Axioms.lean" <<'EOF'
-          import ChessBound.RegOne
-          /-- info: 'Chess.reachable_card_lower_region' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-          #guard_msgs in #print axioms Chess.reachable_card_lower_region
-          #check @Chess.reachable_card_lower_region
-          EOF
-          lake env lean "$RUNNER_TEMP/Axioms.lean" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Build every other Lean file
-        if: success() || failure()
-        working-directory: low2
-        run: |
-          set -euo pipefail
-          targets=$(cd ChessBound && ls ./*.lean | sed 's|^\./|ChessBound.|; s|\.lean$||')
-          echo "$(echo "$targets" | wc -l) Lean files" | tee -a "$GITHUB_STEP_SUMMARY"
-          # shellcheck disable=SC2086
-          /usr/bin/time -v lake build $targets
+          test ! -e lakefile.lean
+          test ! -e .lake
+          echo "Commit built: \`$(git rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
+          /usr/bin/time -v lake build
           du -sh .lake
           df -h .
+
+      - name: Axioms of the main theorems
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/Axioms.lean" <<'EOF'
+          import ChessBound
+          import ChessSolve
+          /-- info: 'Chess.reachable_card_joint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+          #guard_msgs in #print axioms Chess.reachable_card_joint
+          /-- info: 'Chess.reachable_card_lower_region' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+          #guard_msgs in #print axioms Chess.reachable_card_lower_region
+          /-- info: 'Chess.reachable_won_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+          #guard_msgs in #print axioms Chess.reachable_won_card
+          #check @Chess.reachable_card_joint
+          #check @Chess.reachable_card_lower_region
+          #check @Chess.reachable_won_card
+          EOF
+          lake env lean "$RUNNER_TEMP/Axioms.lean" | tee -a "$GITHUB_STEP_SUMMARY"

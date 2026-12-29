@@ -3,7 +3,11 @@
 Integers of 40 or more digits must occur in the Lean sources or be a sum of numbers that do.
 Every Lean name in the correspondence table must be declared. Run recompute.py as well.
 """
-import re, os, glob
+import re, os, glob, sys
+bad = []
+def say(name, good, note='WRONG'):
+    if not good: bad.append(name)
+    print(f'{name:20}', 'ok' if good else note)
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, '..')
 tex = open(os.path.join(here, 'paper.tex')).read()
 src = ''.join(open(f).read() for f in glob.glob(os.path.join(root, 'ChessBound', '*.lean')) if 'Tab' not in f or 'R5Table' in f)
@@ -22,14 +26,15 @@ good4 = N4 - S5 - 4 * Nb   # the 64 squares; the inequality itself is Chess.R5.t
 assert good4 % 4 == 0
 ok = {plain, castle, ep, N, safe // 2, safe, S5, N3, N4, good4}
 big = {int(x) for x in re.findall(r'(?<!\d)\d{40,}(?!\d)', tex)}
-L1 = int(re.search(r'theorem reachable_card_lower[^\n]*Fin (\d+)', src).group(1))
-print('lower bound:', 'ok' if str(L1) in tex else 'WRONG')
-print('long integers:', 'ok' if big == ok else f'CHECK {big ^ ok}')
+L1 = int(re.search(r'theorem reachable_card_lower\b[^\n]*Fin (\d+)', src).group(1))
+say('lower bound', str(L1) in tex)
+say('long integers', big == ok, f'CHECK {big ^ ok}')
 table = tex[tex.index('This paper & Lean'):tex.index('\\caption{Statements')]
 for name in re.findall(r'\\lean\{([^}]*)\}', table):
     n = name.replace('\\_', '_').split('.')[-1]
-    print(f'{n:20}', 'ok' if re.search(rf'^(theorem|def|structure) (?:\w+\.)*{n}\b', src, re.M) else 'MISSING')
+    say(n, re.search(rf'^(theorem|def|structure) (?:\w+\.)*{n}\b', src, re.M), 'MISSING')
 rounded = {'5.182': plain, '1.40': N3, '1.367': safe, '0.990': N4}
 for k, v in rounded.items():
     d = len(k) - 2
-    print(k, 'ok' if f'{v / 10**45:.{d}f}' == k else 'WRONG')
+    say(k, f'{v / 10**45:.{d}f}' == k)
+sys.exit(f'not ok: {bad}' if bad else 0)
