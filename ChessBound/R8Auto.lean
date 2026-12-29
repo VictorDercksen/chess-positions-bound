@@ -132,9 +132,6 @@ end
 
 /-! ## One inner state of the automaton -/
 
-theorem getD_rangeN {α : Type} (n : Nat) (g : Nat → α) (d : α) {j : Nat} (hj : j < n) : ((List.range n).map g).getD j d = g j := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]; rfl
-
 theorem vc7_emb {α : Type} (k : Nat) (c c' : α → Cl) (hp : ∀ a, (c a).p = (c' a).p) (ht : ∀ a, ∀ j < 2, (c a).tm (k + j) = ((c' a).tm j).map (shT k))
     (hl : ∀ a, ∀ j < 2, ∀ tm ∈ (c' a).tm j, tm.j < 2) {Φ Φ' : List Bool → Fn} (hΦ : ∀ w, ∀ j < 2, Φ w (k + j) = Φ' w j) (l : List α) (w : List Bool)
     {j : Nat} (hj : j < 2) : vc7 Φ (l.map c) w (k + j) = vc7 Φ' (l.map c') w j := by

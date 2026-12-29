@@ -23,6 +23,9 @@ def fileL (E : Nat → Nat → Nat) (V : Nat → Nat → Fl → Fl → Nat) (DK 
     out := (List.range 2).map (outL DK df dr (C f dr) f)
     mx := [] }
 
+theorem getD_rangeN {α : Type} (n : Nat) (g : Nat → α) (d : α) {j : Nat} (hj : j < n) : ((List.range n).map g).getD j d = g j := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]; rfl
+
 section
 variable {u : Nat → Nat → Sh} {DK df dr : Nat}
 
@@ -75,7 +78,7 @@ theorem fileL_pth {E : Nat → Nat → Nat} {V : Nat → Nat → Fl → Fl → N
         · rw [hh] at h1; cases h1
         · rfl
   · show ((List.range 2).map (outL DK df dr (C f dr) f)).getD (kbV u DK df dr f 8).toNat none = _
-    rw [getD_range_map _ _ (toNat_lt _)]
+    rw [getD_rangeN _ _ _ (toNat_lt _)]
     unfold outL kbV
     by_cases hF : f = df
     · rw [ite_eq_left hF, hk2 hF, ite_eq_left hF]
