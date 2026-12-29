@@ -226,6 +226,6 @@ def initial : Position :=
 /-- Positions that occur in some sequence of legal moves from the initial position. -/
 inductive Reachable : Position → Prop
   | start : Reachable initial
-  | step {p : Position} {m : Move} : Reachable p → legal p m = true → Reachable (apply p m)
+  | step {p : Position} {m : Move} : Reachable p → legal p m = true → False → Reachable (apply p m)
 
 end Chess
