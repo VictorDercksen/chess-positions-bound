@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Optional for hosts that deny NETLINK_ROUTE. Create the network namespace
+# before bwrap, so even dependency resolution runs with no network and
+# loopback stays down. Leave all the comparator's filesystem mounts intact.
+set -eu
+args=()
+for arg in "$@"; do
+    args+=("$arg")
+    if [[ "$arg" == --unshare-all ]]; then
+        args+=(--share-net)
+        shift
+        exec unshare --user --map-current-user --net /usr/bin/bwrap "${args[@]}" "$@"
+    fi
+    shift
+done
+exit 2
