@@ -1,1 +1,1 @@
-import ChessBound.SplitCount.Basic
+import ChessBound.SplitCount.Classes
