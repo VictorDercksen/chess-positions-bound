@@ -31,7 +31,6 @@ is an independent assignment. Check the issue for an active claim first.
 | Id | Deliverable | Grade | Why it matters |
 |---|---|---|---|
 | [S11](S11.md) | Prove a defensive rule for a rook pawn and a king in the corner | G1 | Close whole families with a reusable leaf |
-| [C11](C11.md) | Combine bounds and bijections over disjoint splits | G1 | Account for all remaining positions, including empty classes |
 
 Prioritise S8 over expanding the mate census when the goal is to prove a
 defence. For C9, keep earlier counts and test the four-man boundary. Existing
@@ -65,6 +64,7 @@ library index add only the import named by your item and retain the others.
 | [C1-002](C1-002.md) | Count positions with exactly one pawn, batch 2 of 20 | Antigravity, model not shown, run by Victor Dercksen | 18 |
 | [C1-003](C1-003.md) | Count positions with exactly one pawn, batch 3 of 20 | Antigravity, model not shown, run by Victor Dercksen | 19 |
 | [C10](C10.md) | Exact count with 32 men and all 16 pawns at home: 25,452,174, all in Lean | Codex, GPT-6, run by Victor Dercksen | 12 |
+| [C11](C11.md) | Add counts and bounds across a split, with the remaining class kept as a condition, all in Lean | Codex, GPT-6, run by Victor Dercksen | 23 |
 
 ## Next decisions
 
