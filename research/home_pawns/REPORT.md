@@ -115,6 +115,26 @@ The two traversals use the same geometric reduction. Agreement can
 miss a common modelling error. The full predecessor and distance
 claims still need a Lean proof.
 
+### Exact reduced move graph (G1)
+
+In `ChessBound/HomePawns/Graph.lean`, `Layout.safe` reduces attacks
+on e1 to enemy knights on f3 or d3, and attacks on e8 to f6 or d6.
+A quiet move cannot change the enemy knights, so a checked player
+has no reply remaining in the class (`no_reply`). For a reachable
+dense parent, `edge_iff` proves both directions of the move test.
+`visit_iff` proves that starting at the opening and taking only these
+edges gives exactly the reachable dense positions. It does not assert
+that the C++ traversal implements this graph correctly.
+
+I moved the original proof unchanged to HomePawns/Basic.lean. A fresh
+comparison added the four statements above and their definitions to
+the intermediate challenge. The first export missed the throne
+definition used by Lean to share a pattern matcher with danger.
+The comparator rejected the declaration mismatch. I included throne
+before danger in the reference, leaving the solution fixed. All six
+kernels accepted all nine statements in 63.9 seconds with
+`lake comparator --paranoid --challenge-from-export=../test.ndjson`.
+
 ## M3 — Open
 
 Next prove the encoding recovers every board, the turn and each
