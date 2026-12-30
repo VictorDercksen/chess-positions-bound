@@ -15,3 +15,4 @@ import ChessBound.R5Final
 import ChessBound.LowMain
 import ChessBound.RegOne
 import ChessBound.Few
+import ChessBound.HomePawns
