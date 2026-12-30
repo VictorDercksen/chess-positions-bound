@@ -1,8 +1,8 @@
-import ChessBound.HomePawns.Formula
+import ChessBound.HomePawns.Paths
+import ChessBound.HomePawns.Coverage
 import ChessBound.HomePawns.Rows
 
-/-! C10. A numerical upper bound and a reduction to counting the
-reachable indices of a finite graph. No external count is assumed. -/
+/-! C10. Exact count of reachable positions with 32 men and all pawns at home. No external count is assumed. -/
 namespace Chess
 open HomePawns
 
@@ -22,18 +22,13 @@ theorem reachable_home_pawns_upper :
   exact (decode_encode hp ((dense_iff _).mpr dp)).symm.trans
     ((congrArg decode e).trans (decode_encode hq ((dense_iff _).mpr dq)))
 
-/-- To obtain the exact C10 conclusion it suffices to count a closed set
-of indices with a strictly decreasing parent certificate. -/
-theorem HomePawns.card_of_ranked {N : Nat} {selected : Index → Prop} {distance : Index → Nat}
-    (cert : Ranked selected distance)
-    (count : ∃ f : Fin N → {i // selected i}, Function.Injective f ∧ Function.Surjective f) :
+private theorem count_seen {N : Nat}
+    (count : ∃ f : Fin N → {i // Seen i}, Function.Injective f ∧ Function.Surjective f) :
     ∃ g : Fin N → {p : Position // Reachable p ∧
       allSq.countP (fun s => (p.board s).isSome) = 32 ∧
       (∀ s : Sq, rank s = 1 → p.board s = some ⟨.white, .pawn⟩) ∧
       (∀ s : Sq, rank s = 6 → p.board s = some ⟨.black, .pawn⟩)},
       Function.Injective g ∧ Function.Surjective g := by
-  have eq : selected = Seen := funext fun i => propext (cert.exact i)
-  rw [eq] at count
   obtain ⟨f,inj,sur⟩ := count
   have pred : (fun p : Position => Reachable p ∧
       allSq.countP (fun s => (p.board s).isSome) = 32 ∧
@@ -47,6 +42,20 @@ theorem HomePawns.card_of_ranked {N : Nat} {selected : Index → Prop} {distance
   obtain ⟨i,rfl⟩ := indexed_bijection.2 p
   obtain ⟨j,rfl⟩ := sur i
   exact ⟨j,rfl⟩
+
+/-- To obtain the exact C10 conclusion it suffices to count a closed set
+of indices with a strictly decreasing parent certificate. -/
+theorem HomePawns.card_of_ranked {N : Nat} {selected : Index → Prop} {distance : Index → Nat}
+    (cert : Ranked selected distance)
+    (count : ∃ f : Fin N → {i // selected i}, Function.Injective f ∧ Function.Surjective f) :
+    ∃ g : Fin N → {p : Position // Reachable p ∧
+      allSq.countP (fun s => (p.board s).isSome) = 32 ∧
+      (∀ s : Sq, rank s = 1 → p.board s = some ⟨.white, .pawn⟩) ∧
+      (∀ s : Sq, rank s = 6 → p.board s = some ⟨.black, .pawn⟩)},
+      Function.Injective g ∧ Function.Surjective g := by
+  have eq : selected = Seen := funext fun i => propext (cert.exact i)
+  rw [eq] at count
+  exact count_seen count
 
 /-- The waiting king was safe before the last move, so two enemy knights
 cannot be giving check at the same time. -/
@@ -75,8 +84,7 @@ theorem home_pawns_blocked :
   · intro i j e
     exact blocked_distinct (congrArg Subtype.val e)
 
-/-- The two remaining obligations for the proposed total. Both the row
-counts and the descending chains must be proved to use this reduction. -/
+/-- Alternative reduction using a single decreasing rank on indices. -/
 theorem HomePawns.card_of_rows_and_parents
     (rows : ∀ r, ∃ xs, Row r xs) (distance : Index → Nat)
     (earlier : ∀ i, Candidate i → i ≠ root →
@@ -111,5 +119,26 @@ theorem reachable_home_pawns_filtered_upper :
     ((Classical.choose_spec (sur ⟨_,enter p hp a⟩)).symm.trans
       ((congrArg f e).trans (Classical.choose_spec (sur ⟨_,enter q hq b⟩))))
   exact Subtype.ext ((position_read hp a).symm.trans ((congrArg position k).trans (position_read hq b)))
+
+/-- The finite paths from the opening establish sufficiency of the filter. -/
+theorem HomePawns.candidate_iff (i) : Candidate i ↔ Seen i := by
+  refine ⟨?_,Seen.candidate⟩
+  intro h
+  have ok := (Bits.target_bit (unpack i)).mpr (by rw [index_unpack]; exact h)
+  have v := (Bits.all_paths Bits.coverage _ _ ok).2
+  rw [Bits.coords_pos] at v
+  exact (seen_iff i).mpr ⟨h.1,(visit_iff _).mp v⟩
+
+/-- All rights configurations included, with interchangeable knights counted once. -/
+theorem reachable_home_pawns_card :
+    ∃ g : Fin 25452174 → {p : Position // Reachable p ∧
+      allSq.countP (fun s => (p.board s).isSome) = 32 ∧
+      (∀ s : Sq, rank s = 1 → p.board s = some ⟨.white,.pawn⟩) ∧
+      (∀ s : Sq, rank s = 6 → p.board s = some ⟨.black,.pawn⟩)},
+      Function.Injective g ∧ Function.Surjective g := by
+  have e : Candidate = Seen := funext fun i => propext (candidate_iff i)
+  have count := candidate_card
+  rw [e] at count
+  exact count_seen count
 
 end Chess

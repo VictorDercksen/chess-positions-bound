@@ -1,7 +1,14 @@
 # C10 — 32 men with all pawns on their original squares
 
-Base `acf22689758a12dba651332c126ae0dc9312e3d1`. The exact cardinality
-challenge is open. The following results concern this class alone.
+**G1.** Exactly **25,452,174** positions are reachable with 32 men and
+all 16 pawns at home, including lost castling rights. The clean C10
+comparator accepted `Chess.reachable_home_pawns_card`. The independent
+traversal agrees for every rights mask. M1, M2 and M3 are complete.
+This result concerns only this class. It gives no evaluation of the
+starting position.
+
+Base `acf22689758a12dba651332c126ae0dc9312e3d1`. The sections below
+record the milestones in order. The final comparison is at the end.
 
 ## M1 — No return and move geometry (G1)
 
@@ -112,8 +119,8 @@ a missed candidate with a possible last move. No discrepancy was found.
 | All | 50984802 | 25492401 | 40227 | 25452174 | 29 |
 
 The two traversals use the same geometric reduction. Agreement can
-miss a common modelling error. The full predecessor and distance
-claims still need a Lean proof.
+miss a common modelling error. The exact proof below establishes reachability directly.
+The distance histogram remains an experimental result.
 
 ### Exact reduced move graph (G1)
 
@@ -166,7 +173,7 @@ In a fresh reference copy of main at the base above, use the C9 setup
 with only `ChessBound.Rules` imported. Retain the full C10 position
 predicate. The intermediate statement is an **injection** from that
 subtype into `Fin 28627830`, named `Chess.reachable_home_pawns_upper`.
-This is a separate theorem. C10 still requires the exact bijection.
+This separate theorem was an intermediate upper bound.
 
 Use `lake build Challenge` and
 `lake env leanexport Challenge > ../test.ndjson` in the reference copy.
@@ -215,7 +222,7 @@ without --paranoid (112.6 s including export). The comparator checks
 preceded the final conditional row assembly. The final module build,
 axiom audit, skipped-file comparison and both paper number checks passed.
 
-### A formula to test, and the two remaining obligations
+### Candidate formula and initial proof obligations
 
 **G5 for the board count.** `python3 research/home_pawns/check.py`
 also evaluates a square-colour formula and compares each rights
@@ -237,11 +244,11 @@ checks, fix the second pair on its two checking squares and keep
 the first pair off all four checking squares. The fixed pair contributes
 even parity. Subtract the listed exceptions for this rook configuration.
 
-**Lean status.** `sum_proposed` evaluates the sum of the 81 arithmetic
+**At the formula stage.** `sum_proposed` evaluates the sum of the 81 arithmetic
 expressions in the kernel. It does not establish that each expression
 counts the intended boards. `Seen.candidate` proves the filter loses no
 reachable position. `card_of_rows_and_parents` shows precisely what is
-still needed to establish the numerical bijection.
+needed for one route to the numerical bijection.
 
 1. For each rook configuration, exhibit a duplicate-free enumeration
    of just its surviving indices with the proposed length (`Row`).
@@ -250,7 +257,8 @@ still needed to establish the numerical bijection.
    `ranked_of_parents` then supplies closure. No shortest-path claim
    is needed.
 
-The final comparator has not accepted a numerical bijection.
+The final construction below uses the first obligation and supplies
+finite paths directly in place of the second.
 
 ### M3 progress — exact candidate count
 
@@ -275,5 +283,135 @@ in check_partial.sh uses the stronger bound. The run of
 `bash research/home_pawns/check_partial.sh` from a staged tree took
 207.8 s including reference export. The default kernel accepted
 Chess.reachable_home_pawns_filtered_upper, the double check exclusion
-and the 51 witnesses. Same sandbox setup as M1. The numerical
-bijection still needs a lower bound.
+and the 51 witnesses. Same sandbox setup as M1. This was the last intermediate check before the path construction.
+
+## M2 and M3 — paths for every survivor
+
+The initial search used all legal in-class moves. In a second experiment
+I disabled inward moves by rooks that had already returned home. The
+set of visited keys was unchanged. A separate experiment seeded each
+rook configuration with transfers from earlier configurations, then
+alternated white and black knight steps. This suggested the limits in
+Coverage. The Lean proof checks those limits directly. No distances,
+parents, or search results are read by the proof.
+
+1. Give each rook weight 0 at home with its right, 1 inward, and 2 at
+   home without its right. The sum strictly increases on the rook
+   transfers used by the construction. This restriction is needed
+   only to exhibit paths. The necessity proof allows every legal move.
+2. For weight zero the initial board is the only seed, with both
+   labellings of each pair of knights. Otherwise try every rook with
+   positive weight. Move it forward by one stage from an already
+   reached position of smaller weight. Transfer verifies the squares,
+   ownership, and exact castling update. The target must have space,
+   the moving side must be correct and its king must be safe.
+3. For each knight coordinate, shift the set by a multiple of its
+   base-40 stride. Filter by its destination coordinate. Shifts proves
+   that every surviving bit has a source differing in just that
+   coordinate, with a genuine knight jump and no wrap. Moves proves
+   that the resulting board is the one produced by the reduced move
+   and that the king and rook rights are unchanged.
+4. Keep the old bits when adding a half-step. Paths proves by
+   induction that every bit carries a finite path from the opening.
+   Coverage checks inclusion of the entire target at 21 half-steps
+   in the opening configuration and six in each of the other 80.
+   These are local rounds after seeding. They do not assert shortest
+   distances. The search need not enumerate every possible move.
+5. For the ordered coordinates, target membership is equivalent to
+   Candidate. Applying the path theorem gives the missing implication
+   to Seen. The reverse implication uses the earlier necessary
+   conditions. Compose the row bijection with the index bijection to
+   recover the positions in the statement, including turn, all four
+   individual rights and the empty en passant field.
+
+The first Coverage build checked the groups but failed on the final
+arithmetic step reassembling their indices. The proof now uses
+`Nat.div_add_mod` and positivity of each nonzero index explicitly.
+Groups of four keep the large reductions separate. The checks use
+ordinary kernel reduction, with no compiled oracle.
+
+### Independent replay and rights masks
+
+A clean archive passed `python3 research/home_pawns/check.py` in 23.1 s.
+The largest child used 1,312,476 KiB. The check builds and runs the
+unchanged m0.cpp, the ternary rank.cpp and naive_m0.py. All 30 layers
+and all 16 rights buckets of the two full traversals agreed. Python
+agreed through nine plies. The Reached column above also matches
+the row lengths grouped using the actual castling flags. To repeat
+this last cross-check, save the following in a temporary file and
+use `lake env lean` on it after building ChessBound.HomePawns.Formula.
+
+```lean
+import ChessBound.HomePawns.Formula
+open Chess.HomePawns
+
+def mask (r : RookId) : Nat :=
+  let c := rights r
+  c.wq.toNat + 2*c.wk.toNat + 4*c.bq.toNat + 8*c.bk.toNat
+
+def bucket (m : Nat) :=
+  (((List.finRange 81).filter fun r => mask r == m).map proposed).sum
+
+set_option maxRecDepth 10000
+set_option maxHeartbeats 50000000
+example : (List.range 16).map bucket =
+    [5027596,2513842,2513748,1256897,2513746,1256896,1256848,628261,
+     2513844,1256945,1256897,628636,1256898,628636,628260,314224] := by decide +kernel
+```
+
+### Negative controls
+
+In a separate temporary file importing ChessBound.HomePawns.Flood,
+I opened Chess.HomePawns.Bits and used the same options as Coverage.
+Lean accepted both of the following in 10.7 s, peak RSS 2,058,536 KiB.
+
+```lean
+example : verify 0 20 = false := by decide +kernel
+example : verify 1 5 = false := by decide +kernel
+```
+
+Removing one half-step from either of these searches leaves some
+candidate bits uncovered. This checks that the coverage test can
+detect an incomplete path construction.
+
+## Final comparison (G1)
+
+Run from the repository root with Lean 4.37.1 on Linux.
+
+```sh
+export LEAN_NUM_THREADS=3
+bash research/home_pawns/check.sh
+python3 research/home_pawns/check.py
+```
+
+The shell script creates two clean archives and adds the Challenge
+library only in those copies. It exports the work/C10.md statement
+with 25452174 substituted for N, importing only ChessBound.Rules
+from the pinned main commit. It runs `lake build Challenge` and
+`lake env leanexport Challenge > ../challenge.ndjson` there. In the
+solution copy the command is
+`lake comparator --challenge-from-export=../challenge.ndjson`.
+It checks only Chess.reachable_home_pawns_card. The default Lean
+kernel accepted the solution in 493.8 s including export and clean
+build (74 jobs, 166 s for Coverage). The same host-specific
+COMPARATOR_BWRAP setup as M1 was needed. The earlier six-kernel
+checks apply only to intermediate theorems. I did not run
+`--paranoid` on the final count.
+
+The judged source tree was `dbe6f6e4922758a3b23a7edacc80ffa702df9e5b`
+before this report update. No proof or script changed after that run.
+The Rules file, toolchain and build configuration match the base.
+An audit of the clean build with `#print axioms` on the exact theorem,
+candidate_iff, candidate_card, coverage and rows listed only propext,
+Classical.choice and Quot.sound.
+
+The host exposed nine CPUs and about 9.7 GiB of RAM. A second
+`taskset -c 0-3 lake build ChessBound.HomePawns` with cached earlier
+modules and three Lean threads took 143.3 s. The largest child used
+3,321,332 KiB. This is the module measurement, separate from the
+comparator wrapper. All 17 tests from `lake exe perft` passed in
+21.2 s. `python3 -I tools/reach.py .` listed the same 580 skipped
+files as before. Both `python3 -I paper/check_numbers.py` and
+`python3 -I paper/values/check_numbers.py` passed. I built the C10
+dependency graph, not the entire repository. No external proof data
+are required.
