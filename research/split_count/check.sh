@@ -23,3 +23,20 @@ lake env leanexport Challenge > ../challenge.ndjson
 cp lakefile.toml Challenge.lean comparator.json ../judge/
 cd ../judge
 lake comparator --paranoid --challenge-from-export=../challenge.ndjson
+cat > Audit.lean <<'LEAN'
+import ChessBound.SplitCount
+open Chess Chess.SplitCount
+#print axioms reachable_split_lower
+#print axioms reachable_split_upper
+#print axioms reachable_split_exact
+#print axioms dense_not_sparse
+#print axioms three_way_lower
+#print axioms three_way_upper
+#print axioms three_way_exact
+#print axioms Tiny.repeated_empty
+#print axioms Tiny.enumeration
+#print axioms Tiny.split_counts
+#print axioms Tiny.double_count
+LEAN
+lake build ChessBound.SplitCount
+lake env lean Audit.lean
