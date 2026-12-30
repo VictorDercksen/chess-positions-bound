@@ -251,3 +251,29 @@ still needed to establish the numerical bijection.
    is needed.
 
 The final comparator has not accepted a numerical bijection.
+
+### M3 progress — exact candidate count
+
+**G1 upper bound.** The first obligation above is closed. There are
+exactly 25,452,174 candidate indices. Every visited index is a candidate.
+The filtered upper bound alone does not prove reachability of all of them.
+
+Grid uses a bit per labelled placement in a base-40 word. Placement,
+Turn and Canonical relate these bits to the chess predicates, including
+the individual rights, both king tests and all permutations of each
+blocked index. Only increasing pairs enter the count. Population proves
+the parallel addition of adjacent fields agrees with the length of
+the filtered list of bit indices. Totals compares the result with
+the proposed expression for each rook configuration. Rows constructs
+each duplicate-free list and proves completeness and its length.
+
+An initial joint reduction peaked at 6,878,168 KiB, over the module
+limit. Three sequential groups of 27 with asynchronous elaboration
+disabled took 19.5 s and 3,255,184 KiB in the standalone test. The clean
+build took 24 s for Totals. At this revision the intermediate challenge
+in check_partial.sh uses the stronger bound. The run of
+`bash research/home_pawns/check_partial.sh` from a staged tree took
+207.8 s including reference export. The default kernel accepted
+Chess.reachable_home_pawns_filtered_upper, the double check exclusion
+and the 51 witnesses. Same sandbox setup as M1. The numerical
+bijection still needs a lower bound.

@@ -1,4 +1,5 @@
 import ChessBound.HomePawns.Formula
+import ChessBound.HomePawns.Rows
 
 /-! C10. A numerical upper bound and a reduction to counting the
 reachable indices of a finite graph. No external count is assumed. -/
@@ -86,5 +87,29 @@ theorem HomePawns.card_of_rows_and_parents
       (∀ s : Sq, rank s = 6 → p.board s = some ⟨.black,.pawn⟩)},
       Function.Injective g ∧ Function.Surjective g :=
   card_of_ranked (ranked_of_parents earlier) (assemble rows)
+
+/-- Count every placement surviving the necessary conditions exactly once. -/
+theorem HomePawns.candidate_card :
+    ∃ f : Fin 25452174 → {i // Candidate i}, Function.Injective f ∧ Function.Surjective f :=
+  assemble Bits.rows
+
+theorem reachable_home_pawns_filtered_upper :
+    ∃ f : {p : Position // Reachable p ∧
+      allSq.countP (fun s => (p.board s).isSome) = 32 ∧
+      (∀ s : Sq, rank s = 1 → p.board s = some ⟨.white,.pawn⟩) ∧
+      (∀ s : Sq, rank s = 6 → p.board s = some ⟨.black,.pawn⟩)} →
+      Fin 25452174, Function.Injective f := by
+  obtain ⟨f,_,sur⟩ := candidate_card
+  have enter (p : Position) (hp : Reachable p) (h : Dense p) : Candidate (readIndex p) :=
+    (visit_index ((visit_iff p).mpr ⟨hp,h⟩)).candidate
+  refine ⟨fun p => Classical.choose (sur ⟨_,enter p.val p.property.1
+    ((dense_iff _).mpr p.property.2)⟩), ?_⟩
+  rintro ⟨p,hp,dp⟩ ⟨q,hq,dq⟩ e
+  have a := (dense_iff _).mpr dp
+  have b := (dense_iff _).mpr dq
+  have k : readIndex p = readIndex q := congrArg Subtype.val
+    ((Classical.choose_spec (sur ⟨_,enter p hp a⟩)).symm.trans
+      ((congrArg f e).trans (Classical.choose_spec (sur ⟨_,enter q hq b⟩))))
+  exact Subtype.ext ((position_read hp a).symm.trans ((congrArg position k).trans (position_read hq b)))
 
 end Chess

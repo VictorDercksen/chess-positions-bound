@@ -17,12 +17,12 @@ printf '\n[[lean_lib]]\nname = "Challenge"\n' >> lakefile.toml
 cat > Challenge.lean <<'LEAN'
 import ChessBound.Rules
 namespace Chess
-theorem reachable_home_pawns_upper :
+theorem reachable_home_pawns_filtered_upper :
     ∃ f : {p : Position // Reachable p ∧
       allSq.countP (fun s => (p.board s).isSome) = 32 ∧
       (∀ s : Sq, rank s = 1 → p.board s = some ⟨.white,.pawn⟩) ∧
       (∀ s : Sq, rank s = 6 → p.board s = some ⟨.black,.pawn⟩)} →
-      Fin 28627830, Function.Injective f := sorry
+      Fin 25452174, Function.Injective f := sorry
 theorem reachable_home_pawns_no_double {p : Position} (hp : Reachable p)
     (n : allSq.countP (fun s => (p.board s).isSome) = 32)
     (w : ∀ s : Sq, rank s = 1 → p.board s = some ⟨.white,.pawn⟩)
@@ -40,7 +40,7 @@ end Chess
 LEAN
 cat > comparator.json <<'JSON'
 {"challenge_module": "Challenge", "solution_module": "ChessBound.HomePawns",
- "theorem_names": ["Chess.reachable_home_pawns_upper", "Chess.reachable_home_pawns_no_double",
+ "theorem_names": ["Chess.reachable_home_pawns_filtered_upper", "Chess.reachable_home_pawns_no_double",
                    "Chess.home_pawns_blocked"],
  "definition_names": [], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}
 JSON
