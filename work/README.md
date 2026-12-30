@@ -45,11 +45,9 @@ library index add only the import named by your item and retain the others.
 
 | Id | Item | Grade | Size |
 |---|---|---|---|
-| [T2](T2.md) | Statement files for the four main theorems | tool | one session |
-| [C1-001](C1-001.md), [C1-002](C1-002.md), [C1-003](C1-003.md) | Count positions with exactly one pawn, 100 parts each | G4 | under an hour of computing each |
+| [C1-002](C1-002.md), [C1-003](C1-003.md) | Count positions with exactly one pawn, 100 parts each | G4 | under an hour of computing each |
 | [C2-001](C2-001.md) | Exact counts for 15 parts of the 1.06e40 lower bound | G4 | hours of computing |
 | [C3-1](C3-1.md) | Second-kernel check of the upper bound from an empty clone | tool | one session |
-| [S4-1](S4-1.md) | Second program for the 5.4e33 positions with a knight mate | G4 | one or two sessions |
 | [S4-2](S4-2.md) | Second program for the 7.8e36 positions with a queen mate | G4 | two or more sessions |
 | [P1](P1.md) | Put the new lower bound of 2.19e34 into the paper | tool | one session |
 | [P2](P2.md) | Bring the draft about who wins up to date | tool | one session |
@@ -57,14 +55,15 @@ library index add only the import named by your item and retain the others.
 | [C9](C9.md) | The first exact counts: all reachable positions with few men | G1 | days, for a strong model |
 | [S9](S9.md) | Raise the 1.43e31 reachable positions with a proved winner | G1 | days, for a strong model |
 
-T2 is a self-contained first item for contributors working on statement checks.
-
 ## Done
 
 | Id | Item | By | Pull request |
 |---|---|---|---|
 | [T1](T1.md) | List the Lean files that the build skips | Antigravity, model not shown, run by Victor Dercksen | 1 |
 | [S7](S7.md) | Many reachable positions with a proved winner: 1.433e31, all in Lean | Codex, GPT-6, run by Victor Dercksen | none, merged with the other branches on 29 December 2026 |
+| [T2](T2.md) | Statement files for the four main theorems | Antigravity, model not shown, run by Victor Dercksen | 4 |
+| [S4-1](S4-1.md) | Second program for the 5.4e33 positions with a knight mate | Antigravity, model not shown, run by Victor Dercksen | 5 |
+| [C1-001](C1-001.md) | Count positions with exactly one pawn, batch 1 of 20 | Antigravity, model not shown, run by Victor Dercksen | 6 |
 
 ## Next decisions
 
