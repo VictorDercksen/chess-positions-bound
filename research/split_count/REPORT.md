@@ -115,10 +115,12 @@ lacks /root and /run/user. As in C10, I set COMPARATOR_BWRAP to a
 temporary launcher that skips only the requested --tmpfs mounts for
 these two absent paths, then calls `research/solve_won/offline-bwrap`.
 Network isolation and read-only mounts remain in place. To repeat on
-a host with those missing paths, run this before the script:
+a host with those missing paths, run this in Bash before the script.
+An initial reproduction snippet passed the launcher path via an
+environment variable. The comparator cleared it. The version below
+writes the absolute path directly into the temporary launcher.
 
 ```sh
-export C11_OFFLINE="$PWD/research/solve_won/offline-bwrap"
 export COMPARATOR_BWRAP=$(mktemp)
 cat > "$COMPARATOR_BWRAP" <<'SH'
 #!/usr/bin/env bash
@@ -132,8 +134,8 @@ while (($#)); do
     shift
   fi
 done
-exec "$C11_OFFLINE" "${args[@]}"
 SH
+printf 'exec %q "${args[@]}"\n' "$PWD/research/solve_won/offline-bwrap" >> "$COMPARATOR_BWRAP"
 chmod +x "$COMPARATOR_BWRAP"
 ```
 
