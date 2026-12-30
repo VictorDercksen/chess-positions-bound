@@ -135,10 +135,54 @@ before danger in the reference, leaving the solution fixed. All six
 kernels accepted all nine statements in 63.9 seconds with
 `lake comparator --paranoid --challenge-from-export=../test.ndjson`.
 
-## M3 — Open
+## M3 — Encoding and a proved upper bound
 
-Next prove the encoding recovers every board, the turn and each
-individual right. Prove the restricted step relation corresponds to
-legal moves, then check the decreasing ranks and disjoint counts in
-Lean. The final C10 comparator must accept `Chess.reachable_home_pawns_card`.
-No numerical result above has passed that challenge.
+**G1.** `Chess.reachable_home_pawns_upper` gives an injection from the
+full predicate of C10 into `Fin 28627830`. This is an upper bound for
+this class, with no restriction on the number of plies. The proof
+does not use any output of the numerical experiments.
+
+* Material.lean proves that a knight jump or a paired rook move
+  preserves two knights per colour and one rook per wing.
+* Pairs.lean indexes the 780 unordered pairs in the exact square
+  order used in rank.cpp. Rooks.lean recovers each ternary digit.
+  Rights distinguish a rook at home after an excursion from one
+  that never moved.
+* Encoding.lean proves both inverse laws. Decoding a reachable dense
+  position's key restores the entire position. Reading any non-overlapping
+  decoded key restores that key, even before checking reachability.
+* Indexed.lean gives the flat index `(r * 780 + w) * 780 + b`.
+  There are 49,280,400 raw slots, including overlaps. The initial
+  index is 543658, with digits (0, 696, 778). `indexed_bijection`
+  pairs the **visited** indices with precisely the desired positions.
+* Compact.lean removes the four rook squares before choosing the white
+  pair, leaving 630 choices on 36 squares. Removing that pair leaves
+  561 choices on 34 squares for Black. The injection uses
+  81 × 630 × 561 = 28,627,830 slots. Some have no legal history.
+
+### Independent statement check
+
+In a fresh reference copy of main at the base above, use the C9 setup
+with only `ChessBound.Rules` imported. Retain the full C10 position
+predicate. The intermediate statement is an **injection** from that
+subtype into `Fin 28627830`, named `Chess.reachable_home_pawns_upper`.
+This is a separate theorem. C10 still requires the exact bijection.
+
+Use `lake build Challenge` and
+`lake env leanexport Challenge > ../test.ndjson` in the reference copy.
+With just this theorem in comparator.json and the same solution module,
+permitted axioms and host mount setup as before, run
+`lake comparator --paranoid --challenge-from-export=../test.ndjson`
+from a fresh solution copy. All six kernels accepted (100.6 seconds,
+three Lean threads, con-leche peak RSS 0.98 GiB). A separate
+`lake build ChessBound.HomePawns` and `#print axioms` checked both
+inverse laws, the indexed bijection and `card_of_ranked` with only
+the permitted axioms. These intermediate checks do not certify the C++ code.
+
+### Remaining proof
+
+`HomePawns.card_of_ranked` reduces the final theorem to a finite set
+of selected indices, a proof of its size, closure under the reduced
+moves, inclusion of the root, and a strictly earlier selected parent
+for every other member. The computations in M2 suggest how to supply
+these data. The final comparator has not accepted a numerical bijection.
