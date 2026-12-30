@@ -46,9 +46,79 @@ The first sandbox launch failed before building because this host lacks
 temporary mounts omitted only when those paths do not exist. The
 network namespace and read-only filesystem mounts stayed in place.
 
-## M2 and M3 — Open
+## M2 — Turn parity and a computational characterisation
 
-The separate baseline `g++ -O3 -std=c++17 research/exact/m0.cpp -o /tmp/chess-m0`
-then `/tmp/chess-m0` reported 25,452,174 (G5). The independent
-`python3 research/exact/naive_m0.py` agrees through nine plies only.
-A Lean characterisation and a bijection remain to be checked.
+`Chess.HomePawns.parity` formalises T4. The initial dark-square count
+is even. Every classified move changes the square colour of one man,
+so the number of occupants on dark squares is odd exactly when Black
+is to move. The clean build of all 22 jobs took 8.0 seconds, with
+only the three permitted axioms for parity. For a second clean
+comparison I extended the intermediate reference with darkCount and
+the signature of parity. I added Chess.HomePawns.parity to the four
+names, exported to m2.ndjson and ran
+`lake comparator --paranoid --challenge-from-export=../m2.ndjson`.
+All six kernels accepted all five statements in 57.0 seconds (G1).
+The reference contains no distance or cardinality claim.
+
+**G5 count experiment.** Run `python3 research/home_pawns/check.py`.
+It compiles `research/home_pawns/rank.cpp` with
+`g++ -O3 -std=c++17 -Wall -Wextra -Werror`, runs the separate
+`research/exact/m0.cpp` traversal with `g++ -O3 -std=c++17`, and
+runs `python3 research/exact/naive_m0.py`. A clean run took 3.48,
+4.35 and 3.34 seconds respectively plus 2.81 seconds compiling.
+Largest child RSS was 1,312,476 KiB on Linux. The script checks
+all 16 reached totals against m0, all 30 layers including the root,
+the combined exclusions and the first ten layers against Python.
+
+The new traversal uses unordered pairs among the 40 squares outside
+the wall. For each of the four rooks the three digits stand for
+retained at home, returned home with rights lost, or shifted one
+square inward. Rights bits and ternary digits are in a1, h1, a8, h8
+order, least significant first. Overlaps are discarded. Twelve of
+the fixed men are on dark squares, so the eight mobile men determine
+the turn. Only a knight can attack the opposing king through this
+wall. Such a check permits no reply inside this class.
+
+For each non-overlapping placement, count each turn with the nonmoving
+king safe as valid. Then use T4 to keep one possible turn and again
+require the nonmoving king to be safe. Reverse each knight jump or
+directed rook move, including both possible predecessor rights for
+an inward move. Check that the nonmoving king in the predecessor was
+safe. A predecessor need not itself have a last move for this local
+test. Separately run breadth-first search from the opening and assign
+each visited state its minimum depth. For every visited non-root state,
+the reverse pass must find a predecessor of rank exactly one lower.
+This terminates at the unique rank-zero state. The program also rejects
+a missed candidate with a possible last move. No discrepancy was found.
+
+| Rights | Valid | After parity | No last move | Reached | Maximum rank |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 10071072 | 5035536 | 7940 | 5027596 | 29 |
+| 1 | 5035536 | 2517816 | 3974 | 2513842 | 29 |
+| 2 | 5035536 | 2517720 | 3972 | 2513748 | 29 |
+| 3 | 2517768 | 1258884 | 1987 | 1256897 | 29 |
+| 4 | 5035536 | 2517720 | 3974 | 2513746 | 28 |
+| 5 | 2517768 | 1258884 | 1988 | 1256896 | 25 |
+| 6 | 2517768 | 1258836 | 1988 | 1256848 | 25 |
+| 7 | 1258884 | 629254 | 993 | 628261 | 25 |
+| 8 | 5035536 | 2517816 | 3972 | 2513844 | 28 |
+| 9 | 2517768 | 1258932 | 1987 | 1256945 | 25 |
+| 10 | 2517768 | 1258884 | 1987 | 1256897 | 25 |
+| 11 | 1258884 | 629630 | 994 | 628636 | 25 |
+| 12 | 2517768 | 1258884 | 1986 | 1256898 | 28 |
+| 13 | 1258884 | 629630 | 994 | 628636 | 24 |
+| 14 | 1258884 | 629254 | 994 | 628260 | 24 |
+| 15 | 629442 | 314721 | 497 | 314224 | 21 |
+| All | 50984802 | 25492401 | 40227 | 25452174 | 29 |
+
+The two traversals use the same geometric reduction. Agreement can
+miss a common modelling error. The full predecessor and distance
+claims still need a Lean proof.
+
+## M3 — Open
+
+Next prove the encoding recovers every board, the turn and each
+individual right. Prove the restricted step relation corresponds to
+legal moves, then check the decreasing ranks and disjoint counts in
+Lean. The final C10 comparator must accept `Chess.reachable_home_pawns_card`.
+No numerical result above has passed that challenge.

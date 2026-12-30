@@ -114,4 +114,41 @@ theorem classify {p : Position} {m : Move} (hp : Reachable p) (hl : legal p m)
   exact ⟨pre, (advance hp hl h hb).1, no_castle hb m, no_ep hp pre.2,
     no_ep (.step hp hl) h.2⟩
 
+
+/-- Occupation on dark squares, including the 24 fixed men. -/
+def darkCount (b : Board) : Nat :=
+  cntP (fun s a => isDark s && a.isSome) b
+
+private theorem flip {p : Position} {m : Move} (h : Quiet p m) :
+    isDark m.src ≠ isDark m.dst := by
+  obtain ⟨_, _, _, ⟨_, knight⟩ | ⟨_, _, _, rook⟩⟩ := h.move
+  · have test : ∀ s : Sq, knightDirs.all (fun d =>
+        (shift s d).all (fun t => isDark s != isDark t)) = true := by decide +kernel
+    obtain ⟨d, mem, hit⟩ := List.any_eq_true.mp knight
+    have ok := List.all_eq_true.mp (test m.src) d mem
+    rw [beq_iff_eq] at hit
+    simpa [hit] using ok
+  · have test : ∀ s : Sq, ∀ t : Sq, paired s t = true → isDark s ≠ isDark t := by
+      decide +kernel
+    exact test _ _ rook
+
+/-- In this class the placement determines the turn (T4 in research/exact). -/
+theorem parity {p : Position} (hp : Reachable p) (h : Dense p) :
+    darkCount p.board % 2 = (p.turn == .black).toNat := by
+  induction hp with
+  | start => decide +kernel
+  | @step p m hp hl ih =>
+    obtain ⟨pre, q, _⟩ := classify hp hl h
+    specialize ih pre
+    obtain ⟨k, hs, board, _⟩ := q.move
+    have f := flip q
+    have ne : m.src ≠ m.dst := fun e => f (congrArg isDark e)
+    have changeCount := cntP_mv (fun s a => isDark s && a.isSome)
+      (by simp) p.board ⟨p.turn,k⟩ ne
+    rw [hs, q.empty] at changeCount
+    change darkCount (moveBoard p m) % 2 = (p.turn.opp == .black).toNat
+    rw [board]
+    unfold darkCount at ih ⊢
+    cases c : p.turn <;> cases a : isDark m.src <;> cases b : isDark m.dst <;>
+      simp [a, b, c, Color.opp, show (Color.white == Color.black) = false from rfl] at f changeCount ih ⊢ <;> omega
 end Chess.HomePawns
