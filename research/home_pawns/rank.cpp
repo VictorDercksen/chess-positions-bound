@@ -123,6 +123,8 @@ int main() {
         layer.swap(next);
     }
     std::array<Bucket, 16> by{};
+    std::vector<int> blocked;
+    int both = 0;
     for (int i = 0; i < int(rank.size()); ++i) {
         State s = State::decode(i);
         Mask w = knights[s.w].mask, b = knights[s.b].mask;
@@ -141,7 +143,18 @@ int main() {
             last = true;
             if (rank[t.index()] + 1 == rank[i]) smaller = true;
         });
-        if (!last) ++row.dead;
+        // Classify missing predecessors independently of the distance.
+        // Only the two enemy knights can give check in this class.
+        bool two = s.turn() ? w == (bit(43)|bit(45)) : b == (bit(19)|bit(21));
+        if (two && last) throw std::logic_error("double check with predecessor");
+        if (!last) {
+            ++row.dead;
+            if (two) ++both;
+            else {
+                if (s.checked(s.turn())) throw std::logic_error("stuck single check");
+                blocked.push_back(i);
+            }
+        }
         bool reached = rank[i] != missing;
         if (reached != (last || i == root.index()) ||
             (reached && i != root.index() && !smaller)) {
@@ -154,6 +167,8 @@ int main() {
             row.largest = std::max(row.largest, int(rank[i]));
         }
     }
+    std::cout << "\ndouble_check " << both << "\nblocked";
+    for (int i : blocked) std::cout << ' ' << i;
     std::cout << "\nrights valid parity no_last reached max_rank\n";
     for (int mask = 0; mask < 16; ++mask) {
         auto a = by[mask];

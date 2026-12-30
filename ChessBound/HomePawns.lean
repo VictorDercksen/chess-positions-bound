@@ -1,4 +1,4 @@
-import ChessBound.HomePawns.Compact
+import ChessBound.HomePawns.Formula
 
 /-! C10. A numerical upper bound and a reduction to counting the
 reachable indices of a finite graph. No external count is assumed. -/
@@ -46,5 +46,45 @@ theorem HomePawns.card_of_ranked {N : Nat} {selected : Index → Prop} {distance
   obtain ⟨i,rfl⟩ := indexed_bijection.2 p
   obtain ⟨j,rfl⟩ := sur i
   exact ⟨j,rfl⟩
+
+/-- The waiting king was safe before the last move, so two enemy knights
+cannot be giving check at the same time. -/
+theorem reachable_home_pawns_no_double {p : Position} (hp : Reachable p)
+    (n : allSq.countP (fun s => (p.board s).isSome) = 32)
+    (w : ∀ s : Sq, rank s = 1 → p.board s = some ⟨.white,.pawn⟩)
+    (b : ∀ s : Sq, rank s = 6 → p.board s = some ⟨.black,.pawn⟩) :
+    (p.turn = .white → ¬(p.board 19 = some ⟨.black,.knight⟩ ∧ p.board 21 = some ⟨.black,.knight⟩)) ∧
+    (p.turn = .black → ¬(p.board 43 = some ⟨.white,.knight⟩ ∧ p.board 45 = some ⟨.white,.knight⟩)) := by
+  have ok := no_double hp ((dense_iff _).mpr ⟨n,w,b⟩)
+  constructor <;> rintro turn ⟨left,right⟩ <;> simp [both,turn,left,right] at ok
+
+/-- At least 51 distinct unreachable boards in this class pass both
+king-safety tests. Each fails the necessary last-move test. -/
+theorem home_pawns_blocked :
+    ∃ f : Fin 51 → {p : Position // ¬ Reachable p ∧
+      allSq.countP (fun s => (p.board s).isSome) = 32 ∧
+      (∀ s : Sq, rank s = 1 → p.board s = some ⟨.white,.pawn⟩) ∧
+      (∀ s : Sq, rank s = 6 → p.board s = some ⟨.black,.pawn⟩) ∧
+      kingSafe p.board .white = true ∧ kingSafe p.board .black = true}, Function.Injective f := by
+  have ok (i : Fin 51) := blocked_valid (listed_blocked i)
+  refine ⟨fun i => ⟨position (blockedIndex i), blocked_unreachable (listed_blocked i), ?_⟩, ?_⟩
+  · obtain ⟨_, dense, safe⟩ := ok i
+    obtain ⟨n,w,b⟩ := (dense_iff _).mp dense
+    exact ⟨n,w,b,safe⟩
+  · intro i j e
+    exact blocked_distinct (congrArg Subtype.val e)
+
+/-- The two remaining obligations for the proposed total. Both the row
+counts and the descending chains must be proved to use this reduction. -/
+theorem HomePawns.card_of_rows_and_parents
+    (rows : ∀ r, ∃ xs, Row r xs) (distance : Index → Nat)
+    (earlier : ∀ i, Candidate i → i ≠ root →
+      ∃ j m, Candidate j ∧ arc j m = true ∧ child j m = i ∧ distance j < distance i) :
+    ∃ g : Fin 25452174 → {p : Position // Reachable p ∧
+      allSq.countP (fun s => (p.board s).isSome) = 32 ∧
+      (∀ s : Sq, rank s = 1 → p.board s = some ⟨.white,.pawn⟩) ∧
+      (∀ s : Sq, rank s = 6 → p.board s = some ⟨.black,.pawn⟩)},
+      Function.Injective g ∧ Function.Surjective g :=
+  card_of_ranked (ranked_of_parents earlier) (assemble rows)
 
 end Chess

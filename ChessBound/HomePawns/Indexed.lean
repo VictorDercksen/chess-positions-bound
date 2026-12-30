@@ -95,21 +95,27 @@ structure Ranked (selected : Index → Prop) (distance : Index → Nat) : Prop w
   earlier : ∀ i, selected i → i ≠ root →
     ∃ j m, selected j ∧ arc j m = true ∧ child j m = i ∧ distance j < distance i
 
+/-- Descending to the root proves membership independently of closure. -/
+theorem seen_of_parents {selected : Index → Prop} {distance : Index → Nat}
+    (earlier : ∀ i, selected i → i ≠ root →
+      ∃ j m, selected j ∧ arc j m = true ∧ child j m = i ∧ distance j < distance i)
+    (i : Index) (h : selected i) : Seen i := by
+  suffices enough : ∀ n j, distance j < n → selected j → Seen j from
+    enough (distance i+1) i (by omega) h
+  intro n
+  induction n with
+  | zero => intro j lt; omega
+  | succ n ih =>
+    intro j lt hj
+    by_cases eq : j = root
+    · rw [eq]; exact .start
+    obtain ⟨k,m,hk,a,rfl,less⟩ := earlier j hj eq
+    exact .step (ih k (by omega) hk) a
+
 theorem Ranked.exact {selected distance} (cert : Ranked selected distance) (i : Index) :
     selected i ↔ Seen i := by
   constructor
-  · intro h
-    suffices enough : ∀ n j, distance j < n → selected j → Seen j from
-      enough (distance i+1) i (by omega) h
-    intro n
-    induction n with
-    | zero => intro j lt; omega
-    | succ n ih =>
-      intro j lt hj
-      by_cases eq : j = root
-      · rw [eq]; exact .start
-      obtain ⟨k,m,hk,a,rfl,less⟩ := cert.earlier j hj eq
-      exact .step (ih k (by omega) hk) a
+  · exact seen_of_parents cert.earlier i
   · intro v
     induction v with
     | start => exact cert.start

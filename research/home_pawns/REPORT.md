@@ -179,10 +179,75 @@ three Lean threads, con-leche peak RSS 0.98 GiB). A separate
 inverse laws, the indexed bijection and `card_of_ranked` with only
 the permitted axioms. These intermediate checks do not certify the C++ code.
 
-### Remaining proof
+### Exclusions from the candidate set
 
-`HomePawns.card_of_ranked` reduces the final theorem to a finite set
-of selected indices, a proof of its size, closure under the reduced
-moves, inclusion of the root, and a strictly earlier selected parent
-for every other member. The computations in M2 suggest how to supply
-these data. The final comparator has not accepted a numerical bijection.
+**G1.** `Chess.reachable_home_pawns_no_double` rules out two knights
+checking the same king. The waiting king was safe before the last move.
+Every enemy knight now checking it must have arrived on that move,
+which has only one destination. This reasoning does not use a search.
+
+**G1.** `Chess.home_pawns_blocked` exhibits 51 distinct positions that
+are unreachable with both kings safe, all 32 men present and all pawns
+home. A knight needs an empty origin that did not already attack the
+waiting king. A rook needs its other slot empty and its right lost.
+`can_retreat` proves this necessary test, including the initial case
+which passes it directly. The 51 positions fail it. For example, in
+index 486345, Black is to move, White has knights on g8 and h6, and
+Black on f5 and g4. All rooks retain their rights. The sole empty
+geometric origin for a white knight is f6 for the knight on g8.
+From f6 it would already have checked the black king on e8.
+
+The blocked line of rank.cpp supplies the sorted indices stored in
+Blocked.lean. The kernel checks their order, read-back, both king
+safety tests, the full class predicate and the obstruction. In a
+scratch negative control I replaced the first entry with 543658
+(the opening). Lean rejected the claim that all entries fail retreat.
+This is an existence theorem. It does not assert that 51 exhausts
+all unreachable boards whose kings are safe.
+
+Reproduce the three unconditional results with
+`bash research/home_pawns/check_partial.sh --paranoid` from a clean
+checkout. The script uses the staged tree and temporary statements
+importing only Rules from the pinned main commit. It does not check
+the final C10 goal. The three-statement comparator passed all six
+kernels in 212.8 s, con-leche peak RSS 2.51 GiB. I also ran the script
+without --paranoid (112.6 s including export). The comparator checks
+preceded the final conditional row assembly. The final module build,
+axiom audit, skipped-file comparison and both paper number checks passed.
+
+### A formula to test, and the two remaining obligations
+
+**G5 for the board count.** `python3 research/home_pawns/check.py`
+also evaluates a square-colour formula and compares each rights
+bucket to the two traversals. Of 25,492,401 placements passing parity
+and safety of the nonmoving king, the traversal excludes 40,176 double
+checks and the 51 listed indices. The subtraction gives **25,452,174**.
+All 16 buckets matched. Only the 51 indices are taken from the search
+for this formula. The count of double checks comes from the formula
+and is checked against the traversal.
+
+For a fixed ternary rook configuration, let d be the number of dark
+squares among the 36 remaining squares and l = 36 − d. The mobile
+rooks occupy 20 − d dark squares. Choose the pair of the side to move
+first, with i dark members. Exclude d6 and f6 (two dark squares) for
+White or d3 and f3 (two light squares) for Black. The second pair can
+use d − i dark and l − (2 − i) light squares. Keep exactly those j
+for which 20 − d + i + j has the required parity. To remove double
+checks, fix the second pair on its two checking squares and keep
+the first pair off all four checking squares. The fixed pair contributes
+even parity. Subtract the listed exceptions for this rook configuration.
+
+**Lean status.** `sum_proposed` evaluates the sum of the 81 arithmetic
+expressions in the kernel. It does not establish that each expression
+counts the intended boards. `Seen.candidate` proves the filter loses no
+reachable position. `card_of_rows_and_parents` shows precisely what is
+still needed to establish the numerical bijection.
+
+1. For each rook configuration, exhibit a duplicate-free enumeration
+   of just its surviving indices with the proposed length (`Row`).
+2. For each surviving index except the root, exhibit a surviving parent
+   and a move with the right child and strictly smaller parent rank.
+   `ranked_of_parents` then supplies closure. No shortest-path claim
+   is needed.
+
+The final comparator has not accepted a numerical bijection.
