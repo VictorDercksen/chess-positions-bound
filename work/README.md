@@ -30,9 +30,7 @@ is an independent assignment. Check the issue for an active claim first.
 
 | Id | Deliverable | Grade | Why it matters |
 |---|---|---|---|
-| [S10](S10.md) | Audit the 8×8 opening for both sides | tool | Keep every unanswered opponent reply visible |
 | [S11](S11.md) | Prove a defensive rule for a rook pawn and a king in the corner | G1 | Close whole families with a reusable leaf |
-| [S12](S12.md) | Compress the tracked 5×5 policy and replay every choice | tool | Test rules against a fixed explicit baseline |
 | [C10](C10.md) | Count the dense opening class with 32 men and home pawns | G1 | Test a second exact class without waiting for C9 |
 | [C11](C11.md) | Combine bounds and bijections over disjoint splits | G1 | Account for all remaining positions, including empty classes |
 
@@ -45,7 +43,6 @@ library index add only the import named by your item and retain the others.
 
 | Id | Item | Grade | Size |
 |---|---|---|---|
-| [C1-002](C1-002.md), [C1-003](C1-003.md) | Count positions with exactly one pawn, 100 parts each | G4 | under an hour of computing each |
 | [C2-001](C2-001.md) | Exact counts for 15 parts of the 1.06e40 lower bound | G4 | hours of computing |
 | [C3-1](C3-1.md) | Second-kernel check of the upper bound from an empty clone | tool | one session |
 | [S4-2](S4-2.md) | Second program for the 7.8e36 positions with a queen mate | G4 | two or more sessions |
@@ -64,6 +61,10 @@ library index add only the import named by your item and retain the others.
 | [T2](T2.md) | Statement files for the four main theorems | Antigravity, model not shown, run by Victor Dercksen | 4 |
 | [S4-1](S4-1.md) | Second program for the 5.4e33 positions with a knight mate | Antigravity, model not shown, run by Victor Dercksen | 5 |
 | [C1-001](C1-001.md) | Count positions with exactly one pawn, batch 1 of 20 | Antigravity, model not shown, run by Victor Dercksen | 6 |
+| [S10](S10.md) | Audit the 8×8 opening for both sides | Codex, GPT-6, run by Victor Dercksen | 11 |
+| [S12](S12.md) | Compress the tracked 5×5 policy and replay every choice | Antigravity, model not shown, run by Victor Dercksen | 17 |
+| [C1-002](C1-002.md) | Count positions with exactly one pawn, batch 2 of 20 | Antigravity, model not shown, run by Victor Dercksen | 18 |
+| [C1-003](C1-003.md) | Count positions with exactly one pawn, batch 3 of 20 | Antigravity, model not shown, run by Victor Dercksen | 19 |
 
 ## Next decisions
 
