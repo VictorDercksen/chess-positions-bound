@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -85,7 +86,9 @@ struct Board {
     // A previous right lost on this ply can be ignored: retaining fewer
     // rights never removes an actual non-castling move from this search.
     // Reintroduce the required right explicitly when undoing a castle.
-    bool back(int c, int depth) {
+    // Only the enumerated root must have an exact absent target. Earlier
+    // plies may have had an unused target. An undone ep capture forces one.
+    bool back(int c, int depth, bool exactField=false) {
         if (!depth) return true;
         if (ep != -1) {
             int t = ep, d = t+forward(c), s = t-forward(c);
@@ -145,7 +148,7 @@ struct Board {
                 if (test(s,P,true,false)) return true;
                 if (file(d) && test(s-1,P,false,true)) return true;
                 if (file(d)<7 && test(s+1,P,false,true)) return true;
-                if (relativeRank(d,c)==3 && !(occ & bit(s)) && target(d,c)==-1 &&
+                if (relativeRank(d,c)==3 && !(occ & bit(s)) && (!exactField || target(d,c)==-1) &&
                     test(s-forward(c),P,true,false)) return true;
             }
         }
@@ -168,12 +171,15 @@ struct Board {
     }
 };
 
+#include "forward.hpp"
+
 struct Count {
-    U total=0, possible=0, doubleCheck=0;
-    void record(Board &b,int c,int depth) {
+    U total=0, possible=0, doubleCheck=0, reached=0;
+    void record(Board &b,int c,int depth,bool witness=false) {
         ++total;
         U before=b.occ;
-        if (b.back(c,depth)) {
+        if (witness) ++reached;
+        if (witness || b.back(c,depth,true)) {
             ++possible;
             int victim=b.m[1-c].sq, checks=0;
             for (int i=2; i<4; ++i) {
@@ -186,16 +192,17 @@ struct Count {
         assert(before==b.occ && b.n==4);
     }
     Count &operator+=(Count b) {
-        total+=b.total; possible+=b.possible; doubleCheck+=b.doubleCheck;
+        reached+=b.reached; total+=b.total; possible+=b.possible; doubleCheck+=b.doubleCheck;
         return *this;
     }
 };
 using Row=std::array<Count,4>;
-Row count(int a,int z,int depth) {
+Row count(int a,int z,int depth,const Forward *fw) {
     Row result{};
     Board b;
     for (int p=0;p<64;++p) for (int q=(a==z?p+1:0);q<64;++q) {
         if (p==q || (a%5==P && !pawnSquare(p)) || (z%5==P && !pawnSquare(q))) continue;
+        const auto *layer=fw ? &fw->layers[Forward::index(a*64+p,z*64+q)] : nullptr;
         for (int w=0;w<64;++w) {
             if (w==p || w==q) continue;
             U black=~(reach[0][K][w]|bit(w)|bit(p)|bit(q));
@@ -212,7 +219,8 @@ Row count(int a,int z,int depth) {
                     b.ep=-1;
                     for (int r=available;;r=(r-1)&available) {
                         b.rights=r;
-                        result[__builtin_popcount(r)].record(b,c,depth);
+                        bool known=!r && layer && (layer->seen[1-c][w]&bit(k));
+                        result[__builtin_popcount(r)].record(b,c,depth,known);
                         if (!r) break;
                     }
                     if (a==P && z==5+P) {
@@ -237,15 +245,24 @@ int main(int argc,char **argv) {
     geometry();
     for (int r=0;r<16;++r) for (int j=0;j<4;++j) if (r&(1<<j))
         fixed[r]|=bit(4+56*(j/2))|bit(rookHome[j]);
+    std::unique_ptr<Forward> fw;
+    if (argc==3 && std::string(argv[2])=="--forward") {
+        fw=std::make_unique<Forward>();
+        fw->run();
+    } else if (argc>2) throw std::invalid_argument("expected depth [--forward]");
     Row rows[100]{}, totals{};
     std::string kinds="PNBRQpnbrq";
     #pragma omp parallel for schedule(dynamic)
     for (int i=0;i<100;++i) if (i/10<=i%10)
-        rows[i]=count(i/10,i%10,depth);
-    std::cout<<"men field static candidates rejected candidate_double_checks\n";
+        rows[i]=count(i/10,i%10,depth,fw.get());
+    std::cout<<"men field static candidates rejected candidate_double_checks";
+    if (fw) std::cout<<" reached unresolved";
+    std::cout<<'\n';
     Count all;
-    auto show=[](Count s) {
-        std::cout<<s.total<<' '<<s.possible<<' '<<s.total-s.possible<<' '<<s.doubleCheck<<'\n';
+    auto show=[&](Count s) {
+        std::cout<<s.total<<' '<<s.possible<<' '<<s.total-s.possible<<' '<<s.doubleCheck;
+        if (fw) std::cout<<' '<<s.reached<<' '<<s.possible-s.reached;
+        std::cout<<'\n';
     };
     for (int i=0;i<100;++i) for (int f=0;f<4;++f) if (rows[i][f].total) {
         totals[f]+=rows[i][f];

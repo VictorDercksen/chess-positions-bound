@@ -330,3 +330,41 @@ program count. It is separate from the acceptance check for all positions.
   the M2 count, supplied as a hypothesis. The subtotal is 3,980,206.
   The remaining hypothesis is exactly four men with no target. There is
   no assumption that optimal play would choose a particular move.
+
+### Forward and backward comparison (G5)
+
+    g++ -O3 -Wall -Wextra -std=c++17 -fopenmp research/few/four.cpp -o /tmp/four
+    OMP_NUM_THREADS=4 /tmp/four 3 > /tmp/back3
+    OMP_NUM_THREADS=4 python3 research/few/four.py 3 > /tmp/forward3
+    python3 research/few/compare_four.py /tmp/back3 /tmp/forward3
+
+An earlier search required every previous non-capture to follow a
+position without a target. This was too strong. The target could have
+expired unused. The correction left the depth-three results unchanged.
+The three-ply search leaves 1,027,136,722 four-man candidates. Adding M2
+gives a cumulative candidate of 1,031,032,196. The program finds
+1,084,176 double checks among the four-man candidates. These are search
+results only.
+
+The first forward experiment uses one game for every unordered pair of
+home pawns. I used rules.py, keeping both pawns fixed and favouring
+captures. The file home.txt gives the two pawn squares, White and Black
+king squares, turn and moves. The rules_own.py replay caught the two
+kings listed in the wrong order for black pawn pairs. After correction,
+all 120 games (14,913 plies) replayed. These seeds have no rights.
+No Lean proof uses home.txt.
+
+A layer fixes the two extras in increasing order of coloured kind and
+square. A bit for each pair of kings and turn starts clear except for
+the seeds. Close each changed layer under king steps. Propagate the
+results by legal moves of either extra, including promotions. Stop at
+the fixed point. This run omits captures, rights and moves which would
+set a target. It visited layers 315,410 times. The forward and backward
+passes share geometry and safety tests. No part calls Lean.
+
+The comparison checks the standalone backward set against its union with
+the forward set. Their totals agree for every row at depth three. Of
+1,026,892,196 candidates without rights or a target, the search reached
+1,022,940,944. Gaps in this experiment include 789,750 for each colour
+with two friendly pawns, 796,300 for opposing pawns and 4 for opposing
+knights. A forward miss cannot justify an exclusion.
