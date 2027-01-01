@@ -1,0 +1,201 @@
+# Temporary, on this branch only. Runs S8's own Lean check on pull request 26, because check.yml
+# does not. Never meant for main. Read-only token, no secrets.
+name: item check for S8, pull request 26
+on:
+  push:
+    branches: [claude/project-thread-46aoae]
+permissions:
+  contents: read
+env:
+  LEAN_VERSION: 4.37.1
+  LEAN_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+  LEAN_NUM_THREADS: 3
+  N: "124513533086349624"
+jobs:
+  default:
+    name: Comparator and controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: main
+          ref: ecc98079f6e3c66e1c29e4d6e28ead22bdfe0bc1
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          ref: 9907e9cac9ad7229b42b1de0efad07052137be48
+          persist-credentials: false
+      - name: Install Lean as in check.yml
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" \
+            "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_SHA256  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Install the sandbox as in check.yml
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap apparmor
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' \
+            'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' \
+            | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all true
+      - name: Export the statement of work/S8.md from main's rules
+        run: |
+          set -euo pipefail
+          mkdir statement
+          cp -r main/ChessBound main/ChessSolve main/lakefile.toml main/lake-manifest.json main/lean-toolchain statement/
+          printf '\n[[lean_lib]]\nname = "Challenge"\n' >> statement/lakefile.toml
+          sed -n '/^`Challenge.lean`/,/^`comparator.json`/p' main/work/S8.md | sed -n 's/^    //p' \
+            | sed "s/Fin N →/Fin $N →/" > statement/Challenge.lean
+          cat statement/Challenge.lean
+          test "$(wc -l < statement/Challenge.lean)" -eq 5
+          grep -q "Fin $N → {p : Position // Reachable p ∧ ¬ Wins .white p ∧ ¬ Wins .black p}, Function.Injective g := sorry" statement/Challenge.lean
+          sed -n '/^`comparator.json`/,/^1\./p' main/work/S8.md | sed -n 's/^    //p' > statement/comparator.json
+          cat statement/comparator.json
+          cd statement
+          lake build Challenge
+          lake env leanexport Challenge > ../challenge.ndjson
+          cd ..
+          mkdir judge
+          cp -r head/ChessBound head/ChessSolve judge/
+          cp statement/{lakefile.toml,lake-manifest.json,lean-toolchain,comparator.json,Challenge.lean} judge/
+      - name: Compare
+        run: |
+          set -euo pipefail
+          cd judge
+          /usr/bin/time -v lake comparator --challenge-from-export=../challenge.ndjson
+      - name: Controls, each changed statement must be refused
+        run: |
+          set -euo pipefail
+          for k in more less lost; do
+            rm -rf wrong; cp -r statement wrong
+            case $k in
+              more) sed -i "s/Fin $N /Fin $((N+1)) /" wrong/Challenge.lean;;
+              less) sed -i "s/Fin $N /Fin $((N-1)) /" wrong/Challenge.lean;;
+              lost) sed -i "s/ ∧ ¬ Wins .black p//" wrong/Challenge.lean;;
+            esac
+            if diff statement/Challenge.lean wrong/Challenge.lean; then echo "::error::unchanged $k"; exit 1; fi
+            (cd wrong && lake build Challenge && lake env leanexport Challenge > ../wrong.ndjson)
+            cp wrong/Challenge.lean judge/
+            if (cd judge && lake comparator --challenge-from-export=../wrong.ndjson) > out.txt 2>&1; then cat out.txt; echo "::error::accepted $k"; exit 1; fi
+            tail -3 out.txt; grep -q 'statement do not match' out.txt
+          done
+  paranoid:
+    name: Comparator on six kernels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: main
+          ref: ecc98079f6e3c66e1c29e4d6e28ead22bdfe0bc1
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          ref: 9907e9cac9ad7229b42b1de0efad07052137be48
+          persist-credentials: false
+      - name: Install Lean as in check.yml
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" \
+            "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_SHA256  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Install the sandbox as in check.yml
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap apparmor
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' \
+            'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' \
+            | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all true
+      - name: Export the statement of work/S8.md from main's rules
+        run: |
+          set -euo pipefail
+          mkdir statement
+          cp -r main/ChessBound main/ChessSolve main/lakefile.toml main/lake-manifest.json main/lean-toolchain statement/
+          printf '\n[[lean_lib]]\nname = "Challenge"\n' >> statement/lakefile.toml
+          sed -n '/^`Challenge.lean`/,/^`comparator.json`/p' main/work/S8.md | sed -n 's/^    //p' \
+            | sed "s/Fin N →/Fin $N →/" > statement/Challenge.lean
+          cat statement/Challenge.lean
+          test "$(wc -l < statement/Challenge.lean)" -eq 5
+          grep -q "Fin $N → {p : Position // Reachable p ∧ ¬ Wins .white p ∧ ¬ Wins .black p}, Function.Injective g := sorry" statement/Challenge.lean
+          sed -n '/^`comparator.json`/,/^1\./p' main/work/S8.md | sed -n 's/^    //p' > statement/comparator.json
+          cat statement/comparator.json
+          cd statement
+          lake build Challenge
+          lake env leanexport Challenge > ../challenge.ndjson
+          cd ..
+          mkdir judge
+          cp -r head/ChessBound head/ChessSolve judge/
+          cp statement/{lakefile.toml,lake-manifest.json,lean-toolchain,comparator.json,Challenge.lean} judge/
+      - name: Compare on all kernels
+        run: |
+          set -euo pipefail
+          cd judge
+          /usr/bin/time -v lake comparator --paranoid --challenge-from-export=../challenge.ndjson
+  library:
+    name: Whole ChessSolve library and axioms
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: main
+          ref: ecc98079f6e3c66e1c29e4d6e28ead22bdfe0bc1
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          ref: 9907e9cac9ad7229b42b1de0efad07052137be48
+          persist-credentials: false
+      - name: Install Lean as in check.yml
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" \
+            "https://github.com/leanprover/lean4/releases/download/v$LEAN_VERSION/lean-$LEAN_VERSION-linux.tar.zst"
+          echo "$LEAN_SHA256  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/lean"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Build and axioms of S8
+        run: |
+          set -euo pipefail
+          cp main/lakefile.toml main/lake-manifest.json main/lean-toolchain head/
+          cd head
+          /usr/bin/time -v lake build ChessSolve.Drawn
+          cat > "$RUNNER_TEMP/A.lean" <<'LEAN'
+          import ChessSolve.Drawn
+          /-- info: 'Chess.reachable_draw_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+          #guard_msgs in #print axioms Chess.reachable_draw_card
+          #check @Chess.reachable_draw_card
+          open Chess Chess.Drawn
+          #eval (families.length, value, value + 7224)
+          -- Every new position is over: Black is to move and has no legal move, and no king is attacked.
+          example {i b} (h : Target i b) : (finish b).turn = .black ∧ (∀ m, legal (finish b) m = false) ∧
+              ∀ c, kingSafe (finish b).board c = true :=
+            ⟨rfl, stuck h.off (fun _ => h.upper), bothSafe h.off (fun _ => h.upper)⟩
+          LEAN
+          lake env lean "$RUNNER_TEMP/A.lean"
+      - name: Build everything that ChessSolve.lean imports
+        run: |
+          set -euo pipefail
+          cd head
+          /usr/bin/time -v lake build ChessSolve
+          printf 'import ChessSolve\n#print axioms Chess.reachable_won_card\n#print axioms Chess.reachable_draw_card\n' > "$RUNNER_TEMP/B.lean"
+          lake env lean "$RUNNER_TEMP/B.lean"
