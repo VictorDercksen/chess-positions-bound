@@ -421,3 +421,50 @@ The first subset comparison built all 168 jobs and the independent count
 matched, but the comparator rejected the statement. I had used the defined
 name men in the theorem where the exported challenge uses allSq.countP.
 The generator now emits the exact expression from the challenge.
+
+### Castling rights (G5)
+
+    python3 research/few/rights.py
+    grep -E '^(sum [12]|Rr 2) ' /tmp/back3
+
+There are 159,716 candidates with one right and 78 with two. The
+forward program found paths to all 159,794. With two opposite rights
+the home pairs occupy all four squares and no man can have moved last.
+The eight static cases of that kind all failed the backward test. The
+remaining two-right cases have both rooks of the same colour. There
+cannot be three rights with four men.
+
+I kept a home pair fixed and moved the other king, an extra pawn (with
+promotions) or second fixed rook, and a friendly knight. The search
+uses a separate visited array for each set of surviving rights. Losing
+the knight to the other king or the extra man enters the four-man set.
+This first pass missed 790 candidates. For a pawn belonging to the side
+with a right, I also kept an opposing knight. Starting with that knight
+alone failed, since the right holder would have no tempo while the pawn
+remained at home. The six-man starts keep the friendly knight until the
+opposing king or knight takes it. The home pawn can then move, including
+a later capture of the opposing knight.
+
+This left 22 candidates. In 14 a bishop stands between a rook with a
+right and the opposing king on the same file. A pawn shielding the king
+can advance on the file before the bishop takes it. In the other eight
+an extra home-side rook supplies the victim on a corner. I searched
+from cooperative games with these pieces, preferring small distances to
+the desired squares. For two bishop cases the search limit was reached.
+I reflected the ranks and exchanged colours in two other games,
+replacing the first three plies with six. The new opening repeats a
+knight move and splits a bishop move, compensating for White moving
+first. The replay checks each complete game without a symmetry assumption.
+
+The openings came from rules.py with the required home pieces fixed,
+the spare pieces preserved, and captures preferred. The first six fields
+of rights.txt are right holder, rook square, pawn or second rook square,
+other king, friendly knight and turn. In rights_six.txt the first knight
+belongs to the opponent and the friendly knight follows the turn.
+The first five fields of rights_paths.txt are right holder, rook square,
+extra man, other king and turn. The extra man is 64 times its zero-based
+index in PNBRQpnbrq plus its square. Remaining columns are the moves.
+The rules_own.py replays cover 7,837 plies in 66 five-man starts, 3,839
+in 32 six-man starts and 1,977 in the last 22 games. The program checks
+the last 22 against the precise keys left by the graph. No castling
+count from this program has been checked in Lean.

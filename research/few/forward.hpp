@@ -108,6 +108,8 @@ struct Forward {
             }
         }
     }
+    #include "promote.hpp"
+
     // Keep an extra knight until a pawn takes it. The file pair stays
     // fixed until that capture, so release all five-man masks after each
     // opening. There are 6*6 pawn rank pairs and 64 knight squares.
@@ -172,6 +174,8 @@ struct Forward {
                 if (pawnSquare(j)) promote(P);
                 else for (int kind=N;kind<=Q;++kind) promote(kind);
             };
+            launch(a,ca,320*cb+z,c,j,l.seen[ca]);
+            launch(z,cb,320*ca+a,c,j,l.seen[cb]);
             capture(a,ca,320*cb+z);
             capture(z,cb,320*ca+a);
         }
@@ -201,6 +205,7 @@ struct Forward {
                 spare(p,q,w,k,t,c,n);
             }
         }
+        if (promoteKnight) promoted();
         for (size_t i=0;i<todo.size();++i) {
             auto [a,b]=todo[i];
             Layer &l=layers[index(a,b)];

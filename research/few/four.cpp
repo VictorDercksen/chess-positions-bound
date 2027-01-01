@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <map>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -172,6 +173,7 @@ struct Board {
 };
 
 #include "forward.hpp"
+#include "rights.hpp"
 
 struct Count {
     U total=0, possible=0, doubleCheck=0, reached=0;
@@ -247,17 +249,23 @@ Row count(int a,int z,int depth,const Forward *fw,bool gaps) {
 } // namespace
 
 int main(int argc,char **argv) {
-    int depth=argc>1 ? std::stoi(argv[1]) : 3;
-    if (depth<0 || depth>12) throw std::invalid_argument("depth must be 0..12");
     geometry();
     for (int r=0;r<16;++r) for (int j=0;j<4;++j) if (r&(1<<j))
         fixed[r]|=bit(4+56*(j/2))|bit(rookHome[j]);
+    if (argc==2 && std::string(argv[1])=="--rights") {
+        Rights::check();
+        return 0;
+    }
+    int depth=argc>1 ? std::stoi(argv[1]) : 3;
+    if (depth<0 || depth>12) throw std::invalid_argument("depth must be 0..12");
     std::unique_ptr<Forward> fw;
     bool gaps=argc==3 && std::string(argv[2])=="--pawn-gaps";
-    if (gaps || (argc==3 && (std::string(argv[2])=="--forward" || std::string(argv[2])=="--captures"))) {
+    bool promote=argc==3 && std::string(argv[2])=="--promote";
+    if (promote || gaps || (argc==3 && (std::string(argv[2])=="--forward" || std::string(argv[2])=="--captures"))) {
         fw=std::make_unique<Forward>();
-        fw->run(gaps || std::string(argv[2])=="--captures");
-    } else if (argc>2) throw std::invalid_argument("expected depth [--forward|--captures|--pawn-gaps]");
+        fw->promoteKnight=promote;
+        fw->run(promote || gaps || std::string(argv[2])=="--captures");
+    } else if (argc>2) throw std::invalid_argument("expected depth [--forward|--captures|--pawn-gaps|--promote]");
     Row rows[100]{}, totals{};
     std::string kinds="PNBRQpnbrq";
     #pragma omp parallel for schedule(dynamic)

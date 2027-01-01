@@ -37,13 +37,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("depth", type=int, nargs="?", default=3)
     parser.add_argument("--captures", action="store_true")
+    parser.add_argument("--promote", action="store_true")
     parser.add_argument("--pawn-gaps", action="store_true", help="include captures and list missing pawn pairs on stderr")
     args = parser.parse_args()
     starts = list(map(replay, (HERE / "home.txt").read_text().splitlines()))
     home = [*range(8, 16), *range(48, 56)]
     if [s[:2] for s in starts] != list(combinations(home, 2)):
         raise ValueError("Expected each home pair once in order")
-    if args.captures or args.pawn_gaps:
+    if args.captures or args.pawn_gaps or args.promote:
         knights = [replay(line, True) for line in (HERE / "knights.txt").read_text().splitlines()]
         keys = [(a, b, c) for a, b in combinations(home, 2)
                 for c in sorted({int(a < 48), int(b < 48)})]
@@ -56,6 +57,8 @@ def main():
         subprocess.run(["g++", "-O3", "-std=c++17", "-fopenmp", "-Wall", "-Wextra",
                         str(HERE / "four.cpp"), "-o", str(exe)], check=True)
         mode = "--captures" if args.captures else "--forward"
+        if args.promote:
+            mode = "--promote"
         if args.pawn_gaps:
             mode = "--pawn-gaps"
         subprocess.run([str(exe), str(args.depth), mode], input=data, text=True, check=True)
