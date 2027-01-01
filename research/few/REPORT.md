@@ -283,3 +283,50 @@ sweep from M2. It keeps both pawns fixed while moving the kings on squares
 safe from both pawn attacks. The first build of the new module failed on
 inequality directions and Boolean simplifications. After correction,
 `lake build ChessBound.Few.Four.Pawns` passed. No K = 4 comparison yet.
+
+### En passant subset
+
+`Chess.Few.Four.ep_card` enumerates 84,732 reachable positions with at
+most four men and an en passant target. The Lean build and axiom check
+passed. The separate comparator for this subset is pending. This does
+not settle M3.
+
+    python3 research/few/ep.py
+    git diff --exit-code -- ChessBound/Few/Four/
+    lake build ChessBound.Few.Four.Partition
+    printf 'import ChessBound.Few.Four.Partition\n#print axioms Chess.Few.Four.ep_card\n#print axioms Chess.Few.Four.assemble\n' | lake env lean --stdin
+    research/few/check_ep.sh
+
+Use the M1 offline launcher and TMPDIR on this host. The script exports
+a challenge for the subset from the M3 base and checks the depth-one
+program count. It is separate from the acceptance check for all positions.
+
+* A recorded target forces two opposing pawns. The kings and those two
+  pawns fill the board, leaving no rook and no rights. The target and turn
+  recover the home square of the double step. The enemy king was safe
+  from the home pawn before the move. After the move the mover's king
+  is safe from the adjacent pawn. Both kings avoid the four squares used
+  by the pawns. These tests reject 2,840 of the 87,572 static candidates.
+* The input ep.txt stores 36 cooperative games. Its columns are mover
+  (0 White, 1 Black), home pawn, adjacent pawn, mover's king, enemy king,
+  turn, then moves encoded as in seeds.txt. I searched with
+  research/v4/games/rules.py, favouring captures and the advance of the
+  adjacent pawn while keeping the home pawn fixed. The generator replays
+  all 4,313 plies with rules_own.py. The generated Game modules independently
+  replay them using Low.play_next. No search randomness is needed to repeat
+  the checks.
+* Starting from one game in each of 28 layers and moving just the kings
+  missed eight pairs. With White a2 and Black b4, Black's king on a1
+  could not have walked there if White's king was on c1 or c2. The other
+  six are reflections. For these eight entries I searched with the pawn
+  one step further back, moved the kings and then advanced that pawn.
+  The eight extra games are stored in full. Twelve rounds of the two
+  king sweeps plus those entries cover the masks. Double.lean then plays
+  the double step. Rows.lean proves disjointness and completeness.
+* Regenerating during a build invalidated four running jobs. The generator
+  now skips identical files. The stable build passed all 174 jobs including
+  Partition.lean. Both axiom lists contain only propext, Classical.choice
+  and Quot.sound. The partition uses C11 to add the en passant subset to
+  the M2 count, supplied as a hypothesis. The subtotal is 3,980,206.
+  The remaining hypothesis is exactly four men with no target. There is
+  no assumption that optimal play would choose a particular move.
