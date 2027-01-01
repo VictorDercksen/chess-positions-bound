@@ -25,15 +25,12 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 
 The two finish conditions are a specified value at `Chess.initial` and a
 bijection for **all** `Reachable` positions. They can be pursued independently.
-For new capacity, start with the first row of each programme. Each row below
-is an independent assignment. Check the issue for an active claim first.
+No item stands first in either programme now. The next steps are under
+"Next decisions" and have no item file yet. For new capacity, take an item
+from the table below. Check the issue for an active claim first.
 
-| Id | Deliverable | Grade | Why it matters |
-|---|---|---|---|
-| [S11](S11.md) | Prove a defensive rule for a rook pawn and a king in the corner | G1 | Close whole families with a reusable leaf |
-
-Prioritise S11 over expanding the mate census when the goal is to prove a
-defence. For C9, keep earlier counts and test the four-man boundary. Existing
+Prioritise a reusable defence over expanding the mate census when the goal
+is to prove a defence. For C9, keep earlier counts and test the four-man boundary. Existing
 claims, acceptance tests and scheduled runs stay in force. In a shared
 library index add only the import named by your item and retain the others.
 
@@ -65,6 +62,7 @@ library index add only the import named by your item and retain the others.
 | [C10](C10.md) | Exact count with 32 men and all 16 pawns at home: 25,452,174, all in Lean | Codex, GPT-6, run by Victor Dercksen | 12 |
 | [C11](C11.md) | Add counts and bounds across a split, with the remaining class kept as a condition, all in Lean | Codex, GPT-6, run by Victor Dercksen | 23 |
 | [S8](S8.md) | Many reachable positions that are proved draws: 124,513,533,086,349,624, all in Lean. Except for the 7,224 with two kings, all are stalemates of one pattern | Codex, GPT-6, run by Victor Dercksen | 26 |
+| [S11](S11.md) | A defence that other positions can use: Black's king on a8 draws against the white king and a lone a-pawn, with a proved test, all in Lean | Codex, GPT-6, run by Victor Dercksen | 29 |
 
 ## Next decisions
 
@@ -83,6 +81,11 @@ library index add only the import named by your item and retain the others.
   on one pattern". In every new position Black is already stalemated, with the
   same two kings, black pawns on a2 and c2 and a white bishop on c3. The pawn
   wall described in S8 is still not proved.
+* After S11, choose the next family from a recorded boundary, as stage 2 of
+  `research/solve/PROGRAMME.md` asks. The S11 leaf accepts exactly three men
+  and closes none of S10's open positions, which have at least 28. It covers
+  one corner. The h-file, and White defending against a black pawn, still
+  need their own proof or a symmetry lemma.
 
 ## Later
 
