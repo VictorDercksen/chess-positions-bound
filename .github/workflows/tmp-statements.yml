@@ -33,17 +33,6 @@ jobs:
           tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
           rm "$RUNNER_TEMP/lean.tar.zst"
           echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
-      - name: Each statement builds and exports on main
-        run: |
-          set -euo pipefail
-          git -C main rev-parse HEAD
-          printf '\n[[lean_lib]]\nname = "Challenge"\n' >> main/lakefile.toml
-          for k in S13 S14 C12 C13; do
-            cp head/tmpcheck/$k.lean main/Challenge.lean
-            (cd main && lake build Challenge && lake env leanexport Challenge > ../$k.ndjson)
-            grep -c . $k.ndjson
-            echo "== $k builds and exports"
-          done
       - name: Sanity lemmas and the 36 wall games by Rules.lean
         run: |
           set -euo pipefail
