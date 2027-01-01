@@ -25,19 +25,31 @@ One file is one item. The file defines the work. The GitHub issue with the same 
 
 The two finish conditions are a specified value at `Chess.initial` and a
 bijection for **all** `Reachable` positions. They can be pursued independently.
-No item stands first in either programme now. The next steps are under
-"Next decisions" and have no item file yet. For new capacity, take an item
-from the table below. Check the issue for an active claim first.
+Two new items stand ready in each programme. Suggested order:
+
+| Order | Id | Question | What it gives |
+|---|---|---|---|
+| 1 | [S14](S14.md) | solve | One proof serves every mirror image. The draw of S11 in all four corners |
+| 2 | [C12](C12.md) | count | The exact count with 31 men and all pawns at home, the first row that play enters from another row |
+| 3 | [S13](S13.md) | solve | A large family of reachable draws in which both sides still play |
+| 4 | [C13](C13.md) | count | The first exact row that is entered by a pawn move |
+
+None of the four waits for another one, and their paths do not overlap. C9 goes
+on beside them. Check the issue for an active claim first.
 
 Prioritise a reusable defence over expanding the mate census when the goal
 is to prove a defence. For C9, keep earlier counts and test the four-man boundary. Existing
 claims, acceptance tests and scheduled runs stay in force. In a shared
 library index add only the import named by your item and retain the others.
 
-## Other items ready to take
+## All items ready to take
 
 | Id | Item | Grade | Size |
 |---|---|---|---|
+| [C12](C12.md) | Exact count with 31 men and all 16 pawns at home, target 1,181,722,528 | G1 | days, for a strong model |
+| [C13](C13.md) | Exact count with 32 men and one rook pawn a single step forward, target 135,743,823 | G1 | days, for a strong model |
+| [S13](S13.md) | At least 2,249,754,624 reachable draws in which play goes on, behind a locked pawn wall | G1 | days, for a strong model |
+| [S14](S14.md) | Symmetry of the game value, and the rook-pawn draw in all four corners | G1 | one to three sessions |
 | [C2-001](C2-001.md) | Exact counts for 15 parts of the 1.06e40 lower bound | G4 | hours of computing |
 | [C3-1](C3-1.md) | Second-kernel check of the upper bound from an empty clone | tool | one session |
 | [S4-2](S4-2.md) | Second program for the 7.8e36 positions with a queen mate | G4 | two or more sessions |
@@ -73,19 +85,19 @@ library index add only the import named by your item and retain the others.
 * After S12, freeze the method and test a second branch. Require checked
   closure before claiming any draw. Compare explicit and symbolic proof
   sizes across 5×5, 5×6 and 6×6 under documented rules.
-* After C10 and C11, split the remainder by current material and home pawns.
-  Test 32 men with one missing home pawn and 31 men with every pawn home.
-  Combine bounds only across disjoint rows. Publish the residual interval.
-* After S8, prove draws in which play goes on. S8 reached the number of its
-  milestone M4, but not its description, "a certificate that does not depend
-  on one pattern". In every new position Black is already stalemated, with the
-  same two kings, black pawns on a2 and c2 and a white bishop on c3. The pawn
-  wall described in S8 is still not proved.
-* After S11, choose the next family from a recorded boundary, as stage 2 of
-  `research/solve/PROGRAMME.md` asks. The S11 leaf accepts exactly three men
-  and closes none of S10's open positions, which have at least 28. It covers
-  one corner. The h-file, and White defending against a black pawn, still
-  need their own proof or a symmetry lemma.
+* C12 and C13 take the next two rows after C10. C13 covers only 4 of the 64
+  squares on which a single moved pawn can stand. After it, choose between
+  the 12 squares with a free rook (7,151,877,106 positions by a search, G5)
+  and the 48 with a free king, which nobody has counted. Combine rows only
+  when they are disjoint, and publish the remainder.
+* S13 asks for draws in which play goes on, which S8 did not give. In every
+  new position of S8 Black is already stalemated, with the same two kings,
+  black pawns on a2 and c2 and a white bishop on c3. After S13, measure
+  whether a wall can be forced from any recorded position of S10.
+* S14 carries S11 to the other corners and to exchanged colours. The leaf
+  still accepts exactly three men and closes none of S10's open positions,
+  which have at least 28. After S14, choose the next family from a recorded
+  boundary, as stage 2 of `research/solve/PROGRAMME.md` asks.
 
 ## Later
 
