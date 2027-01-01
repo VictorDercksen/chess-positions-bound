@@ -7,18 +7,18 @@ open Chess.Reg Chess.Low
 /-- The upper ranks may contain any number of white non-pawn pieces. -/
 def upper (b : Board) : Prop := ∀ s, s ∈ top → cod (b s) ∈ [0,2,3,4,5]
 
-def lower (b : Board) : Prop := ∀ s, s ∉ top → b s = floorBoard s
+def lower (k : Bool) (b : Board) : Prop := ∀ s, s ∉ top → b s = floorBoard k s
 
 def finish (b : Board) : Position :=
   ⟨setSq b 18 (some ⟨.white, .bishop⟩), .black, noC, none⟩
 
-def finalMask : Abs := fun s =>
-  if 24 ≤ s.val then 61 else 2 ^ cod ((finish floorBoard).board s)
+def finalMask (k : Bool) : Abs := fun s =>
+  if 24 ≤ s.val then 61 else 2 ^ cod ((finish (floorBoard k)).board s)
 
 /-- The c3 bishop and the material above the third rank cannot give check. -/
-theorem bothSafe {b} (lo : lower b) (up : upper b) (c : Color) :
+theorem bothSafe {k b} (lo : lower k b) (up : upper b) (c : Color) :
     kingSafe (finish b).board c = true := by
-  apply safeA_sound (A := finalMask) _ (by decide +kernel)
+  apply safeA_sound (A := finalMask k) _ (by cases k <;> decide +kernel)
   intro s
   unfold finalMask
   split
@@ -30,7 +30,7 @@ theorem bothSafe {b} (lo : lower b) (up : upper b) (c : Color) :
     simp only [finish, setSq, lo s (mt (top_iff s).mp h), Nat.testBit_two_pow_self]
 
 /-- The knight can be taken on c3 after the rearrangement. -/
-theorem Target.capture {b} (h : Target b) : Reachable (finish b) := by
+theorem Target.capture {i b} (h : Target i b) (seed : Seed i) (size : Fits i) : Reachable (finish b) := by
   let p := Position.mk (Reg.put tempo b false false) .white noC none
   let m : Move := ⟨11,18,none⟩
   have x : p.board 11 = some ⟨.white,.bishop⟩ := by simp [p,Reg.put,tempo,Tm.w,Tm.b,setSq]
@@ -47,7 +47,7 @@ theorem Target.capture {b} (h : Target b) : Reachable (finish b) := by
     · simp [a,finish,setSq]
     by_cases d : s = 11
     · subst s
-      have z : b 11 = none := h.off 11 (by decide +kernel)
+      have z : b 11 = none := by rw [h.off 11 (by decide +kernel)]; cases i.knight <;> rfl
       simp [finish,setSq,z]
     simp [finish,setSq,p,Reg.put,tempo,Tm.b,Tm.w,a,d]
   have hl : legal p m = true := by
@@ -58,34 +58,39 @@ theorem Target.capture {b} (h : Target b) : Reachable (finish b) := by
     rw [apply,mb,ep]
     rfl
   rw [← e]
-  exact Reachable.step (h.reach false false .white) hl
+  exact Reachable.step (h.reach seed size false false .white) hl
 
 /-- Only a1, a2 and c2 can supply Black's move. -/
-theorem sources {b} (lo : lower b) (up : upper b) {s k}
-    (e : (finish b).board s = some ⟨.black,k⟩) :
-    (s = 0 ∧ k = .king) ∨ ((s = 8 ∨ s = 10) ∧ k = .pawn) := by
+theorem sources {k b} (lo : lower k b) (up : upper b) {s j}
+    (e : (finish b).board s = some ⟨.black,j⟩) :
+    (s = 0 ∧ j = .king) ∨ ((s = 8 ∨ s = 10) ∧ j = .pawn) := by
   by_cases hs : s ∈ top
   · have ne : s ≠ 18 := by rintro rfl; revert hs; decide +kernel
     simp only [finish,setSq,ne,ite_false] at e
     have a := up s hs
     rw [e] at a
-    exfalso; cases k <;> revert a <;> decide
-  · have a : ∀ t : Sq, ∀ j : Kind, (finish floorBoard).board t = some ⟨.black,j⟩ →
+    exfalso; cases j <;> revert a <;> decide
+  · have a : ∀ t : Sq, ∀ j : Kind, (finish (floorBoard k)).board t = some ⟨.black,j⟩ →
         (t = 0 ∧ j = .king) ∨ ((t = 8 ∨ t = 10) ∧ j = .pawn) := by
       intro t j
-      cases j <;> revert t <;> decide +kernel
+      cases k <;> cases j <;> revert t <;> decide +kernel
     apply a
     simpa only [finish,setSq,lo s hs] using e
 
 /-- Both pawns are blocked by kings. The white king covers b1 and b2. -/
-theorem stuck {b} (lo : lower b) (up : upper b) (m : Move) : legal (finish b) m = false := by
-  have atSq (s : Sq) (hs : s ∉ top) : (finish b).board s = (finish floorBoard).board s := by
+theorem stuck {k b} (lo : lower k b) (up : upper b) (m : Move) : legal (finish b) m = false := by
+  have atSq (s : Sq) (hs : s ∉ top) : (finish b).board s = (finish (floorBoard k)).board s := by
     simp only [finish,setSq,lo s hs]
-  have a : (finish b).board 0 = some ⟨.black,.king⟩ := atSq 0 (by decide +kernel)
-  have w : (finish b).board 2 = some ⟨.white,.king⟩ := atSq 2 (by decide +kernel)
-  have u : (finish b).board 1 = none := atSq 1 (by decide +kernel)
-  have v : (finish b).board 3 = none := atSq 3 (by decide +kernel)
-  have z : (finish b).board 8 = some ⟨.black,.pawn⟩ := atSq 8 (by decide +kernel)
+  have a : (finish b).board 0 = some ⟨.black,.king⟩ := by
+    rw [atSq 0 (by decide +kernel)]; cases k <;> rfl
+  have w : (finish b).board 2 = some ⟨.white,.king⟩ := by
+    rw [atSq 2 (by decide +kernel)]; cases k <;> rfl
+  have u : (finish b).board 1 = none := by
+    rw [atSq 1 (by decide +kernel)]; cases k <;> rfl
+  have v : (finish b).board 3 = none := by
+    rw [atSq 3 (by decide +kernel)]; cases k <;> rfl
+  have z : (finish b).board 8 = some ⟨.black,.pawn⟩ := by
+    rw [atSq 8 (by decide +kernel)]; cases k <;> rfl
   obtain ⟨s,d,r⟩ := m
   apply Bool.eq_false_iff.mpr
   intro h
@@ -149,7 +154,7 @@ theorem stuck {b} (lo : lower b) (up : upper b) (m : Move) : legal (finish b) m 
                   rcases h2 with h2 | h2 <;> cases h2
 
 /-- Stalemate refutes every possible last rule of a winning derivation. -/
-theorem drawn {b} (lo : lower b) (up : upper b) (c : Color) : ¬ Wins c (finish b) := by
+theorem drawn {k b} (lo : lower k b) (up : upper b) (c : Color) : ¬ Wins c (finish b) := by
   intro win
   cases win with
   | mate _ hm => exact Bool.false_ne_true (hm.2.symm.trans (bothSafe lo up _))

@@ -78,17 +78,13 @@ theorem anySquare {x : List Sq} {k i n : Nat} {v : List Nat} (p : Piece)
   refine reorder (x := x ++ []) (by simp) (place p (by simpa) (fun s _ => code s) ne ?_ base)
   simpa
 
-def material (m : Nat) :=
-  List.replicate 1 3 ++ (List.replicate 1 19 ++ (List.replicate 4 5 ++
-    (List.replicate 4 2 ++ (List.replicate 3 4 ++ List.replicate m 0))))
-
-def ways (d l : Nat) := ch d 1 * (ch l 1 * (ch (d+l-2) 4 *
-  (ch (d+l-6) 4 * (ch (d+l-10) 3 * 1))))
+def ways (i : Key) (d l : Nat) := ch d 1 * (ch l 1 * (ch (d+l-2) i.q *
+  (ch (d+l-2-i.q) i.n * (ch (d+l-2-i.q-i.n) i.r * 1))))
 
 /-- Choose one bishop on each colour first, then queens, knights and rooks. -/
-theorem arrange (d l : List Sq) (nd : (d ++ l).Nodup) (dark : ∀ s ∈ d, dk s = true)
+theorem arrange (i : Key) (d l : List Sq) (nd : (d ++ l).Nodup) (dark : ∀ s ∈ d, dk s = true)
     (light : ∀ s ∈ l, dk s = false) (base : Board) :
-    Mny (Pack base (d ++ l) (material (d.length+l.length-13))) (ways d.length l.length) := by
+    Mny (Pack base (d ++ l) (material i (d.length+l.length-2-i.q-i.n-i.r))) (ways i d.length l.length) := by
   unfold ways material
   refine place ⟨.white,.bishop⟩ nd (fun s h => by simp [ccod,cod,isB,dark s h])
     (by simp) ?_ base
@@ -99,16 +95,15 @@ theorem arrange (d l : List Sq) (nd : (d ++ l).Nodup) (dark : ∀ s ∈ d, dk s 
   rw [show d.length + l.length - 2 = (b ++ a).length by simp; omega]
   refine anySquare ⟨.white,.queen⟩ hb (fun _ => rfl) (by simp) ?_ g
   intro c hc he j
-  rw [List.length_append] at he
-  rw [show d.length + l.length - 6 = c.length by omega]
+  rw [show (b ++ a).length - i.q = c.length by omega]
   refine anySquare ⟨.white,.knight⟩ hc (fun _ => rfl) (by simp) ?_ j
   intro t ht he' o
-  rw [show d.length + l.length - 10 = t.length by omega]
+  rw [show c.length - i.n = t.length by omega]
   refine anySquare ⟨.white,.rook⟩ ht (fun _ => rfl) (by simp) ?_ o
   intro r _ hr u
   let z : Board := fun s => if s ∈ r then none else u s
   refine Mny.one (b := z) ⟨fun s hs => by simp [z,hs], ?_⟩
-  rw [show d.length + l.length - 13 = r.length by omega]
+  rw [show t.length - i.r = r.length by omega]
   exact List.Perm.of_eq (List.map_eq_replicate_iff.mpr (by intro s hs; simp [z,hs,ccod,cod,isB]))
 
 end Chess.Drawn
