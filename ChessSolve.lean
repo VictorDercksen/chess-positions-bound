@@ -10,3 +10,4 @@ import ChessSolve.QueenMate
 import ChessSolve.Solver
 import ChessSolve.Closed
 import ChessSolve.Won
+import ChessSolve.Drawn
