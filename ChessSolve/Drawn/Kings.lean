@@ -17,11 +17,13 @@ theorem kingsBare (p : Few.Target) (c : Color) : Bare c p.val := by
     rwa [ht, Color.opp_opp] at h
 
 /-- The two-king bijection from C9 retains its distinct positions after adding both defences. -/
-theorem kings :
-    ∃ g : Fin 7224 → {p : Position // Reachable p ∧ ¬ Wins .white p ∧ ¬ Wins .black p},
-      Function.Injective g := by
+theorem kings : Low.Many 7224 (fun p => Reachable p ∧ ¬ Wins .white p ∧
+    ¬ Wins .black p ∧ p.board 8 ≠ some ⟨.black,.pawn⟩) := by
   obtain ⟨f, hf, _⟩ := Few.enumerate Few.size Few.distinct Few.realise Few.unique Few.complete
-  exact ⟨fun i => ⟨(f i).val, (f i).property.1, (kingsBare (f i) .white).not_wins,
-    (kingsBare (f i) .black).not_wins⟩, fun _ _ e => hf (Subtype.ext (by have h := congrArg Subtype.val e; exact h))⟩
+  refine ⟨fun i => (f i).val, fun _ _ e => hf (Subtype.ext e), fun i =>
+    ⟨(f i).property.1, (kingsBare (f i) .white).not_wins,
+      (kingsBare (f i) .black).not_wins, ?_⟩⟩
+  intro e
+  cases (kingsBare (f i) .black).men 8 .pawn e
 
 end Chess.Drawn
