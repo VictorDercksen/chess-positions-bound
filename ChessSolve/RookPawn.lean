@@ -1,4 +1,4 @@
-import ChessSolve.RookPawn.Defense
+import ChessSolve.RookPawn.Example
 
 /-! A corner defence against a lone white a-pawn, for either side to move. -/
 namespace Chess
