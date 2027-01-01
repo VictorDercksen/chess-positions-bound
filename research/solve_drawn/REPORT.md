@@ -80,3 +80,13 @@ source. A fresh `lake build ChessSolve.Drawn` passed all 99 jobs.
 **G1.** The clean standard comparator accepted **36,756,727,224** reachable
 draws in 14m43s, including M1. The command for M2 and later is
 `bash research/solve_drawn/check.sh` without the additional kernels.
+
+## M3 — four full ranks
+
+The final placement area now covers the 32 squares of ranks 4 through 7.
+The opening, transport and stalemate arguments from M2 are unchanged. The
+new count replaces M2 because the smaller area is a subset.
+
+**G1.** The clean standard comparator accepted **161,522,000,647,224**
+reachable draws in 14m46s. M2 and M3 used separate archives and separate
+sets of four CPUs (0–3 and 4–7). No additional failures at this step.

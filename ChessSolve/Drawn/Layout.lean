@@ -4,7 +4,7 @@ import ChessSolve.Drawn.Stalemate
 namespace Chess.Drawn
 open Chess.Reg
 
-def area := top.filter fun s => s.val < 44
+def area := top.filter fun s => s.val < 56
 def darkCells := area.filter dk
 def lightCells := area.filter fun s => !dk s
 def spare := top.filter fun s => !area.contains s
