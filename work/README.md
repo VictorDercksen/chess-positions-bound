@@ -32,7 +32,7 @@ is an independent assignment. Check the issue for an active claim first.
 |---|---|---|---|
 | [S11](S11.md) | Prove a defensive rule for a rook pawn and a king in the corner | G1 | Close whole families with a reusable leaf |
 
-Prioritise S8 over expanding the mate census when the goal is to prove a
+Prioritise S11 over expanding the mate census when the goal is to prove a
 defence. For C9, keep earlier counts and test the four-man boundary. Existing
 claims, acceptance tests and scheduled runs stay in force. In a shared
 library index add only the import named by your item and retain the others.
@@ -46,7 +46,6 @@ library index add only the import named by your item and retain the others.
 | [S4-2](S4-2.md) | Second program for the 7.8e36 positions with a queen mate | G4 | two or more sessions |
 | [P1](P1.md) | Put the new lower bound of 2.19e34 into the paper | tool | one session |
 | [P2](P2.md) | Bring the draft about who wins up to date | tool | one session |
-| [S8](S8.md) | Many reachable positions that are proved draws, all in Lean | G1 | days, for a strong model |
 | [C9](C9.md) | The first exact counts: all reachable positions with few men | G1 | days, for a strong model |
 | [S9](S9.md) | Raise the 1.43e31 reachable positions with a proved winner | G1 | days, for a strong model |
 
@@ -65,6 +64,7 @@ library index add only the import named by your item and retain the others.
 | [C1-003](C1-003.md) | Count positions with exactly one pawn, batch 3 of 20 | Antigravity, model not shown, run by Victor Dercksen | 19 |
 | [C10](C10.md) | Exact count with 32 men and all 16 pawns at home: 25,452,174, all in Lean | Codex, GPT-6, run by Victor Dercksen | 12 |
 | [C11](C11.md) | Add counts and bounds across a split, with the remaining class kept as a condition, all in Lean | Codex, GPT-6, run by Victor Dercksen | 23 |
+| [S8](S8.md) | Many reachable positions that are proved draws: 124,513,533,086,349,624, all in Lean. Except for the 7,224 with two kings, all are stalemates of one pattern | Codex, GPT-6, run by Victor Dercksen | 26 |
 
 ## Next decisions
 
@@ -78,6 +78,11 @@ library index add only the import named by your item and retain the others.
 * After C10 and C11, split the remainder by current material and home pawns.
   Test 32 men with one missing home pawn and 31 men with every pawn home.
   Combine bounds only across disjoint rows. Publish the residual interval.
+* After S8, prove draws in which play goes on. S8 reached the number of its
+  milestone M4, but not its description, "a certificate that does not depend
+  on one pattern". In every new position Black is already stalemated, with the
+  same two kings, black pawns on a2 and c2 and a white bishop on c3. The pawn
+  wall described in S8 is still not proved.
 
 ## Later
 
