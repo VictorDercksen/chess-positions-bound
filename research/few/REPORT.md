@@ -255,3 +255,31 @@ for this milestone. No external data are required.
 For K = 4 the one-man layer no longer determines a unique owner. A
 candidate extension would need to handle en passant, pairs of checking
 men and interacting pawn paths. No count for K = 4 is claimed here.
+
+## M3. At most four men, in progress
+
+Base `47cccc073789a9423bbabf03ba04e57ce823b5e7`. Codex (GPT-6), run by
+Victor Dercksen. The M2 statement and its check still target three men.
+
+### Independent backward search (G5)
+
+    g++ -O3 -Wall -Wextra -std=c++17 -fopenmp research/few/four.cpp -o /tmp/four
+    OMP_NUM_THREADS=4 /tmp/four 1
+
+The two non-kings are ordered by coloured kind and, for identical men,
+by square. The program visits both turns, every subset of rights supported
+by the home pieces, and both possibilities for the target when applicable.
+It tests the safety of the last mover. For a recorded target it forces
+the double step. For a missing target it disallows a double step that
+would have set one. The search can restore a captured man of any non-king
+kind, undo promotion, restore an en passant victim and undo castling.
+The argument gives the number of plies to undo. Depth zero tests only the
+static conditions. Depth one leaves 1,027,146,262 of 1,035,488,528 four-man
+positions, including 84,732 of 87,572 with a target. These are candidate
+counts. A backward path of bounded length need not reach the opening.
+
+The two-pawn construction reuses the 4,096-bit pair masks, king steps and
+sweep from M2. It keeps both pawns fixed while moving the kings on squares
+safe from both pawn attacks. The first build of the new module failed on
+inequality directions and Boolean simplifications. After correction,
+`lake build ChessBound.Few.Four.Pawns` passed. No K = 4 comparison yet.
