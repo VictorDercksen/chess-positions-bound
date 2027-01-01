@@ -156,7 +156,7 @@ theorem layer27 : Rows [⟨.black,55,38⟩] 3051 :=
 
 /-- Exactly 84,732 reachable positions with at most four men have a target. -/
 theorem ep_card :
-    ∃ g : Fin 84732 → {p : Position // Reachable p ∧ men p.board ≤ 4 ∧ p.ep ≠ none},
+    ∃ g : Fin 84732 → {p : Position // Reachable p ∧ allSq.countP (fun s => (p.board s).isSome) ≤ 4 ∧ p.ep ≠ none},
       Function.Injective g ∧ Function.Surjective g :=
   finish (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append (append layer0 layer1) layer2) layer3) layer4) layer5) layer6) layer7) layer8) layer9) layer10) layer11) layer12) layer13) layer14) layer15) layer16) layer17) layer18) layer19) layer20) layer21) layer22) layer23) layer24) layer25) layer26) layer27)
     (by decide +kernel) (by decide +kernel)

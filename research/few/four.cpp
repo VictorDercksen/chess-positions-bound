@@ -175,11 +175,12 @@ struct Board {
 
 struct Count {
     U total=0, possible=0, doubleCheck=0, reached=0;
-    void record(Board &b,int c,int depth,bool witness=false) {
+    bool record(Board &b,int c,int depth,bool witness=false) {
         ++total;
         U before=b.occ;
         if (witness) ++reached;
-        if (witness || b.back(c,depth,true)) {
+        bool ok=witness || b.back(c,depth,true);
+        if (ok) {
             ++possible;
             int victim=b.m[1-c].sq, checks=0;
             for (int i=2; i<4; ++i) {
@@ -190,6 +191,7 @@ struct Count {
             doubleCheck+=checks==2;
         }
         assert(before==b.occ && b.n==4);
+        return ok;
     }
     Count &operator+=(Count b) {
         reached+=b.reached; total+=b.total; possible+=b.possible; doubleCheck+=b.doubleCheck;
@@ -197,7 +199,7 @@ struct Count {
     }
 };
 using Row=std::array<Count,4>;
-Row count(int a,int z,int depth,const Forward *fw) {
+Row count(int a,int z,int depth,const Forward *fw,bool gaps) {
     Row result{};
     Board b;
     for (int p=0;p<64;++p) for (int q=(a==z?p+1:0);q<64;++q) {
@@ -220,7 +222,12 @@ Row count(int a,int z,int depth,const Forward *fw) {
                     for (int r=available;;r=(r-1)&available) {
                         b.rights=r;
                         bool known=!r && layer && (layer->seen[1-c][w]&bit(k));
-                        result[__builtin_popcount(r)].record(b,c,depth,known);
+                        bool ok=result[__builtin_popcount(r)].record(b,c,depth,known);
+                        if (gaps && !r && !known && ok && a%5==P && z%5==P) {
+                            #pragma omp critical
+                            std::cerr<<"gap "<<a/5<<' '<<p<<' '<<z/5<<' '<<q<<' '
+                                     <<w<<' '<<k<<' '<<1-c<<'\n';
+                        }
                         if (!r) break;
                     }
                     if (a==P && z==5+P) {
@@ -246,15 +253,16 @@ int main(int argc,char **argv) {
     for (int r=0;r<16;++r) for (int j=0;j<4;++j) if (r&(1<<j))
         fixed[r]|=bit(4+56*(j/2))|bit(rookHome[j]);
     std::unique_ptr<Forward> fw;
-    if (argc==3 && std::string(argv[2])=="--forward") {
+    bool gaps=argc==3 && std::string(argv[2])=="--pawn-gaps";
+    if (gaps || (argc==3 && (std::string(argv[2])=="--forward" || std::string(argv[2])=="--captures"))) {
         fw=std::make_unique<Forward>();
-        fw->run();
-    } else if (argc>2) throw std::invalid_argument("expected depth [--forward]");
+        fw->run(gaps || std::string(argv[2])=="--captures");
+    } else if (argc>2) throw std::invalid_argument("expected depth [--forward|--captures|--pawn-gaps]");
     Row rows[100]{}, totals{};
     std::string kinds="PNBRQpnbrq";
     #pragma omp parallel for schedule(dynamic)
     for (int i=0;i<100;++i) if (i/10<=i%10)
-        rows[i]=count(i/10,i%10,depth,fw.get());
+        rows[i]=count(i/10,i%10,depth,fw.get(),gaps);
     std::cout<<"men field static candidates rejected candidate_double_checks";
     if (fw) std::cout<<" reached unresolved";
     std::cout<<'\n';

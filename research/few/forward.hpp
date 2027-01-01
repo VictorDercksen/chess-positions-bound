@@ -108,7 +108,75 @@ struct Forward {
             }
         }
     }
-    void run() {
+    // Keep an extra knight until a pawn takes it. The file pair stays
+    // fixed until that capture, so release all five-man masks after each
+    // opening. There are 6*6 pawn rank pairs and 64 knight squares.
+    void spare(int p,int q,int w,int b,int t,int c,int n) {
+        std::vector<Layer> local(36*64);
+        std::vector<int> work;
+        int ca=rank(p)==6, cb=rank(q)==6;
+        auto square=[](int home,int steps) { return home+steps*forward(rank(home)==6); };
+        for (int i=0;i<36;++i) {
+            int a=square(p,i/6), z=square(q,i%6);
+            if (a==z) continue;
+            for (int j=0;j<64;++j) {
+                if (j==a || j==z) continue;
+                auto &l=local[i*64+j];
+                U blocked=bit(a)|bit(z)|bit(j);
+                U attacks[2]{};
+                attacks[ca]|=reach[ca][P][a];
+                attacks[cb]|=reach[cb][P][z];
+                attacks[c]|=reach[c][N][j];
+                for (int x=0;x<64;++x) if (!(blocked&bit(x))) {
+                    U legal=~(blocked|bit(x)|reach[0][K][x]);
+                    l.legal[0][x]=legal & ~attacks[0];
+                    if (!(attacks[1]&bit(x))) l.legal[1][x]=legal;
+                }
+            }
+        }
+        if (!(local[n].legal[t][w]&bit(b))) throw std::runtime_error("Bad knight start");
+        local[n].seen[t][w]|=bit(b);
+        local[n].queued=true;
+        work.push_back(n);
+        for (size_t i=0;i<work.size();++i) {
+            int key=work[i], pair=key/64, j=key%64;
+            int a=square(p,pair/6), z=square(q,pair%6);
+            Layer &l=local[key];
+            l.queued=false;
+            l.close();
+            auto send=[&](Layer &to,int mover) {
+                bool changed=false;
+                for (int x=0;x<64;++x) {
+                    U added=l.seen[mover][x] & to.legal[1-mover][x] & ~to.seen[1-mover][x];
+                    changed |= added!=0;
+                    to.seen[1-mover][x]|=added;
+                }
+                return changed && !to.queued;
+            };
+            auto quiet=[&](int dest,int mover) {
+                if (send(local[dest],mover)) {
+                    local[dest].queued=true;
+                    work.push_back(dest);
+                }
+            };
+            U knight=reach[c][N][j] & ~(bit(a)|bit(z));
+            while (knight) quiet(64*pair+pop(knight),c);
+            if (pair/6<5) quiet(key+6*64,ca);
+            if (pair%6<5) quiet(key+64,cb);
+            auto capture=[&](int s,int mover,int other) {
+                if (c==mover || !(reach[mover][P][s]&bit(j))) return;
+                auto promote=[&](int kind) {
+                    int man=(5*mover+kind)*64+j;
+                    if (send(layers[index(man,other)],mover)) queue(man,other);
+                };
+                if (pawnSquare(j)) promote(P);
+                else for (int kind=N;kind<=Q;++kind) promote(kind);
+            };
+            capture(a,ca,320*cb+z);
+            capture(z,cb,320*ca+a);
+        }
+    }
+    void run(bool captures) {
         init();
         for (int i=0;i<120;++i) {
             int p,q,w,k,t;
@@ -121,6 +189,17 @@ struct Forward {
             if (l.queued || !(l.legal[t][w]&bit(k))) throw std::runtime_error("Bad seed");
             l.seen[t][w] |= bit(k);
             queue(a,b);
+        }
+        if (captures) {
+            for (int i=0;i<184;++i) {
+                int p,q,w,k,t,c,n;
+                if (!(std::cin>>p>>q>>w>>k>>t>>c>>n) || p<0 || p>=q || q>=64 ||
+                    w<0 || w>=64 || k<0 || k>=64 || t<0 || t>1 ||
+                    c<0 || c>1 || n<0 || n>63 ||
+                    (rank(p)!=1 && rank(p)!=6) || (rank(q)!=1 && rank(q)!=6))
+                    throw std::runtime_error("Invalid knight input");
+                spare(p,q,w,k,t,c,n);
+            }
         }
         for (size_t i=0;i<todo.size();++i) {
             auto [a,b]=todo[i];

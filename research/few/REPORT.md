@@ -368,3 +368,56 @@ the forward set. Their totals agree for every row at depth three. Of
 1,022,940,944. Gaps in this experiment include 789,750 for each colour
 with two friendly pawns, 796,300 for opposing pawns and 4 for opposing
 knights. A forward miss cannot justify an exclusion.
+
+### Restoring a fifth and sixth man (G5)
+
+    OMP_NUM_THREADS=4 /tmp/four 5 > /tmp/back5
+    diff /tmp/back3 /tmp/back5
+    OMP_NUM_THREADS=4 python3 research/few/four.py 3 --pawn-gaps > /tmp/cap3 2> /tmp/gaps
+    python3 research/few/compare_four.py /tmp/back3 /tmp/cap3
+    python3 research/few/close_pawns.py /tmp/cap3 /tmp/gaps
+
+The depth-five results agree row by row with depth three. Only the depth
+in the footer differs. I repeated both searches after correcting the
+unused-target test. Agreement at two depths cannot rule out a longer
+obstruction.
+
+For each pair of home pawns, keep a spare knight that one of the pawns
+can capture. Opposing pawns have two choices of knight colour. I used the
+same cooperative generator as for home.txt, preserving one starting knight
+and allowing it to move. The 184 games in knights.txt have the same format
+with the knight colour and square inserted after the turn. The independent
+replay checked all 22,820 plies. The forward search processes one game at a
+time. It moves the kings and knight and pushes the pawns by single steps.
+A pawn capture of the knight transfers its king pairs to the four-man
+search. No king capture of the knight is used.
+
+The union again agreed with every backward row. This raised the forward
+count to 1,025,343,164 without rights or a target. The gaps with two pawns
+fell to 50 White pairs, 50 Black pairs and 52 opposite pairs. For example,
+with White Ka3, pawns a4 and b2, Black Kb5 and Black to play, the last
+move needs a capture from b3. The b2 pawn cannot have supplied that pawn.
+A second restored knight can account for its earlier arrival on the b-file.
+
+For each of the 152 gaps, I undid king, knight and pawn moves, restoring
+knights on diagonal pawn captures. A best-first search preferred pawns near
+home and stopped with both home and both kings safe. Eighteen home
+configurations of pawn files and knight colours sufficed. Cooperative
+openings to those configurations were joined to the backward paths by
+moving just the kings and knights, preferring smaller sums of ordinary
+king and knight graph distances. The complete paths are in pawn_paths.txt.
+Each line starts with pawn colour, square, second pawn colour, square,
+White king, Black king and turn. The remaining fields are the moves.
+
+The checker replayed 22,290 plies using rules_own.py and compared all
+seven key fields with the exact gap list. It found one game per gap.
+The two-pawn rows without a target thus agree in both directions in the
+program at **29,605,556** (G5). This has no Lean certificate yet. The other
+material rows without rights still have 1,548,880 unresolved candidates.
+There are also 159,716 candidates with one right and 78 with two rights.
+The forward test does not yet cover rights.
+
+The first subset comparison built all 168 jobs and the independent count
+matched, but the comparator rejected the statement. I had used the defined
+name men in the theorem where the exported challenge uses allSq.countP.
+The generator now emits the exact expression from the challenge.

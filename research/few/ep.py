@@ -96,7 +96,7 @@ theorem layer{i} : Rows [{label(*key)}] {n} :=
     text += f"""
 /-- Exactly {total:,} reachable positions with at most four men have a target. -/
 theorem ep_card :
-    ∃ g : Fin {total} → {{p : Position // Reachable p ∧ men p.board ≤ 4 ∧ p.ep ≠ none}},
+    ∃ g : Fin {total} → {{p : Position // Reachable p ∧ allSq.countP (fun s => (p.board s).isSome) ≤ 4 ∧ p.ep ≠ none}},
       Function.Injective g ∧ Function.Surjective g :=
   finish {proof}
     (by decide +kernel) (by decide +kernel)
