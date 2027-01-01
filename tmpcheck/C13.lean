@@ -1,6 +1,6 @@
 import ChessBound.Rules
 namespace Chess
-theorem reachable_shut_rook_card :
+theorem reachable_rook_pawn_step_card :
     ∃ g : Fin 135743823 → {p : Position // Reachable p ∧
       allSq.countP (fun s => (p.board s).isSome) = 32 ∧
       ∃ h t : Sq, file t = file h ∧ (file h = 0 ∨ file h = 7) ∧

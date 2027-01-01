@@ -33,9 +33,22 @@ jobs:
           tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP/lean" --strip-components=1
           rm "$RUNNER_TEMP/lean.tar.zst"
           echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
-      - name: Sanity lemmas and the 36 wall games by Rules.lean
+      - name: The statements as they stand in the item files build and export on main
         run: |
           set -euo pipefail
-          cd main
-          lake build ChessSolve.Closed ChessSolve.RookPawn
-          time lake env lean ../head/tmpcheck/Sanity.lean
+          printf '\n[[lean_lib]]\nname = "Challenge"\n' >> main/lakefile.toml
+          for k in S13 S14 C12 C13; do
+            python3 - $k <<'PY' > main/Challenge.lean
+          import sys, re
+          k = sys.argv[1]
+          t = open(f"head/work/{k}.md").read()
+          m = re.search(r"(?:^    .*\n|^\n)*?^    import .*\n(?:^    .*\n|^\n)*?^    end Chess$", t, re.M)
+          if m: print("\n".join(l[4:] for l in m.group(0).split("\n")))
+          else:
+              b = re.search(r"^    theorem (?:.*\n)(?:^    .*\n)*", t, re.M).group(0).replace("Fin N", "Fin 2249754624").rstrip()
+              print("import ChessSolve.Game\nnamespace Chess\n" + "\n".join(l[4:] for l in b.split("\n")) + " := sorry\nend Chess")
+          PY
+            echo "== $k"; cat main/Challenge.lean
+            (cd main && lake build Challenge && lake env leanexport Challenge > ../$k.ndjson)
+            echo "== $k builds and exports"
+          done
