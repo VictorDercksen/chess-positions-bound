@@ -440,4 +440,21 @@ theorem exact {n : Mat → Nat} (h : ∀ M ∈ mats, ((rowsOf r M).map (turns r 
     obtain ⟨k,hk,e⟩ := complete hr hu e
     exact ⟨⟨k,hk⟩,Subtype.ext e⟩
 
+theorem no_rows {M : Mat} (h : rowsOf r M = []) : ((rowsOf r M).map (turns r M)).sum = 0 := by
+  rw [h,List.map_nil,List.sum_nil]
+
+/-- The same count from a list of all pairs of kinds with their totals. -/
+theorem exact_table {T : List (Mat × Nat)} {m : Nat} (e : T.map (·.1) = mats) (s : (T.map (·.2)).sum = m)
+    (h : ∀ q ∈ T, ((rowsOf r q.1).map (turns r q.1)).sum = q.2) :
+    Exact (fun p => Reachable p ∧ Remaining p ∧ p.castling = r) m := by
+  have a := exact (r := r) (n := fun M => ((rowsOf r M).map (turns r M)).sum) (fun M _ => Eq.refl ((rowsOf r M).map (turns r M)).sum)
+  have b : (mats.map fun M => ((rowsOf r M).map (turns r M)).sum) = T.map (·.2) := by
+    rw [← e,List.map_map]
+    apply List.map_congr_left
+    intro q hq
+    rw [Function.comp_apply]
+    exact h q hq
+  rw [b,s] at a
+  exact a
+
 end Chess.Few.Four.Grid
