@@ -522,7 +522,15 @@ of destination and stationary squares. The forward union and backward
 counts agreed before adding the corner exclusions. Of the 29,293 gaps
 then left, 27,876 failed the corrected backward test. The 152 pawn games
 and another 1,265 games replayed to precisely the residual 1,417 keys.
-A full rerun with the exclusions in both programs is pending.
+The full rerun with the exclusions agreed in all 55 material rows.
+On four threads the depth-three search took 1m37s, depth five took
+2m55s and the promotion search took 2m59s. Only the depth in the two
+backward footers differed. The corrected promotion search reached
+1,026,862,903 directly. The additional games brought the count to
+1,026,864,320 without rights or target. Running rights.py again gave
+159,794. Adding 84,732 targets and M2 gives 1,031,004,320 (G5).
+The two searches share move geometry. This agreement cannot stand in
+for Lean proofs of necessity, reachability and the size of the rows.
 
 I undid moves, including captures, until both kings were safe and the
 pawns were home. Where two bishops used the same square colour I undid a
@@ -544,3 +552,37 @@ Its axiom check reported only the permitted three. When each side has
 a right, the two home pairs are occupied. The last destination is
 occupied too, and all four home squares were untouched. This contradicts
 the four-man limit. This lemma alone does not count the castling rows.
+
+### Two castling rights (G1, Lean build)
+
+    python3 research/few/wings.py
+    git diff --exit-code -- ChessBound/Few/Four/
+    lake build ChessBound.Few
+    printf 'import ChessBound.Few\n#print axioms Chess.Few.Four.Wings.card\n#print axioms Chess.reachable_four_by_rights\n' | lake env lean --stdin
+    research/few/check_ep.sh --wings
+
+At most four men and at least two rights give 78 reachable positions
+in Chess.Few.Four.Wings.card. The build passed 334 jobs including the
+integration. Both axiom lists contain only the permitted three. The
+separate clean comparison of this row is pending. The depth-three and
+depth-five programs both found 39 for each colour.
+
+The two rights must belong to one side by oneSide. Both home rooks and
+the home king are untouched by the last move. The other king must have
+moved, since those four pieces exhaust the board and the destination
+is occupied. Its square and the owner of the rights determine the whole
+position, including the turn. Testing that king's safety leaves 39
+squares per colour. For reachability I used the two double-rook games
+from rights.txt (217 plies), then searched breadth first moving the
+spare knight and the opposing king until the king took the knight.
+The 78 continuations in wings.txt contain 548 more plies. Each line
+gives the owner, final opposing king square and moves. Both rules_own.py
+and the Lean kernel replay these games. The generator checks the input
+games and writes Wings0.lean and Wings1.lean.
+
+The older K = 3 theorem remains unchanged. Chess.reachable_four_by_rights
+now adds M2, en passant and two rights (3,980,284 in total) to exactly two
+remaining hypotheses. Each asks for a bijection on four men without a
+target. The program suggests 159,716 for one right and 1,026,864,320 for
+zero rights. Neither bijection has been constructed in Lean. The full
+K = 4 comparator has not been run.

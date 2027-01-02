@@ -1,8 +1,7 @@
 import ChessBound.Few.Combine
 import ChessBound.Few.Table
-import ChessBound.Few.Four.Partition
+import ChessBound.Few.Four.ByRights
 import ChessBound.Few.Four.Corner
-import ChessBound.Few.Four.Rights
 
 namespace Chess
 
@@ -25,5 +24,17 @@ theorem reachable_four_of_remainder {n : Nat}
     ∃ g : Fin (3980206 + n) → {p : Position // Reachable p ∧ men p.board ≤ 4},
       Function.Injective g ∧ Function.Surjective g :=
   Few.Four.assemble reachable_men_card rest
+
+/-- Only the one-right and no-right counts without targets remain. -/
+theorem reachable_four_by_rights {n m : Nat}
+    (one : SplitCount.Exact (fun p => Reachable p ∧ Few.Four.Remaining p ∧
+      Few.Four.rightsCount p.castling = 1) n)
+    (zero : SplitCount.Exact (fun p => Reachable p ∧ Few.Four.Remaining p ∧
+      Few.Four.rightsCount p.castling = 0) m) :
+    ∃ g : Fin (3980284 + (n + m)) → {p : Position // Reachable p ∧
+      allSq.countP (fun s => (p.board s).isSome) ≤ 4},
+      Function.Injective g ∧ Function.Surjective g := by
+  rw [show 3980284 = 3980206 + 78 from rfl, Nat.add_assoc]
+  exact reachable_four_of_remainder (Few.Four.byRights one zero)
 
 end Chess
