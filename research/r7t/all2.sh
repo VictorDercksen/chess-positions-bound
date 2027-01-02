@@ -7,7 +7,10 @@ for pass in 1 2 3; do
  while read m; do grep -qx "$m" done.txt && continue
   ok=1; for i in $(sed -n 's/^import ChessBound\.//p' $W/ChessBound/$m.lean); do case $i in R8*) grep -qx "$i" done.txt || ok=0;; *) [ -e $O/$i.olean ] || ok=0;; esac; done
   [ $ok = 1 ] || continue
-  HD=40 WD=400 TO=20000 ./M.sh $m > fail/$m 2>&1 9>&-; l=$(tail -1 fail/$m); echo "$m $l $(date +%H:%M)" >> all.log
+  for k in 1 2 3 4 5 6; do   # ended from outside (memory of the machine): again at once
+   HD=40 WD=400 TO=20000 ./M.sh $m > fail/$m 2>&1 9>&-; l=$(tail -1 fail/$m); echo "$m $l $(date +%H:%M)" >> all.log
+   case "$l" in *KILLED-MEM*) break;; "exit -9 "*) sleep 20;; *) break;; esac
+  done
   case "$l" in "exit 0 "*) echo $m >> done.txt; [ $m = R8Tab ] || [ $m = R8ZTab ] && cp fail/$m axioms_$m.txt; rm fail/$m;; *) echo "FAILED $m (pass $pass)" >> all.log;; esac
  done < order.txt
 done
