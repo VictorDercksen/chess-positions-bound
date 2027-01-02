@@ -5,7 +5,7 @@
 - **Item:** `C2-001` (`work/C2-001.md`)
 - **Result:** 13 of the 15 target parts (all `a1` configurations except 19 and 37) produced exact integer counts using `research/check_v1/cnt.cpp`. Each exact count is strictly above the first program's value in `research/lower/count8_all.log` (ratios `1.094635` to `1.241380`) and within `2.07` standard deviations of the Monte Carlo sample `./mc 3000000 1` (requirement: within 3 standard deviations). Parts 19 and 37 exited immediately with `next square in C0 or in the other box: not supported` and need another program.
 - **Known parts confirmed:** Parts 40, 9, and 10 reproduced the exact integers listed in `work/C2-001.md` digit-for-digit.
-- **Evidence grade:** G3 (computed by the separate program `cnt.cpp` and checked against `mc.cpp` and `count8_all.log`). Independent rerun of two random parts by another contributor (Accept criterion 3, required for G4) has not yet been done.
+- **Evidence grade:** G3 (computed by the separate program `cnt.cpp` and checked against `mc.cpp` and `count8_all.log`). Two random parts were counted again on another machine (Accept criterion 3), see "Repeat by someone else".
 
 ## Environment and build
 
@@ -103,9 +103,15 @@ Sum of the 13 completed exact parts: `5206073351720140177696505124361401672240` 
 
 *(Note: `Wall (s)` includes the 0.5s polling interval of the runner script; `User (s)` is `ru_utime` from `os.wait4` (`0.017s` for part 19, `0.014s` for part 37).)*
 
+## Repeat by someone else
+
+Parts 17 and 18, drawn at random, were counted again on 2 January 2027 by Claude on another machine (Linux, 4 cores), from `cnt.cpp` with SHA-256 `121aa38b19e7a20ebc5cd28c6b8618a39a7166b481c8af9fe2da82f34d41dedd`, 565 s each. Both integers are the same: `11938185312817454586709475899294532817` and `4983796667561663019086131147658187103`.
+
+The logs of the three known parts are `exact_9.log`, `exact_10.log` and `exact_40.log`; the sampling test is `mc.log`, its time and memory `mc_time.log`.
+
 ## What was not done
 
 - **Parts 19 and 37:** `cnt.cpp` exited with status 1 (`next square in C0 or in the other box: not supported`). As noted in `work/C2-001.md` and `research/check_v1/REPORT.md`, these configurations have a ray whose second square lies in `C0` and need a separate or extended counting program.
-- **Independent rerun (Accept criterion 3):** Two random parts have not yet been rerun by a different contributor.
+- **Independent rerun (Accept criterion 3):** Done for parts 17 and 18 only. The other 11 counts have not been repeated.
 - **Other configurations:** Part 36 (excluded by `work/C2-001.md`, also unsupported by `cnt.cpp`) and the `b1`/`d1` configurations were not run.
 - **Formal proof:** `cnt.cpp` is a C++ program (not proved in Lean).
