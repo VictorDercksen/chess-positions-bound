@@ -1,0 +1,49 @@
+Mon Dec 28 00:04:26 SAST 2026
+✔ [2/52] Built ChessBound.Rules (2.3s)
+✔ [4/56] Built ChessBound.LowLit (6.4s)
+✔ [6/60] Built ChessBound.LowStep (2.9s)
+✔ [9/66] Built ChessBound.LowSym (5.4s)
+⚠ [11/66] Built ChessBound.LowTempo (1.7s)
+warning: ChessBound/LowTempo.lean:53:5: Variable name `hy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: ChessBound/LowTempo.lean:68:86: Variable name `hx` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hx
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [13/66] Built ChessBound.LowGraph (4.3s)
+warning: ChessBound/LowGraph.lean:333:2: exponent 9216 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+✔ [15/66] Built ChessBound.LowHop (1.7s)
+✔ [17/66] Built ChessBound.LowBox (2.4s)
+✔ [19/66] Built ChessBound.LowGame (2.2s)
+✔ [20/66] Built ChessBound.LowFast (14s)
+✔ [23/66] Built ChessBound.LowOpenD (30s)
+✔ [24/66] Built ChessBound.LowOpenC (27s)
+✔ [25/66] Built ChessBound.LowOpenB (25s)
+✔ [26/66] Built ChessBound.LowOpenA (32s)
+✔ [27/66] Built ChessBound.LowData (7.7s)
+✔ [33/66] Built ChessBound.LowOpening (1.4s)
+✔ [34/66] Built ChessBound.LowG0 (49s)
+✔ [37/66] Built ChessBound.LowG1 (60s)
+✔ [39/66] Built ChessBound.LowG2 (108s)
+✔ [41/66] Built ChessBound.LowG3 (44s)
+✔ [43/66] Built ChessBound.LowG4 (44s)
+✔ [45/66] Built ChessBound.LowG5 (47s)
+✔ [47/66] Built ChessBound.LowG6 (49s)
+✔ [49/66] Built ChessBound.LowG7 (45s)
+✔ [51/66] Built ChessBound.LowG8 (50s)
+✔ [53/66] Built ChessBound.LowG9 (46s)
+✔ [55/66] Built ChessBound.LowG10 (46s)
+✔ [57/66] Built ChessBound.LowG11 (47s)
+✔ [59/66] Built ChessBound.LowG12 (49s)
+✔ [61/66] Built ChessBound.LowG13 (61s)
+✔ [63/66] Built ChessBound.LowG14 (14s)
+✔ [65/66] Built ChessBound.LowMain (856ms)
+Build completed successfully (66 jobs).
+exit 0
+Mon Dec 28 00:20:03 SAST 2026

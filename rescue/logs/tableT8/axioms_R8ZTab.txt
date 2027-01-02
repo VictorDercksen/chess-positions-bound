@@ -1,0 +1,3 @@
+'Chess.R5.T.Typ.Cf.tablePE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Chess.R5.T.Typ.Cf.tablePI' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0  time 2.2 s peak 50 MB

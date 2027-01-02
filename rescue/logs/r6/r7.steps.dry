@@ -1,0 +1,2026 @@
+shared 0: 2339 ms
+S33_00 file 4, evaluations 4: 134307130 ms
+S33_00 file 3, evaluations 4: 134307388 ms
+S33_00 file 2, evaluations 4, stored: 134309570 ms
+S33_00 file 1, evaluations 1: 134309759 ms
+S33_00 file 0, evaluations 1: 134309800 ms
+S33_00: ms for numbers, packing, functions, tables, checks #[914, 0, 310, 15, 2878, 0]: 134309801 ms
+VC133_00 file 4, evaluations 4: 134311838 ms
+VC133_00 file 3, evaluations 4: 134311938 ms
+VC133_00 file 2, evaluations 4: 134312084 ms
+VC133_00 file 1, evaluations 1: 134312222 ms
+VC133_00 file 0, evaluations 1: 134312246 ms
+VC133_00: ms for numbers, packing, functions, tables, checks #[288, 0, 203, 3, 438, 0]: 134312246 ms
+VC033_00 file 4, evaluations 4: 134314190 ms
+VC033_00 file 3, evaluations 4: 134314344 ms
+VC033_00 file 2, evaluations 4: 134314495 ms
+VC033_00 file 1, evaluations 1: 134314631 ms
+VC033_00 file 0, evaluations 1: 134314656 ms
+VC033_00: ms for numbers, packing, functions, tables, checks #[364, 0, 219, 5, 798, 0]: 134314656 ms
+BU33_00 file 4, evaluations 1: 134316265 ms
+BU33_00 file 3, evaluations 1: 134316310 ms
+BU33_00 file 2, evaluations 1, stored: 134316639 ms
+BU33_00 file 1, evaluations 1: 134316685 ms
+BU33_00 file 0, evaluations 1: 134316705 ms
+BU33_00: ms for numbers, packing, functions, tables, checks #[196, 0, 111, 5, 1108, 0]: 134316705 ms
+s1_33_00 78034541856712890427215107507452110776008 surplus 763 ppm, 4/1; old term 10 ppm, exact false, z 6: 134316842 ms
+  pair 33 00 done: 12301 ms
+S33_07 file 4, evaluations 4: 134317160 ms
+S33_07 file 3, evaluations 4: 134317460 ms
+S33_07 file 2, evaluations 4, stored: 134319964 ms
+S33_07 file 1, evaluations 1: 134320030 ms
+S33_07 file 0, evaluations 1: 134320053 ms
+S33_07: ms for numbers, packing, functions, tables, checks #[643, 0, 176, 3, 2134, 0]: 134320053 ms
+VC133_07 file 4, evaluations 4: 134321146 ms
+VC133_07 file 3, evaluations 4: 134321356 ms
+VC133_07 file 2, evaluations 4: 134321495 ms
+VC133_07 file 1, evaluations 1: 134321563 ms
+VC133_07 file 0, evaluations 1: 134321588 ms
+VC133_07: ms for numbers, packing, functions, tables, checks #[284, 0, 218, 0, 93, 0]: 134321588 ms
+VC033_07 file 4, evaluations 4: 134322901 ms
+VC033_07 file 3, evaluations 4: 134323061 ms
+VC033_07 file 2, evaluations 4: 134323237 ms
+VC033_07 file 1, evaluations 1: 134323322 ms
+VC033_07 file 0, evaluations 1: 134323354 ms
+VC033_07: ms for numbers, packing, functions, tables, checks #[275, 0, 232, 0, 638, 0]: 134323354 ms
+BU33_07 file 4, evaluations 1: 134324588 ms
+BU33_07 file 3, evaluations 1: 134324627 ms
+BU33_07 file 2, evaluations 1, stored: 134324963 ms
+BU33_07 file 1, evaluations 1: 134325010 ms
+BU33_07 file 0, evaluations 1: 134325030 ms
+BU33_07: ms for numbers, packing, functions, tables, checks #[99, 0, 75, 1, 950, 0]: 134325030 ms
+s1_33_07 73636442045875385856091478515657756138861 surplus 570 ppm, 4/1; old term 9 ppm, exact false, z 6: 134325175 ms
+  pair 33 07 done: 20634 ms
+shared 1: 22387 ms
+S33_01 file 4, evaluations 4: 134327185 ms
+S33_01 file 3, evaluations 4: 134327473 ms
+S33_01 file 2, evaluations 4, stored: 134329410 ms
+S33_01 file 1, evaluations 1: 134329540 ms
+S33_01 file 0, evaluations 1: 134329565 ms
+S33_01: ms for numbers, packing, functions, tables, checks #[877, 0, 266, 17, 2563, 0]: 134329565 ms
+VC133_01 file 4, evaluations 4: 134331355 ms
+VC133_01 file 3, evaluations 4: 134331493 ms
+VC133_01 file 2, evaluations 4: 134331646 ms
+VC133_01 file 1, evaluations 1: 134331813 ms
+VC133_01 file 0, evaluations 1: 134331873 ms
+VC133_01: ms for numbers, packing, functions, tables, checks #[361, 0, 261, 4, 354, 0]: 134331873 ms
+VC033_01 file 4, evaluations 4: 134333828 ms
+VC033_01 file 3, evaluations 4: 134333950 ms
+VC033_01 file 2, evaluations 4: 134334094 ms
+VC033_01 file 1, evaluations 1: 134334268 ms
+VC033_01 file 0, evaluations 1: 134334306 ms
+VC033_01: ms for numbers, packing, functions, tables, checks #[349, 0, 233, 5, 898, 0]: 134334306 ms
+VU33_01 file 4, evaluations 4: 134336754 ms
+VU33_01 file 3, evaluations 4: 134336895 ms
+VU33_01 file 2, evaluations 4: 134337056 ms
+VU33_01 file 1, evaluations 1: 134337227 ms
+VU33_01 file 0, evaluations 1: 134337250 ms
+VU33_01: ms for numbers, packing, functions, tables, checks #[414, 0, 243, 5, 1041, 0]: 134337250 ms
+s1_33_01 62428284039734586301980701063977002490889 surplus 1438 ppm, 4/1; old term 4 ppm, exact true, z 4: 134338305 ms
+  pair 33 01 done: 33764 ms
+S33_06 file 4, evaluations 4: 134338608 ms
+S33_06 file 3, evaluations 4: 134338846 ms
+S33_06 file 2, evaluations 4, stored: 134340985 ms
+S33_06 file 1, evaluations 1: 134341076 ms
+S33_06 file 0, evaluations 1: 134341103 ms
+S33_06: ms for numbers, packing, functions, tables, checks #[604, 0, 166, 3, 2247, 0]: 134341103 ms
+VC133_06 file 4, evaluations 4: 134342329 ms
+VC133_06 file 3, evaluations 4: 134342435 ms
+VC133_06 file 2, evaluations 4: 134342582 ms
+VC133_06 file 1, evaluations 1: 134342692 ms
+VC133_06 file 0, evaluations 1: 134342720 ms
+VC133_06: ms for numbers, packing, functions, tables, checks #[229, 0, 151, 0, 92, 0]: 134342720 ms
+VC033_06 file 4, evaluations 4: 134343808 ms
+VC033_06 file 3, evaluations 4: 134343911 ms
+VC033_06 file 2, evaluations 4: 134344059 ms
+VC033_06 file 1, evaluations 1: 134344148 ms
+VC033_06 file 0, evaluations 1: 134344174 ms
+VC033_06: ms for numbers, packing, functions, tables, checks #[213, 0, 146, 0, 463, 0]: 134344174 ms
+BU33_06 file 4, evaluations 1: 134345732 ms
+BU33_06 file 3, evaluations 1: 134345777 ms
+BU33_06 file 2, evaluations 1, stored: 134346091 ms
+BU33_06 file 1, evaluations 1: 134346150 ms
+BU33_06 file 0, evaluations 1: 134346175 ms
+BU33_06: ms for numbers, packing, functions, tables, checks #[201, 0, 126, 7, 980, 0]: 134346175 ms
+s1_33_06 65720473151698956373055104162162830187380 surplus 1537 ppm, 4/1; old term 28 ppm, exact false, z 6: 134346309 ms
+  pair 33 06 done: 41768 ms
+S33_10 file 5, evaluations 4: 134346514 ms
+S33_10 file 4, evaluations 4: 134347018 ms
+S33_10 file 3, evaluations 4, stored: 134350790 ms
+S33_10 file 2, evaluations 1: 134351018 ms
+S33_10 file 1, evaluations 1: 134351062 ms
+S33_10 file 0, evaluations 1: 134351113 ms
+S33_10: ms for numbers, packing, functions, tables, checks #[983, 0, 312, 7, 3171, 0]: 134351113 ms
+VC133_10 file 5, evaluations 4: 134352493 ms
+VC133_10 file 4, evaluations 4: 134352696 ms
+VC133_10 file 3, evaluations 4: 134352829 ms
+VC133_10 file 2, evaluations 1: 134352993 ms
+VC133_10 file 1, evaluations 1: 134353047 ms
+VC133_10 file 0, evaluations 1: 134353122 ms
+VC133_10: ms for numbers, packing, functions, tables, checks #[318, 0, 263, 0, 354, 0]: 134353122 ms
+VC033_10 file 5, evaluations 4: 134354659 ms
+VC033_10 file 4, evaluations 4: 134354821 ms
+VC033_10 file 3, evaluations 4: 134354937 ms
+VC033_10 file 2, evaluations 1: 134355066 ms
+VC033_10 file 1, evaluations 1: 134355111 ms
+VC033_10 file 0, evaluations 1: 134355162 ms
+VC033_10: ms for numbers, packing, functions, tables, checks #[262, 0, 194, 0, 970, 0]: 134355162 ms
+VU33_10 file 5, evaluations 4: 134356603 ms
+VU33_10 file 4, evaluations 4: 134356801 ms
+VU33_10 file 3, evaluations 4: 134356937 ms
+VU33_10 file 2, evaluations 1: 134357093 ms
+VU33_10 file 1, evaluations 1: 134357146 ms
+VU33_10 file 0, evaluations 1: 134357203 ms
+VU33_10: ms for numbers, packing, functions, tables, checks #[312, 0, 232, 0, 834, 0]: 134357203 ms
+s1_33_10 67268323560569168453448660283665936947384 surplus 1574 ppm, 4/1; old term 6 ppm, exact true, z 4: 134358809 ms
+  pair 33 10 done: 54268 ms
+S33_17 file 5, evaluations 4: 134359197 ms
+S33_17 file 4, evaluations 4: 134359673 ms
+S33_17 file 3, evaluations 4, stored: 134363013 ms
+S33_17 file 2, evaluations 1: 134363195 ms
+S33_17 file 1, evaluations 1: 134363266 ms
+S33_17 file 0, evaluations 1: 134363322 ms
+S33_17: ms for numbers, packing, functions, tables, checks #[1019, 0, 214, 6, 3759, 0]: 134363323 ms
+VC133_17 file 5, evaluations 4: 134364799 ms
+VC133_17 file 4, evaluations 4: 134364991 ms
+VC133_17 file 3, evaluations 4: 134365131 ms
+VC133_17 file 2, evaluations 1: 134365262 ms
+VC133_17 file 1, evaluations 1: 134365328 ms
+VC133_17 file 0, evaluations 1: 134365381 ms
+VC133_17: ms for numbers, packing, functions, tables, checks #[309, 0, 221, 0, 329, 0]: 134365381 ms
+VC033_17 file 5, evaluations 4: 134366954 ms
+VC033_17 file 4, evaluations 4: 134367151 ms
+VC033_17 file 3, evaluations 4: 134367300 ms
+VC033_17 file 2, evaluations 1: 134367409 ms
+VC033_17 file 1, evaluations 1: 134367489 ms
+VC033_17 file 0, evaluations 1: 134367538 ms
+VC033_17: ms for numbers, packing, functions, tables, checks #[316, 0, 215, 0, 924, 0]: 134367538 ms
+BU33_17 file 5, evaluations 1: 134369105 ms
+BU33_17 file 4, evaluations 1: 134369169 ms
+BU33_17 file 3, evaluations 1, stored: 134369577 ms
+BU33_17 file 2, evaluations 1: 134369663 ms
+BU33_17 file 1, evaluations 1: 134369739 ms
+BU33_17 file 0, evaluations 1: 134369764 ms
+BU33_17: ms for numbers, packing, functions, tables, checks #[181, 0, 112, 1, 1262, 0]: 134369764 ms
+s1_33_17 66855336159697185770064253897863996193087 surplus 1564 ppm, 4/1; old term 98 ppm, exact false, z 6: 134369963 ms
+  pair 33 17 done: 65422 ms
+shared 2: 67395 ms
+S33_02 file 4, evaluations 4: 134372290 ms
+S33_02 file 3, evaluations 4, stored: 134374694 ms
+S33_02 file 2, evaluations 8: 134374946 ms
+S33_02 file 1, evaluations 1: 134375209 ms
+S33_02 file 0, evaluations 1: 134375242 ms
+S33_02: ms for numbers, packing, functions, tables, checks #[944, 0, 356, 26, 3202, 0]: 134375242 ms
+VC133_02 file 4, evaluations 4: 134377817 ms
+VC133_02 file 3, evaluations 4: 134377956 ms
+VC133_02 file 2, evaluations 8, stored: 134379031 ms
+VC133_02 file 1, evaluations 1: 134379312 ms
+VC133_02 file 0, evaluations 1: 134379349 ms
+VC133_02: ms for numbers, packing, functions, tables, checks #[447, 0, 296, 6, 1525, 0]: 134379349 ms
+VC033_02 file 4, evaluations 4: 134381089 ms
+VC033_02 file 3, evaluations 4: 134381231 ms
+VC033_02 file 2, evaluations 8, stored: 134382266 ms
+VC033_02 file 1, evaluations 1: 134382452 ms
+VC033_02 file 0, evaluations 1: 134382477 ms
+VC033_02: ms for numbers, packing, functions, tables, checks #[417, 0, 261, 11, 1211, 0]: 134382477 ms
+VU33_02 file 4, evaluations 4: 134384478 ms
+VU33_02 file 3, evaluations 4: 134384646 ms
+VU33_02 file 2, evaluations 8, stored: 134385984 ms
+VU33_02 file 1, evaluations 1: 134386216 ms
+VU33_02 file 0, evaluations 1: 134386240 ms
+VU33_02: ms for numbers, packing, functions, tables, checks #[476, 0, 385, 21, 1451, 0]: 134386240 ms
+s1_33_02 58085596439129900180495150529079340684579 surplus 4364 ppm, 4/1; old term 19 ppm, exact true, z 4: 134386946 ms
+  pair 33 02 done: 82405 ms
+S33_03 file 4, evaluations 4: 134387236 ms
+S33_03 file 3, evaluations 8, stored: 134389162 ms
+S33_03 file 2, evaluations 8: 134389690 ms
+S33_03 file 1, evaluations 1: 134389912 ms
+S33_03 file 0, evaluations 1: 134389941 ms
+S33_03: ms for numbers, packing, functions, tables, checks #[778, 0, 342, 10, 1550, 0]: 134389941 ms
+VC133_03 file 4, evaluations 4: 134391983 ms
+VC133_03 file 3, evaluations 8, stored: 134392675 ms
+VC133_03 file 2, evaluations 8: 134392885 ms
+VC133_03 file 1, evaluations 1: 134393030 ms
+VC133_03 file 0, evaluations 1: 134393053 ms
+VC133_03: ms for numbers, packing, functions, tables, checks #[304, 0, 213, 3, 1256, 0]: 134393053 ms
+VC033_03 file 4, evaluations 4: 134394098 ms
+VC033_03 file 3, evaluations 8, stored: 134394648 ms
+VC033_03 file 2, evaluations 8: 134394884 ms
+VC033_03 file 1, evaluations 1: 134395061 ms
+VC033_03 file 0, evaluations 1: 134395088 ms
+VC033_03: ms for numbers, packing, functions, tables, checks #[309, 0, 225, 2, 792, 0]: 134395088 ms
+VU33_03 file 4, evaluations 4: 134396269 ms
+VU33_03 file 3, evaluations 8, stored: 134396896 ms
+VU33_03 file 2, evaluations 8: 134397137 ms
+VU33_03 file 1, evaluations 1: 134397315 ms
+VU33_03 file 0, evaluations 1: 134397342 ms
+VU33_03: ms for numbers, packing, functions, tables, checks #[411, 0, 255, 3, 827, 0]: 134397342 ms
+s1_33_03 60010293085318875720475102731019208857167 surplus 2522 ppm, 4/1; old term 14 ppm, exact true, z 4: 134398351 ms
+  pair 33 03 done: 93810 ms
+S33_04 file 4, evaluations 4: 134398606 ms
+S33_04 file 3, evaluations 8, stored: 134401669 ms
+S33_04 file 2, evaluations 8: 134402127 ms
+S33_04 file 1, evaluations 1: 134402297 ms
+S33_04 file 0, evaluations 1: 134402325 ms
+S33_04: ms for numbers, packing, functions, tables, checks #[901, 0, 292, 14, 2865, 0]: 134402325 ms
+VC133_04 file 4, evaluations 4: 134404340 ms
+VC133_04 file 3, evaluations 8, stored: 134405358 ms
+VC133_04 file 2, evaluations 8: 134405636 ms
+VC133_04 file 1, evaluations 1: 134405840 ms
+VC133_04 file 0, evaluations 1: 134405885 ms
+VC133_04: ms for numbers, packing, functions, tables, checks #[378, 0, 298, 4, 1430, 0]: 134405885 ms
+VC033_04 file 4, evaluations 4: 134407435 ms
+VC033_04 file 3, evaluations 8, stored: 134408878 ms
+VC033_04 file 2, evaluations 8: 134409153 ms
+VC033_04 file 1, evaluations 1: 134409339 ms
+VC033_04 file 0, evaluations 1: 134409372 ms
+VC033_04: ms for numbers, packing, functions, tables, checks #[495, 0, 323, 6, 1434, 0]: 134409372 ms
+VU33_04 file 4, evaluations 4: 134410508 ms
+VU33_04 file 3, evaluations 8, stored: 134411522 ms
+VU33_04 file 2, evaluations 8: 134411774 ms
+VU33_04 file 1, evaluations 1: 134411944 ms
+VU33_04 file 0, evaluations 1: 134411975 ms
+VU33_04: ms for numbers, packing, functions, tables, checks #[366, 1, 254, 5, 1151, 0]: 134411975 ms
+s1_33_04 56490148978460256001815054291210638564609 surplus 4859 ppm, 4/1; old term 21 ppm, exact true, z 4: 134412964 ms
+  pair 33 04 done: 108423 ms
+S33_05 file 4, evaluations 4: 134413254 ms
+S33_05 file 3, evaluations 4, stored: 134415552 ms
+S33_05 file 2, evaluations 8: 134416212 ms
+S33_05 file 1, evaluations 1: 134416453 ms
+S33_05 file 0, evaluations 1: 134416495 ms
+S33_05: ms for numbers, packing, functions, tables, checks #[971, 0, 347, 12, 2216, 0]: 134416495 ms
+VC133_05 file 4, evaluations 4: 134419087 ms
+VC133_05 file 3, evaluations 4: 134419255 ms
+VC133_05 file 2, evaluations 8, stored: 134421132 ms
+VC133_05 file 1, evaluations 1: 134421339 ms
+VC133_05 file 0, evaluations 1: 134421382 ms
+VC133_05: ms for numbers, packing, functions, tables, checks #[418, 0, 322, 4, 2104, 0]: 134421382 ms
+VC033_05 file 4, evaluations 4: 134422366 ms
+VC033_05 file 3, evaluations 4: 134422562 ms
+VC033_05 file 2, evaluations 8, stored: 134424424 ms
+VC033_05 file 1, evaluations 1: 134424627 ms
+VC033_05 file 0, evaluations 1: 134424669 ms
+VC033_05: ms for numbers, packing, functions, tables, checks #[476, 0, 329, 4, 1381, 0]: 134424669 ms
+VU33_05 file 4, evaluations 4: 134425657 ms
+VU33_05 file 3, evaluations 4: 134425838 ms
+VU33_05 file 2, evaluations 8, stored: 134427663 ms
+VU33_05 file 1, evaluations 1: 134427843 ms
+VU33_05 file 0, evaluations 1: 134427876 ms
+VU33_05: ms for numbers, packing, functions, tables, checks #[458, 0, 311, 4, 1389, 0]: 134427876 ms
+s1_33_05 57717676045216589926006112118289175819093 surplus 2252 ppm, 4/1; old term 10 ppm, exact true, z 4: 134428563 ms
+  pair 33 05 done: 124022 ms
+S33_20 file 6, evaluations 4: 134428861 ms
+S33_20 file 5, evaluations 4: 134429473 ms
+S33_20 file 4, evaluations 4, stored: 134433451 ms
+S33_20 file 3, evaluations 1: 134433741 ms
+S33_20 file 2, evaluations 1: 134433820 ms
+S33_20 file 1, evaluations 4: 134433913 ms
+S33_20 file 0, evaluations 1: 134433993 ms
+S33_20: ms for numbers, packing, functions, tables, checks #[1457, 0, 360, 8, 3299, 0]: 134433993 ms
+VC133_20 file 6, evaluations 4: 134436161 ms
+VC133_20 file 5, evaluations 4: 134436328 ms
+VC133_20 file 4, evaluations 4: 134436509 ms
+VC133_20 file 3, evaluations 1: 134436609 ms
+VC133_20 file 2, evaluations 1, stored: 134437774 ms
+VC133_20 file 1, evaluations 4: 134437861 ms
+VC133_20 file 0, evaluations 1: 134437927 ms
+VC133_20: ms for numbers, packing, functions, tables, checks #[342, 0, 238, 1, 1683, 0]: 134437927 ms
+VC033_20 file 6, evaluations 4: 134438492 ms
+VC033_20 file 5, evaluations 4: 134438614 ms
+VC033_20 file 4, evaluations 4: 134438774 ms
+VC033_20 file 3, evaluations 1: 134438873 ms
+VC033_20 file 2, evaluations 1, stored: 134440084 ms
+VC033_20 file 1, evaluations 4: 134440172 ms
+VC033_20 file 0, evaluations 1: 134440236 ms
+VC033_20: ms for numbers, packing, functions, tables, checks #[289, 0, 212, 1, 1052, 0]: 134440236 ms
+VU33_20 file 6, evaluations 4: 134440794 ms
+VU33_20 file 5, evaluations 4: 134440956 ms
+VU33_20 file 4, evaluations 4: 134441157 ms
+VU33_20 file 3, evaluations 1: 134441280 ms
+VU33_20 file 2, evaluations 1, stored: 134442442 ms
+VU33_20 file 1, evaluations 4: 134442528 ms
+VU33_20 file 0, evaluations 1: 134442613 ms
+VU33_20: ms for numbers, packing, functions, tables, checks #[375, 0, 251, 1, 1021, 0]: 134442613 ms
+s1_33_20 62136891755821996497574789269411112523479 surplus 4853 ppm, 4/1; old term 30 ppm, exact true, z 4: 134443128 ms
+  pair 33 20 done: 138587 ms
+S33_27 file 6, evaluations 4: 134443381 ms
+S33_27 file 5, evaluations 4: 134443790 ms
+S33_27 file 4, evaluations 4, stored: 134448161 ms
+S33_27 file 3, evaluations 1: 134448363 ms
+S33_27 file 2, evaluations 1: 134448475 ms
+S33_27 file 1, evaluations 4: 134448598 ms
+S33_27 file 0, evaluations 1: 134448649 ms
+S33_27: ms for numbers, packing, functions, tables, checks #[1191, 0, 301, 8, 3656, 0]: 134448649 ms
+VC133_27 file 6, evaluations 4: 134450498 ms
+VC133_27 file 5, evaluations 4: 134450648 ms
+VC133_27 file 4, evaluations 4: 134450845 ms
+VC133_27 file 3, evaluations 1: 134450926 ms
+VC133_27 file 2, evaluations 1, stored: 134452453 ms
+VC133_27 file 1, evaluations 4: 134452552 ms
+VC133_27 file 0, evaluations 1: 134452596 ms
+VC133_27: ms for numbers, packing, functions, tables, checks #[404, 0, 237, 1, 1973, 0]: 134452596 ms
+VC033_27 file 6, evaluations 4: 134453188 ms
+VC033_27 file 5, evaluations 4: 134453347 ms
+VC033_27 file 4, evaluations 4: 134453567 ms
+VC033_27 file 3, evaluations 1: 134453678 ms
+VC033_27 file 2, evaluations 1, stored: 134454942 ms
+VC033_27 file 1, evaluations 4: 134455062 ms
+VC033_27 file 0, evaluations 1: 134455113 ms
+VC033_27: ms for numbers, packing, functions, tables, checks #[424, 0, 241, 1, 1136, 0]: 134455113 ms
+VU33_27 file 6, evaluations 4: 134455740 ms
+VU33_27 file 5, evaluations 4: 134455905 ms
+VU33_27 file 4, evaluations 4: 134456148 ms
+VU33_27 file 3, evaluations 1: 134456283 ms
+VU33_27 file 2, evaluations 1, stored: 134457701 ms
+VU33_27 file 1, evaluations 4: 134457824 ms
+VU33_27 file 0, evaluations 1: 134457874 ms
+VU33_27: ms for numbers, packing, functions, tables, checks #[445, 0, 275, 1, 1341, 0]: 134457874 ms
+s1_33_27 61298725050629009851059767617291959101141 surplus 2211 ppm, 4/1; old term 13 ppm, exact true, z 4: 134458401 ms
+  pair 33 27 done: 153860 ms
+S33_30 file 7, evaluations 4: 134458556 ms
+S33_30 file 6, evaluations 4: 134459012 ms
+S33_30 file 5, evaluations 4, stored: 134462253 ms
+S33_30 file 4, evaluations 1: 134462633 ms
+S33_30 file 3, evaluations 1: 134462724 ms
+S33_30 file 2, evaluations 4: 134462855 ms
+S33_30 file 1, evaluations 4: 134462982 ms
+S33_30 file 0, evaluations 1: 134463042 ms
+S33_30: ms for numbers, packing, functions, tables, checks #[1306, 0, 363, 9, 2668, 0]: 134463042 ms
+VC133_30 file 7, evaluations 4: 134465387 ms
+VC133_30 file 6, evaluations 4: 134465519 ms
+VC133_30 file 5, evaluations 4: 134465678 ms
+VC133_30 file 4, evaluations 1: 134465880 ms
+VC133_30 file 3, evaluations 1, stored: 134467150 ms
+VC133_30 file 2, evaluations 4: 134467275 ms
+VC133_30 file 1, evaluations 4: 134467434 ms
+VC133_30 file 0, evaluations 1: 134467496 ms
+VC133_30: ms for numbers, packing, functions, tables, checks #[441, 0, 308, 1, 2299, 0]: 134467496 ms
+VC033_30 file 7, evaluations 4: 134468250 ms
+VC033_30 file 6, evaluations 4: 134468389 ms
+VC033_30 file 5, evaluations 4: 134468528 ms
+VC033_30 file 4, evaluations 1: 134468726 ms
+VC033_30 file 3, evaluations 1, stored: 134470005 ms
+VC033_30 file 2, evaluations 4: 134470116 ms
+VC033_30 file 1, evaluations 4: 134470268 ms
+VC033_30 file 0, evaluations 1: 134470340 ms
+VC033_30: ms for numbers, packing, functions, tables, checks #[446, 0, 337, 2, 1266, 0]: 134470340 ms
+VU33_30 file 7, evaluations 4: 134471191 ms
+VU33_30 file 6, evaluations 4: 134471357 ms
+VU33_30 file 5, evaluations 4: 134471540 ms
+VU33_30 file 4, evaluations 1: 134471742 ms
+VU33_30 file 3, evaluations 1, stored: 134472970 ms
+VU33_30 file 2, evaluations 4: 134473081 ms
+VU33_30 file 1, evaluations 4: 134473233 ms
+VU33_30 file 0, evaluations 1: 134473291 ms
+VU33_30: ms for numbers, packing, functions, tables, checks #[500, 0, 318, 1, 1314, 0]: 134473291 ms
+s1_33_30 63919569735300210070951701070793898556166 surplus 2963 ppm, 4/1; old term 27 ppm, exact true, z 4: 134473896 ms
+  pair 33 30 done: 169355 ms
+S33_37 file 7, evaluations 4: 134474086 ms
+S33_37 file 6, evaluations 4: 134474484 ms
+S33_37 file 5, evaluations 4, stored: 134477566 ms
+S33_37 file 4, evaluations 1: 134477801 ms
+S33_37 file 3, evaluations 1: 134477917 ms
+S33_37 file 2, evaluations 4: 134478126 ms
+S33_37 file 1, evaluations 4: 134478277 ms
+S33_37 file 0, evaluations 1: 134478330 ms
+S33_37: ms for numbers, packing, functions, tables, checks #[1266, 0, 296, 8, 2707, 0]: 134478330 ms
+VC133_37 file 7, evaluations 4: 134480566 ms
+VC133_37 file 6, evaluations 4: 134480762 ms
+VC133_37 file 5, evaluations 4: 134481007 ms
+VC133_37 file 4, evaluations 1: 134481197 ms
+VC133_37 file 3, evaluations 1, stored: 134482344 ms
+VC133_37 file 2, evaluations 4: 134482462 ms
+VC133_37 file 1, evaluations 4: 134482594 ms
+VC133_37 file 0, evaluations 1: 134482640 ms
+VC133_37: ms for numbers, packing, functions, tables, checks #[549, 0, 324, 2, 2101, 0]: 134482640 ms
+VC033_37 file 7, evaluations 4: 134483454 ms
+VC033_37 file 6, evaluations 4: 134483597 ms
+VC033_37 file 5, evaluations 4: 134483764 ms
+VC033_37 file 4, evaluations 1: 134483883 ms
+VC033_37 file 3, evaluations 1, stored: 134485023 ms
+VC033_37 file 2, evaluations 4: 134485153 ms
+VC033_37 file 1, evaluations 4: 134485303 ms
+VC033_37 file 0, evaluations 1: 134485355 ms
+VC033_37: ms for numbers, packing, functions, tables, checks #[441, 0, 272, 1, 1204, 0]: 134485355 ms
+VU33_37 file 7, evaluations 4: 134486197 ms
+VU33_37 file 6, evaluations 4: 134486381 ms
+VU33_37 file 5, evaluations 4: 134486557 ms
+VU33_37 file 4, evaluations 1: 134486697 ms
+VU33_37 file 3, evaluations 1, stored: 134487977 ms
+VU33_37 file 2, evaluations 4: 134488119 ms
+VU33_37 file 1, evaluations 4: 134488291 ms
+VU33_37 file 0, evaluations 1: 134488361 ms
+VU33_37: ms for numbers, packing, functions, tables, checks #[501, 0, 320, 1, 1399, 0]: 134488361 ms
+s1_33_37 61332940779245003684908533154723079694971 surplus 3362 ppm, 4/1; old term 21 ppm, exact true, z 4: 134489361 ms
+  pair 33 37 done: 184820 ms
+I, table 7, arguments: 624 ms
+I, table 7: 1546 ms
+I, table 6, arguments: 762 ms
+I, table 6: 3723 ms
+I, table 5, arguments: 998 ms
+I, table 5: 3424 ms
+I, table 4, arguments: 588 ms
+I, table 4: 2774 ms
+I, table 3, arguments: 594 ms
+I, table 3: 2409 ms
+I, table 2, arguments: 266 ms
+I, table 2: 1054 ms
+I, table 1, arguments: 120 ms
+I, table 1: 504 ms
+I, table 0, arguments: 9 ms
+I, table 0: 22 ms
+It, table 7, arguments: 155 ms
+It, table 7: 493 ms
+It, table 6, arguments: 187 ms
+It, table 6: 814 ms
+It, table 5, arguments: 133 ms
+It, table 5: 749 ms
+It, table 4, arguments: 139 ms
+It, table 4: 629 ms
+It, table 3, arguments: 113 ms
+It, table 3: 542 ms
+It, table 2, arguments: 96 ms
+It, table 2: 408 ms
+It, table 1, arguments: 112 ms
+It, table 1: 476 ms
+It, table 0, arguments: 6 ms
+It, table 0: 15 ms
+values at the end top23: 4919 ms
+values at the end top24: 5425 ms
+values at the end top25: 5558 ms
+values at the end stop23: 705 ms
+values at the end btop23: 1202 ms
+values at the end stop24: 795 ms
+values at the end btop24: 1073 ms
+values at the end stop25: 811 ms
+values at the end btop25: 1230 ms
+shared 3: 1828 ms
+S33_11 file 5, evaluations 4: 134547323 ms
+S33_11 file 4, evaluations 4: 134547916 ms
+S33_11 file 3, evaluations 4, stored: 134549831 ms
+S33_11 file 2, evaluations 1: 134550116 ms
+S33_11 file 1, evaluations 1: 134550168 ms
+S33_11 file 0, evaluations 1: 134550266 ms
+S33_11: ms for numbers, packing, functions, tables, checks #[1319, 0, 391, 12, 2318, 0]: 134550266 ms
+VC133_11 file 5, evaluations 4: 134552183 ms
+VC133_11 file 4, evaluations 4: 134552363 ms
+VC133_11 file 3, evaluations 4: 134552475 ms
+VC133_11 file 2, evaluations 1: 134552608 ms
+VC133_11 file 1, evaluations 1: 134552654 ms
+VC133_11 file 0, evaluations 1: 134552728 ms
+VC133_11: ms for numbers, packing, functions, tables, checks #[330, 0, 236, 2, 441, 0]: 134552728 ms
+VC033_11 file 5, evaluations 4: 134554389 ms
+VC033_11 file 4, evaluations 4: 134554596 ms
+VC033_11 file 3, evaluations 4: 134554714 ms
+VC033_11 file 2, evaluations 1: 134554874 ms
+VC033_11 file 1, evaluations 1: 134554930 ms
+VC033_11 file 0, evaluations 1: 134555007 ms
+VC033_11: ms for numbers, packing, functions, tables, checks #[382, 0, 268, 3, 712, 0]: 134555007 ms
+VU33_11 file 5, evaluations 4: 134556691 ms
+VU33_11 file 4, evaluations 4: 134556863 ms
+VU33_11 file 3, evaluations 4: 134556963 ms
+VU33_11 file 2, evaluations 1: 134557126 ms
+VU33_11 file 1, evaluations 1: 134557201 ms
+VU33_11 file 0, evaluations 1: 134557319 ms
+VU33_11: ms for numbers, packing, functions, tables, checks #[366, 0, 308, 3, 708, 0]: 134557319 ms
+s1_33_11 63415504327234494879097372704977504901351 surplus 6812 ppm, 4/1; old term 23 ppm, exact true, z 4: 134558705 ms
+  pair 33 11 done: 13723 ms
+S33_16 file 5, evaluations 4: 134559090 ms
+S33_16 file 4, evaluations 4: 134559791 ms
+S33_16 file 3, evaluations 4, stored: 134564056 ms
+S33_16 file 2, evaluations 1: 134564260 ms
+S33_16 file 1, evaluations 1: 134564320 ms
+S33_16 file 0, evaluations 1: 134564377 ms
+S33_16: ms for numbers, packing, functions, tables, checks #[1295, 0, 320, 9, 4226, 0]: 134564377 ms
+VC133_16 file 5, evaluations 4: 134565936 ms
+VC133_16 file 4, evaluations 4: 134566160 ms
+VC133_16 file 3, evaluations 4: 134566285 ms
+VC133_16 file 2, evaluations 1: 134566383 ms
+VC133_16 file 1, evaluations 1: 134566431 ms
+VC133_16 file 0, evaluations 1: 134566473 ms
+VC133_16: ms for numbers, packing, functions, tables, checks #[303, 0, 191, 0, 289, 0]: 134566473 ms
+VC033_16 file 5, evaluations 4: 134568369 ms
+VC033_16 file 4, evaluations 4: 134568579 ms
+VC033_16 file 3, evaluations 4: 134568737 ms
+VC033_16 file 2, evaluations 1: 134568855 ms
+VC033_16 file 1, evaluations 1: 134568914 ms
+VC033_16 file 0, evaluations 1: 134568968 ms
+VC033_16: ms for numbers, packing, functions, tables, checks #[334, 0, 216, 0, 1074, 0]: 134568968 ms
+VU33_16 file 5, evaluations 4: 134570668 ms
+VU33_16 file 4, evaluations 4: 134570972 ms
+VU33_16 file 3, evaluations 4: 134571117 ms
+VU33_16 file 2, evaluations 1: 134571244 ms
+VU33_16 file 1, evaluations 1: 134571314 ms
+VU33_16 file 0, evaluations 1: 134571370 ms
+VU33_16: ms for numbers, packing, functions, tables, checks #[375, 0, 245, 0, 1004, 0]: 134571370 ms
+s1_33_16 54195450840365077091338849190050515430685 surplus 3500 ppm, 4/1; old term 32 ppm, exact true, z 4: 134573086 ms
+  pair 33 16 done: 28104 ms
+shared 4: 29429 ms
+S33_12 file 5, evaluations 4: 134574632 ms
+S33_12 file 4, evaluations 4, stored: 134577376 ms
+S33_12 file 3, evaluations 8: 134577934 ms
+S33_12 file 2, evaluations 1: 134578709 ms
+S33_12 file 1, evaluations 1: 134578809 ms
+S33_12 file 0, evaluations 1: 134578909 ms
+S33_12: ms for numbers, packing, functions, tables, checks #[1680, 0, 672, 16, 3782, 0]: 134578909 ms
+VC133_12 file 5, evaluations 4: 134582056 ms
+VC133_12 file 4, evaluations 4: 134582275 ms
+VC133_12 file 3, evaluations 8, stored: 134583651 ms
+VC133_12 file 2, evaluations 1: 134583903 ms
+VC133_12 file 1, evaluations 1: 134583974 ms
+VC133_12 file 0, evaluations 1: 134584070 ms
+VC133_12: ms for numbers, packing, functions, tables, checks #[521, 0, 404, 10, 2141, 0]: 134584070 ms
+VC033_12 file 5, evaluations 4: 134585733 ms
+VC033_12 file 4, evaluations 4: 134585969 ms
+VC033_12 file 3, evaluations 8, stored: 134587368 ms
+VC033_12 file 2, evaluations 1: 134587595 ms
+VC033_12 file 1, evaluations 1: 134587654 ms
+VC033_12 file 0, evaluations 1: 134587738 ms
+VC033_12: ms for numbers, packing, functions, tables, checks #[433, 0, 363, 17, 1643, 0]: 134587739 ms
+VU33_12 file 5, evaluations 4: 134589114 ms
+VU33_12 file 4, evaluations 4: 134589312 ms
+VU33_12 file 3, evaluations 8, stored: 134590559 ms
+VU33_12 file 2, evaluations 1: 134590810 ms
+VU33_12 file 1, evaluations 1: 134590870 ms
+VU33_12 file 0, evaluations 1: 134590962 ms
+VU33_12: ms for numbers, packing, functions, tables, checks #[431, 0, 346, 8, 1416, 0]: 134590962 ms
+s1_33_12 52969413034900742596495401175056383224971 surplus 7385 ppm, 4/1; old term 88 ppm, exact true, z 4: 134591904 ms
+  pair 33 12 done: 46922 ms
+S33_13 file 5, evaluations 4: 134592200 ms
+S33_13 file 4, evaluations 8, stored: 134595765 ms
+S33_13 file 3, evaluations 8: 134596360 ms
+S33_13 file 2, evaluations 1: 134596742 ms
+S33_13 file 1, evaluations 1: 134596799 ms
+S33_13 file 0, evaluations 1: 134596880 ms
+S33_13: ms for numbers, packing, functions, tables, checks #[1458, 0, 379, 25, 2832, 0]: 134596880 ms
+VC133_13 file 5, evaluations 4: 134599363 ms
+VC133_13 file 4, evaluations 8, stored: 134600645 ms
+VC133_13 file 3, evaluations 8: 134600905 ms
+VC133_13 file 2, evaluations 1: 134601187 ms
+VC133_13 file 1, evaluations 1: 134601277 ms
+VC133_13 file 0, evaluations 1: 134601391 ms
+VC133_13: ms for numbers, packing, functions, tables, checks #[567, 0, 397, 6, 1697, 0]: 134601391 ms
+VC033_13 file 5, evaluations 4: 134602903 ms
+VC033_13 file 4, evaluations 8, stored: 134604162 ms
+VC033_13 file 3, evaluations 8: 134604409 ms
+VC033_13 file 2, evaluations 1: 134604685 ms
+VC033_13 file 1, evaluations 1: 134604769 ms
+VC033_13 file 0, evaluations 1: 134604889 ms
+VC033_13: ms for numbers, packing, functions, tables, checks #[539, 0, 411, 6, 1337, 0]: 134604889 ms
+VU33_13 file 5, evaluations 4: 134606170 ms
+VU33_13 file 4, evaluations 8, stored: 134607131 ms
+VU33_13 file 3, evaluations 8: 134607321 ms
+VU33_13 file 2, evaluations 1: 134607501 ms
+VU33_13 file 1, evaluations 1: 134607554 ms
+VU33_13 file 0, evaluations 1: 134607616 ms
+VU33_13: ms for numbers, packing, functions, tables, checks #[409, 0, 256, 5, 1196, 0]: 134607616 ms
+s1_33_13 56080985385282257777551334242503065236602 surplus 23623 ppm, 4/1; old term 184 ppm, exact true, z 4: 134608568 ms
+  pair 33 13 done: 63586 ms
+S33_14 file 5, evaluations 4: 134608775 ms
+S33_14 file 4, evaluations 8, stored: 134612278 ms
+S33_14 file 3, evaluations 8: 134613067 ms
+S33_14 file 2, evaluations 1: 134613489 ms
+S33_14 file 1, evaluations 1: 134613575 ms
+S33_14 file 0, evaluations 1: 134613676 ms
+S33_14: ms for numbers, packing, functions, tables, checks #[1609, 0, 428, 11, 2992, 0]: 134613676 ms
+VC133_14 file 5, evaluations 4: 134617209 ms
+VC133_14 file 4, evaluations 8, stored: 134618669 ms
+VC133_14 file 3, evaluations 8: 134619008 ms
+VC133_14 file 2, evaluations 1: 134619274 ms
+VC133_14 file 1, evaluations 1: 134619370 ms
+VC133_14 file 0, evaluations 1: 134619473 ms
+VC133_14: ms for numbers, packing, functions, tables, checks #[645, 0, 453, 5, 2668, 0]: 134619473 ms
+VC033_14 file 5, evaluations 4: 134620770 ms
+VC033_14 file 4, evaluations 8, stored: 134621886 ms
+VC033_14 file 3, evaluations 8: 134622108 ms
+VC033_14 file 2, evaluations 1: 134622281 ms
+VC033_14 file 1, evaluations 1: 134622343 ms
+VC033_14 file 0, evaluations 1: 134622420 ms
+VC033_14: ms for numbers, packing, functions, tables, checks #[437, 0, 310, 4, 1325, 0]: 134622420 ms
+VU33_14 file 5, evaluations 4: 134623727 ms
+VU33_14 file 4, evaluations 8, stored: 134624836 ms
+VU33_14 file 3, evaluations 8: 134625094 ms
+VU33_14 file 2, evaluations 1: 134625262 ms
+VU33_14 file 1, evaluations 1: 134625321 ms
+VU33_14 file 0, evaluations 1: 134625390 ms
+VU33_14: ms for numbers, packing, functions, tables, checks #[464, 0, 294, 4, 1361, 0]: 134625390 ms
+s1_33_14 50993609753325142720679619229140395235948 surplus 7762 ppm, 4/1; old term 89 ppm, exact true, z 4: 134626571 ms
+  pair 33 14 done: 81589 ms
+S33_15 file 5, evaluations 4: 134626792 ms
+S33_15 file 4, evaluations 4, stored: 134628967 ms
+S33_15 file 3, evaluations 8: 134629291 ms
+S33_15 file 2, evaluations 1: 134629492 ms
+S33_15 file 1, evaluations 1: 134629539 ms
+S33_15 file 0, evaluations 1: 134629588 ms
+S33_15: ms for numbers, packing, functions, tables, checks #[837, 0, 235, 8, 2250, 0]: 134629588 ms
+VC133_15 file 5, evaluations 4: 134631665 ms
+VC133_15 file 4, evaluations 4: 134631864 ms
+VC133_15 file 3, evaluations 8, stored: 134632763 ms
+VC133_15 file 2, evaluations 1: 134632911 ms
+VC133_15 file 1, evaluations 1: 134632971 ms
+VC133_15 file 0, evaluations 1: 134633036 ms
+VC133_15: ms for numbers, packing, functions, tables, checks #[344, 0, 238, 3, 1284, 0]: 134633036 ms
+VC033_15 file 5, evaluations 4: 134633886 ms
+VC033_15 file 4, evaluations 4: 134634078 ms
+VC033_15 file 3, evaluations 8, stored: 134635089 ms
+VC033_15 file 2, evaluations 1: 134635219 ms
+VC033_15 file 1, evaluations 1: 134635269 ms
+VC033_15 file 0, evaluations 1: 134635321 ms
+VC033_15: ms for numbers, packing, functions, tables, checks #[360, 0, 238, 4, 819, 0]: 134635321 ms
+VU33_15 file 5, evaluations 4: 134636123 ms
+VU33_15 file 4, evaluations 4: 134636319 ms
+VU33_15 file 3, evaluations 8, stored: 134637617 ms
+VU33_15 file 2, evaluations 1: 134637880 ms
+VU33_15 file 1, evaluations 1: 134637982 ms
+VU33_15 file 0, evaluations 1: 134638087 ms
+VU33_15: ms for numbers, packing, functions, tables, checks #[469, 0, 358, 4, 1004, 0]: 134638087 ms
+s1_33_15 57320174915045287346284474150265473180240 surplus 14644 ppm, 4/1; old term 73 ppm, exact true, z 4: 134639120 ms
+  pair 33 15 done: 94138 ms
+S33_21 file 6, evaluations 4: 134639421 ms
+S33_21 file 5, evaluations 4: 134640086 ms
+S33_21 file 4, evaluations 4, stored: 134643750 ms
+S33_21 file 3, evaluations 1: 134644103 ms
+S33_21 file 2, evaluations 1: 134644216 ms
+S33_21 file 1, evaluations 4: 134644390 ms
+S33_21 file 0, evaluations 1: 134644482 ms
+S33_21: ms for numbers, packing, functions, tables, checks #[1703, 0, 500, 12, 2892, 0]: 134644482 ms
+VC133_21 file 6, evaluations 4: 134646568 ms
+VC133_21 file 5, evaluations 4: 134646742 ms
+VC133_21 file 4, evaluations 4: 134646948 ms
+VC133_21 file 3, evaluations 1: 134647076 ms
+VC133_21 file 2, evaluations 1, stored: 134648434 ms
+VC133_21 file 1, evaluations 4: 134648576 ms
+VC133_21 file 0, evaluations 1: 134648645 ms
+VC133_21: ms for numbers, packing, functions, tables, checks #[422, 0, 278, 1, 1700, 0]: 134648645 ms
+VC033_21 file 6, evaluations 4: 134649322 ms
+VC033_21 file 5, evaluations 4: 134649522 ms
+VC033_21 file 4, evaluations 4: 134649761 ms
+VC033_21 file 3, evaluations 1: 134649912 ms
+VC033_21 file 2, evaluations 1, stored: 134651294 ms
+VC033_21 file 1, evaluations 4: 134651420 ms
+VC033_21 file 0, evaluations 1: 134651494 ms
+VC033_21: ms for numbers, packing, functions, tables, checks #[469, 0, 307, 2, 1137, 0]: 134651494 ms
+VU33_21 file 6, evaluations 4: 134652174 ms
+VU33_21 file 5, evaluations 4: 134652384 ms
+VU33_21 file 4, evaluations 4: 134652630 ms
+VU33_21 file 3, evaluations 1: 134652784 ms
+VU33_21 file 2, evaluations 1, stored: 134654030 ms
+VU33_21 file 1, evaluations 4: 134654146 ms
+VU33_21 file 0, evaluations 1: 134654219 ms
+VU33_21: ms for numbers, packing, functions, tables, checks #[485, 0, 307, 1, 1080, 0]: 134654219 ms
+s1_33_21 52490113657142624184753327094962254054539 surplus 7729 ppm, 4/1; old term 102 ppm, exact true, z 4: 134654674 ms
+  pair 33 21 done: 109692 ms
+S33_26 file 6, evaluations 4: 134654967 ms
+S33_26 file 5, evaluations 4: 134655447 ms
+S33_26 file 4, evaluations 4, stored: 134658910 ms
+S33_26 file 3, evaluations 1: 134659223 ms
+S33_26 file 2, evaluations 1: 134659346 ms
+S33_26 file 1, evaluations 4: 134659518 ms
+S33_26 file 0, evaluations 1: 134659593 ms
+S33_26: ms for numbers, packing, functions, tables, checks #[1362, 0, 330, 6, 2821, 0]: 134659593 ms
+VC133_26 file 6, evaluations 4: 134661562 ms
+VC133_26 file 5, evaluations 4: 134661733 ms
+VC133_26 file 4, evaluations 4: 134661964 ms
+VC133_26 file 3, evaluations 1: 134662067 ms
+VC133_26 file 2, evaluations 1, stored: 134663266 ms
+VC133_26 file 1, evaluations 4: 134663366 ms
+VC133_26 file 0, evaluations 1: 134663422 ms
+VC133_26: ms for numbers, packing, functions, tables, checks #[424, 0, 233, 2, 1634, 0]: 134663422 ms
+VC033_26 file 6, evaluations 4: 134664121 ms
+VC033_26 file 5, evaluations 4: 134664270 ms
+VC033_26 file 4, evaluations 4: 134664425 ms
+VC033_26 file 3, evaluations 1: 134664503 ms
+VC033_26 file 2, evaluations 1, stored: 134665844 ms
+VC033_26 file 1, evaluations 4: 134666117 ms
+VC033_26 file 0, evaluations 1: 134666219 ms
+VC033_26: ms for numbers, packing, functions, tables, checks #[394, 0, 283, 1, 1015, 0]: 134666219 ms
+VU33_26 file 6, evaluations 4: 134666960 ms
+VU33_26 file 5, evaluations 4: 134667173 ms
+VU33_26 file 4, evaluations 4: 134667512 ms
+VU33_26 file 3, evaluations 1: 134667695 ms
+VU33_26 file 2, evaluations 1, stored: 134669505 ms
+VU33_26 file 1, evaluations 4: 134669664 ms
+VU33_26 file 0, evaluations 1: 134669745 ms
+VU33_26: ms for numbers, packing, functions, tables, checks #[602, 0, 365, 2, 1662, 0]: 134669745 ms
+s1_33_26 48222888673308090160836019308261073198093 surplus 15029 ppm, 4/1; old term 220 ppm, exact true, z 4: 134670462 ms
+  pair 33 26 done: 125480 ms
+S33_31 file 7, evaluations 4: 134670707 ms
+S33_31 file 6, evaluations 4: 134671360 ms
+S33_31 file 5, evaluations 4, stored: 134674527 ms
+S33_31 file 4, evaluations 1: 134674926 ms
+S33_31 file 3, evaluations 1: 134675010 ms
+S33_31 file 2, evaluations 4: 134675246 ms
+S33_31 file 1, evaluations 4: 134675418 ms
+S33_31 file 0, evaluations 1: 134675491 ms
+S33_31: ms for numbers, packing, functions, tables, checks #[1548, 0, 522, 8, 2639, 0]: 134675491 ms
+VC133_31 file 7, evaluations 4: 134677839 ms
+VC133_31 file 6, evaluations 4: 134677957 ms
+VC133_31 file 5, evaluations 4: 134678102 ms
+VC133_31 file 4, evaluations 1: 134678291 ms
+VC133_31 file 3, evaluations 1, stored: 134679455 ms
+VC133_31 file 2, evaluations 4: 134679611 ms
+VC133_31 file 1, evaluations 4: 134679766 ms
+VC133_31 file 0, evaluations 1: 134679831 ms
+VC133_31: ms for numbers, packing, functions, tables, checks #[411, 0, 346, 1, 2189, 0]: 134679831 ms
+VC033_31 file 7, evaluations 4: 134680722 ms
+VC033_31 file 6, evaluations 4: 134680897 ms
+VC033_31 file 5, evaluations 4: 134681044 ms
+VC033_31 file 4, evaluations 1: 134681224 ms
+VC033_31 file 3, evaluations 1, stored: 134682345 ms
+VC033_31 file 2, evaluations 4: 134682509 ms
+VC033_31 file 1, evaluations 4: 134682671 ms
+VC033_31 file 0, evaluations 1: 134682733 ms
+VC033_31: ms for numbers, packing, functions, tables, checks #[472, 0, 353, 1, 1169, 0]: 134682733 ms
+VU33_31 file 7, evaluations 4: 134683549 ms
+VU33_31 file 6, evaluations 4: 134683787 ms
+VU33_31 file 5, evaluations 4: 134684035 ms
+VU33_31 file 4, evaluations 1: 134684325 ms
+VU33_31 file 3, evaluations 1, stored: 134685884 ms
+VU33_31 file 2, evaluations 4: 134686150 ms
+VU33_31 file 1, evaluations 4: 134686398 ms
+VU33_31 file 0, evaluations 1: 134686496 ms
+VU33_31: ms for numbers, packing, functions, tables, checks #[698, 0, 552, 2, 1484, 0]: 134686496 ms
+s1_33_31 56017881534714003633522342825535790590455 surplus 25796 ppm, 4/1; old term 235 ppm, exact true, z 4: 134687497 ms
+  pair 33 31 done: 142515 ms
+S33_36 file 7, evaluations 4: 134687689 ms
+S33_36 file 6, evaluations 4: 134688128 ms
+S33_36 file 5, evaluations 4, stored: 134691365 ms
+S33_36 file 4, evaluations 1: 134691646 ms
+S33_36 file 3, evaluations 1: 134691782 ms
+S33_36 file 2, evaluations 4: 134692099 ms
+S33_36 file 1, evaluations 4: 134692332 ms
+S33_36 file 0, evaluations 1: 134692430 ms
+S33_36: ms for numbers, packing, functions, tables, checks #[1423, 0, 412, 8, 2973, 0]: 134692430 ms
+VC133_36 file 7, evaluations 4: 134695623 ms
+VC133_36 file 6, evaluations 4: 134695833 ms
+VC133_36 file 5, evaluations 4: 134696005 ms
+VC133_36 file 4, evaluations 1: 134696168 ms
+VC133_36 file 3, evaluations 1, stored: 134697367 ms
+VC133_36 file 2, evaluations 4: 134697518 ms
+VC133_36 file 1, evaluations 4: 134697709 ms
+VC133_36 file 0, evaluations 1: 134697795 ms
+VC133_36: ms for numbers, packing, functions, tables, checks #[532, 0, 364, 1, 2419, 0]: 134697795 ms
+VC033_36 file 7, evaluations 4: 134698939 ms
+VC033_36 file 6, evaluations 4: 134699240 ms
+VC033_36 file 5, evaluations 4: 134699507 ms
+VC033_36 file 4, evaluations 1: 134699847 ms
+VC033_36 file 3, evaluations 1, stored: 134701940 ms
+VC033_36 file 2, evaluations 4: 134702323 ms
+VC033_36 file 1, evaluations 4: 134702641 ms
+VC033_36 file 0, evaluations 1: 134702697 ms
+VC033_36: ms for numbers, packing, functions, tables, checks #[1003, 0, 528, 6, 2019, 0]: 134702697 ms
+VU33_36 file 7, evaluations 4: 134704536 ms
+VU33_36 file 6, evaluations 4: 134704796 ms
+VU33_36 file 5, evaluations 4: 134705211 ms
+VU33_36 file 4, evaluations 1: 134705513 ms
+VU33_36 file 3, evaluations 1, stored: 134707304 ms
+VU33_36 file 2, evaluations 4: 134707692 ms
+VU33_36 file 1, evaluations 4: 134708055 ms
+VU33_36 file 0, evaluations 1: 134708161 ms
+VU33_36: ms for numbers, packing, functions, tables, checks #[972, 0, 670, 6, 2066, 0]: 134708161 ms
+s1_33_36 50831474568275945018955121096591594915633 surplus 7317 ppm, 4/1; old term 164 ppm, exact true, z 4: 134709199 ms
+  pair 33 36 done: 164217 ms
+shared 5: 165204 ms
+S33_25 file 6, evaluations 4: 134710630 ms
+S33_25 file 5, evaluations 4, stored: 134714210 ms
+S33_25 file 4, evaluations 8: 134715801 ms
+S33_25 file 3, evaluations 1: 134716372 ms
+S33_25 file 2, evaluations 1, stored: 134721129 ms
+S33_25 file 1, evaluations 8: 134721395 ms
+S33_25 file 0, evaluations 1: 134721518 ms
+S33_25: ms for numbers, packing, functions, tables, checks #[2722, 0, 776, 27, 7543, 0]: 134721518 ms
+VC133_25 file 6, evaluations 4: 134724072 ms
+VC133_25 file 5, evaluations 4: 134724211 ms
+VC133_25 file 4, evaluations 8, stored: 134727069 ms
+VC133_25 file 3, evaluations 1: 134727479 ms
+VC133_25 file 2, evaluations 1: 134727579 ms
+VC133_25 file 1, evaluations 8: 134727848 ms
+VC133_25 file 0, evaluations 1: 134727931 ms
+VC133_25: ms for numbers, packing, functions, tables, checks #[802, 0, 589, 11, 2215, 0]: 134727932 ms
+VC033_25 file 6, evaluations 4: 134730600 ms
+VC033_25 file 5, evaluations 4: 134730895 ms
+VC033_25 file 4, evaluations 8, stored: 134734368 ms
+VC033_25 file 3, evaluations 1: 134734683 ms
+VC033_25 file 2, evaluations 1: 134734756 ms
+VC033_25 file 1, evaluations 8: 134735164 ms
+VC033_25 file 0, evaluations 1: 134735342 ms
+VC033_25: ms for numbers, packing, functions, tables, checks #[1092, 0, 805, 15, 3025, 0]: 134735342 ms
+VU33_25 file 6, evaluations 4: 134737790 ms
+VU33_25 file 5, evaluations 4: 134738017 ms
+VU33_25 file 4, evaluations 8, stored: 134740497 ms
+VU33_25 file 3, evaluations 1: 134740693 ms
+VU33_25 file 2, evaluations 1: 134740802 ms
+VU33_25 file 1, evaluations 8: 134741136 ms
+VU33_25 file 0, evaluations 1: 134741374 ms
+VU33_25: ms for numbers, packing, functions, tables, checks #[912, 0, 776, 8, 2305, 0]: 134741374 ms
+s1_33_25 45881832192831608856360838875964669047016 surplus 13518 ppm, 4/1; old term 401 ppm, exact true, z 4: 134743360 ms
+  pair 33 25 done: 198378 ms
+S33_35 file 7, evaluations 4: 134743613 ms
+S33_35 file 6, evaluations 4, stored: 134747352 ms
+S33_35 file 5, evaluations 8: 134748491 ms
+S33_35 file 4, evaluations 1: 134749308 ms
+S33_35 file 3, evaluations 1, stored: 134755957 ms
+S33_35 file 2, evaluations 8: 134756777 ms
+S33_35 file 1, evaluations 4, stored: 134759016 ms
+S33_35 file 0, evaluations 1: 134759137 ms
+S33_35: ms for numbers, packing, functions, tables, checks #[2782, 0, 1061, 38, 10934, 0]: 134759137 ms
+VC133_35 file 7, evaluations 4: 134761422 ms
+VC133_35 file 6, evaluations 4: 134761763 ms
+VC133_35 file 5, evaluations 8, stored: 134764677 ms
+VC133_35 file 4, evaluations 1: 134764986 ms
+VC133_35 file 3, evaluations 1: 134765146 ms
+VC133_35 file 2, evaluations 8: 134765629 ms
+VC133_35 file 1, evaluations 4: 134766123 ms
+VC133_35 file 0, evaluations 1: 134766238 ms
+VC133_35: ms for numbers, packing, functions, tables, checks #[1452, 0, 841, 14, 1756, 0]: 134766238 ms
+VC033_35 file 7, evaluations 4: 134769754 ms
+VC033_35 file 6, evaluations 4: 134770167 ms
+VC033_35 file 5, evaluations 8, stored: 134772823 ms
+VC033_35 file 4, evaluations 1: 134773261 ms
+VC033_35 file 3, evaluations 1: 134773401 ms
+VC033_35 file 2, evaluations 8: 134773836 ms
+VC033_35 file 1, evaluations 4: 134774273 ms
+VC033_35 file 0, evaluations 1: 134774358 ms
+VC033_35: ms for numbers, packing, functions, tables, checks #[1255, 0, 941, 6, 3501, 0]: 134774358 ms
+VU33_35 file 7, evaluations 4: 134777351 ms
+VU33_35 file 6, evaluations 4: 134777746 ms
+VU33_35 file 5, evaluations 8, stored: 134781104 ms
+VU33_35 file 4, evaluations 1: 134781713 ms
+VU33_35 file 3, evaluations 1: 134781859 ms
+VU33_35 file 2, evaluations 8: 134782379 ms
+VU33_35 file 1, evaluations 4: 134782699 ms
+VU33_35 file 0, evaluations 1: 134782801 ms
+VU33_35: ms for numbers, packing, functions, tables, checks #[1478, 0, 910, 11, 3784, 0]: 134782801 ms
+s1_33_35 50544711734721890272163691141558976831742 surplus 44556 ppm, 4/1; old term 870 ppm, exact true, z 4: 134785845 ms
+  pair 33 35 done: 240863 ms
+Es, table 7, arguments: 648 ms
+Es, table 7: 1710 ms
+Es, table 6, arguments: 856 ms
+Es, table 6: 3331 ms
+Es, table 5, arguments: 650 ms
+Es, table 5: 2868 ms
+Es, table 4, arguments: 638 ms
+Es, table 4: 2588 ms
+Es, table 3, arguments: 495 ms
+Es, table 3: 2006 ms
+Es, table 2, arguments: 270 ms
+Es, table 2: 1066 ms
+Es, table 1, arguments: 256 ms
+Es, table 1: 911 ms
+Es, table 0, arguments: 8 ms
+Es, table 0: 18 ms
+values at the end mtop20: 5099 ms
+values at the end xtop20: 1636 ms
+values at the end ytop20: 2632 ms
+P33_00 file 7, evaluations 1: 134843703 ms
+P33_00 file 6, evaluations 1: 134843955 ms
+P33_00 file 5, evaluations 1: 134844143 ms
+P33_00 file 4, evaluations 3: 134844630 ms
+P33_00 file 3, evaluations 6, stored: 134846749 ms
+P33_00 file 2, evaluations 11, stored: 134849014 ms
+P33_00 file 1, evaluations 5: 134849643 ms
+P33_00 file 0, evaluations 1: 134849843 ms
+P33_00: ms for numbers, packing, functions, tables, checks #[1960, 0, 1776, 55, 3436, 0]: 134849843 ms
+D1_33_00 file 7, evaluations 1: 134851505 ms
+D1_33_00 file 6, evaluations 1: 134851614 ms
+D1_33_00 file 5, evaluations 1: 134851716 ms
+D1_33_00 file 4, evaluations 3: 134851928 ms
+D1_33_00 file 3, evaluations 6: 134852106 ms
+D1_33_00 file 2, evaluations 11, stored: 134854557 ms
+D1_33_00 file 1, evaluations 5: 134855230 ms
+D1_33_00 file 0, evaluations 1: 134855359 ms
+D1_33_00: ms for numbers, packing, functions, tables, checks #[818, 0, 927, 4, 2037, 0]: 134855359 ms
+D0_33_00 file 7, evaluations 1: 134856845 ms
+D0_33_00 file 6, evaluations 1: 134857013 ms
+D0_33_00 file 5, evaluations 1: 134857185 ms
+D0_33_00 file 4, evaluations 3: 134857407 ms
+D0_33_00 file 3, evaluations 6: 134857766 ms
+D0_33_00 file 2, evaluations 11, stored: 134860803 ms
+D0_33_00 file 1, evaluations 5: 134861789 ms
+D0_33_00 file 0, evaluations 1: 134861994 ms
+D0_33_00: ms for numbers, packing, functions, tables, checks #[1014, 0, 1503, 14, 2196, 0]: 134861994 ms
+D33_00 file 2, evaluations 1: 134864002 ms
+D33_00 file 1, evaluations 1, stored: 134864669 ms
+D33_00 file 0, evaluations 1: 134864696 ms
+D33_00: ms for numbers, packing, functions, tables, checks #[121, 0, 111, 1, 1138, 0]: 134864696 ms
+s2_33_00 1402587589023453442357557673366557850338 surplus 476 ppm, 4/1; old term 203 ppm, z 6: 134864900 ms
+P33_07 file 7, evaluations 1: 134868332 ms
+P33_07 file 6, evaluations 1: 134868539 ms
+P33_07 file 5, evaluations 1: 134868743 ms
+P33_07 file 4, evaluations 3: 134869448 ms
+P33_07 file 3, evaluations 6, stored: 134873141 ms
+P33_07 file 2, evaluations 12, stored: 134876721 ms
+P33_07 file 1, evaluations 5: 134878549 ms
+P33_07 file 0, evaluations 1: 134878746 ms
+P33_07: ms for numbers, packing, functions, tables, checks #[2755, 0, 2087, 42, 3909, 0]: 134878747 ms
+D1_33_07 file 7, evaluations 1: 134881274 ms
+D1_33_07 file 6, evaluations 1: 134881395 ms
+D1_33_07 file 5, evaluations 1: 134881531 ms
+D1_33_07 file 4, evaluations 3: 134881714 ms
+D1_33_07 file 3, evaluations 6: 134882086 ms
+D1_33_07 file 2, evaluations 12, stored: 134886903 ms
+D1_33_07 file 1, evaluations 5: 134888298 ms
+D1_33_07 file 0, evaluations 1: 134888398 ms
+D1_33_07: ms for numbers, packing, functions, tables, checks #[1676, 0, 1232, 5, 4221, 0]: 134888398 ms
+D0_33_07 file 7, evaluations 1: 134890202 ms
+D0_33_07 file 6, evaluations 1: 134890310 ms
+D0_33_07 file 5, evaluations 1: 134890444 ms
+D0_33_07 file 4, evaluations 3: 134890822 ms
+D0_33_07 file 3, evaluations 6: 134891135 ms
+D0_33_07 file 2, evaluations 12, stored: 134895691 ms
+D0_33_07 file 1, evaluations 5: 134897162 ms
+D0_33_07 file 0, evaluations 1: 134897288 ms
+D0_33_07: ms for numbers, packing, functions, tables, checks #[1589, 0, 1101, 10, 4098, 0]: 134897288 ms
+D33_07 file 2, evaluations 1: 134899200 ms
+D33_07 file 1, evaluations 1, stored: 134899640 ms
+D33_07 file 0, evaluations 1: 134899686 ms
+D33_07: ms for numbers, packing, functions, tables, checks #[82, 0, 106, 10, 980, 0]: 134899686 ms
+s2_33_07 4539769813134479457171512040225562070877 surplus 264 ppm, 4/1; old term 53 ppm, z 6: 134899835 ms
+values at the end mtop21: 4131 ms
+values at the end xtop21: 1611 ms
+values at the end ytop21: 2065 ms
+P33_01 file 7, evaluations 1: 134953256 ms
+P33_01 file 6, evaluations 1: 134953434 ms
+P33_01 file 5, evaluations 1: 134953623 ms
+P33_01 file 4, evaluations 3: 134954204 ms
+P33_01 file 3, evaluations 6, stored: 134957096 ms
+P33_01 file 2, evaluations 14, stored: 134959690 ms
+P33_01 file 1, evaluations 5: 134960495 ms
+P33_01 file 0, evaluations 1: 134960630 ms
+P33_01: ms for numbers, packing, functions, tables, checks #[1885, 0, 1403, 49, 4220, 0]: 134960631 ms
+D1_33_01 file 7, evaluations 1: 134962548 ms
+D1_33_01 file 6, evaluations 1: 134962661 ms
+D1_33_01 file 5, evaluations 1: 134962793 ms
+D1_33_01 file 4, evaluations 3: 134963054 ms
+D1_33_01 file 3, evaluations 6, stored: 134964620 ms
+D1_33_01 file 2, evaluations 14: 134965191 ms
+D1_33_01 file 1, evaluations 5: 134966168 ms
+D1_33_01 file 0, evaluations 1: 134966341 ms
+D1_33_01: ms for numbers, packing, functions, tables, checks #[997, 0, 1090, 8, 1725, 0]: 134966341 ms
+D0_33_01 file 7, evaluations 1: 134968865 ms
+D0_33_01 file 6, evaluations 1: 134969034 ms
+D0_33_01 file 5, evaluations 1: 134969206 ms
+D0_33_01 file 4, evaluations 3: 134969611 ms
+D0_33_01 file 3, evaluations 6, stored: 134971340 ms
+D0_33_01 file 2, evaluations 14: 134972364 ms
+D0_33_01 file 1, evaluations 5: 134973070 ms
+D0_33_01 file 0, evaluations 1: 134973119 ms
+D0_33_01: ms for numbers, packing, functions, tables, checks #[1376, 0, 1280, 5, 2120, 0]: 134973119 ms
+D33_01 file 2, evaluations 1: 134975589 ms
+D33_01 file 1, evaluations 1, stored: 134975942 ms
+D33_01 file 0, evaluations 1: 134975959 ms
+D33_01: ms for numbers, packing, functions, tables, checks #[81, 0, 79, 4, 1282, 0]: 134975959 ms
+s2_33_01 2271937873228301504468766422494049132872 surplus 387 ppm, 4/1; old term 405 ppm, z 6: 134976097 ms
+P33_06 file 7, evaluations 1: 134978956 ms
+P33_06 file 6, evaluations 1: 134979165 ms
+P33_06 file 5, evaluations 1: 134979272 ms
+P33_06 file 4, evaluations 3: 134979610 ms
+P33_06 file 3, evaluations 6, stored: 134982008 ms
+P33_06 file 2, evaluations 18, stored: 134984559 ms
+P33_06 file 1, evaluations 6: 134985247 ms
+P33_06 file 0, evaluations 1: 134985321 ms
+P33_06: ms for numbers, packing, functions, tables, checks #[1494, 0, 955, 18, 2904, 0]: 134985321 ms
+D1_33_06 file 7, evaluations 1: 134987333 ms
+D1_33_06 file 6, evaluations 1: 134987380 ms
+D1_33_06 file 5, evaluations 1: 134987497 ms
+D1_33_06 file 4, evaluations 3: 134987838 ms
+D1_33_06 file 3, evaluations 6, stored: 134989662 ms
+D1_33_06 file 2, evaluations 18: 134990766 ms
+D1_33_06 file 1, evaluations 6, stored: 134996079 ms
+D1_33_06 file 0, evaluations 1: 134996255 ms
+D1_33_06: ms for numbers, packing, functions, tables, checks #[1391, 0, 1602, 18, 4342, 0]: 134996255 ms
+D0_33_06 file 7, evaluations 1: 134997063 ms
+D0_33_06 file 6, evaluations 1: 134997193 ms
+D0_33_06 file 5, evaluations 1: 134997360 ms
+D0_33_06 file 4, evaluations 3: 134997578 ms
+D0_33_06 file 3, evaluations 6, stored: 134999438 ms
+D0_33_06 file 2, evaluations 18: 135000508 ms
+D0_33_06 file 1, evaluations 6, stored: 135005778 ms
+D0_33_06 file 0, evaluations 1: 135005901 ms
+D0_33_06: ms for numbers, packing, functions, tables, checks #[1307, 0, 1410, 13, 3955, 0]: 135005901 ms
+D33_06 file 2, evaluations 1: 135006689 ms
+D33_06 file 1, evaluations 1, stored: 135006992 ms
+D33_06 file 0, evaluations 1: 135007033 ms
+D33_06: ms for numbers, packing, functions, tables, checks #[75, 0, 96, 2, 223, 0]: 135007033 ms
+s2_33_06 3229118033154145294542629195738622963221 surplus 841 ppm, 4/1; old term 625 ppm, z 6: 135007269 ms
+P33_10 file 7, evaluations 1: 135010802 ms
+P33_10 file 6, evaluations 1: 135011029 ms
+P33_10 file 5, evaluations 3: 135011447 ms
+P33_10 file 4, evaluations 6, stored: 135015601 ms
+P33_10 file 3, evaluations 11, stored: 135020548 ms
+P33_10 file 2, evaluations 8: 135023110 ms
+P33_10 file 1, evaluations 3: 135023835 ms
+P33_10 file 0, evaluations 1: 135023998 ms
+P33_10: ms for numbers, packing, functions, tables, checks #[3450, 0, 2572, 74, 5488, 0]: 135023999 ms
+D1_33_10 file 7, evaluations 1: 135029446 ms
+D1_33_10 file 6, evaluations 1: 135029610 ms
+D1_33_10 file 5, evaluations 3: 135029923 ms
+D1_33_10 file 4, evaluations 6: 135030740 ms
+D1_33_10 file 3, evaluations 11, stored: 135036305 ms
+D1_33_10 file 2, evaluations 8: 135037981 ms
+D1_33_10 file 1, evaluations 3: 135038383 ms
+D1_33_10 file 0, evaluations 1: 135038486 ms
+D1_33_10: ms for numbers, packing, functions, tables, checks #[2245, 0, 1862, 30, 6849, 0]: 135038486 ms
+D0_33_10 file 7, evaluations 1: 135042606 ms
+D0_33_10 file 6, evaluations 1: 135042785 ms
+D0_33_10 file 5, evaluations 3: 135043062 ms
+D0_33_10 file 4, evaluations 6: 135043652 ms
+D0_33_10 file 3, evaluations 11, stored: 135047299 ms
+D0_33_10 file 2, evaluations 8: 135048631 ms
+D0_33_10 file 1, evaluations 3: 135049040 ms
+D0_33_10 file 0, evaluations 1: 135049170 ms
+D0_33_10: ms for numbers, packing, functions, tables, checks #[1766, 0, 1531, 6, 4728, 0]: 135049170 ms
+D33_10 file 3, evaluations 1: 135052826 ms
+D33_10 file 2, evaluations 1, stored: 135053463 ms
+D33_10 file 1, evaluations 1: 135053578 ms
+D33_10 file 0, evaluations 1: 135053630 ms
+D33_10: ms for numbers, packing, functions, tables, checks #[190, 0, 154, 2, 2255, 0]: 135053631 ms
+s2_33_10 2627219219109353883023845210536024552244 surplus 412 ppm, 4/1; old term 441 ppm, z 6: 135053880 ms
+P33_17 file 7, evaluations 1: 135058272 ms
+P33_17 file 6, evaluations 1: 135058398 ms
+P33_17 file 5, evaluations 3: 135058715 ms
+P33_17 file 4, evaluations 6, stored: 135061740 ms
+P33_17 file 3, evaluations 12, stored: 135066322 ms
+P33_17 file 2, evaluations 21, stored: 135072573 ms
+P33_17 file 1, evaluations 5: 135073124 ms
+P33_17 file 0, evaluations 1: 135073256 ms
+P33_17: ms for numbers, packing, functions, tables, checks #[2403, 0, 1710, 85, 8494, 0]: 135073256 ms
+D1_33_17 file 7, evaluations 1: 135075505 ms
+D1_33_17 file 6, evaluations 1: 135075631 ms
+D1_33_17 file 5, evaluations 3: 135075894 ms
+D1_33_17 file 4, evaluations 6: 135076291 ms
+D1_33_17 file 3, evaluations 12, stored: 135079970 ms
+D1_33_17 file 2, evaluations 21, stored: 135084292 ms
+D1_33_17 file 1, evaluations 5: 135084806 ms
+D1_33_17 file 0, evaluations 1: 135084874 ms
+D1_33_17: ms for numbers, packing, functions, tables, checks #[1391, 0, 1413, 25, 5924, 0]: 135084875 ms
+D0_33_17 file 7, evaluations 1: 135086447 ms
+D0_33_17 file 6, evaluations 1: 135086549 ms
+D0_33_17 file 5, evaluations 3: 135086743 ms
+D0_33_17 file 4, evaluations 6: 135087123 ms
+D0_33_17 file 3, evaluations 12, stored: 135090878 ms
+D0_33_17 file 2, evaluations 21, stored: 135095491 ms
+D0_33_17 file 1, evaluations 5: 135095939 ms
+D0_33_17 file 0, evaluations 1: 135096089 ms
+D0_33_17: ms for numbers, packing, functions, tables, checks #[1431, 0, 1486, 33, 6009, 0]: 135096089 ms
+D33_17 file 3, evaluations 1: 135097677 ms
+D33_17 file 2, evaluations 1, stored: 135098145 ms
+D33_17 file 1, evaluations 1: 135098212 ms
+D33_17 file 0, evaluations 1: 135098247 ms
+D33_17: ms for numbers, packing, functions, tables, checks #[117, 0, 103, 1, 978, 0]: 135098247 ms
+s2_33_17 5425786799731385670918674565132175893464 surplus 624 ppm, 4/1; old term 384 ppm, z 6: 135098460 ms
+values at the end mtop22: 2790 ms
+values at the end xtop22: 963 ms
+values at the end ytop22: 1596 ms
+P33_02 file 7, evaluations 1: 135208037 ms
+P33_02 file 6, evaluations 1: 135208255 ms
+P33_02 file 5, evaluations 1: 135208363 ms
+P33_02 file 4, evaluations 3: 135208885 ms
+P33_02 file 3, evaluations 6, stored: 135211644 ms
+P33_02 file 2, evaluations 16, stored: 135214316 ms
+P33_02 file 1, evaluations 7: 135215282 ms
+P33_02 file 0, evaluations 1: 135215367 ms
+P33_02: ms for numbers, packing, functions, tables, checks #[2189, 0, 1717, 38, 3963, 0]: 135215367 ms
+D1_33_02 file 7, evaluations 1: 135217246 ms
+D1_33_02 file 6, evaluations 1: 135217355 ms
+D1_33_02 file 5, evaluations 1: 135217417 ms
+D1_33_02 file 4, evaluations 3: 135217619 ms
+D1_33_02 file 3, evaluations 6, stored: 135219044 ms
+D1_33_02 file 2, evaluations 16: 135219587 ms
+D1_33_02 file 1, evaluations 7: 135220460 ms
+D1_33_02 file 0, evaluations 1: 135220529 ms
+D1_33_02: ms for numbers, packing, functions, tables, checks #[1029, 0, 896, 3, 1557, 0]: 135220529 ms
+D0_33_02 file 7, evaluations 1: 135223426 ms
+D0_33_02 file 6, evaluations 1: 135223569 ms
+D0_33_02 file 5, evaluations 1: 135223698 ms
+D0_33_02 file 4, evaluations 3: 135223980 ms
+D0_33_02 file 3, evaluations 6, stored: 135225219 ms
+D0_33_02 file 2, evaluations 16: 135225861 ms
+D0_33_02 file 1, evaluations 7: 135226598 ms
+D0_33_02 file 0, evaluations 1: 135226704 ms
+D0_33_02: ms for numbers, packing, functions, tables, checks #[1078, 0, 851, 3, 2043, 0]: 135226704 ms
+D33_02 file 2, evaluations 1: 135228983 ms
+D33_02 file 1, evaluations 1, stored: 135229350 ms
+D33_02 file 0, evaluations 1: 135229369 ms
+D33_02: ms for numbers, packing, functions, tables, checks #[53, 0, 65, 7, 1406, 0]: 135229369 ms
+s2_33_02 3019337423269438818579699613981667334554 surplus 965 ppm, 4/1; old term 1397 ppm, z 6: 135229480 ms
+P33_03 file 7, evaluations 1: 135234682 ms
+P33_03 file 6, evaluations 1: 135234824 ms
+P33_03 file 5, evaluations 1: 135235008 ms
+P33_03 file 4, evaluations 3, stored: 135236583 ms
+P33_03 file 3, evaluations 7, stored: 135237269 ms
+P33_03 file 2, evaluations 20, stored: 135240527 ms
+P33_03 file 1, evaluations 9: 135242002 ms
+P33_03 file 0, evaluations 1: 135242148 ms
+P33_03: ms for numbers, packing, functions, tables, checks #[1908, 0, 1414, 37, 2849, 0]: 135242148 ms
+D1_33_03 file 7, evaluations 1: 135243802 ms
+D1_33_03 file 6, evaluations 1: 135243872 ms
+D1_33_03 file 5, evaluations 1: 135243946 ms
+D1_33_03 file 4, evaluations 3: 135244135 ms
+D1_33_03 file 3, evaluations 7, stored: 135245231 ms
+D1_33_03 file 2, evaluations 20, stored: 135247576 ms
+D1_33_03 file 1, evaluations 9: 135248536 ms
+D1_33_03 file 0, evaluations 1: 135248626 ms
+D1_33_03: ms for numbers, packing, functions, tables, checks #[1022, 0, 1122, 12, 2397, 0]: 135248626 ms
+D0_33_03 file 7, evaluations 1: 135250021 ms
+D0_33_03 file 6, evaluations 1: 135250070 ms
+D0_33_03 file 5, evaluations 1: 135250120 ms
+D0_33_03 file 4, evaluations 3: 135250256 ms
+D0_33_03 file 3, evaluations 7, stored: 135250942 ms
+D0_33_03 file 2, evaluations 20, stored: 135252794 ms
+D0_33_03 file 1, evaluations 9: 135253667 ms
+D0_33_03 file 0, evaluations 1: 135253755 ms
+D0_33_03: ms for numbers, packing, functions, tables, checks #[780, 0, 865, 9, 1785, 0]: 135253755 ms
+D33_03 file 2, evaluations 1: 135255130 ms
+D33_03 file 1, evaluations 1, stored: 135255350 ms
+D33_03 file 0, evaluations 1: 135255365 ms
+D33_03: ms for numbers, packing, functions, tables, checks #[47, 0, 40, 1, 612, 0]: 135255365 ms
+s2_33_03 3695329671016708019635087083489595783906 surplus 489 ppm, 4/1; old term 1635 ppm, z 6: 135255502 ms
+P33_04 file 7, evaluations 1: 135257606 ms
+P33_04 file 6, evaluations 1: 135257740 ms
+P33_04 file 5, evaluations 1: 135257892 ms
+P33_04 file 4, evaluations 3, stored: 135258732 ms
+P33_04 file 3, evaluations 7, stored: 135259605 ms
+P33_04 file 2, evaluations 20, stored: 135261533 ms
+P33_04 file 1, evaluations 9: 135262261 ms
+P33_04 file 0, evaluations 1: 135262359 ms
+P33_04: ms for numbers, packing, functions, tables, checks #[1203, 0, 890, 20, 1945, 0]: 135262359 ms
+D1_33_04 file 7, evaluations 1: 135263694 ms
+D1_33_04 file 6, evaluations 1: 135263735 ms
+D1_33_04 file 5, evaluations 1: 135263780 ms
+D1_33_04 file 4, evaluations 3: 135263919 ms
+D1_33_04 file 3, evaluations 7, stored: 135264897 ms
+D1_33_04 file 2, evaluations 20, stored: 135267263 ms
+D1_33_04 file 1, evaluations 9: 135268086 ms
+D1_33_04 file 0, evaluations 1: 135268171 ms
+D1_33_04: ms for numbers, packing, functions, tables, checks #[943, 0, 905, 14, 2173, 0]: 135268171 ms
+D0_33_04 file 7, evaluations 1: 135269702 ms
+D0_33_04 file 6, evaluations 1: 135269783 ms
+D0_33_04 file 5, evaluations 1: 135269865 ms
+D0_33_04 file 4, evaluations 3: 135270064 ms
+D0_33_04 file 3, evaluations 7, stored: 135271216 ms
+D0_33_04 file 2, evaluations 20, stored: 135274218 ms
+D0_33_04 file 1, evaluations 9: 135276029 ms
+D0_33_04 file 0, evaluations 1: 135276205 ms
+D0_33_04: ms for numbers, packing, functions, tables, checks #[1516, 0, 1329, 24, 2971, 0]: 135276205 ms
+D33_04 file 2, evaluations 1: 135278819 ms
+D33_04 file 1, evaluations 1, stored: 135279170 ms
+D33_04 file 0, evaluations 1: 135279205 ms
+D33_04: ms for numbers, packing, functions, tables, checks #[102, 0, 73, 3, 976, 0]: 135279205 ms
+s2_33_04 3911776471640495097987990363350542780990 surplus 1020 ppm, 4/1; old term 1624 ppm, z 6: 135279360 ms
+P33_05 file 7, evaluations 1: 135284724 ms
+P33_05 file 6, evaluations 1: 135284904 ms
+P33_05 file 5, evaluations 1: 135285029 ms
+P33_05 file 4, evaluations 3: 135285334 ms
+P33_05 file 3, evaluations 6, stored: 135287753 ms
+P33_05 file 2, evaluations 16, stored: 135291104 ms
+P33_05 file 1, evaluations 8: 135292500 ms
+P33_05 file 0, evaluations 1: 135292584 ms
+P33_05: ms for numbers, packing, functions, tables, checks #[1922, 0, 1431, 32, 3344, 0]: 135292584 ms
+D1_33_05 file 7, evaluations 1: 135294080 ms
+D1_33_05 file 6, evaluations 1: 135294127 ms
+D1_33_05 file 5, evaluations 1: 135294177 ms
+D1_33_05 file 4, evaluations 3: 135294302 ms
+D1_33_05 file 3, evaluations 6, stored: 135295275 ms
+D1_33_05 file 2, evaluations 16: 135295777 ms
+D1_33_05 file 1, evaluations 8, stored: 135299343 ms
+D1_33_05 file 0, evaluations 1: 135299432 ms
+D1_33_05: ms for numbers, packing, functions, tables, checks #[849, 0, 734, 9, 3201, 0]: 135299432 ms
+D0_33_05 file 7, evaluations 1: 135300067 ms
+D0_33_05 file 6, evaluations 1: 135300148 ms
+D0_33_05 file 5, evaluations 1: 135300232 ms
+D0_33_05 file 4, evaluations 3: 135300445 ms
+D0_33_05 file 3, evaluations 6, stored: 135301611 ms
+D0_33_05 file 2, evaluations 16: 135302308 ms
+D0_33_05 file 1, evaluations 8, stored: 135306363 ms
+D0_33_05 file 0, evaluations 1: 135306489 ms
+D0_33_05: ms for numbers, packing, functions, tables, checks #[1041, 0, 991, 14, 2994, 0]: 135306489 ms
+D33_05 file 2, evaluations 1: 135307146 ms
+D33_05 file 1, evaluations 1, stored: 135307451 ms
+D33_05 file 0, evaluations 1: 135307476 ms
+D33_05: ms for numbers, packing, functions, tables, checks #[83, 0, 65, 2, 216, 0]: 135307476 ms
+s2_33_05 4537634153220352720332035594738099814400 surplus 475 ppm, 4/1; old term 625 ppm, z 6: 135307584 ms
+P33_20 file 7, evaluations 1: 135309139 ms
+P33_20 file 6, evaluations 3: 135309254 ms
+P33_20 file 5, evaluations 6, stored: 135310286 ms
+P33_20 file 4, evaluations 11, stored: 135312641 ms
+P33_20 file 3, evaluations 19, stored: 135316480 ms
+P33_20 file 2, evaluations 6: 135317171 ms
+P33_20 file 1, evaluations 3: 135317455 ms
+P33_20 file 0, evaluations 1: 135317512 ms
+P33_20: ms for numbers, packing, functions, tables, checks #[1765, 0, 1052, 61, 4287, 0]: 135317512 ms
+D1_33_20 file 7, evaluations 1: 135319347 ms
+D1_33_20 file 6, evaluations 3: 135319482 ms
+D1_33_20 file 5, evaluations 6: 135319739 ms
+D1_33_20 file 4, evaluations 11, stored: 135322290 ms
+D1_33_20 file 3, evaluations 19, stored: 135324442 ms
+D1_33_20 file 2, evaluations 6: 135324764 ms
+D1_33_20 file 1, evaluations 3: 135324916 ms
+D1_33_20 file 0, evaluations 1: 135324952 ms
+D1_33_20: ms for numbers, packing, functions, tables, checks #[1206, 0, 812, 25, 3632, 0]: 135324952 ms
+D0_33_20 file 7, evaluations 1: 135326186 ms
+D0_33_20 file 6, evaluations 3: 135326260 ms
+D0_33_20 file 5, evaluations 6: 135326409 ms
+D0_33_20 file 4, evaluations 11, stored: 135328221 ms
+D0_33_20 file 3, evaluations 19, stored: 135330221 ms
+D0_33_20 file 2, evaluations 6: 135330771 ms
+D0_33_20 file 1, evaluations 3: 135330971 ms
+D0_33_20 file 0, evaluations 1: 135331010 ms
+D0_33_20: ms for numbers, packing, functions, tables, checks #[928, 0, 708, 27, 2972, 0]: 135331010 ms
+D33_20 file 4, evaluations 1: 135332539 ms
+D33_20 file 3, evaluations 1, stored: 135332814 ms
+D33_20 file 2, evaluations 1: 135332886 ms
+D33_20 file 1, evaluations 1, stored: 135333111 ms
+D33_20 file 0, evaluations 1: 135333130 ms
+D33_20: ms for numbers, packing, functions, tables, checks #[137, 0, 91, 4, 1140, 0]: 135333130 ms
+s2_33_20 3348913477257766968371937296802046279680 surplus 1059 ppm, 4/1; old term 1997 ppm, z 6: 135333212 ms
+P33_27 file 7, evaluations 1: 135335633 ms
+P33_27 file 6, evaluations 3: 135335790 ms
+P33_27 file 5, evaluations 6, stored: 135337312 ms
+P33_27 file 4, evaluations 12, stored: 135340484 ms
+P33_27 file 3, evaluations 22, stored: 135346389 ms
+P33_27 file 2, evaluations 9, stored: 135349914 ms
+P33_27 file 1, evaluations 4: 135350461 ms
+P33_27 file 0, evaluations 1: 135350567 ms
+P33_27: ms for numbers, packing, functions, tables, checks #[2694, 0, 1584, 96, 8142, 0]: 135350567 ms
+D1_33_27 file 7, evaluations 1: 135352032 ms
+D1_33_27 file 6, evaluations 3: 135352200 ms
+D1_33_27 file 5, evaluations 6: 135352534 ms
+D1_33_27 file 4, evaluations 12, stored: 135356013 ms
+D1_33_27 file 3, evaluations 22, stored: 135359764 ms
+D1_33_27 file 2, evaluations 9: 135360756 ms
+D1_33_27 file 1, evaluations 4: 135361274 ms
+D1_33_27 file 0, evaluations 1: 135361366 ms
+D1_33_27: ms for numbers, packing, functions, tables, checks #[2011, 0, 1558, 42, 4631, 0]: 135361366 ms
+D0_33_27 file 7, evaluations 1: 135364393 ms
+D0_33_27 file 6, evaluations 3: 135364494 ms
+D0_33_27 file 5, evaluations 6: 135364675 ms
+D0_33_27 file 4, evaluations 12, stored: 135366980 ms
+D0_33_27 file 3, evaluations 22, stored: 135369585 ms
+D0_33_27 file 2, evaluations 9: 135370184 ms
+D0_33_27 file 1, evaluations 4: 135370493 ms
+D0_33_27 file 0, evaluations 1: 135370546 ms
+D0_33_27: ms for numbers, packing, functions, tables, checks #[1161, 0, 934, 25, 4382, 0]: 135370546 ms
+D33_27 file 4, evaluations 1: 135372877 ms
+D33_27 file 3, evaluations 1, stored: 135373136 ms
+D33_27 file 2, evaluations 1: 135373182 ms
+D33_27 file 1, evaluations 1, stored: 135373401 ms
+D33_27 file 0, evaluations 1: 135373419 ms
+D33_27: ms for numbers, packing, functions, tables, checks #[128, 0, 80, 3, 1357, 0]: 135373419 ms
+s2_33_27 6570829324323835361120885854666496399115 surplus 454 ppm, 4/1; old term 433 ppm, z 6: 135373507 ms
+P33_30 file 7, evaluations 3: 135375844 ms
+P33_30 file 6, evaluations 6, stored: 135376900 ms
+P33_30 file 5, evaluations 11, stored: 135378820 ms
+P33_30 file 4, evaluations 19, stored: 135383019 ms
+P33_30 file 3, evaluations 11, stored: 135386402 ms
+P33_30 file 2, evaluations 6: 135386910 ms
+P33_30 file 1, evaluations 3: 135387094 ms
+P33_30 file 0, evaluations 1: 135387142 ms
+P33_30: ms for numbers, packing, functions, tables, checks #[2396, 0, 1441, 54, 5934, 0]: 135387142 ms
+D1_33_30 file 7, evaluations 3: 135388586 ms
+D1_33_30 file 6, evaluations 6: 135388753 ms
+D1_33_30 file 5, evaluations 11, stored: 135390303 ms
+D1_33_30 file 4, evaluations 19, stored: 135392931 ms
+D1_33_30 file 3, evaluations 11: 135393473 ms
+D1_33_30 file 2, evaluations 6: 135393829 ms
+D1_33_30 file 1, evaluations 3: 135393999 ms
+D1_33_30 file 0, evaluations 1: 135394040 ms
+D1_33_30: ms for numbers, packing, functions, tables, checks #[1324, 0, 947, 21, 2960, 0]: 135394040 ms
+D0_33_30 file 7, evaluations 3: 135397007 ms
+D0_33_30 file 6, evaluations 6: 135397250 ms
+D0_33_30 file 5, evaluations 11, stored: 135398792 ms
+D0_33_30 file 4, evaluations 19, stored: 135401676 ms
+D0_33_30 file 3, evaluations 11: 135402358 ms
+D0_33_30 file 2, evaluations 6: 135402840 ms
+D0_33_30 file 1, evaluations 3: 135403017 ms
+D0_33_30 file 0, evaluations 1: 135403061 ms
+D0_33_30: ms for numbers, packing, functions, tables, checks #[1685, 0, 1030, 20, 4200, 0]: 135403061 ms
+D33_30 file 5, evaluations 1: 135405896 ms
+D33_30 file 4, evaluations 1, stored: 135406206 ms
+D33_30 file 3, evaluations 1: 135406249 ms
+D33_30 file 2, evaluations 1, stored: 135406505 ms
+D33_30 file 1, evaluations 1: 135406550 ms
+D33_30 file 0, evaluations 1: 135406568 ms
+D33_30: ms for numbers, packing, functions, tables, checks #[195, 0, 114, 3, 1872, 0]: 135406568 ms
+s2_33_30 3295391459823593430837019715505104166585 surplus 523 ppm, 4/1; old term 1932 ppm, z 6: 135406743 ms
+P33_37 file 7, evaluations 3: 135409522 ms
+P33_37 file 6, evaluations 6, stored: 135410762 ms
+P33_37 file 5, evaluations 12, stored: 135412801 ms
+P33_37 file 4, evaluations 22, stored: 135419071 ms
+P33_37 file 3, evaluations 14, stored: 135424417 ms
+P33_37 file 2, evaluations 7: 135425139 ms
+P33_37 file 1, evaluations 3: 135425569 ms
+P33_37 file 0, evaluations 1: 135425628 ms
+P33_37: ms for numbers, packing, functions, tables, checks #[3131, 0, 1637, 75, 8928, 0]: 135425628 ms
+D1_33_37 file 7, evaluations 3: 135427764 ms
+D1_33_37 file 6, evaluations 6: 135427949 ms
+D1_33_37 file 5, evaluations 12, stored: 135429845 ms
+D1_33_37 file 4, evaluations 22, stored: 135433579 ms
+D1_33_37 file 3, evaluations 14: 135434436 ms
+D1_33_37 file 2, evaluations 7: 135435191 ms
+D1_33_37 file 1, evaluations 3, stored: 135439880 ms
+D1_33_37 file 0, evaluations 1: 135439928 ms
+D1_33_37: ms for numbers, packing, functions, tables, checks #[1921, 0, 1484, 27, 7487, 0]: 135439928 ms
+D0_33_37 file 7, evaluations 3: 135440598 ms
+D0_33_37 file 6, evaluations 6: 135440823 ms
+D0_33_37 file 5, evaluations 12, stored: 135442737 ms
+D0_33_37 file 4, evaluations 22, stored: 135446569 ms
+D0_33_37 file 3, evaluations 14: 135447513 ms
+D0_33_37 file 2, evaluations 7: 135448128 ms
+D0_33_37 file 1, evaluations 3, stored: 135451902 ms
+D0_33_37 file 0, evaluations 1: 135451969 ms
+D0_33_37: ms for numbers, packing, functions, tables, checks #[1837, 0, 1505, 31, 5629, 0]: 135451969 ms
+D33_37 file 5, evaluations 1: 135452631 ms
+D33_37 file 4, evaluations 1, stored: 135452970 ms
+D33_37 file 3, evaluations 1: 135453019 ms
+D33_37 file 2, evaluations 1, stored: 135453304 ms
+D33_37 file 1, evaluations 1: 135453354 ms
+D33_37 file 0, evaluations 1: 135453373 ms
+D33_37: ms for numbers, packing, functions, tables, checks #[172, 0, 102, 3, 420, 0]: 135453373 ms
+s2_33_37 6676820839602391710254587584131015914292 surplus 889 ppm, 4/1; old term 860 ppm, z 6: 135453555 ms
+Is, table 7, arguments: 284 ms
+Is, table 7: 815 ms
+Is, table 6, arguments: 388 ms
+Is, table 6: 1747 ms
+Is, table 5, arguments: 339 ms
+Is, table 5: 1522 ms
+Is, table 4, arguments: 329 ms
+Is, table 4: 1445 ms
+Is, table 3, arguments: 287 ms
+Is, table 3: 1183 ms
+Is, table 2, arguments: 155 ms
+Is, table 2: 718 ms
+Is, table 1, arguments: 130 ms
+Is, table 1: 552 ms
+Is, table 0, arguments: 10 ms
+Is, table 0: 24 ms
+values at the end mtop23: 2541 ms
+values at the end xtop23: 1042 ms
+values at the end ytop23: 1198 ms
+P33_11 file 7, evaluations 1: 135495113 ms
+P33_11 file 6, evaluations 1: 135495220 ms
+P33_11 file 5, evaluations 3: 135495385 ms
+P33_11 file 4, evaluations 6, stored: 135496912 ms
+P33_11 file 3, evaluations 14, stored: 135498109 ms
+P33_11 file 2, evaluations 8: 135498881 ms
+P33_11 file 1, evaluations 3: 135499126 ms
+P33_11 file 0, evaluations 1: 135499174 ms
+P33_11: ms for numbers, packing, functions, tables, checks #[1073, 0, 987, 22, 2113, 0]: 135499174 ms
+D1_33_11 file 7, evaluations 1: 135501132 ms
+D1_33_11 file 6, evaluations 1: 135501195 ms
+D1_33_11 file 5, evaluations 3: 135501346 ms
+D1_33_11 file 4, evaluations 6, stored: 135502683 ms
+D1_33_11 file 3, evaluations 14: 135502993 ms
+D1_33_11 file 2, evaluations 8, stored: 135506407 ms
+D1_33_11 file 1, evaluations 3: 135506659 ms
+D1_33_11 file 0, evaluations 1: 135506734 ms
+D1_33_11: ms for numbers, packing, functions, tables, checks #[800, 0, 1019, 10, 3436, 0]: 135506734 ms
+D0_33_11 file 7, evaluations 1: 135507641 ms
+D0_33_11 file 6, evaluations 1: 135507724 ms
+D0_33_11 file 5, evaluations 3: 135507888 ms
+D0_33_11 file 4, evaluations 6, stored: 135509203 ms
+D0_33_11 file 3, evaluations 14: 135509496 ms
+D0_33_11 file 2, evaluations 8, stored: 135512780 ms
+D0_33_11 file 1, evaluations 3: 135513030 ms
+D0_33_11 file 0, evaluations 1: 135513098 ms
+D0_33_11: ms for numbers, packing, functions, tables, checks #[861, 0, 957, 11, 2612, 0]: 135513098 ms
+D33_11 file 3, evaluations 1: 135513991 ms
+D33_11 file 2, evaluations 1, stored: 135514371 ms
+D33_11 file 1, evaluations 1: 135514443 ms
+D33_11 file 0, evaluations 1: 135514474 ms
+D33_11: ms for numbers, packing, functions, tables, checks #[119, 0, 98, 1, 429, 0]: 135514475 ms
+s2_33_11 1059100569483082066296698509949797652235 surplus 1056 ppm, 4/1; old term 16078 ppm, z 6: 135514673 ms
+P33_16 file 7, evaluations 1: 135516922 ms
+P33_16 file 6, evaluations 1: 135517025 ms
+P33_16 file 5, evaluations 3: 135517222 ms
+P33_16 file 4, evaluations 6, stored: 135518955 ms
+P33_16 file 3, evaluations 18, stored: 135522782 ms
+P33_16 file 2, evaluations 11, stored: 135527803 ms
+P33_16 file 1, evaluations 4: 135528194 ms
+P33_16 file 0, evaluations 1: 135528278 ms
+P33_16: ms for numbers, packing, functions, tables, checks #[2007, 0, 1323, 61, 6181, 0]: 135528278 ms
+D1_33_16 file 7, evaluations 1: 135529458 ms
+D1_33_16 file 6, evaluations 1: 135529533 ms
+D1_33_16 file 5, evaluations 3: 135529680 ms
+D1_33_16 file 4, evaluations 6, stored: 135531056 ms
+D1_33_16 file 3, evaluations 18, stored: 135533545 ms
+D1_33_16 file 2, evaluations 11: 135534894 ms
+D1_33_16 file 1, evaluations 4: 135535283 ms
+D1_33_16 file 0, evaluations 1: 135535363 ms
+D1_33_16: ms for numbers, packing, functions, tables, checks #[1478, 0, 1277, 22, 2452, 0]: 135535363 ms
+D0_33_16 file 7, evaluations 1: 135538837 ms
+D0_33_16 file 6, evaluations 1: 135538912 ms
+D0_33_16 file 5, evaluations 3: 135539058 ms
+D0_33_16 file 4, evaluations 6, stored: 135540420 ms
+D0_33_16 file 3, evaluations 18, stored: 135542920 ms
+D0_33_16 file 2, evaluations 11: 135544283 ms
+D0_33_16 file 1, evaluations 4: 135544674 ms
+D0_33_16 file 0, evaluations 1: 135544755 ms
+D0_33_16: ms for numbers, packing, functions, tables, checks #[1488, 0, 1279, 27, 4043, 0]: 135544755 ms
+D33_16 file 3, evaluations 1: 135548073 ms
+D33_16 file 2, evaluations 1, stored: 135548423 ms
+D33_16 file 1, evaluations 1: 135548488 ms
+D33_16 file 0, evaluations 1: 135548515 ms
+D33_16: ms for numbers, packing, functions, tables, checks #[117, 0, 86, 2, 2038, 0]: 135548515 ms
+s2_33_16 4219561744615875026719472698121352506246 surplus 844 ppm, 4/1; old term 4117 ppm, z 6: 135548708 ms
+values at the end mtop24: 2268 ms
+values at the end xtop24: 946 ms
+values at the end ytop24: 1066 ms
+P33_12 file 7, evaluations 1: 135633509 ms
+P33_12 file 6, evaluations 1: 135633603 ms
+P33_12 file 5, evaluations 3: 135633750 ms
+P33_12 file 4, evaluations 6, stored: 135635394 ms
+P33_12 file 3, evaluations 16, stored: 135637558 ms
+P33_12 file 2, evaluations 11, stored: 135641590 ms
+P33_12 file 1, evaluations 4: 135641894 ms
+P33_12 file 0, evaluations 1: 135641960 ms
+P33_12: ms for numbers, packing, functions, tables, checks #[1514, 0, 1346, 42, 4897, 0]: 135641961 ms
+D1_33_12 file 7, evaluations 1: 135642877 ms
+D1_33_12 file 6, evaluations 1: 135642930 ms
+D1_33_12 file 5, evaluations 3: 135643035 ms
+D1_33_12 file 4, evaluations 6, stored: 135644125 ms
+D1_33_12 file 3, evaluations 16, stored: 135645537 ms
+D1_33_12 file 2, evaluations 11: 135646585 ms
+D1_33_12 file 1, evaluations 4: 135646827 ms
+D1_33_12 file 0, evaluations 1: 135646888 ms
+D1_33_12: ms for numbers, packing, functions, tables, checks #[945, 0, 916, 14, 1697, 0]: 135646888 ms
+D0_33_12 file 7, evaluations 1: 135649821 ms
+D0_33_12 file 6, evaluations 1: 135649897 ms
+D0_33_12 file 5, evaluations 3: 135650046 ms
+D0_33_12 file 4, evaluations 6, stored: 135651404 ms
+D0_33_12 file 3, evaluations 16, stored: 135653284 ms
+D0_33_12 file 2, evaluations 11: 135654501 ms
+D0_33_12 file 1, evaluations 4: 135654855 ms
+D0_33_12 file 0, evaluations 1: 135654940 ms
+D0_33_12: ms for numbers, packing, functions, tables, checks #[1151, 0, 1239, 18, 3208, 0]: 135654940 ms
+D33_12 file 3, evaluations 1: 135658043 ms
+D33_12 file 2, evaluations 1, stored: 135658322 ms
+D33_12 file 1, evaluations 1: 135658371 ms
+D33_12 file 0, evaluations 1: 135658394 ms
+D33_12: ms for numbers, packing, functions, tables, checks #[96, 0, 66, 1, 1890, 0]: 135658394 ms
+s2_33_12 3114660843213147509894013564124998360105 surplus 1060 ppm, 4/1; old term 5656 ppm, z 6: 135658548 ms
+P33_13 file 7, evaluations 1: 135662021 ms
+P33_13 file 6, evaluations 1: 135662117 ms
+P33_13 file 5, evaluations 3: 135662290 ms
+P33_13 file 4, evaluations 7, stored: 135664155 ms
+P33_13 file 3, evaluations 20, stored: 135666839 ms
+P33_13 file 2, evaluations 15, stored: 135672061 ms
+P33_13 file 1, evaluations 6: 135672487 ms
+P33_13 file 0, evaluations 1: 135672597 ms
+P33_13: ms for numbers, packing, functions, tables, checks #[1709, 0, 1487, 48, 5388, 0]: 135672597 ms
+D1_33_13 file 7, evaluations 1: 135674100 ms
+D1_33_13 file 6, evaluations 1: 135674161 ms
+D1_33_13 file 5, evaluations 3: 135674288 ms
+D1_33_13 file 4, evaluations 7, stored: 135675780 ms
+D1_33_13 file 3, evaluations 20, stored: 135678794 ms
+D1_33_13 file 2, evaluations 15: 135680245 ms
+D1_33_13 file 1, evaluations 6: 135680822 ms
+D1_33_13 file 0, evaluations 1: 135680965 ms
+D1_33_13: ms for numbers, packing, functions, tables, checks #[1383, 0, 1707, 40, 2820, 0]: 135680966 ms
+D0_33_13 file 7, evaluations 1: 135685349 ms
+D0_33_13 file 6, evaluations 1: 135685404 ms
+D0_33_13 file 5, evaluations 3: 135685515 ms
+D0_33_13 file 4, evaluations 7, stored: 135686926 ms
+D0_33_13 file 3, evaluations 20, stored: 135688610 ms
+D0_33_13 file 2, evaluations 15: 135689736 ms
+D0_33_13 file 1, evaluations 6: 135690136 ms
+D0_33_13 file 0, evaluations 1: 135690251 ms
+D0_33_13: ms for numbers, packing, functions, tables, checks #[1165, 0, 1196, 17, 3979, 0]: 135690251 ms
+D33_13 file 3, evaluations 1: 135694214 ms
+D33_13 file 2, evaluations 1, stored: 135694554 ms
+D33_13 file 1, evaluations 1: 135694612 ms
+D33_13 file 0, evaluations 1: 135694639 ms
+D33_13: ms for numbers, packing, functions, tables, checks #[112, 0, 81, 2, 2197, 0]: 135694639 ms
+s2_33_13 4728540153276860062703321782059279371469 surplus 4613 ppm, 4/1; old term 80521 ppm, z 6: 135694815 ms
+P33_14 file 7, evaluations 1: 135698122 ms
+P33_14 file 6, evaluations 1: 135698217 ms
+P33_14 file 5, evaluations 3: 135698401 ms
+P33_14 file 4, evaluations 7, stored: 135699986 ms
+P33_14 file 3, evaluations 20, stored: 135702954 ms
+P33_14 file 2, evaluations 16, stored: 135708304 ms
+P33_14 file 1, evaluations 6: 135708714 ms
+P33_14 file 0, evaluations 1: 135708807 ms
+P33_14: ms for numbers, packing, functions, tables, checks #[1828, 0, 1451, 48, 5375, 0]: 135708807 ms
+D1_33_14 file 7, evaluations 1: 135710016 ms
+D1_33_14 file 6, evaluations 1: 135710066 ms
+D1_33_14 file 5, evaluations 3: 135710165 ms
+D1_33_14 file 4, evaluations 7, stored: 135711300 ms
+D1_33_14 file 3, evaluations 20, stored: 135713617 ms
+D1_33_14 file 2, evaluations 16: 135715333 ms
+D1_33_14 file 1, evaluations 6: 135715768 ms
+D1_33_14 file 0, evaluations 1: 135715856 ms
+D1_33_14: ms for numbers, packing, functions, tables, checks #[1242, 0, 1541, 23, 2191, 0]: 135715856 ms
+D0_33_14 file 7, evaluations 1: 135720101 ms
+D0_33_14 file 6, evaluations 1: 135720178 ms
+D0_33_14 file 5, evaluations 3: 135720334 ms
+D0_33_14 file 4, evaluations 7, stored: 135721728 ms
+D0_33_14 file 3, evaluations 20, stored: 135724135 ms
+D0_33_14 file 2, evaluations 16: 135725983 ms
+D0_33_14 file 1, evaluations 6: 135726500 ms
+D0_33_14 file 0, evaluations 1: 135726616 ms
+D0_33_14: ms for numbers, packing, functions, tables, checks #[1577, 0, 1724, 26, 3940, 0]: 135726616 ms
+D33_14 file 3, evaluations 1: 135730810 ms
+D33_14 file 2, evaluations 1, stored: 135731168 ms
+D33_14 file 1, evaluations 1: 135731234 ms
+D33_14 file 0, evaluations 1: 135731259 ms
+D33_14: ms for numbers, packing, functions, tables, checks #[102, 0, 76, 2, 2290, 0]: 135731259 ms
+s2_33_14 4483426336358312849175441507221613051904 surplus 959 ppm, 4/1; old term 6105 ppm, z 6: 135731465 ms
+P33_15 file 7, evaluations 1: 135734665 ms
+P33_15 file 6, evaluations 1: 135734759 ms
+P33_15 file 5, evaluations 3: 135734945 ms
+P33_15 file 4, evaluations 6, stored: 135736725 ms
+P33_15 file 3, evaluations 16, stored: 135738309 ms
+P33_15 file 2, evaluations 31, stored: 135741453 ms
+P33_15 file 1, evaluations 5: 135741793 ms
+P33_15 file 0, evaluations 1: 135741874 ms
+P33_15: ms for numbers, packing, functions, tables, checks #[1073, 0, 1123, 31, 3507, 0]: 135741874 ms
+D1_33_15 file 7, evaluations 1: 135743078 ms
+D1_33_15 file 6, evaluations 1: 135743129 ms
+D1_33_15 file 5, evaluations 3: 135743224 ms
+D1_33_15 file 4, evaluations 6, stored: 135744213 ms
+D1_33_15 file 3, evaluations 16, stored: 135745124 ms
+D1_33_15 file 2, evaluations 31, stored: 135747962 ms
+D1_33_15 file 1, evaluations 5: 135748267 ms
+D1_33_15 file 0, evaluations 1: 135748336 ms
+D1_33_15: ms for numbers, packing, functions, tables, checks #[698, 0, 985, 19, 2652, 0]: 135748336 ms
+D0_33_15 file 7, evaluations 1: 135749446 ms
+D0_33_15 file 6, evaluations 1: 135749491 ms
+D0_33_15 file 5, evaluations 3: 135749581 ms
+D0_33_15 file 4, evaluations 6, stored: 135750569 ms
+D0_33_15 file 3, evaluations 16, stored: 135751439 ms
+D0_33_15 file 2, evaluations 31, stored: 135754159 ms
+D0_33_15 file 1, evaluations 5: 135754551 ms
+D0_33_15 file 0, evaluations 1: 135754630 ms
+D0_33_15: ms for numbers, packing, functions, tables, checks #[705, 0, 964, 19, 2576, 0]: 135754630 ms
+D33_15 file 3, evaluations 1: 135755951 ms
+D33_15 file 2, evaluations 1, stored: 135756209 ms
+D33_15 file 1, evaluations 1: 135756249 ms
+D33_15 file 0, evaluations 1: 135756269 ms
+D33_15: ms for numbers, packing, functions, tables, checks #[73, 0, 58, 1, 610, 0]: 135756269 ms
+s2_33_15 3199045318498785858924853017607490964030 surplus 3035 ppm, 4/1; old term 28409 ppm, z 6: 135756417 ms
+P33_21 file 7, evaluations 1: 135758002 ms
+P33_21 file 6, evaluations 3: 135758168 ms
+P33_21 file 5, evaluations 6, stored: 135759403 ms
+P33_21 file 4, evaluations 14, stored: 135761731 ms
+P33_21 file 3, evaluations 14, stored: 135766401 ms
+P33_21 file 2, evaluations 7: 135766876 ms
+P33_21 file 1, evaluations 4: 135767158 ms
+P33_21 file 0, evaluations 1: 135767226 ms
+P33_21: ms for numbers, packing, functions, tables, checks #[1901, 0, 1060, 37, 4884, 0]: 135767226 ms
+D1_33_21 file 7, evaluations 1: 135768750 ms
+D1_33_21 file 6, evaluations 3: 135768848 ms
+D1_33_21 file 5, evaluations 6: 135769044 ms
+D1_33_21 file 4, evaluations 14, stored: 135771350 ms
+D1_33_21 file 3, evaluations 14: 135772265 ms
+D1_33_21 file 2, evaluations 7, stored: 135775774 ms
+D1_33_21 file 1, evaluations 4: 135776085 ms
+D1_33_21 file 0, evaluations 1: 135776136 ms
+D1_33_21: ms for numbers, packing, functions, tables, checks #[1432, 0, 980, 15, 4247, 0]: 135776136 ms
+D0_33_21 file 7, evaluations 1: 135776993 ms
+D0_33_21 file 6, evaluations 3: 135777092 ms
+D0_33_21 file 5, evaluations 6: 135777274 ms
+D0_33_21 file 4, evaluations 14, stored: 135779780 ms
+D0_33_21 file 3, evaluations 14: 135780587 ms
+D0_33_21 file 2, evaluations 7, stored: 135783586 ms
+D0_33_21 file 1, evaluations 4: 135783838 ms
+D0_33_21 file 0, evaluations 1: 135783918 ms
+D0_33_21: ms for numbers, packing, functions, tables, checks #[1276, 0, 970, 15, 3551, 0]: 135783918 ms
+D33_21 file 4, evaluations 1: 135784858 ms
+D33_21 file 3, evaluations 1, stored: 135785114 ms
+D33_21 file 2, evaluations 1: 135785156 ms
+D33_21 file 1, evaluations 1, stored: 135785360 ms
+D33_21 file 0, evaluations 1: 135785380 ms
+D33_21: ms for numbers, packing, functions, tables, checks #[106, 0, 72, 3, 659, 0]: 135785380 ms
+s2_33_21 3066110008790768947182627448936905540895 surplus 1091 ppm, 4/1; old term 7253 ppm, z 6: 135785460 ms
+P33_26 file 7, evaluations 1: 135787867 ms
+P33_26 file 6, evaluations 3: 135788008 ms
+P33_26 file 5, evaluations 6, stored: 135789212 ms
+P33_26 file 4, evaluations 18, stored: 135793196 ms
+P33_26 file 3, evaluations 32, stored: 135801285 ms
+P33_26 file 2, evaluations 11, stored: 135804788 ms
+P33_26 file 1, evaluations 6: 135805328 ms
+P33_26 file 0, evaluations 1: 135805454 ms
+P33_26: ms for numbers, packing, functions, tables, checks #[2858, 0, 1686, 139, 9708, 0]: 135805455 ms
+D1_33_26 file 7, evaluations 1: 135807102 ms
+D1_33_26 file 6, evaluations 3: 135807234 ms
+D1_33_26 file 5, evaluations 6, stored: 135808308 ms
+D1_33_26 file 4, evaluations 18, stored: 135811400 ms
+D1_33_26 file 3, evaluations 32, stored: 135816439 ms
+D1_33_26 file 2, evaluations 11: 135817349 ms
+D1_33_26 file 1, evaluations 6: 135817892 ms
+D1_33_26 file 0, evaluations 1: 135818009 ms
+D1_33_26: ms for numbers, packing, functions, tables, checks #[2072, 0, 1666, 67, 5309, 0]: 135818009 ms
+D0_33_26 file 7, evaluations 1: 135821319 ms
+D0_33_26 file 6, evaluations 3: 135821455 ms
+D0_33_26 file 5, evaluations 6, stored: 135822540 ms
+D0_33_26 file 4, evaluations 18, stored: 135825437 ms
+D0_33_26 file 3, evaluations 32, stored: 135830510 ms
+D0_33_26 file 2, evaluations 11: 135831548 ms
+D0_33_26 file 1, evaluations 6: 135832079 ms
+D0_33_26 file 0, evaluations 1: 135832193 ms
+D0_33_26: ms for numbers, packing, functions, tables, checks #[2138, 0, 1708, 66, 6141, 0]: 135832193 ms
+D33_26 file 4, evaluations 1: 135835342 ms
+D33_26 file 3, evaluations 1, stored: 135835702 ms
+D33_26 file 2, evaluations 1: 135835769 ms
+D33_26 file 1, evaluations 1, stored: 135836075 ms
+D33_26 file 0, evaluations 1: 135836102 ms
+D33_26: ms for numbers, packing, functions, tables, checks #[175, 0, 113, 4, 1924, 0]: 135836102 ms
+s2_33_26 5671429389142068403372134113346709398488 surplus 3641 ppm, 4/1; old term 26539 ppm, z 6: 135836217 ms
+P33_31 file 7, evaluations 3: 135839466 ms
+P33_31 file 6, evaluations 6, stored: 135840950 ms
+P33_31 file 5, evaluations 14, stored: 135843620 ms
+P33_31 file 4, evaluations 24, stored: 135850046 ms
+P33_31 file 3, evaluations 14, stored: 135854547 ms
+P33_31 file 2, evaluations 8: 135855489 ms
+P33_31 file 1, evaluations 3: 135855854 ms
+P33_31 file 0, evaluations 1: 135855929 ms
+P33_31: ms for numbers, packing, functions, tables, checks #[3348, 0, 2236, 82, 7894, 0]: 135855929 ms
+D1_33_31 file 7, evaluations 3: 135858391 ms
+D1_33_31 file 6, evaluations 6: 135858610 ms
+D1_33_31 file 5, evaluations 14, stored: 135860916 ms
+D1_33_31 file 4, evaluations 24, stored: 135865483 ms
+D1_33_31 file 3, evaluations 14: 135866461 ms
+D1_33_31 file 2, evaluations 8, stored: 135870306 ms
+D1_33_31 file 1, evaluations 3: 135870645 ms
+D1_33_31 file 0, evaluations 1: 135870708 ms
+D1_33_31: ms for numbers, packing, functions, tables, checks #[2142, 0, 1739, 41, 6823, 0]: 135870708 ms
+D0_33_31 file 7, evaluations 3: 135872134 ms
+D0_33_31 file 6, evaluations 6: 135872396 ms
+D0_33_31 file 5, evaluations 14, stored: 135874687 ms
+D0_33_31 file 4, evaluations 24, stored: 135879080 ms
+D0_33_31 file 3, evaluations 14: 135879932 ms
+D0_33_31 file 2, evaluations 8, stored: 135883986 ms
+D0_33_31 file 1, evaluations 3: 135884319 ms
+D0_33_31 file 0, evaluations 1: 135884383 ms
+D0_33_31: ms for numbers, packing, functions, tables, checks #[2150, 0, 1793, 40, 5923, 0]: 135884383 ms
+D33_31 file 5, evaluations 1: 135885695 ms
+D33_31 file 4, evaluations 1, stored: 135886103 ms
+D33_31 file 3, evaluations 1: 135886165 ms
+D33_31 file 2, evaluations 1, stored: 135886552 ms
+D33_31 file 1, evaluations 1: 135886641 ms
+D33_31 file 0, evaluations 1: 135886673 ms
+D33_31: ms for numbers, packing, functions, tables, checks #[244, 0, 148, 4, 876, 0]: 135886673 ms
+s2_33_31 3479234493434825490086935843106488015913 surplus 5142 ppm, 4/1; old term 100745 ppm, z 6: 135886910 ms
+P33_36 file 7, evaluations 3: 135891384 ms
+P33_36 file 6, evaluations 6, stored: 135892460 ms
+P33_36 file 5, evaluations 18, stored: 135896030 ms
+P33_36 file 4, evaluations 32, stored: 135903880 ms
+P33_36 file 3, evaluations 20, stored: 135910277 ms
+P33_36 file 2, evaluations 11, stored: 135913288 ms
+P33_36 file 1, evaluations 3: 135913625 ms
+P33_36 file 0, evaluations 1: 135913678 ms
+P33_36: ms for numbers, packing, functions, tables, checks #[3208, 0, 1895, 107, 13561, 0]: 135913678 ms
+D1_33_36 file 7, evaluations 3: 135914971 ms
+D1_33_36 file 6, evaluations 6, stored: 135915591 ms
+D1_33_36 file 5, evaluations 18, stored: 135917778 ms
+D1_33_36 file 4, evaluations 32, stored: 135923612 ms
+D1_33_36 file 3, evaluations 20, stored: 135927257 ms
+D1_33_36 file 2, evaluations 11: 135927980 ms
+D1_33_36 file 1, evaluations 3: 135928332 ms
+D1_33_36 file 0, evaluations 1: 135928376 ms
+D1_33_36: ms for numbers, packing, functions, tables, checks #[2105, 0, 2066, 69, 6603, 0]: 135928376 ms
+D0_33_36 file 7, evaluations 3: 135931829 ms
+D0_33_36 file 6, evaluations 6, stored: 135932725 ms
+D0_33_36 file 5, evaluations 18, stored: 135935518 ms
+D0_33_36 file 4, evaluations 32, stored: 135941378 ms
+D0_33_36 file 3, evaluations 20, stored: 135944885 ms
+D0_33_36 file 2, evaluations 11: 135945639 ms
+D0_33_36 file 1, evaluations 3: 135946070 ms
+D0_33_36 file 0, evaluations 1: 135946113 ms
+D0_33_36: ms for numbers, packing, functions, tables, checks #[2566, 0, 2320, 73, 7947, 0]: 135946113 ms
+D33_36 file 5, evaluations 1: 135949131 ms
+D33_36 file 4, evaluations 1, stored: 135949587 ms
+D33_36 file 3, evaluations 1: 135949657 ms
+D33_36 file 2, evaluations 1, stored: 135950045 ms
+D33_36 file 1, evaluations 1: 135950127 ms
+D33_36 file 0, evaluations 1: 135950157 ms
+D33_36: ms for numbers, packing, functions, tables, checks #[264, 0, 156, 5, 1956, 0]: 135950157 ms
+s2_33_36 5617730598416117100521777443691628488295 surplus 1664 ppm, 4/1; old term 23951 ppm, z 6: 135950389 ms
+values at the end mtop25: 2150 ms
+values at the end xtop25: 754 ms
+values at the end ytop25: 1097 ms
+P33_25 file 7, evaluations 1: 135994870 ms
+P33_25 file 6, evaluations 3: 135995020 ms
+P33_25 file 5, evaluations 6, stored: 135996261 ms
+P33_25 file 4, evaluations 16, stored: 135999361 ms
+P33_25 file 3, evaluations 32, stored: 136005119 ms
+P33_25 file 2, evaluations 13, stored: 136008741 ms
+P33_25 file 1, evaluations 6: 136009189 ms
+P33_25 file 0, evaluations 1: 136009277 ms
+P33_25: ms for numbers, packing, functions, tables, checks #[2209, 0, 1633, 108, 8387, 0]: 136009278 ms
+D1_33_25 file 7, evaluations 1: 136010924 ms
+D1_33_25 file 6, evaluations 3: 136011013 ms
+D1_33_25 file 5, evaluations 6, stored: 136011796 ms
+D1_33_25 file 4, evaluations 16, stored: 136013693 ms
+D1_33_25 file 3, evaluations 32, stored: 136017046 ms
+D1_33_25 file 2, evaluations 13: 136018022 ms
+D1_33_25 file 1, evaluations 6: 136018447 ms
+D1_33_25 file 0, evaluations 1: 136018520 ms
+D1_33_25: ms for numbers, packing, functions, tables, checks #[1446, 0, 1374, 39, 3873, 0]: 136018520 ms
+D0_33_25 file 7, evaluations 1: 136021744 ms
+D0_33_25 file 6, evaluations 3: 136021836 ms
+D0_33_25 file 5, evaluations 6, stored: 136022604 ms
+D0_33_25 file 4, evaluations 16, stored: 136024615 ms
+D0_33_25 file 3, evaluations 32, stored: 136029020 ms
+D0_33_25 file 2, evaluations 13: 136030392 ms
+D0_33_25 file 1, evaluations 6: 136031063 ms
+D0_33_25 file 0, evaluations 1: 136031181 ms
+D0_33_25: ms for numbers, packing, functions, tables, checks #[1792, 0, 1814, 56, 5446, 0]: 136031181 ms
+D33_25 file 4, evaluations 1: 136035397 ms
+D33_25 file 3, evaluations 1, stored: 136035841 ms
+D33_25 file 2, evaluations 1: 136035926 ms
+D33_25 file 1, evaluations 1, stored: 136036304 ms
+D33_25 file 0, evaluations 1: 136036339 ms
+D33_25: ms for numbers, packing, functions, tables, checks #[238, 0, 140, 7, 2575, 0]: 136036339 ms
+s2_33_25 7177629817772663153558866375211450084885 surplus 2168 ppm, 4/1; old term 15662 ppm, z 6: 136036474 ms
+P33_35 file 7, evaluations 3: 136040082 ms
+P33_35 file 6, evaluations 6, stored: 136041346 ms
+P33_35 file 5, evaluations 16, stored: 136044602 ms
+P33_35 file 4, evaluations 32, stored: 136050990 ms
+P33_35 file 3, evaluations 21, stored: 136057436 ms
+P33_35 file 2, evaluations 10, stored: 136060200 ms
+P33_35 file 1, evaluations 3: 136060497 ms
+P33_35 file 0, evaluations 1: 136060545 ms
+P33_35: ms for numbers, packing, functions, tables, checks #[3386, 0, 2064, 97, 11175, 0]: 136060545 ms
+D1_33_35 file 7, evaluations 3: 136061768 ms
+D1_33_35 file 6, evaluations 6, stored: 136062369 ms
+D1_33_35 file 5, evaluations 16, stored: 136063950 ms
+D1_33_35 file 4, evaluations 32, stored: 136068146 ms
+D1_33_35 file 3, evaluations 21, stored: 136072898 ms
+D1_33_35 file 2, evaluations 10: 136073948 ms
+D1_33_35 file 1, evaluations 3: 136074390 ms
+D1_33_35 file 0, evaluations 1: 136074453 ms
+D1_33_35: ms for numbers, packing, functions, tables, checks #[2147, 0, 1976, 52, 5457, 0]: 136074454 ms
+D0_33_35 file 7, evaluations 3: 136077756 ms
+D0_33_35 file 6, evaluations 6, stored: 136078618 ms
+D0_33_35 file 5, evaluations 16, stored: 136080901 ms
+D0_33_35 file 4, evaluations 32, stored: 136086645 ms
+D0_33_35 file 3, evaluations 21, stored: 136091284 ms
+D0_33_35 file 2, evaluations 10: 136091965 ms
+D0_33_35 file 1, evaluations 3: 136092287 ms
+D0_33_35 file 0, evaluations 1: 136092328 ms
+D0_33_35: ms for numbers, packing, functions, tables, checks #[2627, 0, 2266, 63, 7539, 0]: 136092328 ms
+D33_35 file 5, evaluations 1: 136094789 ms
+D33_35 file 4, evaluations 1, stored: 136095081 ms
+D33_35 file 3, evaluations 1: 136095119 ms
+D33_35 file 2, evaluations 1, stored: 136095408 ms
+D33_35 file 1, evaluations 1: 136095473 ms
+D33_35 file 0, evaluations 1: 136095497 ms
+D33_35: ms for numbers, packing, functions, tables, checks #[162, 0, 99, 3, 1532, 0]: 136095497 ms
+s2_33_35 7306065464786381996472038700232220113634 surplus 11200 ppm, 4/1; old term 249437 ppm, z 6: 136095683 ms
+sq_33 1641574270185881769497690316465233236866726: 136098131 ms
+values at the end rtopEs11: 2868 ms
+R11_40_47 file 7, evaluations 1: 136103736 ms
+R11_40_47 file 6, evaluations 1: 136103804 ms
+R11_40_47 file 5, evaluations 1: 136103880 ms
+R11_40_47 file 4, evaluations 1, stored: 136104545 ms
+R11_40_47 file 3, evaluations 1: 136104611 ms
+R11_40_47 file 2, evaluations 1: 136104656 ms
+R11_40_47 file 1, evaluations 1: 136104703 ms
+R11_40_47 file 0, evaluations 1: 136104725 ms
+R11_40_47: ms for numbers, packing, functions, tables, checks #[265, 0, 138, 2, 531, 0]: 136104725 ms
+Q11_40_47 file 7, evaluations 1: 136105089 ms
+Q11_40_47 file 6, evaluations 1: 136105155 ms
+Q11_40_47 file 5, evaluations 1: 136105236 ms
+Q11_40_47 file 4, evaluations 1, stored: 136105913 ms
+Q11_40_47 file 3, evaluations 1: 136105981 ms
+Q11_40_47 file 2, evaluations 1: 136106033 ms
+Q11_40_47 file 1, evaluations 1: 136106075 ms
+Q11_40_47 file 0, evaluations 1: 136106095 ms
+Q11_40_47: ms for numbers, packing, functions, tables, checks #[276, 0, 109, 2, 708, 0]: 136106095 ms
+s3_11_40_47 432821540489722394202364003207344029696 bad per mille 0, z 4: 136106401 ms
+block ck020_00, 8 checks: 7644 ms
+block ck020_08, 8 checks: 8667 ms
+block ck020_16, 8 checks: 10001 ms
+block ck020_24, 7 checks: 11112 ms
+block ck020_31, 8 checks: 12136 ms
+block ck020_39, 7 checks: 13055 ms
+block ck020_46, 7 checks: 14094 ms
+block ck020_53, 8 checks: 15312 ms
+block ck020_61, 11 checks: 16783 ms
+block ck020_72, 7 checks: 17921 ms
+block ck020_82, 8 checks: 19227 ms
+block ck020_93, 4 checks: 19683 ms
+class 0, types 2 0 done: 19683 ms
+block ck021_00, 8 checks: 987 ms
+block ck021_08, 8 checks: 2018 ms
+block ck021_16, 8 checks: 3113 ms
+block ck021_24, 7 checks: 4441 ms
+block ck021_31, 9 checks: 6121 ms
+block ck021_40, 10 checks: 7875 ms
+block ck021_50, 10 checks: 8962 ms
+block ck021_60, 13 checks: 10527 ms
+block ck021_73, 8 checks: 11873 ms
+block ck021_84, 8 checks: 13239 ms
+block ck021_95, 2 checks: 13568 ms
+class 0, types 2 1 done: 13568 ms
+block ck022_00, 7 checks: 974 ms
+block ck022_07, 7 checks: 2014 ms
+block ck022_14, 8 checks: 3527 ms
+block ck022_22, 8 checks: 4853 ms
+block ck022_30, 10 checks: 6058 ms
+block ck022_40, 10 checks: 7115 ms
+block ck022_50, 13 checks: 8530 ms
+block ck022_63, 12 checks: 9834 ms
+block ck022_75, 9 checks: 11013 ms
+block ck022_90, 7 checks: 11936 ms
+class 0, types 2 2 done: 11936 ms
+block ck023_00, 7 checks: 1015 ms
+block ck023_07, 7 checks: 2241 ms
+block ck023_14, 8 checks: 3601 ms
+block ck023_22, 8 checks: 5145 ms
+block ck023_30, 10 checks: 6851 ms
+block ck023_40, 11 checks: 8371 ms
+block ck023_51, 18 checks: 10603 ms
+block ck023_70, 8 checks: 11967 ms
+block ck023_81, 9 checks: 13482 ms
+block ck023_93, 4 checks: 14204 ms
+class 0, types 2 3 done: 14204 ms
+block ck024_00, 7 checks: 1388 ms
+block ck024_07, 7 checks: 2686 ms
+block ck024_14, 8 checks: 3963 ms
+block ck024_22, 9 checks: 5283 ms
+block ck024_31, 10 checks: 6642 ms
+block ck024_41, 17 checks: 8788 ms
+block ck024_59, 13 checks: 10963 ms
+block ck024_74, 11 checks: 12651 ms
+block ck024_91, 6 checks: 13494 ms
+class 0, types 2 4 done: 13494 ms
+block ck025_00, 9 checks: 1000 ms
+block ck025_09, 10 checks: 2179 ms
+block ck025_19, 11 checks: 3418 ms
+block ck025_30, 18 checks: 5695 ms
+block ck025_49, 19 checks: 7712 ms
+block ck025_73, 13 checks: 9171 ms
+block ck025_92, 5 checks: 9755 ms
+class 0, types 2 5 done: 9755 ms
+block ck026_00, 10 checks: 983 ms
+block ck026_10, 14 checks: 2649 ms
+block ck026_24, 23 checks: 4885 ms
+block ck026_50, 25 checks: 7371 ms
+block ck026_85, 9 checks: 8292 ms
+class 0, types 2 6 done: 8292 ms
+block ck027_00, 8 checks: 1150 ms
+block ck027_08, 8 checks: 2139 ms
+block ck027_16, 8 checks: 3193 ms
+block ck027_24, 8 checks: 4188 ms
+block ck027_32, 8 checks: 5138 ms
+block ck027_40, 10 checks: 6274 ms
+block ck027_50, 10 checks: 7212 ms
+block ck027_60, 10 checks: 8162 ms
+class 0, types 2 7 done: 8162 ms
+block ck028_00, 8 checks: 930 ms
+block ck028_08, 9 checks: 2055 ms
+block ck028_17, 9 checks: 3496 ms
+block ck028_26, 9 checks: 4703 ms
+block ck028_35, 10 checks: 5862 ms
+block ck028_45, 13 checks: 7186 ms
+block ck028_58, 12 checks: 8387 ms
+class 0, types 2 8 done: 8387 ms
+block ck029_00, 8 checks: 1066 ms
+block ck029_08, 9 checks: 2241 ms
+block ck029_17, 9 checks: 3478 ms
+block ck029_26, 9 checks: 4868 ms
+block ck029_35, 10 checks: 6095 ms
+block ck029_45, 13 checks: 7558 ms
+block ck029_58, 12 checks: 8678 ms
+class 0, types 2 9 done: 8678 ms
+block ck030_00, 7 checks: 9335 ms
+block ck030_07, 7 checks: 10188 ms
+block ck030_14, 6 checks: 10911 ms
+block ck030_20, 7 checks: 85929 ms
+block ck030_27, 6 checks: 86973 ms
+block ck030_33, 7 checks: 87986 ms
+block ck030_40, 9 checks: 89142 ms
+block ck030_49, 8 checks: 90034 ms
+block ck030_57, 8 checks: 91034 ms
+block ck030_65, 9 checks: 92356 ms
+block ck030_74, 7 checks: 93406 ms
+block ck030_84, 7 checks: 94298 ms
+block ck030_94, 3 checks: 94639 ms
+class 0, types 3 0 done: 94639 ms
+block ck031_00, 7 checks: 833 ms
+block ck031_07, 7 checks: 1723 ms
+block ck031_14, 7 checks: 2605 ms
+block ck031_21, 8 checks: 3705 ms
+block ck031_29, 8 checks: 5072 ms
+block ck031_37, 6 checks: 6118 ms
+block ck031_43, 8 checks: 7298 ms
+block ck031_51, 11 checks: 8796 ms
+block ck031_62, 12 checks: 10590 ms
+block ck031_74, 8 checks: 11991 ms
+block ck031_85, 9 checks: 13456 ms
+class 0, types 3 1 done: 13456 ms
+block ck032_00, 7 checks: 1313 ms
+block ck032_07, 7 checks: 2457 ms
+block ck032_14, 7 checks: 3471 ms
+block ck032_21, 9 checks: 4532 ms
+block ck032_30, 10 checks: 5643 ms
+block ck032_40, 10 checks: 6662 ms
+block ck032_50, 17 checks: 8724 ms
+block ck032_68, 8 checks: 10002 ms
+block ck032_76, 9 checks: 11245 ms
+block ck032_91, 6 checks: 12259 ms
+class 0, types 3 2 done: 12259 ms
+block ck033_00, 7 checks: 918 ms
+block ck033_07, 6 checks: 1758 ms
+block ck033_13, 7 checks: 2571 ms
+block ck033_20, 9 checks: 3630 ms
+block ck033_29, 10 checks: 4720 ms
+block ck033_39, 11 checks: 5861 ms
+block ck033_50, 18 checks: 7549 ms
+block ck033_71, 8 checks: 8656 ms
+block ck033_82, 10 checks: 9841 ms
+block ck033_95, 2 checks: 10050 ms
+class 0, types 3 3 done: 10050 ms
+block ck034_00, 7 checks: 753 ms
+block ck034_07, 6 checks: 1584 ms
+block ck034_13, 8 checks: 2691 ms
+block ck034_21, 9 checks: 3668 ms
+block ck034_30, 11 checks: 4748 ms
+block ck034_41, 20 checks: 6602 ms
+block ck034_67, 10 checks: 7743 ms
+block ck034_80, 11 checks: 8968 ms
+block ck034_94, 3 checks: 9253 ms
+class 0, types 3 4 done: 9253 ms
+block ck035_00, 9 checks: 905 ms
+block ck035_09, 10 checks: 1945 ms
+block ck035_19, 12 checks: 3279 ms
+block ck035_31, 23 checks: 5356 ms
+block ck035_60, 17 checks: 7110 ms
+block ck035_84, 10 checks: 8057 ms
+class 0, types 3 5 done: 8057 ms
+block ck036_00, 11 checks: 1083 ms
+block ck036_11, 18 checks: 3493 ms
+block ck036_30, 30 checks: 7216 ms
+block ck036_76, 13 checks: 8969 ms
+class 0, types 3 6 done: 8969 ms
+block ck037_00, 7 checks: 1089 ms
+block ck037_07, 7 checks: 2434 ms
+block ck037_14, 7 checks: 3890 ms
+block ck037_21, 8 checks: 5264 ms
+block ck037_29, 8 checks: 6648 ms
+block ck037_37, 7 checks: 7480 ms
+block ck037_44, 9 checks: 8447 ms
+block ck037_53, 15 checks: 9902 ms
+block ck037_68, 2 checks: 10098 ms
+class 0, types 3 7 done: 10098 ms
+block ck038_00, 8 checks: 950 ms
+block ck038_08, 8 checks: 2079 ms
+block ck038_16, 8 checks: 3482 ms
+block ck038_24, 9 checks: 4701 ms
+block ck038_33, 9 checks: 5739 ms
+block ck038_42, 15 checks: 7310 ms
+block ck038_57, 12 checks: 8404 ms
+class 0, types 3 8 done: 8404 ms
+block ck039_00, 8 checks: 946 ms
+block ck039_08, 8 checks: 1928 ms
+block ck039_16, 8 checks: 2985 ms
+block ck039_24, 9 checks: 4130 ms
+block ck039_33, 9 checks: 5142 ms
+block ck039_42, 15 checks: 6712 ms
+block ck039_57, 12 checks: 7755 ms
+class 0, types 3 9 done: 7755 ms
+block ck040_00, 6 checks: 10360 ms
+block ck040_06, 6 checks: 11094 ms
+block ck040_12, 6 checks: 12030 ms
+block ck040_18, 6 checks: 13139 ms
+block ck040_24, 6 checks: 14098 ms
+block ck040_30, 8 checks: 15299 ms
+block ck040_38, 5 checks: 16162 ms
+block ck040_43, 7 checks: 17110 ms
+block ck040_50, 10 checks: 18365 ms
+block ck040_60, 12 checks: 19981 ms
+block ck040_72, 6 checks: 21032 ms
+block ck040_81, 7 checks: 22230 ms
+block ck040_91, 6 checks: 23233 ms
+class 0, types 4 0 done: 23233 ms
+block ck041_00, 6 checks: 1040 ms
+block ck041_06, 6 checks: 2078 ms
+block ck041_12, 7 checks: 3242 ms
+block ck041_19, 7 checks: 4563 ms
+block ck041_26, 6 checks: 5636 ms
+block ck041_32, 8 checks: 6880 ms
+block ck041_40, 10 checks: 8214 ms
+tables: 41 ms
+values at the end: 3444 ms
+sizes: 31716 ms
+constants: 22962 ms
+machine step 7: 149 ms
+machine step 6: 189 ms
+machine step 5: 168 ms
+machine step 4: 156 ms
+machine step 3: 143 ms
+machine step 2: 124 ms
+comparison defined: 12 ms
+comparison: 44 ms
+exact step 6: 22727 ms
+exact step 7: 18125 ms
+U6_0 defined: 1544 ms
+U6_0 checked: 15492 ms
+L6_0 defined: 15522 ms
+L6_0 checked: 15745 ms
+exact step 2: 1843 ms
+exact step 3: 7528 ms
+exact step 4: 15964 ms
+exact step 5: 15970 ms

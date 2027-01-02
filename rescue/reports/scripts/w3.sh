@@ -1,0 +1,2 @@
+#!/bin/bash
+sleep ${1:-570}; date; echo "squares: $(ls /home/claude/wt-r3/.lake/build/lib/lean/ChessBound | grep -c 'R5Sq[0-7][0-7].olean$') of 64"; echo "r5: $(git -C /home/claude/wt-r3 log --oneline -1 | cut -c1-150)"; echo "table build: $(tail -1 /home/claude/work/audit/r5t_build.log)"; echo "lower: $(git -C /home/claude/wt-r3 status --short | wc -l) $(grep -m1 -n 'V1\*\*' /home/claude/r3/tracks/lower/REPORT.md | cut -c1-250)"; free -m | awk 'NR==2{print "free",$7}'

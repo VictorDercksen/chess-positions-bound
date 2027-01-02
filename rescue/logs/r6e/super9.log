@@ -1,0 +1,14 @@
+2026-12-29 06:25:02 start
+2026-12-29 06:25:03 queue of wt-r6: 51 modules
+2026-12-29 06:25:08 runep.py with 1 process(es), 1110 modules
+research/r6/startep.sh: line 5: /proc/587/cmdline: No such file or directory
+pid 29731
+2026-12-29 06:47:39 start
+I3 14263 lines
+2026-12-29 06:55:40 machine I3 taken over: 20 22 40 0
+2026-12-29 06:55:41 runep.py stops after its modules (new targets or slots)
+2026-12-29 06:56:41 targets done ()
+2026-12-29 06:57:07 start
+2026-12-29 06:57:07 runep.py with 1 process(es), 1108 modules
+research/r6/startep.sh: line 5: /proc/29731/cmdline: No such file or directory
+pid 9645

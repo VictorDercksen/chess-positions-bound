@@ -1,0 +1,6 @@
+Sat Dec 26 23:47:23 SAST 2026
+Checked 6836 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+exit 0
+Sun Dec 27 01:36:07 SAST 2026

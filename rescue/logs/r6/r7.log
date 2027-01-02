@@ -1,0 +1,1617 @@
+start 2026-12-28 16:13:32 100 modules
+R7Lump: 5 s, peak 0.40 GB, rc 0, 1.9 MB
+R7Dig: 11 s, peak 0.47 GB, rc 0, 3.3 MB
+R7Step: 3 s, peak 0.40 GB, rc 0, 1.1 MB
+R7Path: 2 s, peak 0.39 GB, rc 0, 1.0 MB
+R7Geo: 1 s, peak 0.36 GB, rc 0, 0.5 MB
+R7Shp: 3 s, peak 0.41 GB, rc 0, 1.3 MB
+R7Pat: 1 s, peak 0.36 GB, rc 0, 0.3 MB
+R7Shp1: 8 s, peak 0.45 GB, rc 0, 2.6 MB
+R7Shp2: 5 s, peak 0.40 GB, rc 0, 1.2 MB
+R7Few: 17 s, peak 0.56 GB, rc 0, 4.0 MB
+R7Sym: 19 s, peak 0.86 GB, rc 0, 2.4 MB
+R7Card1: 23 s, peak 0.46 GB, rc 0, 2.1 MB
+/home/claude/wt-r6/ChessBound/R7Card2.lean:159:42: warning: Variable name `hr` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hr
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+R7Card2: 9 s, peak 0.53 GB, rc 0, 2.7 MB
+/home/claude/wt-r6/ChessBound/R7Card3.lean:11:65: warning: Variable name `hr` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hr
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/claude/wt-r6/ChessBound/R7Card3.lean:364:101: warning: Variable name `hdf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hdf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/claude/wt-r6/ChessBound/R7Card3.lean:364:116: warning: Variable name `hdr` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hdr
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+R7Card3: 21 s, peak 0.44 GB, rc 0, 1.4 MB
+R7Total: 1 s, peak 0.36 GB, rc 0, 0.2 MB
+R7LinkA: 1 s, peak 0.36 GB, rc 0, 0.4 MB
+R7CardE: 23 s, peak 0.40 GB, rc 0, 1.3 MB
+R7ShpV: 2 s, peak 0.38 GB, rc 0, 0.7 MB
+R7CardX: 16 s, peak 0.40 GB, rc 0, 0.5 MB
+R7Mask: 6 s, peak 1.47 GB, rc 0, 0.4 MB
+R7Ops: 3 s, peak 1.53 GB, rc 0, 0.6 MB
+R7Fast: 2 s, peak 1.47 GB, rc 0, 0.8 MB
+R7Pair: 4 s, peak 1.58 GB, rc 0, 1.1 MB
+R7Link: 2 s, peak 1.49 GB, rc 0, 0.3 MB
+R7CardC: 3 s, peak 0.41 GB, rc 0, 0.8 MB
+R7Pairs: 2 s, peak 1.48 GB, rc 0, 0.1 MB
+R7Castle: 2 s, peak 0.42 GB, rc 0, 0.5 MB
+R7Asm: 2 s, peak 1.47 GB, rc 0, 0.2 MB
+R7Cfg: 1 s, peak 0.36 GB, rc 0, 0.8 MB
+R7CGen: 7 s, peak 1.55 GB, rc 0, 3.9 MB
+R7BtE: 2 s, peak 1.50 GB, rc 0, 6.1 MB
+R7BtI: 2 s, peak 1.49 GB, rc 0, 6.0 MB
+R7BtEs: 2 s, peak 1.49 GB, rc 0, 6.1 MB
+R7BtIs: 2 s, peak 1.48 GB, rc 0, 3.4 MB
+R7Hyp: 1 s, peak 1.46 GB, rc 0, 0.0 MB
+R7Gen: 4 s, peak 1.90 GB, rc 0, 1.8 MB
+R7PairGen: 2 s, peak 1.51 GB, rc 0, 0.7 MB
+R7PatGen: 2 s, peak 1.55 GB, rc 0, 2.2 MB
+R7RunGen: 6 s, peak 1.95 GB, rc 0, 3.2 MB
+R7NumE: 26 s, peak 1.67 GB, rc 0, 8.4 MB
+R7NumEs: 21 s, peak 1.67 GB, rc 0, 8.4 MB
+R7Top20: 56 s, peak 1.61 GB, rc 0, 6.6 MB
+R7Top21: 48 s, peak 1.61 GB, rc 0, 6.6 MB
+R7Top22: 57 s, peak 1.61 GB, rc 0, 6.6 MB
+R7Sop20: 56 s, peak 1.61 GB, rc 0, 6.6 MB
+R7Sop21: 48 s, peak 1.60 GB, rc 0, 6.6 MB
+R7Sop22: 46 s, peak 1.61 GB, rc 0, 6.6 MB
+R7S33E: 304 s, peak 3.61 GB, rc 0, 109.4 MB
+R7NumI: 18 s, peak 1.60 GB, rc 0, 8.3 MB
+R7NumIs: 7 s, peak 1.58 GB, rc 0, 4.7 MB
+R7Top23: 30 s, peak 1.58 GB, rc 0, 6.6 MB
+R7Top24: 28 s, peak 1.58 GB, rc 0, 6.6 MB
+R7Top25: 29 s, peak 1.58 GB, rc 0, 6.6 MB
+R7Sop23: 16 s, peak 1.57 GB, rc 0, 4.2 MB
+R7Sop24: 15 s, peak 1.57 GB, rc 0, 4.2 MB
+R7Sop25: 16 s, peak 1.57 GB, rc 0, 4.2 MB
+R7S33I: 192 s, peak 2.98 GB, rc 0, 108.6 MB
+R7Mop20: 32 s, peak 1.57 GB, rc 0, 6.6 MB
+R7Au00: 3 s, peak 1.73 GB, rc 0, 0.0 MB
+R7Au07: 7 s, peak 1.84 GB, rc 0, 0.0 MB
+R7P33t0: 40 s, peak 2.96 GB, rc 0, 15.7 MB
+R7Mop21: 57 s, peak 1.56 GB, rc 0, 6.6 MB
+R7Au01: 7 s, peak 1.77 GB, rc 0, 0.0 MB
+R7Au06: 10 s, peak 1.90 GB, rc 0, 0.0 MB
+R7Au10: 7 s, peak 1.78 GB, rc 0, 0.0 MB
+R7Au17: 10 s, peak 1.98 GB, rc 0, 0.0 MB
+R7P33t1: 78 s, peak 3.00 GB, rc 0, 47.0 MB
+R7Mop22: 53 s, peak 1.56 GB, rc 0, 6.6 MB
+R7Au02: 7 s, peak 1.83 GB, rc 0, 0.0 MB
+R7Au03: 11 s, peak 2.04 GB, rc 0, 0.0 MB
+R7Au04: 9 s, peak 1.94 GB, rc 0, 0.0 MB
+R7Au05: 11 s, peak 2.00 GB, rc 0, 0.0 MB
+R7Au20: 8 s, peak 1.86 GB, rc 0, 0.0 MB
+R7Au27: 12 s, peak 2.13 GB, rc 0, 0.0 MB
+R7Au30: 10 s, peak 2.00 GB, rc 0, 0.0 MB
+R7Au37: 15 s, peak 2.34 GB, rc 0, 0.0 MB
+R7P33t2: 247 s, peak 3.00 GB, rc 0, 171.1 MB
+R7Mop23: 34 s, peak 1.56 GB, rc 0, 4.2 MB
+R7Au11: 11 s, peak 1.86 GB, rc 0, 0.0 MB
+R7Au16: 12 s, peak 2.07 GB, rc 0, 0.0 MB
+R7P33t3: 49 s, peak 2.32 GB, rc 0, 20.5 MB
+R7Mop24: 39 s, peak 1.58 GB, rc 0, 4.2 MB
+R7Au12: 21 s, peak 1.96 GB, rc 0, 0.0 MB
+R7Au13: 20 s, peak 2.27 GB, rc 0, 0.0 MB
+R7Au14: 16 s, peak 2.16 GB, rc 0, 0.0 MB
+R7Au15: 18 s, peak 2.21 GB, rc 0, 0.0 MB
+R7Au21: 17 s, peak 1.96 GB, rc 0, 0.0 MB
+R7Au26: 17 s, peak 2.28 GB, rc 0, 0.0 MB
+R7Au31: 15 s, peak 2.16 GB, rc 0, 0.0 MB
+R7Au36: 28 s, peak 2.59 GB, rc 0, 0.0 MB
+R7P33t4: 251 s, peak 2.82 GB, rc 0, 144.5 MB
+R7Mop25: 39 s, peak 1.60 GB, rc 0, 4.2 MB
+R7Au25: 31 s, peak 2.61 GB, rc 0, 0.0 MB
+R7Au35: 56 s, peak 2.43 GB, rc 0, 0.0 MB
+R7P33t5: 112 s, peak 2.63 GB, rc 0, 55.7 MB
+R7Sq33: 2 s, peak 1.47 GB, rc 0, 0.0 MB
+R7RopEs11: 77 s, peak 1.59 GB, rc 0, 6.5 MB
+R7Ca11: 14 s, peak 2.32 GB, rc 0, 2.3 MB
+R7RopEs01: 77 s, peak 1.59 GB, rc 0, 6.6 MB
+R7Ca01x0: 227 s, peak 2.37 GB, rc 0, 45.4 MB
+done 2026-12-28 17:04:25
+start 2026-12-28 17:05:15 3 modules
+/home/claude/wt-r6/ChessBound/R7Runs.lean:113:54: warning: Variable name `hdf` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hdf
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/home/claude/wt-r6/ChessBound/R7Runs.lean:113:69: warning: Variable name `hdr` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hdr
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+R7Runs: 2 s, peak 0.36 GB, rc 0, 0.4 MB
+R7CardN: 14 s, peak 1.53 GB, rc 0, 2.1 MB
+R7Pairs: 2 s, peak 1.46 GB, rc 0, 0.3 MB
+done 2026-12-28 17:05:33
+start 2026-12-28 17:05:40 7 modules
+R7Store: 2 s, peak 1.46 GB, rc 0, 0.7 MB
+R7Cfg: 1 s, peak 1.46 GB, rc 0, 0.8 MB
+R7Gen: 5 s, peak 1.91 GB, rc 0, 2.0 MB
+R7PairGen: 1 s, peak 1.47 GB, rc 0, 0.0 MB
+R7PatGen: 4 s, peak 1.55 GB, rc 0, 2.0 MB
+R7Asm: 2 s, peak 1.48 GB, rc 0, 0.2 MB
+R7RunGen: 7 s, peak 1.96 GB, rc 0, 3.6 MB
+done 2026-12-28 17:06:02
+start 2026-12-28 17:06:10 7 modules
+R7CGen: 6 s, peak 1.59 GB, rc 0, 3.9 MB
+R7BtE: 3 s, peak 1.52 GB, rc 0, 6.1 MB
+R7NumE: 28 s, peak 1.66 GB, rc 0, 8.5 MB
+R7BtI: 3 s, peak 1.52 GB, rc 0, 6.1 MB
+R7NumI: 28 s, peak 1.66 GB, rc 0, 8.4 MB
+R7Top20: 84 s, peak 1.61 GB, rc 0, 6.5 MB
+R7Top23: 74 s, peak 1.61 GB, rc 0, 6.5 MB
+done 2026-12-28 17:09:55
+start 2026-12-28 17:10:44 7 modules
+R7Pairs: 9 s, peak 1.44 GB, rc 0, 0.6 MB
+R7Cfg: 2 s, peak 1.46 GB, rc 0, 0.8 MB
+R7Gen: 5 s, peak 1.91 GB, rc 0, 1.9 MB
+R7PairGen: 1 s, peak 1.48 GB, rc 0, 0.0 MB
+R7PatGen: 4 s, peak 1.55 GB, rc 0, 2.0 MB
+R7Asm: 2 s, peak 1.50 GB, rc 0, 0.2 MB
+R7RunGen: 7 s, peak 1.96 GB, rc 0, 3.6 MB
+done 2026-12-28 17:11:14
+start 2026-12-28 17:11:17 3 modules
+R7CGen: 7 s, peak 1.58 GB, rc 0, 3.9 MB
+R7BtI: 3 s, peak 1.52 GB, rc 0, 6.1 MB
+R7Top25: 40 s, peak 2.29 GB, rc 0, 6.5 MB
+done 2026-12-28 17:12:07
+start 2026-12-28 17:12:43 1 modules
+R7Pairs: 38 s, peak 3.03 GB, rc -9, 0.0 MB
+start 2026-12-28 17:13:31 1 modules
+KILL R7Pairs 2.603332
+R7Pairs: 33 s, peak 2.60 GB, rc -9, 0.0 MB
+start 2026-12-28 17:14:13 1 modules
+R7Pairs: 8 s, peak 1.48 GB, rc 0, 1.0 MB
+done 2026-12-28 17:14:21
+start 2026-12-28 17:14:24 5 modules
+R7Cfg: 2 s, peak 1.45 GB, rc 0, 0.8 MB
+R7Gen: 5 s, peak 1.91 GB, rc 0, 2.0 MB
+R7CGen: 9 s, peak 1.58 GB, rc 0, 3.9 MB
+R7BtI: 4 s, peak 1.52 GB, rc 0, 6.1 MB
+R7Top25: 40 s, peak 2.99 GB, rc 0, 6.5 MB
+done 2026-12-28 17:15:23
+start 2026-12-28 17:15:29 2 modules
+R7Gen: 10 s, peak 1.90 GB, rc 0, 2.0 MB
+R7Top25: 37 s, peak 2.87 GB, rc 0, 6.5 MB
+done 2026-12-28 17:16:17
+start 2026-12-28 17:16:50 1 modules
+/home/claude/wt-r6/ChessBound/R7Pairs.lean:82:2: warning: exponent 1280 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+/home/claude/wt-r6/ChessBound/R7Pairs.lean:82:2: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+/home/claude/wt-r6/ChessBound/R7Pairs.lean:166:0: warning: exponent 25600 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+/home/claude/wt-r6/ChessBound/R7Pairs.lean:166:54: warning: exponent 25600 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+R7Pairs: 5 s, peak 1.51 GB, rc 1, 0.0 MB
+start 2026-12-28 17:17:02 1 modules
+/home/claude/wt-r6/ChessBound/R7Pairs.lean:82:76: warning: exponent 1280 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+/home/claude/wt-r6/ChessBound/R7Pairs.lean:174:0: warning: exponent 25600 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+/home/claude/wt-r6/ChessBound/R7Pairs.lean:174:54: warning: exponent 25600 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+R7Pairs: 6 s, peak 1.53 GB, rc 0, 1.1 MB
+done 2026-12-28 17:17:08
+start 2026-12-28 17:17:11 5 modules
+R7Cfg: 2 s, peak 1.49 GB, rc 0, 0.8 MB
+R7Gen: 4 s, peak 1.90 GB, rc 0, 2.0 MB
+R7CGen: 8 s, peak 1.58 GB, rc 0, 3.9 MB
+R7BtI: 3 s, peak 1.52 GB, rc 0, 6.1 MB
+R7Top25: 12 s, peak 1.96 GB, rc 0, 6.5 MB
+done 2026-12-28 17:17:39
+start 2026-12-28 17:18:51 5 modules
+R7Gen: 4 s, peak 1.90 GB, rc 0, 1.9 MB
+R7PairGen: 1 s, peak 1.47 GB, rc 0, 0.0 MB
+R7PatGen: 3 s, peak 1.53 GB, rc 0, 2.0 MB
+R7Asm: 2 s, peak 1.48 GB, rc 0, 0.2 MB
+R7RunGen: 7 s, peak 1.95 GB, rc 0, 3.6 MB
+done 2026-12-28 17:19:08
+start 2026-12-28 17:19:15 8 modules
+R7BtE: 3 s, peak 1.52 GB, rc 0, 6.1 MB
+R7NumE: 29 s, peak 1.65 GB, rc 0, 8.5 MB
+R7Top22: 11 s, peak 1.96 GB, rc 0, 6.5 MB
+R7BtEs: 2 s, peak 1.50 GB, rc 0, 3.5 MB
+R7NumEs: 14 s, peak 1.61 GB, rc 0, 4.8 MB
+R7Sop22: 10 s, peak 1.71 GB, rc 0, 6.2 MB
+R7Mop22: 14 s, peak 1.72 GB, rc 0, 10.3 MB
+R7Au04: 12 s, peak 1.99 GB, rc 0, 0.0 MB
+done 2026-12-28 17:20:49
+start 2026-12-28 17:25:03 39 modules
+R7CENum: 267 s, peak 1.69 GB, rc 0, 0.8 MB
+R7CEL: 138 s, peak 1.19 GB, rc 0, 7.3 MB
+R7CEU6: 457 s, peak 1.47 GB, rc 0, 4.7 MB
+R7CEU7: 323 s, peak 1.51 GB, rc 0, 4.0 MB
+R7CET0: 240 s, peak 1.82 GB, rc 0, 41.4 MB
+R7CEU2: 62 s, peak 1.55 GB, rc 0, 1.0 MB
+R7CEU3: 68 s, peak 1.57 GB, rc 0, 2.6 MB
+R7CEU4: 96 s, peak 1.57 GB, rc 0, 3.9 MB
+R7CEU5: 100 s, peak 1.44 GB, rc 0, 4.5 MB
+R7CEB00: 295 s, peak 1.48 GB, rc 0, 1.9 MB
+R7CEB01: 260 s, peak 2.27 GB, rc 0, 1.9 MB
+start 2026-12-28 18:08:05 103 modules
+R7Gen: 5 s, peak 1.92 GB, rc 0, 2.0 MB
+R7PairGen: 2 s, peak 1.48 GB, rc 0, 0.0 MB
+R7PatGen: 5 s, peak 1.55 GB, rc 0, 2.0 MB
+R7PatN: 14 s, peak 1.57 GB, rc 0, 1.2 MB
+R7RunGen: 9 s, peak 1.96 GB, rc 0, 3.5 MB
+R7NumE: 31 s, peak 1.66 GB, rc 0, 8.5 MB
+R7BtEt: 3 s, peak 1.49 GB, rc 0, 2.2 MB
+R7NumEt: 12 s, peak 1.61 GB, rc 0, 3.0 MB
+R7Top20: 12 s, peak 1.96 GB, rc 0, 6.5 MB
+R7Top21: 15 s, peak 1.96 GB, rc 0, 6.5 MB
+R7Top22: 12 s, peak 1.96 GB, rc 0, 6.5 MB
+R7Sop20: 7 s, peak 1.60 GB, rc 0, 4.5 MB
+R7Sop21: 6 s, peak 1.60 GB, rc 0, 4.5 MB
+R7Sop22: 7 s, peak 1.60 GB, rc 0, 4.5 MB
+start 2026-12-28 18:24:56 928 modules
+R7BtIs: 1 s, peak 1.47 GB, rc 0, 3.2 MB
+R7BtIt: 1 s, peak 1.47 GB, rc 0, 2.1 MB
+R7Hyp: 1 s, peak 1.45 GB, rc 0, 0.0 MB
+R7PatGen: 2 s, peak 1.52 GB, rc 0, 2.0 MB
+R7Feq: 1 s, peak 1.36 GB, rc 0, 0.0 MB
+R7RunGen: 4 s, peak 1.94 GB, rc 0, 3.6 MB
+R7S33E: 187 s, peak 3.02 GB, rc 0, 35.5 MB
+R7NumI: 20 s, peak 1.55 GB, rc 0, 8.4 MB
+R7NumIt: 5 s, peak 1.51 GB, rc 0, 2.9 MB
+R7Top23: 6 s, peak 1.87 GB, rc 0, 6.5 MB
+R7Top24: 7 s, peak 1.87 GB, rc 0, 6.5 MB
+R7Top25: 7 s, peak 1.87 GB, rc 0, 6.5 MB
+R7Sop23: 3 s, peak 1.51 GB, rc 0, 4.5 MB
+R7Sop24: 3 s, peak 1.51 GB, rc 0, 4.5 MB
+R7Sop25: 3 s, peak 1.51 GB, rc 0, 4.5 MB
+R7S33I: 245 s, peak 3.27 GB, rc 0, 39.2 MB
+R7NumEs: 17 s, peak 1.53 GB, rc 0, 4.8 MB
+R7Mop20: 12 s, peak 1.64 GB, rc 0, 8.7 MB
+R7Au00: 8 s, peak 1.68 GB, rc 0, 0.0 MB
+R7Au07: 10 s, peak 1.80 GB, rc 0, 0.0 MB
+R7P33t0: 65 s, peak 2.41 GB, rc 0, 7.5 MB
+R7Mop21: 10 s, peak 1.64 GB, rc 0, 8.7 MB
+R7Au01: 8 s, peak 1.73 GB, rc 0, 0.0 MB
+R7Au06: 10 s, peak 1.87 GB, rc 0, 0.0 MB
+R7Au10: 8 s, peak 1.74 GB, rc 0, 0.0 MB
+R7Au17: 10 s, peak 1.95 GB, rc 0, 0.0 MB
+R7P33t1: 154 s, peak 2.51 GB, rc 0, 21.8 MB
+R7Mop22: 7 s, peak 1.64 GB, rc 0, 8.7 MB
+R7Au02: 8 s, peak 1.80 GB, rc 0, 0.0 MB
+R7Au03: 12 s, peak 2.01 GB, rc 0, 0.0 MB
+R7Au04: 11 s, peak 1.91 GB, rc 0, 0.0 MB
+R7Au05: 11 s, peak 1.97 GB, rc 0, 0.0 MB
+R7Au20: 10 s, peak 1.83 GB, rc 0, 0.0 MB
+R7Au27: 14 s, peak 2.10 GB, rc 0, 0.0 MB
+R7Au30: 11 s, peak 1.96 GB, rc 0, 0.0 MB
+R7Au37: 17 s, peak 2.31 GB, rc 0, 0.0 MB
+R7P33t2: 257 s, peak 2.62 GB, rc 0, 70.1 MB
+R7NumIs: 12 s, peak 1.54 GB, rc 0, 4.6 MB
+R7Mop23: 6 s, peak 1.66 GB, rc 0, 8.7 MB
+R7Au11: 6 s, peak 1.84 GB, rc 0, 0.0 MB
+R7Au16: 9 s, peak 2.04 GB, rc 0, 0.0 MB
+R7P33t3: 59 s, peak 2.82 GB, rc 0, 13.6 MB
+R7Mop24: 6 s, peak 1.66 GB, rc 0, 8.7 MB
+R7Au12: 8 s, peak 1.94 GB, rc 0, 0.0 MB
+R7Au13: 10 s, peak 2.24 GB, rc 0, 0.0 MB
+R7Au14: 9 s, peak 2.13 GB, rc 0, 0.0 MB
+R7Au15: 10 s, peak 2.19 GB, rc 0, 0.0 MB
+R7Au21: 8 s, peak 1.95 GB, rc 0, 0.0 MB
+R7Au26: 10 s, peak 2.26 GB, rc 0, 0.0 MB
+R7Au31: 8 s, peak 2.14 GB, rc 0, 0.0 MB
+R7Au36: 12 s, peak 2.57 GB, rc 0, 0.0 MB
+R7P33t4: 325 s, peak 2.80 GB, rc 0, 93.9 MB
+R7Mop25: 8 s, peak 1.64 GB, rc 0, 8.7 MB
+R7Au25: 13 s, peak 2.55 GB, rc 0, 0.0 MB
+R7Au35: 14 s, peak 2.87 GB, rc 0, 0.0 MB
+R7P33t5: 108 s, peak 2.97 GB, rc 0, 36.5 MB
+R7Sq33: 1 s, peak 1.44 GB, rc 0, 0.0 MB
+R7RopEs11: 4 s, peak 1.66 GB, rc 0, 4.2 MB
+R7Ca11: 5 s, peak 1.87 GB, rc 0, 0.8 MB
+R7CEB02: 135 s, peak 2.26 GB, rc 0, 1.9 MB
+R7CEB03: 204 s, peak 2.22 GB, rc 0, 1.9 MB
+start 2026-12-28 19:01:47 867 modules
+R7CItNum: 81 s, peak 1.90 GB, rc 0, 0.8 MB
+R7CItL: 2 s, peak 1.44 GB, rc 0, 2.6 MB
+R7CItU6: 43 s, peak 1.53 GB, rc 0, 4.7 MB
+R7CItU7: 38 s, peak 1.52 GB, rc 0, 4.0 MB
+R7CItT0: 49 s, peak 2.00 GB, rc 0, 39.6 MB
+R7CItU2: 19 s, peak 1.50 GB, rc 0, 1.0 MB
+R7CItU3: 28 s, peak 1.51 GB, rc 0, 2.6 MB
+R7CItU4: 35 s, peak 1.52 GB, rc 0, 3.9 MB
+R7CItU5: 40 s, peak 1.53 GB, rc 0, 4.5 MB
+/home/claude/wt-r6/ChessBound/R7CItB00.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 16 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_0 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_0 Chess.C7.It.L6_0)))) [0, 0, 0, 0]
+    (Chess.R6.Kc 0 16) Chess.C7.It.kf0_16
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_0 Chess.C7.It.U6_0))) [0, 0, 0]
+      (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_0 Chess.C7.It.U6_0)) [0, 0] (Chess.R6.Kc 0 16) 2 16
+        49 Chess.C7.It.kf0_16
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_0 Chess.C7.It.U6_0) [0] (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16
+          (Chess.C7.It.StU5_0_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_0 Chess.C7.It.L6_0))) [0, 0, 0]
+      (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_0 Chess.C7.It.L6_0)) [0, 0] (Chess.R6.Kc 0 16) 2 16
+        49 Chess.C7.It.kf0_16
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_0 Chess.C7.It.L6_0) [0] (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16
+          (Chess.C7.It.StL5_0_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 16 6 [0, 0, 0, 0] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_0 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_0 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 0] (Chess.R6.Kc 0 16)
+R7CItB00: 25 s, peak 2.09 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB00.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 16 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_0 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_0 Chess.C7.It.L6_0)))) [0, 0, 0, 0]
+    (Chess.R6.Kc 0 16) Chess.C7.It.kf0_16
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_0 Chess.C7.It.U6_0))) [0, 0, 0]
+      (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_0 Chess.C7.It.U6_0)) [0, 0] (Chess.R6.Kc 0 16) 2 16
+        49 Chess.C7.It.kf0_16
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_0 Chess.C7.It.U6_0) [0] (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16
+          (Chess.C7.It.StU5_0_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_0 Chess.C7.It.L6_0))) [0, 0, 0]
+      (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_0 Chess.C7.It.L6_0)) [0, 0] (Chess.R6.Kc 0 16) 2 16
+        49 Chess.C7.It.kf0_16
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_0 Chess.C7.It.L6_0) [0] (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16
+          (Chess.C7.It.StL5_0_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 16) 2 16 49 Chess.C7.It.kf0_16 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 16 6 [0, 0, 0, 0] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_0 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_0 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 0] (Chess.R6.Kc 0 16)
+R7CItB00: 23 s, peak 2.05 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB01.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 15 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_1 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_1 Chess.C7.It.L6_0)))) [0, 0, 0, 1]
+    (Chess.R6.Kc 0 15) Chess.C7.It.kf0_15
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_1 Chess.C7.It.U6_0))) [0, 0, 1]
+      (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_1 Chess.C7.It.U6_0)) [0, 1] (Chess.R6.Kc 0 15) 2 15
+        49 Chess.C7.It.kf0_15
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_1 Chess.C7.It.U6_0) [1] (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15
+          (Chess.C7.It.StU5_1_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_1 Chess.C7.It.L6_0))) [0, 0, 1]
+      (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_1 Chess.C7.It.L6_0)) [0, 1] (Chess.R6.Kc 0 15) 2 15
+        49 Chess.C7.It.kf0_15
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_1 Chess.C7.It.L6_0) [1] (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15
+          (Chess.C7.It.StL5_1_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 15 6 [0, 0, 0, 1] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_1 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_1 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 1] (Chess.R6.Kc 0 15)
+R7CItB01: 24 s, peak 2.06 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB01.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 15 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_1 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_1 Chess.C7.It.L6_0)))) [0, 0, 0, 1]
+    (Chess.R6.Kc 0 15) Chess.C7.It.kf0_15
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_1 Chess.C7.It.U6_0))) [0, 0, 1]
+      (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_1 Chess.C7.It.U6_0)) [0, 1] (Chess.R6.Kc 0 15) 2 15
+        49 Chess.C7.It.kf0_15
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_1 Chess.C7.It.U6_0) [1] (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15
+          (Chess.C7.It.StU5_1_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_1 Chess.C7.It.L6_0))) [0, 0, 1]
+      (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_1 Chess.C7.It.L6_0)) [0, 1] (Chess.R6.Kc 0 15) 2 15
+        49 Chess.C7.It.kf0_15
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_1 Chess.C7.It.L6_0) [1] (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15
+          (Chess.C7.It.StL5_1_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 15) 2 15 49 Chess.C7.It.kf0_15 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 15 6 [0, 0, 0, 1] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_1 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_1 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 1] (Chess.R6.Kc 0 15)
+R7CItB01: 22 s, peak 2.05 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB02.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 14 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_2 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_2 Chess.C7.It.L6_0)))) [0, 0, 0, 2]
+    (Chess.R6.Kc 0 14) Chess.C7.It.kf0_14
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_2 Chess.C7.It.U6_0))) [0, 0, 2]
+      (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_2 Chess.C7.It.U6_0)) [0, 2] (Chess.R6.Kc 0 14) 2 14
+        49 Chess.C7.It.kf0_14
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_2 Chess.C7.It.U6_0) [2] (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14
+          (Chess.C7.It.StU5_2_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_2 Chess.C7.It.L6_0))) [0, 0, 2]
+      (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_2 Chess.C7.It.L6_0)) [0, 2] (Chess.R6.Kc 0 14) 2 14
+        49 Chess.C7.It.kf0_14
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_2 Chess.C7.It.L6_0) [2] (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14
+          (Chess.C7.It.StL5_2_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 14 6 [0, 0, 0, 2] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_2 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_2 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 2] (Chess.R6.Kc 0 14)
+R7CItB02: 24 s, peak 2.00 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB02.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 14 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_2 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_2 Chess.C7.It.L6_0)))) [0, 0, 0, 2]
+    (Chess.R6.Kc 0 14) Chess.C7.It.kf0_14
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_2 Chess.C7.It.U6_0))) [0, 0, 2]
+      (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_2 Chess.C7.It.U6_0)) [0, 2] (Chess.R6.Kc 0 14) 2 14
+        49 Chess.C7.It.kf0_14
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_2 Chess.C7.It.U6_0) [2] (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14
+          (Chess.C7.It.StU5_2_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_2 Chess.C7.It.L6_0))) [0, 0, 2]
+      (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_2 Chess.C7.It.L6_0)) [0, 2] (Chess.R6.Kc 0 14) 2 14
+        49 Chess.C7.It.kf0_14
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_2 Chess.C7.It.L6_0) [2] (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14
+          (Chess.C7.It.StL5_2_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 14) 2 14 49 Chess.C7.It.kf0_14 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 14 6 [0, 0, 0, 2] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_2 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_2 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 2] (Chess.R6.Kc 0 14)
+R7CItB02: 31 s, peak 2.00 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB03.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 13 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_3 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_3 Chess.C7.It.L6_0)))) [0, 0, 0, 3]
+    (Chess.R6.Kc 0 13) Chess.C7.It.kf0_13
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_3 Chess.C7.It.U6_0))) [0, 0, 3]
+      (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_3 Chess.C7.It.U6_0)) [0, 3] (Chess.R6.Kc 0 13) 2 13
+        49 Chess.C7.It.kf0_13
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_3 Chess.C7.It.U6_0) [3] (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13
+          (Chess.C7.It.StU5_3_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_3 Chess.C7.It.L6_0))) [0, 0, 3]
+      (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_3 Chess.C7.It.L6_0)) [0, 3] (Chess.R6.Kc 0 13) 2 13
+        49 Chess.C7.It.kf0_13
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_3 Chess.C7.It.L6_0) [3] (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13
+          (Chess.C7.It.StL5_3_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 13 6 [0, 0, 0, 3] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_3 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_3 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 3] (Chess.R6.Kc 0 13)
+R7CItB03: 25 s, peak 1.95 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB03.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 13 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_3 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_3 Chess.C7.It.L6_0)))) [0, 0, 0, 3]
+    (Chess.R6.Kc 0 13) Chess.C7.It.kf0_13
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_3 Chess.C7.It.U6_0))) [0, 0, 3]
+      (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_3 Chess.C7.It.U6_0)) [0, 3] (Chess.R6.Kc 0 13) 2 13
+        49 Chess.C7.It.kf0_13
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_3 Chess.C7.It.U6_0) [3] (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13
+          (Chess.C7.It.StU5_3_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_3 Chess.C7.It.L6_0))) [0, 0, 3]
+      (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_3 Chess.C7.It.L6_0)) [0, 3] (Chess.R6.Kc 0 13) 2 13
+        49 Chess.C7.It.kf0_13
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_3 Chess.C7.It.L6_0) [3] (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13
+          (Chess.C7.It.StL5_3_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 13) 2 13 49 Chess.C7.It.kf0_13 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 13 6 [0, 0, 0, 3] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_3 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_3 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 3] (Chess.R6.Kc 0 13)
+R7CItB03: 26 s, peak 1.95 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB04.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 12 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_4 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_4 Chess.C7.It.L6_0)))) [0, 0, 0, 4]
+    (Chess.R6.Kc 0 12) Chess.C7.It.kf0_12
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_4 Chess.C7.It.U6_0))) [0, 0, 4]
+      (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_4 Chess.C7.It.U6_0)) [0, 4] (Chess.R6.Kc 0 12) 2 12
+        49 Chess.C7.It.kf0_12
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_4 Chess.C7.It.U6_0) [4] (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12
+          (Chess.C7.It.StU5_4_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_4 Chess.C7.It.L6_0))) [0, 0, 4]
+      (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_4 Chess.C7.It.L6_0)) [0, 4] (Chess.R6.Kc 0 12) 2 12
+        49 Chess.C7.It.kf0_12
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_4 Chess.C7.It.L6_0) [4] (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12
+          (Chess.C7.It.StL5_4_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 12 6 [0, 0, 0, 4] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_4 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_4 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 4] (Chess.R6.Kc 0 12)
+R7CItB04: 29 s, peak 1.89 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB04.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 12 1099511627776 20 33 6 49 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_4 Chess.C7.It.U6_0))))
+    (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_4 Chess.C7.It.L6_0)))) [0, 0, 0, 4]
+    (Chess.R6.Kc 0 12) Chess.C7.It.kf0_12
+    (Chess.C7.It.StU2_0_ok (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_4 Chess.C7.It.U6_0))) [0, 0, 4]
+      (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12
+      (Chess.C7.It.StU3_0_ok (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_4 Chess.C7.It.U6_0)) [0, 4] (Chess.R6.Kc 0 12) 2 12
+        49 Chess.C7.It.kf0_12
+        (Chess.C7.It.StU4_0_ok (Chess.C7.It.StU5_4 Chess.C7.It.U6_0) [4] (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12
+          (Chess.C7.It.StU5_4_ok Chess.C7.It.U6_0 [] (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12 Chess.C7.It.U6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_4 Chess.C7.It.L6_0))) [0, 0, 4]
+      (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12
+      (Chess.C7.It.StL3_0_ok (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_4 Chess.C7.It.L6_0)) [0, 4] (Chess.R6.Kc 0 12) 2 12
+        49 Chess.C7.It.kf0_12
+        (Chess.C7.It.StL4_0_ok (Chess.C7.It.StL5_4 Chess.C7.It.L6_0) [4] (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12
+          (Chess.C7.It.StL5_4_ok Chess.C7.It.L6_0 [] (Chess.R6.Kc 0 12) 2 12 49 Chess.C7.It.kf0_12 Chess.C7.It.L6_0_ok
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 12 6 [0, 0, 0, 4] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 49 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0 (Chess.C7.It.StL3_0 (Chess.C7.It.StL4_0 (Chess.C7.It.StL5_4 Chess.C7.It.L6_0)))) Hg
+                (Chess.C7.It.StU2_0 (Chess.C7.It.StU3_0 (Chess.C7.It.StU4_0 (Chess.C7.It.StU5_4 Chess.C7.It.U6_0))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 4] (Chess.R6.Kc 0 12)
+R7CItB04: 24 s, peak 1.88 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB05.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 11 1099511627776 20 33 6 48 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0
+      (Chess.C7.It.StU3_0
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0)))))
+    (Chess.C7.It.StL2_0
+      (Chess.C7.It.StL3_0
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0)))))
+    [0, 0, 0, 5] (Chess.R6.Kc 0 11) Chess.C7.It.kf0_11
+    (Chess.C7.It.StU2_0_ok
+      (Chess.C7.It.StU3_0
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0))))
+      [0, 0, 5] (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+      (Chess.C7.It.StU3_0_ok
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0)))
+        [0, 5] (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+        (Chess.C7.It.StU4_0_ok
+          (Chess.C7.It.StU5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0)) [5]
+          (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+          (Chess.C7.It.StU5_5_ok (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0) []
+            (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+            (Chess.R6.Pk.cutQ Chess.C7.It.U6_0_ok Chess.C7.It.kf0_11 (Eq.refl Chess.C7.It.mkN48) (Eq.refl true))
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok
+      (Chess.C7.It.StL3_0
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0))))
+      [0, 0, 5] (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+      (Chess.C7.It.StL3_0_ok
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0)))
+        [0, 5] (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+        (Chess.C7.It.StL4_0_ok
+          (Chess.C7.It.StL5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0)) [5]
+          (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+          (Chess.C7.It.StL5_5_ok (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0) []
+            (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+            (Chess.R6.Pk.cutQ Chess.C7.It.L6_0_ok Chess.C7.It.kf0_11 (Eq.refl Chess.C7.It.mkN48) (Eq.refl true))
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 11 6 [0, 0, 0, 5] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 48 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0
+                  (Chess.C7.It.StL3_0
+                    (Chess.C7.It.StL4_0
+                      (Chess.C7.It.StL5_5
+                        (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0)))))
+                Hg
+                (Chess.C7.It.StU2_0
+                  (Chess.C7.It.StU3_0
+                    (Chess.C7.It.StU4_0
+                      (Chess.C7.It.StU5_5
+                        (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0)))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 5] (Chess.R6.Kc 0 11)
+R7CItB05: 29 s, peak 1.87 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB05.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 11 1099511627776 20 33 6 48 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0
+      (Chess.C7.It.StU3_0
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0)))))
+    (Chess.C7.It.StL2_0
+      (Chess.C7.It.StL3_0
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0)))))
+    [0, 0, 0, 5] (Chess.R6.Kc 0 11) Chess.C7.It.kf0_11
+    (Chess.C7.It.StU2_0_ok
+      (Chess.C7.It.StU3_0
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0))))
+      [0, 0, 5] (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+      (Chess.C7.It.StU3_0_ok
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0)))
+        [0, 5] (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+        (Chess.C7.It.StU4_0_ok
+          (Chess.C7.It.StU5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0)) [5]
+          (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+          (Chess.C7.It.StU5_5_ok (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0) []
+            (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+            (Chess.R6.Pk.cutQ Chess.C7.It.U6_0_ok Chess.C7.It.kf0_11 (Eq.refl Chess.C7.It.mkN48) (Eq.refl true))
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok
+      (Chess.C7.It.StL3_0
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0))))
+      [0, 0, 5] (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+      (Chess.C7.It.StL3_0_ok
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0)))
+        [0, 5] (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+        (Chess.C7.It.StL4_0_ok
+          (Chess.C7.It.StL5_5 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0)) [5]
+          (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+          (Chess.C7.It.StL5_5_ok (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0) []
+            (Chess.R6.Kc 0 11) 2 11 48 Chess.C7.It.kf0_11
+            (Chess.R6.Pk.cutQ Chess.C7.It.L6_0_ok Chess.C7.It.kf0_11 (Eq.refl Chess.C7.It.mkN48) (Eq.refl true))
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 11 6 [0, 0, 0, 5] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 48 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0
+                  (Chess.C7.It.StL3_0
+                    (Chess.C7.It.StL4_0
+                      (Chess.C7.It.StL5_5
+                        (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 6 Chess.C7.It.L6_0)))))
+                Hg
+                (Chess.C7.It.StU2_0
+                  (Chess.C7.It.StU3_0
+                    (Chess.C7.It.StU4_0
+                      (Chess.C7.It.StU5_5
+                        (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN48) 12 Chess.C7.It.U6_0)))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 5] (Chess.R6.Kc 0 11)
+R7CItB05: 23 s, peak 1.86 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB06.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 10 1099511627776 20 33 6 46 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0
+      (Chess.C7.It.StU3_0
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0)))))
+    (Chess.C7.It.StL2_0
+      (Chess.C7.It.StL3_0
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0)))))
+    [0, 0, 0, 6] (Chess.R6.Kc 0 10) Chess.C7.It.kf0_10
+    (Chess.C7.It.StU2_0_ok
+      (Chess.C7.It.StU3_0
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0))))
+      [0, 0, 6] (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+      (Chess.C7.It.StU3_0_ok
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0)))
+        [0, 6] (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+        (Chess.C7.It.StU4_0_ok
+          (Chess.C7.It.StU5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0)) [6]
+          (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+          (Chess.C7.It.StU5_6_ok (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0) []
+            (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+            (Chess.R6.Pk.cutQ Chess.C7.It.U6_0_ok Chess.C7.It.kf0_10 (Eq.refl Chess.C7.It.mkN46) (Eq.refl true))
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok
+      (Chess.C7.It.StL3_0
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0))))
+      [0, 0, 6] (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+      (Chess.C7.It.StL3_0_ok
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0)))
+        [0, 6] (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+        (Chess.C7.It.StL4_0_ok
+          (Chess.C7.It.StL5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0)) [6]
+          (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+          (Chess.C7.It.StL5_6_ok (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0) []
+            (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+            (Chess.R6.Pk.cutQ Chess.C7.It.L6_0_ok Chess.C7.It.kf0_10 (Eq.refl Chess.C7.It.mkN46) (Eq.refl true))
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 10 6 [0, 0, 0, 6] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 46 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0
+                  (Chess.C7.It.StL3_0
+                    (Chess.C7.It.StL4_0
+                      (Chess.C7.It.StL5_6
+                        (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0)))))
+                Hg
+                (Chess.C7.It.StU2_0
+                  (Chess.C7.It.StU3_0
+                    (Chess.C7.It.StU4_0
+                      (Chess.C7.It.StU5_6
+                        (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0)))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 6] (Chess.R6.Kc 0 10)
+R7CItB06: 26 s, peak 1.88 GB, rc 1, 0.0 MB
+/home/claude/wt-r6/ChessBound/R7CItB06.lean:10:0: error: (kernel) application type mismatch
+  @Chess.R6.Blk.ofQ 80 359 33 9 6 10 1099511627776 20 33 6 46 Chess.C7.It.UM Chess.R7.It_BM
+    (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8) Chess.C7.It.At Chess.C7.It.NU Chess.C7.It.NL
+    (Eq.refl true) Chess.C7.It.mallU Chess.C7.It.topU.2 Chess.C7.It.mallL Chess.C7.It.topL.2 (Eq.refl 359) (Eq.refl 33)
+    Chess.C7.It.aok (Eq.refl true) Chess.C7.It.Ck Chess.C7.It.Ck_ok
+    (Chess.C7.It.StU2_0
+      (Chess.C7.It.StU3_0
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0)))))
+    (Chess.C7.It.StL2_0
+      (Chess.C7.It.StL3_0
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0)))))
+    [0, 0, 0, 6] (Chess.R6.Kc 0 10) Chess.C7.It.kf0_10
+    (Chess.C7.It.StU2_0_ok
+      (Chess.C7.It.StU3_0
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0))))
+      [0, 0, 6] (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+      (Chess.C7.It.StU3_0_ok
+        (Chess.C7.It.StU4_0
+          (Chess.C7.It.StU5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0)))
+        [0, 6] (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+        (Chess.C7.It.StU4_0_ok
+          (Chess.C7.It.StU5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0)) [6]
+          (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+          (Chess.C7.It.StU5_6_ok (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0) []
+            (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+            (Chess.R6.Pk.cutQ Chess.C7.It.U6_0_ok Chess.C7.It.kf0_10 (Eq.refl Chess.C7.It.mkN46) (Eq.refl true))
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Chess.C7.It.StL2_0_ok
+      (Chess.C7.It.StL3_0
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0))))
+      [0, 0, 6] (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+      (Chess.C7.It.StL3_0_ok
+        (Chess.C7.It.StL4_0
+          (Chess.C7.It.StL5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0)))
+        [0, 6] (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+        (Chess.C7.It.StL4_0_ok
+          (Chess.C7.It.StL5_6 (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0)) [6]
+          (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+          (Chess.C7.It.StL5_6_ok (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0) []
+            (Chess.R6.Kc 0 10) 2 10 46 Chess.C7.It.kf0_10
+            (Chess.R6.Pk.cutQ Chess.C7.It.L6_0_ok Chess.C7.It.kf0_10 (Eq.refl Chess.C7.It.mkN46) (Eq.refl true))
+            (Eq.refl true))
+          (Eq.refl true))
+        (Eq.refl true))
+      (Eq.refl true))
+    (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  Chess.R6.preB (80 - 1) 1099511627776 33 2 10 6 [0, 0, 0, 6] = true →
+    ∀ {Hg : Nat},
+      (Chess.R5.Dg 80 Hg fun i => if i < 31 * 46 then 2 ^ (80 - 1) else 0) →
+        Chess.R6.andQ 9
+              (Chess.C7.It.Ck
+                (Chess.C7.It.StL2_0
+                  (Chess.C7.It.StL3_0
+                    (Chess.C7.It.StL4_0
+                      (Chess.C7.It.StL5_6
+                        (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 6 Chess.C7.It.L6_0)))))
+                Hg
+                (Chess.C7.It.StU2_0
+                  (Chess.C7.It.StU3_0
+                    (Chess.C7.It.StU4_0
+                      (Chess.C7.It.StU5_6
+                        (Chess.R6.mapQ Nat Nat (fun x => x.land Chess.C7.It.mkN46) 12 Chess.C7.It.U6_0)))))) =
+            true →
+          Chess.R6.Blk Chess.C7.It.UM Chess.R7.It_BM (Chess.R6.dgT 80 Chess.C7.It.U8) (Chess.R6.dgT 80 Chess.C7.It.L8)
+            (fun t => Chess.C7.It.At.get t) 20 6 6 359 [0, 0, 0, 6] (Chess.R6.Kc 0 10)
+R7CItB06: 23 s, peak 1.88 GB, rc 1, 0.0 MB
+start 2026-12-28 19:21:57 893 modules
+R7BtIt: 2 s, peak 1.43 GB, rc 0, 2.1 MB
+start 2026-12-28 19:22:22 183 modules
+R7BtEt: 1 s, peak 1.42 GB, rc 0, 2.2 MB
+R7CEtNum: 115 s, peak 1.80 GB, rc 0, 0.8 MB
+R7CEtL: 3 s, peak 1.45 GB, rc 0, 2.6 MB
+R7CEtU6: 60 s, peak 1.53 GB, rc 0, 4.7 MB
+R7CEtU7: 54 s, peak 1.46 GB, rc 0, 4.0 MB
+R7CEtT0: 52 s, peak 1.99 GB, rc 0, 39.6 MB
+R7CEtU2: 29 s, peak 1.49 GB, rc 0, 1.0 MB
+R7CEtU3: 37 s, peak 1.51 GB, rc 0, 2.6 MB
+R7CEtU4: 48 s, peak 1.52 GB, rc 0, 3.9 MB
+R7CEtU5: 49 s, peak 1.52 GB, rc 0, 4.5 MB
+R7CEtB00: 177 s, peak 2.04 GB, rc 0, 1.9 MB
+R7CEtB01: 176 s, peak 2.19 GB, rc 0, 1.9 MB
+R7CEtB02: 182 s, peak 2.07 GB, rc 0, 1.9 MB
+R7CEtB03: 187 s, peak 2.08 GB, rc 0, 1.9 MB
+R7CEtB04: 128 s, peak 2.03 GB, rc 0, 1.8 MB
+start 2026-12-28 19:44:24 878 modules
+R7CEtB05: 73 s, peak 2.02 GB, rc 0, 1.7 MB
+R7CEtB06: 78 s, peak 2.03 GB, rc 0, 1.5 MB
+R7CEtB07: 83 s, peak 2.19 GB, rc 0, 1.2 MB
+R7CEtB08: 81 s, peak 2.23 GB, rc 0, 1.2 MB
+R7CEtB09: 73 s, peak 2.23 GB, rc 0, 1.2 MB
+R7CEtT1: 34 s, peak 1.76 GB, rc 0, 15.9 MB
+R7CEtB10: 61 s, peak 2.23 GB, rc 0, 1.1 MB
+R7CEtB11: 62 s, peak 2.23 GB, rc 0, 1.1 MB
+R7CEtB12: 59 s, peak 2.25 GB, rc 0, 1.1 MB
+R7CEtB13: 57 s, peak 2.21 GB, rc 0, 1.1 MB
+R7CEtB14: 51 s, peak 2.15 GB, rc 0, 1.0 MB
+R7CEtB15: 51 s, peak 2.13 GB, rc 0, 0.9 MB
+start 2026-12-28 19:57:11 866 modules
+R7CEtT2: 70 s, peak 1.77 GB, own 0.38 GB, rc 0, 19.9 MB
+R7BtIt: 2 s, peak 1.45 GB, own 0.08 GB, rc 0, 2.6 MB
+R7CEtB16: 129 s, peak 2.11 GB, own 0.70 GB, rc 0, 0.8 MB
+R7CEtB20: 216 s, peak 2.16 GB, own 0.82 GB, rc 0, 0.8 MB
+R7CItNum: 306 s, peak 1.77 GB, own 0.50 GB, rc 0, 0.8 MB
+R7CEtB21: 204 s, peak 2.16 GB, own 0.81 GB, rc 0, 0.8 MB
+R7CItL: 12 s, peak 1.49 GB, own 0.09 GB, rc 0, 3.2 MB
+R7CEtB22: 203 s, peak 2.12 GB, own 0.83 GB, rc 0, 0.8 MB
+R7CItU6: 121 s, peak 1.57 GB, own 0.16 GB, rc 0, 4.7 MB
+R7CEtB23: 151 s, peak 2.15 GB, own 0.80 GB, rc 0, 0.7 MB
+R7CItU7: 97 s, peak 1.57 GB, own 0.15 GB, rc 0, 4.0 MB
+R7CEtB24: 93 s, peak 2.19 GB, own 0.74 GB, rc 0, 0.7 MB
+R7CItT0: 67 s, peak 2.04 GB, own 0.62 GB, rc 0, 39.8 MB
+R7CEtB25: 78 s, peak 2.16 GB, own 0.72 GB, rc 0, 0.6 MB
+R7CEtB26: 64 s, peak 1.91 GB, own 0.69 GB, rc 0, 0.5 MB
+stopped by r7.stop
+done 2026-12-28 20:12:21, not compiled: none
+start 2026-12-28 20:12:28 854 modules
+stopped by a signal
+start 2026-12-28 20:13:27 854 modules
+R7Gen: 5 s, peak 1.89 GB, own 0.11 GB, rc 0, 2.0 MB
+R7PairGen: 1 s, peak 1.47 GB, own 0.06 GB, rc 0, 0.0 MB
+R7PatGen: 4 s, peak 1.53 GB, own 0.10 GB, rc 0, 2.0 MB
+R7NumIt: 11 s, peak 1.60 GB, own 0.18 GB, rc 0, 3.8 MB
+R7Mop23: 17 s, peak 1.72 GB, own 0.30 GB, rc 0, 12.0 MB
+R7NumEs: 15 s, peak 1.60 GB, own 0.18 GB, rc 0, 4.8 MB
+R7NumEt: 9 s, peak 1.59 GB, own 0.17 GB, rc 0, 3.0 MB
+R7Mop22: 14 s, peak 1.71 GB, own 0.29 GB, rc 0, 12.8 MB
+R7CEtB27: 100 s, peak 2.22 GB, own 0.80 GB, rc 0, 0.8 MB
+R7CItU2: 45 s, peak 1.54 GB, own 0.13 GB, rc 0, 1.0 MB
+R7CEtB28: 105 s, peak 2.27 GB, own 0.83 GB, rc 0, 0.8 MB
+R7PairB: 1 s, peak 1.46 GB, own 0.06 GB, rc 0, 0.1 MB
+R7RunGen: 7 s, peak 1.94 GB, own 0.13 GB, rc 0, 3.7 MB
+R7CItU3: 54 s, peak 1.56 GB, own 0.14 GB, rc 0, 2.6 MB
+R7Au11: 9 s, peak 1.89 GB, own 0.47 GB, rc 0, 0.0 MB
+R7Au02: 10 s, peak 1.87 GB, own 0.45 GB, rc 0, 0.0 MB
+R7Au16: 14 s, peak 2.09 GB, own 0.67 GB, rc 0, 0.0 MB
+R7Au03: 13 s, peak 2.07 GB, own 0.65 GB, rc 0, 0.0 MB
+R7P33t3: 40 s, peak 2.27 GB, own 0.83 GB, rc 0, 5.9 MB
+R7Au04: 13 s, peak 1.98 GB, own 0.56 GB, rc 0, 0.0 MB
+R7Au05: 14 s, peak 2.03 GB, own 0.61 GB, rc 0, 0.0 MB
+R7Au20: 13 s, peak 1.90 GB, own 0.48 GB, rc 0, 0.0 MB
+R7CEtB29: 96 s, peak 2.27 GB, own 0.83 GB, rc 0, 0.8 MB
+R7Au27: 15 s, peak 2.16 GB, own 0.74 GB, rc 0, 0.0 MB
+R7Au30: 12 s, peak 2.03 GB, own 0.61 GB, rc 0, 0.0 MB
+R7Au37: 16 s, peak 2.37 GB, own 0.95 GB, rc 0, 0.0 MB
+R7CItU4: 58 s, peak 1.57 GB, own 0.15 GB, rc 0, 3.9 MB
+R7CItU5: 64 s, peak 1.57 GB, own 0.15 GB, rc 0, 4.5 MB
+R7P33t2: 236 s, peak 3.23 GB, own 2.07 GB, rc 0, 43.5 MB
+R7CItB00: 170 s, peak 2.19 GB, own 0.77 GB, rc 0, 1.9 MB
+stopped by r7.stop
+done 2026-12-28 20:23:41, not compiled: none
+start 2026-12-28 20:23:48 824 modules
+R7CEtAll: 111 s, peak 1.88 GB, own 0.44 GB, rc 0, 10.2 MB
+R7CItB01: 229 s, peak 2.24 GB, own 0.78 GB, rc 0, 1.9 MB
+R7CItB02: 243 s, peak 2.20 GB, own 0.74 GB, rc 0, 1.9 MB
+R7CItB03: 238 s, peak 2.16 GB, own 0.70 GB, rc 0, 1.9 MB
+R7CItB04: 205 s, peak 2.08 GB, own 0.62 GB, rc 0, 1.8 MB
+R7NumE: 27 s, peak 1.60 GB, own 0.23 GB, rc 0, 8.5 MB
+R7Sop00: 5 s, peak 1.55 GB, own 0.16 GB, rc 0, 4.5 MB
+R7CItB05: 127 s, peak 2.02 GB, own 0.60 GB, rc 0, 1.7 MB
+R7Sop01: 4 s, peak 1.55 GB, own 0.16 GB, rc 0, 4.5 MB
+R7Sop02: 5 s, peak 1.55 GB, own 0.16 GB, rc 0, 4.5 MB
+R7NumI: 25 s, peak 1.61 GB, own 0.22 GB, rc 0, 8.4 MB
+R7CItT1: 50 s, peak 1.72 GB, own 0.37 GB, rc 0, 16.0 MB
+R7Sop03: 9 s, peak 1.68 GB, own 0.29 GB, rc 0, 5.1 MB
+R7Sop04: 8 s, peak 1.68 GB, own 0.29 GB, rc 0, 5.1 MB
+R7CItB06: 117 s, peak 2.00 GB, own 0.63 GB, rc 0, 1.5 MB
+R7CItT2: 51 s, peak 1.78 GB, own 0.39 GB, rc 0, 20.0 MB
+R7CET1: 49 s, peak 1.77 GB, own 0.38 GB, rc 0, 16.7 MB
+R7CET2: 46 s, peak 1.78 GB, own 0.39 GB, rc 0, 20.7 MB
+R7CItB07: 142 s, peak 2.15 GB, own 0.79 GB, rc 0, 1.2 MB
+R7Sop05: 9 s, peak 1.67 GB, own 0.30 GB, rc 0, 5.1 MB
+R7Sop10: 5 s, peak 1.54 GB, own 0.16 GB, rc 0, 4.5 MB
+R7CItB08: 126 s, peak 2.04 GB, own 0.77 GB, rc 0, 1.2 MB
+R7Sop11: 4 s, peak 1.54 GB, own 0.16 GB, rc 0, 4.5 MB
+R7Sop12: 5 s, peak 1.54 GB, own 0.16 GB, rc 0, 4.5 MB
+R7Sop13: 7 s, peak 1.68 GB, own 0.30 GB, rc 0, 5.1 MB
+R7CItB10: 98 s, peak 1.84 GB, own 0.83 GB, rc 0, 1.1 MB
+R7CItB09: 132 s, peak 2.09 GB, own 0.78 GB, rc 0, 1.2 MB
+R7CItB11: 108 s, peak 2.17 GB, own 0.84 GB, rc 0, 1.1 MB
+R7CItB12: 100 s, peak 2.15 GB, own 0.85 GB, rc 0, 1.1 MB
+R7CItB13: 102 s, peak 2.08 GB, own 0.81 GB, rc 0, 1.1 MB
+R7CItB14: 96 s, peak 1.91 GB, own 0.75 GB, rc 0, 1.0 MB
+R7CItB16: 85 s, peak 2.11 GB, own 0.71 GB, rc 0, 0.8 MB
+R7CItB15: 93 s, peak 2.13 GB, own 0.73 GB, rc 0, 0.9 MB
+R7CItB20: 85 s, peak 2.16 GB, own 0.82 GB, rc 0, 0.8 MB
+R7CItB21: 84 s, peak 2.14 GB, own 0.83 GB, rc 0, 0.8 MB
+R7CItB23: 81 s, peak 2.18 GB, own 0.81 GB, rc 0, 0.7 MB
+R7CItB22: 87 s, peak 2.22 GB, own 0.85 GB, rc 0, 0.8 MB
+R7CItB25: 72 s, peak 2.13 GB, own 0.73 GB, rc 0, 0.6 MB
+R7CItB24: 81 s, peak 2.14 GB, own 0.75 GB, rc 0, 0.7 MB
+R7CItB26: 76 s, peak 2.10 GB, own 0.71 GB, rc 0, 0.5 MB
+R7CItB27: 89 s, peak 2.21 GB, own 0.82 GB, rc 0, 0.8 MB
+R7CItB28: 88 s, peak 2.20 GB, own 0.84 GB, rc 0, 0.8 MB
+R7CItB29: 80 s, peak 2.18 GB, own 0.84 GB, rc 0, 0.8 MB
+R7CEB05: 139 s, peak 2.09 GB, own 0.67 GB, rc 0, 1.7 MB
+R7CEB04: 192 s, peak 2.12 GB, own 0.71 GB, rc 0, 1.8 MB
+R7CItAll: 72 s, peak 1.88 GB, own 0.49 GB, rc 0, 10.2 MB
+stopped by r7.stop
+done 2026-12-28 20:56:25, not compiled: none
+start 2026-12-28 20:56:28 780 modules
+R7CardR: 3 s, peak 1.47 GB, own 0.10 GB, rc 0, 1.4 MB
+R7CasGen: 2 s, peak 1.45 GB, own 0.07 GB, rc 0, 0.4 MB
+R7RopEs11: 5 s, peak 1.66 GB, own 0.29 GB, rc 0, 4.2 MB
+R7Ca11: 8 s, peak 1.88 GB, own 0.50 GB, rc 0, 0.8 MB
+R7CEB06: 122 s, peak 2.11 GB, own 0.69 GB, rc 0, 1.5 MB
+R7CEB07: 160 s, peak 2.27 GB, own 0.85 GB, rc 0, 1.2 MB
+R7CEB08: 175 s, peak 2.30 GB, own 0.88 GB, rc 0, 1.2 MB
+R7CEB09: 173 s, peak 2.29 GB, own 0.87 GB, rc 0, 1.2 MB
+R7CEB10: 118 s, peak 2.30 GB, own 0.91 GB, rc 0, 1.1 MB
+R7CEB11: 117 s, peak 2.29 GB, own 0.89 GB, rc 0, 1.1 MB
+R7CEB12: 115 s, peak 2.31 GB, own 0.91 GB, rc 0, 1.1 MB
+R7CEB13: 115 s, peak 2.26 GB, own 0.87 GB, rc 0, 1.1 MB
+R7CEB14: 111 s, peak 2.22 GB, own 0.82 GB, rc 0, 1.0 MB
+R7CEB15: 114 s, peak 2.18 GB, own 0.78 GB, rc 0, 0.9 MB
+R7CEB16: 113 s, peak 2.16 GB, own 0.76 GB, rc 0, 0.8 MB
+R7CEB20: 101 s, peak 2.31 GB, own 0.91 GB, rc 0, 0.8 MB
+R7CEB21: 96 s, peak 2.30 GB, own 0.90 GB, rc 0, 0.8 MB
+R7CEB22: 92 s, peak 2.31 GB, own 0.91 GB, rc 0, 0.8 MB
+R7CEB23: 88 s, peak 2.27 GB, own 0.87 GB, rc 0, 0.7 MB
+R7CEB24: 81 s, peak 2.23 GB, own 0.82 GB, rc 0, 0.7 MB
+R7CEB25: 86 s, peak 2.18 GB, own 0.78 GB, rc 0, 0.6 MB
+R7CEB26: 76 s, peak 2.11 GB, own 0.76 GB, rc 0, 0.5 MB
+R7Sop14: 10 s, peak 1.68 GB, own 0.30 GB, rc 0, 5.1 MB
+R7Sop15: 10 s, peak 1.68 GB, own 0.30 GB, rc 0, 5.1 MB
+R7Sop20: 6 s, peak 1.50 GB, own 0.16 GB, rc 0, 4.5 MB
+R7Sop21: 8 s, peak 1.51 GB, own 0.16 GB, rc 0, 4.5 MB
+R7Sop22: 6 s, peak 1.52 GB, own 0.17 GB, rc 0, 4.5 MB
+R7CEB27: 94 s, peak 1.80 GB, own 0.91 GB, rc 0, 0.8 MB
+R7Sop23: 9 s, peak 1.65 GB, own 0.29 GB, rc 0, 5.1 MB
+R7Sop24: 12 s, peak 1.66 GB, own 0.30 GB, rc 0, 5.1 MB
+R7Sop25: 10 s, peak 1.65 GB, own 0.29 GB, rc 0, 5.1 MB
+R7Mop00: 15 s, peak 1.65 GB, own 0.29 GB, rc 0, 12.8 MB
+R7Mop01: 14 s, peak 1.65 GB, own 0.29 GB, rc 0, 12.8 MB
+R7CEB28: 102 s, peak 2.28 GB, own 0.89 GB, rc 0, 0.8 MB
+R7Mop02: 16 s, peak 1.65 GB, own 0.29 GB, rc 0, 12.8 MB
+R7Mop03: 18 s, peak 1.66 GB, own 0.30 GB, rc 0, 12.0 MB
+R7Mop04: 20 s, peak 1.66 GB, own 0.30 GB, rc 0, 12.0 MB
+R7Mop05: 17 s, peak 1.66 GB, own 0.30 GB, rc 0, 12.0 MB
+R7Mop10: 15 s, peak 1.65 GB, own 0.29 GB, rc 0, 12.8 MB
+R7Mop11: 16 s, peak 1.65 GB, own 0.29 GB, rc 0, 12.8 MB
+R7Mop12: 16 s, peak 1.65 GB, own 0.29 GB, rc 0, 12.8 MB
+R7CEB29: 108 s, peak 2.25 GB, own 0.89 GB, rc 0, 0.8 MB
+R7Au07: 10 s, peak 1.80 GB, own 0.44 GB, rc 0, 0.0 MB
+R7Mop13: 19 s, peak 1.66 GB, own 0.30 GB, rc 0, 12.0 MB
+R7Hyp: 2 s, peak 1.41 GB, own 0.06 GB, rc 0, 0.0 MB
+R7Mop14: 22 s, peak 1.66 GB, own 0.30 GB, rc 0, 12.0 MB
+R7CEAll: 122 s, peak 2.10 GB, own 0.71 GB, rc 0, 10.2 MB
+R7Mop15: 20 s, peak 1.66 GB, own 0.30 GB, rc 0, 12.0 MB
+R7CINum: 96 s, peak 1.89 GB, own 0.50 GB, rc 0, 0.8 MB
+R7CIL: 5 s, peak 1.46 GB, own 0.11 GB, rc 0, 7.2 MB
+R7RopEs01: 6 s, peak 1.65 GB, own 0.29 GB, rc 0, 4.2 MB
+R7CIU6: 77 s, peak 1.52 GB, own 0.16 GB, rc 0, 4.7 MB
+R7CIU7: 75 s, peak 1.52 GB, own 0.16 GB, rc 0, 4.0 MB
+R7CIU2: 38 s, peak 1.49 GB, own 0.13 GB, rc 0, 1.0 MB
+R7CIT0: 75 s, peak 1.98 GB, own 0.62 GB, rc 0, 41.4 MB
+R7CIU3: 53 s, peak 1.50 GB, own 0.14 GB, rc 0, 2.6 MB
+R7CIU4: 71 s, peak 1.51 GB, own 0.15 GB, rc 0, 3.9 MB
+R7CIU5: 76 s, peak 1.52 GB, own 0.16 GB, rc 0, 4.5 MB
+R7CIT1: 56 s, peak 1.74 GB, own 0.38 GB, rc 0, 16.7 MB
+R7CIB00: 212 s, peak 2.22 GB, own 0.85 GB, rc 0, 1.9 MB
+R7CIB01: 215 s, peak 1.83 GB, own 0.85 GB, rc 0, 1.9 MB
+R7CIB02: 212 s, peak 2.25 GB, own 0.84 GB, rc 0, 1.9 MB
+R7CIB03: 201 s, peak 2.16 GB, own 0.78 GB, rc 0, 1.9 MB
+R7CIB05: 136 s, peak 2.09 GB, own 0.68 GB, rc 0, 1.7 MB
+R7CIB04: 193 s, peak 2.12 GB, own 0.70 GB, rc 0, 1.8 MB
+R7CIB06: 131 s, peak 2.11 GB, own 0.69 GB, rc 0, 1.5 MB
+R7CIB07: 161 s, peak 2.30 GB, own 0.88 GB, rc 0, 1.2 MB
+R7CIB08: 151 s, peak 2.29 GB, own 0.87 GB, rc 0, 1.2 MB
+R7CIB09: 149 s, peak 2.29 GB, own 0.87 GB, rc 0, 1.2 MB
+R7CIB10: 119 s, peak 2.32 GB, own 0.93 GB, rc 0, 1.1 MB
+R7CIB11: 120 s, peak 2.33 GB, own 0.94 GB, rc 0, 1.1 MB
+R7CIB12: 118 s, peak 2.23 GB, own 0.90 GB, rc 0, 1.1 MB
+R7CIB13: 114 s, peak 2.27 GB, own 0.87 GB, rc 0, 1.1 MB
+R7CIB14: 108 s, peak 2.22 GB, own 0.82 GB, rc 0, 1.0 MB
+R7CIB15: 99 s, peak 2.17 GB, own 0.78 GB, rc 0, 0.9 MB
+R7CIB16: 95 s, peak 2.17 GB, own 0.77 GB, rc 0, 0.8 MB
+R7CIT2: 56 s, peak 1.76 GB, own 0.39 GB, rc 0, 20.7 MB
+R7CIB20: 104 s, peak 2.33 GB, own 0.93 GB, rc 0, 0.8 MB
+R7CEsNum: 157 s, peak 1.90 GB, own 0.50 GB, rc 0, 0.8 MB
+R7CIB21: 102 s, peak 2.33 GB, own 0.94 GB, rc 0, 0.8 MB
+R7CIB22: 97 s, peak 2.30 GB, own 0.90 GB, rc 0, 0.8 MB
+R7CIB23: 95 s, peak 2.27 GB, own 0.87 GB, rc 0, 0.7 MB
+R7CIB24: 86 s, peak 2.23 GB, own 0.83 GB, rc 0, 0.7 MB
+R7CIB25: 79 s, peak 2.18 GB, own 0.78 GB, rc 0, 0.6 MB
+R7CIB26: 74 s, peak 2.17 GB, own 0.77 GB, rc 0, 0.5 MB
+R7CIB27: 94 s, peak 2.33 GB, own 0.93 GB, rc 0, 0.8 MB
+R7CIB28: 93 s, peak 2.32 GB, own 0.92 GB, rc 0, 0.8 MB
+R7CEsL: 5 s, peak 1.44 GB, own 0.08 GB, rc 0, 4.1 MB
+R7CIB29: 91 s, peak 2.32 GB, own 0.92 GB, rc 0, 0.8 MB
+R7CEsU6: 67 s, peak 1.52 GB, own 0.16 GB, rc 0, 4.7 MB
+R7CEsU7: 66 s, peak 1.52 GB, own 0.16 GB, rc 0, 4.0 MB
+R7CEsT0: 69 s, peak 1.99 GB, own 0.62 GB, rc 0, 40.1 MB
+R7CIAll: 146 s, peak 2.07 GB, own 0.67 GB, rc 0, 10.2 MB
+R7CEsU2: 35 s, peak 1.49 GB, own 0.13 GB, rc 0, 1.0 MB
+R7CEsU3: 45 s, peak 1.50 GB, own 0.14 GB, rc 0, 2.6 MB
+R7CEsU4: 57 s, peak 1.51 GB, own 0.15 GB, rc 0, 3.9 MB
+R7CEsU5: 61 s, peak 1.52 GB, own 0.15 GB, rc 0, 4.5 MB
+R7CEsT1: 52 s, peak 1.74 GB, own 0.37 GB, rc 0, 16.1 MB
+R7CEsB00: 223 s, peak 2.24 GB, own 0.83 GB, rc 0, 1.9 MB
+R7CEsB01: 247 s, peak 2.23 GB, own 0.81 GB, rc 0, 1.9 MB
+R7CEsB02: 257 s, peak 2.20 GB, own 0.78 GB, rc 0, 1.9 MB
+R7CEsB03: 242 s, peak 2.15 GB, own 0.73 GB, rc 0, 1.9 MB
+R7Mop20: 17 s, peak 1.61 GB, own 0.29 GB, rc 0, 12.8 MB
+R7Mop21: 13 s, peak 1.62 GB, own 0.28 GB, rc 0, 12.8 MB
+R7CEsT2: 51 s, peak 1.71 GB, own 0.38 GB, rc 0, 20.1 MB
+R7Mop24: 16 s, peak 1.64 GB, own 0.30 GB, rc 0, 12.0 MB
+R7Mop25: 15 s, peak 1.65 GB, own 0.30 GB, rc 0, 12.0 MB
+R7RopEs02: 5 s, peak 1.63 GB, own 0.29 GB, rc 0, 4.2 MB
+R7RopEs10: 6 s, peak 1.63 GB, own 0.29 GB, rc 0, 4.2 MB
+R7Ca12: 10 s, peak 1.82 GB, own 0.52 GB, rc 0, 0.8 MB
+R7RopEs12: 6 s, peak 1.63 GB, own 0.29 GB, rc 0, 4.2 MB
+R7CEsB04: 193 s, peak 1.47 GB, own 0.67 GB, rc 0, 1.8 MB
+R7Ca13: 8 s, peak 1.85 GB, own 0.49 GB, rc 0, 0.8 MB
+R7Ca21: 8 s, peak 1.88 GB, own 0.51 GB, rc 0, 0.8 MB
+R7Ca22: 8 s, peak 1.89 GB, own 0.53 GB, rc 0, 0.9 MB
+R7Ca01x0: 121 s, peak 1.83 GB, own 0.52 GB, rc 0, 15.2 MB
+R7Ca01x1: 124 s, peak 1.88 GB, own 0.59 GB, rc 0, 15.4 MB
+R7Ca01x2: 118 s, peak 1.91 GB, own 0.59 GB, rc 0, 13.6 MB
+R7CEsB05: 146 s, peak 1.87 GB, own 0.64 GB, rc 0, 1.7 MB
+R7Ca02x0: 151 s, peak 1.80 GB, own 0.54 GB, rc 0, 15.5 MB
+R7CEsB06: 130 s, peak 2.01 GB, own 0.64 GB, rc 0, 1.5 MB
+R7CEsB07: 145 s, peak 2.14 GB, own 0.82 GB, rc 0, 1.2 MB
+R7CEsB08: 139 s, peak 1.73 GB, own 0.84 GB, rc 0, 1.2 MB
+R7CEsB10: 110 s, peak 2.12 GB, own 0.84 GB, rc 0, 1.1 MB
+R7CEsB09: 149 s, peak 2.13 GB, own 0.84 GB, rc 0, 1.2 MB
+R7CEsB11: 106 s, peak 2.16 GB, own 0.86 GB, rc 0, 1.1 MB
+R7CEsB12: 100 s, peak 1.87 GB, own 0.87 GB, rc 0, 1.1 MB
+R7CEsB13: 102 s, peak 2.17 GB, own 0.84 GB, rc 0, 1.1 MB
+R7CEsB14: 92 s, peak 2.12 GB, own 0.78 GB, rc 0, 1.0 MB
+R7CEsB16: 85 s, peak 2.08 GB, own 0.73 GB, rc 0, 0.8 MB
+R7CEsB15: 94 s, peak 2.10 GB, own 0.76 GB, rc 0, 0.9 MB
+R7CEsB20: 100 s, peak 2.12 GB, own 0.85 GB, rc 0, 0.8 MB
+R7CEsB21: 99 s, peak 2.00 GB, own 0.86 GB, rc 0, 0.8 MB
+R7CEsB23: 79 s, peak 2.18 GB, own 0.83 GB, rc 0, 0.7 MB
+R7CEsB22: 88 s, peak 2.21 GB, own 0.88 GB, rc 0, 0.8 MB
+R7CEsB24: 80 s, peak 2.14 GB, own 0.79 GB, rc 0, 0.7 MB
+R7CEsB25: 78 s, peak 2.11 GB, own 0.76 GB, rc 0, 0.6 MB
+R7CEsB26: 76 s, peak 2.08 GB, own 0.73 GB, rc 0, 0.5 MB
+R7CEsB27: 94 s, peak 2.20 GB, own 0.85 GB, rc 0, 0.8 MB
+R7CEsB28: 93 s, peak 2.22 GB, own 0.87 GB, rc 0, 0.8 MB
+R7Top00: 11 s, peak 1.85 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top01: 11 s, peak 1.85 GB, own 0.53 GB, rc 0, 6.5 MB
+R7CEsB29: 95 s, peak 2.22 GB, own 0.86 GB, rc 0, 0.8 MB
+R7Top02: 9 s, peak 1.85 GB, own 0.53 GB, rc 0, 6.5 MB
+R7CEsAll: 136 s, peak 1.91 GB, own 0.55 GB, rc 0, 10.2 MB
+R7Ca02x1: 145 s, peak 1.97 GB, own 0.63 GB, rc 0, 15.7 MB
+R7Top03: 13 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Au06: 13 s, peak 1.84 GB, own 0.52 GB, rc 0, 0.0 MB
+R7Au17: 14 s, peak 1.92 GB, own 0.60 GB, rc 0, 0.0 MB
+R7Top04: 11 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top05: 12 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top10: 11 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Ca02x2: 129 s, peak 1.93 GB, own 0.61 GB, rc 0, 13.7 MB
+R7Ca03x0: 154 s, peak 1.85 GB, own 0.52 GB, rc 0, 15.2 MB
+R7RopEs20: 8 s, peak 1.63 GB, own 0.29 GB, rc 0, 4.2 MB
+R7RopEs21: 8 s, peak 1.63 GB, own 0.29 GB, rc 0, 4.2 MB
+R7RopEs22: 6 s, peak 1.63 GB, own 0.29 GB, rc 0, 4.1 MB
+R7S00E: 268 s, peak 3.38 GB, own 2.14 GB, rc 0, 29.8 MB
+R7Ca23: 9 s, peak 1.87 GB, own 0.51 GB, rc 0, 0.8 MB
+R7Ca03x1: 142 s, peak 1.96 GB, own 0.60 GB, rc 0, 15.5 MB
+R7Ca31: 9 s, peak 1.86 GB, own 0.50 GB, rc 0, 0.8 MB
+R7Ca32: 10 s, peak 1.88 GB, own 0.52 GB, rc 0, 0.8 MB
+R7Ca33: 9 s, peak 1.85 GB, own 0.50 GB, rc 0, 0.8 MB
+R7Ca03x2: 121 s, peak 1.94 GB, own 0.58 GB, rc 0, 12.7 MB
+R7Top11: 13 s, peak 1.83 GB, own 0.53 GB, rc 0, 6.5 MB
+R7S00I: 441 s, peak 3.97 GB, own 2.73 GB, rc 0, 64.6 MB
+R7Top12: 14 s, peak 1.85 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top13: 14 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top14: 15 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Au12: 17 s, peak 1.90 GB, own 0.57 GB, rc 0, 0.0 MB
+R7Top15: 16 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top20: 16 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Au13: 19 s, peak 2.20 GB, own 0.87 GB, rc 0, 0.0 MB
+R7Top21: 12 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top22: 11 s, peak 1.86 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top23: 11 s, peak 1.87 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Top24: 12 s, peak 1.87 GB, own 0.53 GB, rc 0, 6.5 MB
+R7S01E: 151 s, peak 3.40 GB, own 2.10 GB, rc 0, 27.9 MB
+R7Top25: 11 s, peak 1.87 GB, own 0.53 GB, rc 0, 6.5 MB
+R7Au14: 15 s, peak 2.09 GB, own 0.76 GB, rc 0, 0.0 MB
+R7Au15: 21 s, peak 2.18 GB, own 0.82 GB, rc 0, 0.0 MB
+R7Au21: 12 s, peak 1.96 GB, own 0.59 GB, rc 0, 0.0 MB
+R7Au26: 17 s, peak 2.26 GB, own 0.89 GB, rc 0, 0.0 MB
+R7Au31: 16 s, peak 2.14 GB, own 0.77 GB, rc 0, 0.0 MB
+R7Au36: 25 s, peak 2.30 GB, own 1.20 GB, rc 0, 0.0 MB
+R7Au22: 21 s, peak 1.94 GB, own 0.76 GB, rc 0, 0.0 MB
+R7S01I: 334 s, peak 3.30 GB, own 2.75 GB, rc 0, 66.9 MB
+R7Au23: 25 s, peak 2.61 GB, own 1.24 GB, rc 0, 0.0 MB
+R7Au24: 23 s, peak 2.35 GB, own 1.06 GB, rc 0, 0.0 MB
+R7Au25: 28 s, peak 2.47 GB, own 1.18 GB, rc 0, 0.0 MB
+R7Au32: 21 s, peak 2.40 GB, own 1.02 GB, rc 0, 0.0 MB
+R7S02E: 183 s, peak 3.33 GB, own 2.12 GB, rc 0, 27.7 MB
+R7Au33: 31 s, peak 2.73 GB, own 1.77 GB, rc 0, 0.1 MB
+R7Au34: 29 s, peak 2.87 GB, own 1.50 GB, rc 0, 0.0 MB
+R7Au00: 10 s, peak 1.71 GB, own 0.33 GB, rc 0, 0.0 MB
+R7Au35: 32 s, peak 2.97 GB, own 1.59 GB, rc 0, 0.0 MB
+R7Au10: 5 s, peak 1.77 GB, own 0.39 GB, rc 0, 0.0 MB
+R7Au01: 9 s, peak 1.76 GB, own 0.38 GB, rc 0, 0.0 MB
+R7S02I: 265 s, peak 3.78 GB, own 2.80 GB, rc 0, 65.2 MB
+R7S03E: 119 s, peak 3.45 GB, own 2.08 GB, rc 0, 25.2 MB
+KILL R7S03I 4.024596
+R7S03I: 223 s, peak 4.02 GB, own 2.68 GB, rc -9, 0.0 MB
+R7S03I: 256 s, peak 3.86 GB, own 2.76 GB, rc 0, 61.5 MB
+R7S04E: 121 s, peak 3.44 GB, own 2.08 GB, rc 0, 25.2 MB
+R7S04I: 282 s, peak 3.47 GB, own 2.69 GB, rc 0, 61.1 MB
+R7S05E: 116 s, peak 3.45 GB, own 2.10 GB, rc 0, 27.9 MB
+KILL R7S05I 4.031976
+R7S05I: 211 s, peak 4.03 GB, own 2.68 GB, rc -9, 0.0 MB
+KILL R7S05I 4.011992
+R7S05I: 207 s, peak 4.01 GB, own 2.67 GB, rc -9, 0.0 MB
+skipped R7Sq05
+skipped R7Count
+R7S06E: 116 s, peak 3.53 GB, own 2.16 GB, rc 0, 28.4 MB
+KILL R7S06I 4.010104
+R7S06I: 207 s, peak 4.01 GB, own 2.66 GB, rc -9, 0.0 MB
+R7S06I: 259 s, peak 3.48 GB, own 2.79 GB, rc 0, 68.0 MB
+R7S07E: 126 s, peak 3.47 GB, own 2.09 GB, rc 0, 31.1 MB
+R7S07I: 286 s, peak 3.41 GB, own 2.82 GB, rc 0, 67.2 MB
+R7S10E: 127 s, peak 3.44 GB, own 2.09 GB, rc 0, 27.9 MB
+R7S10I: 299 s, peak 3.35 GB, own 2.71 GB, rc 0, 65.8 MB
+R7S11E: 111 s, peak 3.52 GB, own 2.16 GB, rc 0, 26.4 MB
+KILL R7S11I 4.029492
+R7S11I: 225 s, peak 4.03 GB, own 2.68 GB, rc -9, 0.0 MB
+R7S11I: 425 s, peak 3.24 GB, own 2.74 GB, rc 0, 63.4 MB
+R7S12E: 378 s, peak 3.04 GB, own 2.14 GB, rc 0, 28.4 MB
+R7S12I: 541 s, peak 2.75 GB, own 2.69 GB, rc 0, 54.5 MB
+R7S13E: 265 s, peak 3.10 GB, own 2.14 GB, rc 0, 26.2 MB
+R7P00t0: 43 s, peak 2.20 GB, own 0.84 GB, rc 0, 4.7 MB
+R7P30t0: 41 s, peak 2.45 GB, own 1.04 GB, rc 0, 6.2 MB
+R7S13I: 369 s, peak 3.09 GB, own 2.75 GB, rc 0, 47.2 MB
+R7P00t1: 83 s, peak 2.29 GB, own 0.88 GB, rc 0, 13.9 MB
+R7S14E: 161 s, peak 3.52 GB, own 2.12 GB, rc 0, 26.2 MB
+R7P00t2: 174 s, peak 3.18 GB, own 2.07 GB, rc 0, 68.1 MB
+R7P00t3: 25 s, peak 2.71 GB, own 1.30 GB, rc 0, 8.1 MB
+R7S14I: 219 s, peak 3.65 GB, own 2.72 GB, rc 0, 47.1 MB
+R7P00t4: 433 s, peak 2.68 GB, own 1.95 GB, rc 0, 92.0 MB
+R7P00t5: 662 s, peak 2.80 GB, own 2.22 GB, rc 0, 141.2 MB
+R7S15E: 258 s, peak 2.85 GB, own 2.13 GB, rc 0, 28.8 MB
+stopped by r7.stop
+done 2026-12-29 00:54:56, not compiled: R7Count R7S05I R7Sq05
+start 2026-12-29 00:55:11 555 modules
+R7Sq00: 1 s, peak 1.45 GB, own 0.05 GB, rc 0, 0.0 MB
+R7S05I: 423 s, peak 3.01 GB, own 2.75 GB, rc 0, 64.8 MB
+R7S15I: 656 s, peak 3.01 GB, own 2.72 GB, rc 0, 54.8 MB
+R7S16E: 435 s, peak 2.12 GB, own 2.07 GB, rc 0, 26.9 MB
+R7S16I: 779 s, peak 2.83 GB, own 2.79 GB, rc 0, 65.6 MB
+R7S17E: 473 s, peak 2.50 GB, own 2.00 GB, rc 0, 29.0 MB
+R7P01t0: 135 s, peak 1.74 GB, own 0.86 GB, rc 0, 4.8 MB
+R7S17I: 951 s, peak 3.03 GB, own 2.90 GB, rc 0, 69.4 MB
+R7S20E: 376 s, peak 2.94 GB, own 2.16 GB, rc 0, 27.4 MB
+R7P01t1: 211 s, peak 2.08 GB, own 0.93 GB, rc 0, 13.6 MB
+R7S20I: 734 s, peak 3.10 GB, own 2.79 GB, rc 0, 65.1 MB
+R7S21E: 381 s, peak 3.33 GB, own 2.36 GB, rc 0, 29.6 MB
+R7P01t2: 851 s, peak 2.14 GB, own 2.09 GB, rc 0, 61.1 MB
+R7P01t3: 113 s, peak 1.94 GB, own 1.26 GB, rc 0, 8.9 MB
+R7S21I: 1458 s, peak 3.43 GB, own 2.79 GB, rc 0, 57.0 MB
+R7P01t4: 618 s, peak 1.84 GB, own 1.80 GB, rc 0, 83.1 MB
+R7S22E: 760 s, peak 2.97 GB, own 2.43 GB, rc 0, 35.9 MB
+R7S22I: 386 s, peak 2.96 GB, own 2.25 GB, rc -9, 0.0 MB
+R7S22I: 204 s, peak 2.80 GB, own 2.24 GB, rc -9, 0.0 MB
+skipped R7Sq22
+skipped R7Count
+R7P02t0: 92 s, peak 2.09 GB, own 0.88 GB, rc 0, 6.7 MB
+R7P01t5: 1452 s, peak 2.34 GB, own 1.96 GB, rc 0, 144.4 MB
+stopped by r7.stop
+done 2026-12-29 03:11:19, not compiled: R7Count R7S22I R7Sq22
+start 2026-12-29 03:11:26 536 modules
+R7Sq01: 2 s, peak 1.43 GB, own 0.05 GB, rc 0, 0.0 MB
+R7S23E: 327 s, peak 2.78 GB, own 2.40 GB, rc 0, 36.0 MB
+R7S22I: 334 s, peak 3.65 GB, own 2.72 GB, rc 0, 40.5 MB
+stopped by r7.stop
+done 2026-12-29 03:17:00, not compiled: none
+start 2026-12-29 03:17:05 533 modules
+R7S23I: 212 s, peak 3.46 GB, own 2.45 GB, rc 0, 28.9 MB
+R7S24E: 231 s, peak 3.58 GB, own 2.26 GB, rc 0, 36.9 MB
+R7P02t1: 57 s, peak 2.31 GB, own 0.92 GB, rc 0, 16.8 MB
+R7P02t3: 38 s, peak 2.68 GB, own 1.28 GB, rc 0, 8.6 MB
+R7P02t2: 185 s, peak 2.67 GB, own 2.05 GB, rc 0, 50.0 MB
+R7S24I: 181 s, peak 3.54 GB, own 2.16 GB, rc 0, 29.0 MB
+R7S25E: 231 s, peak 3.25 GB, own 2.27 GB, rc 0, 37.5 MB
+R7P02t4: 231 s, peak 3.03 GB, own 1.67 GB, rc 0, 66.7 MB
+R7P03t0: 32 s, peak 2.29 GB, own 0.88 GB, rc 0, 6.8 MB
+R7P03t1: 76 s, peak 2.30 GB, own 0.89 GB, rc 0, 18.9 MB
+R7S25I: 243 s, peak 3.27 GB, own 2.69 GB, rc 0, 41.1 MB
+R7P03t2: 138 s, peak 3.29 GB, own 2.04 GB, rc 0, 43.5 MB
+R7P02t5: 522 s, peak 2.83 GB, own 2.07 GB, rc 0, 147.6 MB
+R7P03t3: 40 s, peak 2.69 GB, own 1.28 GB, rc 0, 11.3 MB
+R7S26E: 172 s, peak 3.39 GB, own 2.00 GB, rc 0, 31.0 MB
+R7Sq02: 2 s, peak 1.46 GB, own 0.06 GB, rc 0, 0.0 MB
+R7S26I: 303 s, peak 3.48 GB, own 2.74 GB, rc -9, 0.0 MB
+R7S26I killed (memory), queued again
+R7P03t4: 212 s, peak 2.09 GB, own 1.21 GB, rc 0, 58.0 MB
+R7S26I: 207 s, peak 3.02 GB, own 2.77 GB, rc 0, 59.2 MB
+R7S27E: 138 s, peak 3.35 GB, own 1.96 GB, rc 0, 28.8 MB
+R7P03t5: 522 s, peak 2.89 GB, own 2.08 GB, rc 0, 136.1 MB
+R7Sq03: 7 s, peak 1.42 GB, own 0.05 GB, rc 0, 0.0 MB
+R7S27I: 408 s, peak 3.16 GB, own 2.85 GB, rc 0, 69.4 MB
+R7S30E: 159 s, peak 3.71 GB, own 2.42 GB, rc 0, 27.8 MB
+R7S31E: 180 s, peak 3.15 GB, own 2.52 GB, rc 0, 29.4 MB
+R7S32E: 181 s, peak 3.05 GB, own 2.57 GB, rc 0, 35.3 MB
+R7S30I: 276 s, peak 3.26 GB, own 2.98 GB, rc 0, 65.2 MB
+R7RopIt10: 13 s, peak 1.66 GB, own 0.29 GB, rc 0, 3.5 MB
+R7Ca10x0: 86 s, peak 1.98 GB, own 0.57 GB, rc 0, 13.5 MB
+R7S31I: 287 s, peak 3.11 GB, own 3.03 GB, rc 0, 62.0 MB
+R7Ca10x1: 101 s, peak 1.99 GB, own 0.58 GB, rc 0, 13.1 MB
+R7Ca10x2: 79 s, peak 1.99 GB, own 0.57 GB, rc 0, 11.7 MB
+R7Ca20x0: 90 s, peak 1.97 GB, own 0.59 GB, rc 0, 13.6 MB
+KILL R7S32I 4.006488
+R7S32I: 278 s, peak 4.00 GB, own 2.78 GB, rc -9, 0.0 MB
+R7S32I killed (memory), queued again
+R7Ca20x1: 64 s, peak 2.01 GB, own 0.59 GB, rc 0, 13.2 MB
+R7Ca20x2: 64 s, peak 2.01 GB, own 0.59 GB, rc 0, 12.0 MB
+R7S32I: 150 s, peak 3.52 GB, own 2.58 GB, rc -9, 0.0 MB
+R7S32I killed (memory), queued again
+R7S33E: 181 s, peak 3.02 GB, own 2.57 GB, rc 0, 35.5 MB
+R7RopIt20: 3 s, peak 1.68 GB, own 0.29 GB, rc 0, 3.4 MB
+R7Ca30x0: 62 s, peak 1.99 GB, own 0.57 GB, rc 0, 13.4 MB
+R7Ca30x1: 56 s, peak 1.96 GB, own 0.57 GB, rc 0, 13.0 MB
+R7Ca30x2: 54 s, peak 1.53 GB, own 0.56 GB, rc 0, 11.1 MB
+R7S32I: 215 s, peak 3.54 GB, own 2.80 GB, rc 0, 49.6 MB
+R7P04t0: 23 s, peak 2.25 GB, own 0.88 GB, rc 0, 6.8 MB
+R7S33I: 195 s, peak 3.56 GB, own 2.53 GB, rc 0, 41.2 MB
+R7P04t1: 56 s, peak 2.33 GB, own 0.92 GB, rc 0, 18.9 MB
+R7S34E: 167 s, peak 3.16 GB, own 2.44 GB, rc 0, 36.3 MB
+R7S34I: 186 s, peak 3.12 GB, own 2.35 GB, rc 0, 41.8 MB
+R7S35E: 169 s, peak 3.05 GB, own 2.45 GB, rc 0, 37.1 MB
+R7S35I: 202 s, peak 3.54 GB, own 2.96 GB, rc 0, 50.9 MB
+R7S36E: 129 s, peak 3.06 GB, own 2.31 GB, rc 0, 31.2 MB
+R7S36I: 245 s, peak 3.32 GB, own 2.94 GB, rc 0, 65.1 MB
+R7S37E: 148 s, peak 3.34 GB, own 2.26 GB, rc 0, 29.5 MB
+R7S37I: 290 s, peak 3.14 GB, own 3.01 GB, rc 0, 69.5 MB
+R7P04t2: 104 s, peak 2.25 GB, own 2.02 GB, rc 0, 40.6 MB
+R7S40E: 141 s, peak 3.79 GB, own 2.55 GB, rc 0, 30.9 MB
+R7P04t3: 36 s, peak 2.64 GB, own 1.23 GB, rc 0, 11.4 MB
+R7P04t4: 113 s, peak 2.36 GB, own 1.34 GB, rc 0, 50.6 MB
+R7S40I: 294 s, peak 3.49 GB, own 3.40 GB, rc 0, 67.9 MB
+R7S41E: 139 s, peak 3.89 GB, own 2.54 GB, rc 0, 32.4 MB
+R7P05t0: 24 s, peak 2.23 GB, own 0.86 GB, rc 0, 6.8 MB
+R7P05t1: 35 s, peak 2.32 GB, own 0.94 GB, rc 0, 13.9 MB
+R7P05t2: 113 s, peak 3.03 GB, own 2.00 GB, rc 0, 47.6 MB
+R7P04t5: 346 s, peak 2.75 GB, own 1.93 GB, rc 0, 136.0 MB
+R7Sq04: 3 s, peak 1.32 GB, own 0.05 GB, rc 0, 0.0 MB
+KILL R7S41I 4.06812
+R7S41I: 248 s, peak 4.05 GB, own 3.09 GB, rc -9, 0.0 MB
+R7S41I killed (memory), queued again
+KILL R7S41I 4.112908
+R7S41I: 213 s, peak 4.08 GB, own 2.74 GB, rc -9, 0.0 MB
+R7S41I killed (memory), queued again
+KILL R7S41I 4.09762
+R7S41I: 212 s, peak 4.09 GB, own 2.92 GB, rc -9, 0.0 MB
+R7S41I killed (memory), queued again
+KILL R7S41I 4.02642
+R7S41I: 207 s, peak 4.03 GB, own 2.95 GB, rc -9, 0.0 MB
+R7S41I killed (memory), queued again
+KILL R7S41I 4.015684
+R7S41I: 222 s, peak 4.02 GB, own 3.12 GB, rc -9, 0.0 MB
+R7S41I killed (memory), queued again
+R7S41I: 293 s, peak 3.61 GB, own 3.18 GB, rc 0, 67.3 MB
+R7S42E: 179 s, peak 3.81 GB, own 2.60 GB, rc 0, 36.1 MB
+R7S42I: 233 s, peak 3.50 GB, own 3.09 GB, rc -9, 0.0 MB
+R7S42I killed (memory), queued again
+R7S42I: 273 s, peak 3.82 GB, own 3.36 GB, rc 0, 61.8 MB
+R7P05t3: 16 s, peak 2.14 GB, own 0.85 GB, rc 0, 3.1 MB
+R7S43E: 186 s, peak 3.31 GB, own 2.59 GB, rc 0, 37.7 MB
+R7P05t4: 197 s, peak 2.97 GB, own 1.64 GB, rc 0, 58.5 MB
+R7P05t5: 391 s, peak 3.01 GB, own 1.94 GB, rc 0, 140.2 MB
+R7Sq05: 1 s, peak 1.26 GB, own 0.05 GB, rc 0, 0.0 MB
+R7S43I: 256 s, peak 3.74 GB, own 2.91 GB, rc 0, 56.1 MB
+R7P06t0: 11 s, peak 2.12 GB, own 0.71 GB, rc 0, 2.6 MB
+R7P06t1: 21 s, peak 2.31 GB, own 0.91 GB, rc 0, 5.2 MB
+R7P06t2: 205 s, peak 2.50 GB, own 2.00 GB, rc 0, 59.6 MB
+R7S44E: 240 s, peak 3.62 GB, own 2.59 GB, rc 0, 38.2 MB
+R7P06t3: 19 s, peak 2.24 GB, own 0.85 GB, rc 0, 3.0 MB
+R7S45E: 132 s, peak 3.85 GB, own 2.47 GB, rc -9, 0.0 MB
+R7S45E killed (memory), queued again
+R7P06t4: 222 s, peak 3.06 GB, own 1.74 GB, rc 0, 77.2 MB
+R7S44I: 253 s, peak 3.74 GB, own 2.46 GB, rc 0, 56.4 MB
+R7S45E: 191 s, peak 3.83 GB, own 2.50 GB, rc 0, 37.7 MB
+R7S46E: 152 s, peak 3.41 GB, own 2.45 GB, rc 0, 34.4 MB
+R7P06t5: 398 s, peak 2.57 GB, own 1.97 GB, rc 0, 148.7 MB
+R7Sq06: 1 s, peak 1.34 GB, own 0.05 GB, rc 0, 0.0 MB
+R7P07t0: 9 s, peak 2.11 GB, own 0.70 GB, rc 0, 2.6 MB
+R7P07t1: 24 s, peak 2.35 GB, own 0.94 GB, rc 0, 7.9 MB
+R7S45I: 279 s, peak 3.44 GB, own 3.11 GB, rc 0, 63.4 MB
+stopped by r7.stop
+done 2026-12-29 06:22:02, not compiled: none
+start 2026-12-29 06:25:03 51 modules
+R7S46I: 293 s, peak 3.93 GB, own 3.00 GB, rc 0, 71.0 MB
+R7S47E: 138 s, peak 3.57 GB, own 2.39 GB, rc 0, 33.2 MB
+R7S47I: 309 s, peak 3.98 GB, own 3.14 GB, rc 0, 72.1 MB
+R7S50E: 156 s, peak 3.36 GB, own 2.62 GB, rc 0, 33.2 MB
+R7S50I: 308 s, peak 3.42 GB, own 3.30 GB, rc 0, 70.7 MB
+R7S51E: 153 s, peak 3.04 GB, own 2.71 GB, rc 0, 35.0 MB
+R7S51I: 312 s, peak 3.55 GB, own 3.07 GB, rc 0, 74.9 MB
+R7S52E: 156 s, peak 3.25 GB, own 2.77 GB, rc 0, 35.9 MB
+R7S52I: 348 s, peak 3.29 GB, own 2.90 GB, rc 0, 77.0 MB
+R7S53E: 170 s, peak 3.56 GB, own 2.76 GB, rc 0, 35.9 MB
+R7S53I: 391 s, peak 3.87 GB, own 2.99 GB, rc 0, 75.5 MB
+R7S54E: 187 s, peak 3.62 GB, own 2.57 GB, rc 0, 36.2 MB
+R7S54I: 380 s, peak 3.91 GB, own 3.20 GB, rc 0, 76.1 MB
+R7S55E: 187 s, peak 3.81 GB, own 2.67 GB, rc 0, 36.7 MB
+R7S55I: 84 s, peak 3.46 GB, own 2.24 GB, rc -9, 0.0 MB
+R7S55I killed (memory), queued again
+KILL R7S55I 4.049448
+R7S55I: 321 s, peak 4.04 GB, own 3.09 GB, rc -9, 0.0 MB
+R7S55I killed (memory), queued again
+KILL R7S55I 4.086856
+R7S55I: 338 s, peak 4.08 GB, own 2.71 GB, rc -9, 0.0 MB
+R7S55I killed (memory), queued again
+KILL R7S55I 4.08626
+R7S55I: 373 s, peak 4.08 GB, own 2.71 GB, rc -9, 0.0 MB
+R7S55I killed (memory), queued again
+KILL R7S55I 4.057368
+R7S55I: 441 s, peak 4.05 GB, own 2.67 GB, rc -9, 0.0 MB
+R7S55I killed (memory), queued again
+KILL R7S55I 4.100812
+R7S55I: 378 s, peak 4.10 GB, own 2.71 GB, rc -9, 0.0 MB
+R7S55I killed (memory), queued again

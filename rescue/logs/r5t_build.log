@@ -1,0 +1,95 @@
+✔ [43/168] Built ChessBound.R5Cell (3.7s)
+✔ [47/176] Built ChessBound.R5File (2.1s)
+✔ [51/176] Built ChessBound.R5Vec (3.8s)
+✔ [55/176] Built ChessBound.R5Step (987ms)
+✔ [59/190] Built ChessBound.R5Pawn (2.8s)
+✔ [64/212] Built ChessBound.R5Fast (3.1s)
+✔ [72/218] Built ChessBound.R5Geo (436ms)
+✔ [79/218] Built ChessBound.R5Path (1.6s)
+✔ [80/218] Built ChessBound.R5Const (2.0s)
+✔ [81/224] Built ChessBound.R5TableSplit (1.1s)
+✔ [87/224] Built ChessBound.R5Board (1.2s)
+✔ [88/224] Built ChessBound.R5TableClass (2.8s)
+✔ [93/224] Built ChessBound.R5Lines (1.6s)
+✔ [94/224] Built ChessBound.R5TableSum (1.5s)
+✔ [100/224] Built ChessBound.R5Shape (1.1s)
+✔ [101/224] Built ChessBound.R5TableKer (3.4s)
+✔ [107/224] Built ChessBound.R5TableSide (4.4s)
+✔ [108/228] Built ChessBound.R5TableGen (11s)
+✔ [113/228] Built ChessBound.R5TableSideK (4.1s)
+✔ [114/228] Built ChessBound.R5TablePD0 (57s)
+✔ [121/228] Built ChessBound.R5TableChkS (154s)
+✔ [122/228] Built ChessBound.R5TablePD1 (66s)
+⚠ [127/228] Built ChessBound.R5Hits (7.0s)
+warning: ChessBound/R5Hits.lean:29:22: `dite_cond_eq_true` has been deprecated: Use `dite_eq_left_of_eq_true` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵t̵e̵_̵c̵o̵n̵d̵_̵e̵q̵_̵t̵r̵u̵e̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲_̲o̲f̲_̲e̲q̲_̲t̲r̲u̲e̲
+✔ [129/228] Built ChessBound.R5TablePD2 (60s)
+✔ [132/228] Built ChessBound.R5Facts (2.5s)
+✔ [133/228] Built ChessBound.R5TablePD3 (54s)
+⚠ [136/228] Built ChessBound.R5Count (14s)
+warning: ChessBound/R5Count.lean:132:69: Variable name `hR` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hR
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [137/228] Built ChessBound.R5TablePD4 (69s)
+✔ [140/228] Built ChessBound.R5Card (17s)
+✔ [141/268] Built ChessBound.R5TablePD5 (58s)
+⚠ [144/268] Built ChessBound.R5Sym (5.2s)
+warning: ChessBound/R5Sym.lean:112:0: automatically included section variable(s) unused in theorem `Chess.R5.act_none`:
+  hg
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hg in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [145/268] Built ChessBound.R5TableCol (16s)
+✔ [146/268] Built ChessBound.R5TablePD6 (39s)
+✔ [152/274] Built ChessBound.R5SymK (3.5s)
+✔ [153/274] Built ChessBound.R5TableBad (5.0s)
+✔ [155/292] Built ChessBound.R5TablePD7 (27s)
+✔ [164/292] Built ChessBound.R5TableBadS (2.4s)
+✔ [165/292] Built ChessBound.R5TablePD (1.4s)
+✔ [173/292] Built ChessBound.R5TableBadK (62s)
+✔ [174/292] Built ChessBound.R5TableC0 (49s)
+✔ [181/292] Built ChessBound.R5TableC1 (52s)
+✔ [187/292] Built ChessBound.R5TableC2 (47s)
+✔ [191/292] Built ChessBound.R5TableC3 (54s)
+✔ [195/292] Built ChessBound.R5TableC4 (55s)
+✔ [199/292] Built ChessBound.R5TableC5 (48s)
+✔ [203/292] Built ChessBound.R5TableC6 (67s)
+✔ [207/292] Built ChessBound.R5TableC7 (68s)
+✔ [211/292] Built ChessBound.R5TableC8 (65s)
+✔ [215/292] Built ChessBound.R5TableC9 (72s)
+✔ [219/292] Built ChessBound.R5TableC10 (59s)
+✔ [223/292] Built ChessBound.R5TableC11 (55s)
+✔ [227/292] Built ChessBound.R5TableC12 (57s)
+✔ [231/292] Built ChessBound.R5TableC13 (55s)
+✔ [235/292] Built ChessBound.R5TableC14 (57s)
+✔ [239/292] Built ChessBound.R5TableC15 (58s)
+✔ [243/292] Built ChessBound.R5TableC16 (55s)
+✔ [247/292] Built ChessBound.R5TableC17 (48s)
+✔ [251/292] Built ChessBound.R5TableC18 (36s)
+✔ [255/292] Built ChessBound.R5TableC19 (35s)
+✔ [259/292] Built ChessBound.R5TableC20 (27s)
+✔ [263/292] Built ChessBound.R5TableC21 (22s)
+✔ [267/292] Built ChessBound.R5TableC22 (16s)
+✔ [271/292] Built ChessBound.R5TableC23 (13s)
+✔ [275/292] Built ChessBound.R5TableC24 (9.5s)
+✔ [277/292] Built ChessBound.R5TableC25 (6.9s)
+✔ [279/292] Built ChessBound.R5TableC26 (5.3s)
+✔ [281/292] Built ChessBound.R5TableC27 (3.8s)
+✔ [283/292] Built ChessBound.R5TableC28 (2.9s)
+✔ [285/292] Built ChessBound.R5TableC29 (2.2s)
+✔ [287/292] Built ChessBound.R5TableC30 (1.0s)
+⚠ [289/292] Built ChessBound.R5Table (2.3s)
+warning: ChessBound/R5Table.lean:54:64: Variable name `hv` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hv
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [291/292] Built ChessBound.R5TableEnd (1.1s)
+Build completed successfully (292 jobs).

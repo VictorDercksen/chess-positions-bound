@@ -1,0 +1,1421 @@
+tables: 126 ms
+values at the end: 7538 ms
+sizes: 71368 ms
+constants: 54116 ms
+machine step 7: 776 ms
+machine step 6: 984 ms
+machine step 5: 1029 ms
+machine step 4: 875 ms
+machine step 3: 815 ms
+machine step 2: 402 ms
+comparison defined: 39 ms
+comparison: 120 ms
+exact step 6: 51550 ms
+exact step 7: 39626 ms
+U6_0 defined: 2831 ms
+U6_0 checked: 26826 ms
+L6_0 defined: 26953 ms
+L6_0 checked: 27951 ms
+exact step 2: 3672 ms
+exact step 3: 15705 ms
+exact step 4: 41931 ms
+exact step 5: 39955 ms
+block ck000_00, 9 checks: 10832 ms
+block ck000_10, 9 checks: 12289 ms
+block ck000_20, 9 checks: 13832 ms
+block ck000_30, 8 checks: 15215 ms
+block ck000_38, 6 checks: 16333 ms
+block ck000_45, 6 checks: 17242 ms
+block ck000_52, 7 checks: 18030 ms
+block ck000_60, 10 checks: 19136 ms
+block ck000_71, 9 checks: 20645 ms
+block ck000_81, 9 checks: 22142 ms
+block ck000_91, 8 checks: 23484 ms
+class 0, types 0 0 done: 23484 ms
+block ck001_00, 9 checks: 1531 ms
+block ck001_10, 9 checks: 3110 ms
+block ck001_20, 9 checks: 4630 ms
+block ck001_30, 8 checks: 6067 ms
+block ck001_38, 7 checks: 7360 ms
+block ck001_46, 7 checks: 8603 ms
+block ck001_54, 8 checks: 9963 ms
+block ck001_63, 10 checks: 11625 ms
+block ck001_74, 9 checks: 13204 ms
+block ck001_84, 9 checks: 14715 ms
+block ck001_94, 5 checks: 15539 ms
+class 0, types 0 1 done: 15539 ms
+block ck002_00, 9 checks: 1392 ms
+block ck002_10, 8 checks: 2711 ms
+block ck002_18, 8 checks: 4588 ms
+block ck002_27, 7 checks: 6236 ms
+block ck002_35, 7 checks: 7615 ms
+block ck002_43, 7 checks: 8874 ms
+block ck002_51, 8 checks: 10207 ms
+block ck002_60, 12 checks: 12180 ms
+block ck002_73, 8 checks: 13644 ms
+block ck002_82, 8 checks: 14930 ms
+block ck002_91, 8 checks: 16724 ms
+class 0, types 0 2 done: 16724 ms
+block ck003_00, 8 checks: 1920 ms
+block ck003_08, 7 checks: 3732 ms
+block ck003_16, 7 checks: 5667 ms
+block ck003_24, 7 checks: 7496 ms
+block ck003_32, 7 checks: 9374 ms
+block ck003_40, 9 checks: 11421 ms
+block ck003_50, 9 checks: 13272 ms
+block ck003_60, 12 checks: 15812 ms
+block ck003_73, 8 checks: 18040 ms
+block ck003_82, 8 checks: 20400 ms
+block ck003_91, 8 checks: 22420 ms
+class 0, types 0 3 done: 22420 ms
+block ck004_00, 7 checks: 1656 ms
+block ck004_07, 7 checks: 3499 ms
+block ck004_15, 7 checks: 5352 ms
+block ck004_23, 7 checks: 7096 ms
+block ck004_31, 8 checks: 8813 ms
+block ck004_40, 9 checks: 10672 ms
+block ck004_50, 11 checks: 12800 ms
+block ck004_62, 11 checks: 14936 ms
+block ck004_74, 8 checks: 16821 ms
+block ck004_83, 8 checks: 18673 ms
+block ck004_92, 7 checks: 20242 ms
+class 0, types 0 4 done: 20242 ms
+block ck005_00, 7 checks: 1162 ms
+block ck005_07, 7 checks: 2438 ms
+block ck005_15, 8 checks: 3881 ms
+block ck005_24, 8 checks: 5237 ms
+block ck005_33, 9 checks: 6606 ms
+block ck005_43, 14 checks: 8425 ms
+block ck005_58, 12 checks: 10068 ms
+block ck005_73, 8 checks: 11403 ms
+block ck005_82, 9 checks: 12746 ms
+block ck005_92, 7 checks: 13810 ms
+class 0, types 0 5 done: 13810 ms
+block ck006_00, 8 checks: 1108 ms
+block ck006_08, 9 checks: 2480 ms
+block ck006_18, 10 checks: 4051 ms
+block ck006_30, 12 checks: 5509 ms
+block ck006_43, 21 checks: 7916 ms
+block ck006_70, 10 checks: 9115 ms
+block ck006_81, 11 checks: 10324 ms
+block ck006_93, 6 checks: 11000 ms
+class 0, types 0 6 done: 11000 ms
+block ck007_00, 9 checks: 1550 ms
+block ck007_12, 8 checks: 3179 ms
+block ck007_23, 7 checks: 4651 ms
+block ck007_33, 7 checks: 6431 ms
+block ck007_43, 7 checks: 8612 ms
+block ck007_53, 8 checks: 11464 ms
+block ck007_64, 9 checks: 14292 ms
+block ck007_76, 9 checks: 18466 ms
+block ck007_91, 6 checks: 20602 ms
+class 0, types 0 7 done: 20602 ms
+block ck008_00, 9 checks: 2400 ms
+block ck008_12, 8 checks: 4896 ms
+block ck008_23, 8 checks: 7532 ms
+block ck008_34, 8 checks: 10452 ms
+block ck008_45, 9 checks: 12964 ms
+block ck008_60, 11 checks: 16228 ms
+block ck008_74, 8 checks: 18720 ms
+block ck008_85, 9 checks: 21440 ms
+class 0, types 0 8 done: 21441 ms
+block ck010_00, 9 checks: 15502 ms
+block ck010_10, 9 checks: 17584 ms
+block ck010_20, 9 checks: 20253 ms
+block ck010_30, 8 checks: 22136 ms
+block ck010_38, 7 checks: 23906 ms
+block ck010_46, 7 checks: 25650 ms
+block ck010_54, 7 checks: 27207 ms
+block ck010_62, 10 checks: 29286 ms
+block ck010_73, 9 checks: 31407 ms
+block ck010_83, 9 checks: 33534 ms
+block ck010_93, 6 checks: 34926 ms
+class 0, types 1 0 done: 34926 ms
+block ck011_00, 9 checks: 2012 ms
+block ck011_10, 9 checks: 4156 ms
+block ck011_20, 8 checks: 6112 ms
+block ck011_28, 8 checks: 8132 ms
+block ck011_37, 7 checks: 10000 ms
+block ck011_45, 8 checks: 12366 ms
+block ck011_54, 9 checks: 14861 ms
+block ck011_64, 10 checks: 17310 ms
+block ck011_75, 8 checks: 19880 ms
+block ck011_84, 8 checks: 22604 ms
+block ck011_93, 6 checks: 24732 ms
+class 0, types 1 1 done: 24732 ms
+block ck012_00, 8 checks: 3210 ms
+block ck012_08, 8 checks: 5942 ms
+block ck012_17, 8 checks: 8705 ms
+block ck012_26, 8 checks: 11154 ms
+block ck012_35, 8 checks: 13797 ms
+block ck012_44, 9 checks: 16452 ms
+block ck012_54, 13 checks: 20045 ms
+block ck012_68, 7 checks: 22227 ms
+block ck012_76, 9 checks: 24848 ms
+block ck012_86, 9 checks: 27771 ms
+block ck012_96, 3 checks: 28976 ms
+class 0, types 1 2 done: 28976 ms
+block ck013_00, 7 checks: 2492 ms
+block ck013_07, 7 checks: 5292 ms
+block ck013_15, 8 checks: 9040 ms
+block ck013_24, 8 checks: 11992 ms
+block ck013_33, 8 checks: 14776 ms
+block ck013_42, 9 checks: 17740 ms
+block ck013_52, 16 checks: 22835 ms
+block ck013_70, 8 checks: 25715 ms
+block ck013_78, 9 checks: 28944 ms
+block ck013_88, 9 checks: 32103 ms
+block ck013_98, 1 checks: 32584 ms
+class 0, types 1 3 done: 32584 ms
+block ck014_00, 7 checks: 2593 ms
+block ck014_07, 7 checks: 5068 ms
+block ck014_15, 8 checks: 7636 ms
+block ck014_24, 8 checks: 10128 ms
+block ck014_33, 9 checks: 12576 ms
+block ck014_43, 14 checks: 16140 ms
+block ck014_58, 12 checks: 19804 ms
+block ck014_73, 8 checks: 22760 ms
+block ck014_82, 9 checks: 25788 ms
+block ck014_92, 7 checks: 28196 ms
+class 0, types 1 4 done: 28196 ms
+block ck015_00, 8 checks: 2400 ms
+block ck015_08, 9 checks: 4832 ms
+block ck015_18, 10 checks: 7777 ms
+block ck015_30, 11 checks: 11052 ms
+block ck015_42, 19 checks: 15997 ms
+block ck015_64, 11 checks: 19070 ms
+block ck015_78, 10 checks: 21964 ms
+block ck015_90, 9 checks: 25268 ms
+class 0, types 1 5 done: 25268 ms
+block ck016_00, 9 checks: 3309 ms
+block ck016_10, 11 checks: 7019 ms
+block ck016_22, 16 checks: 11508 ms
+block ck016_40, 23 checks: 16006 ms
+block ck016_72, 14 checks: 19320 ms
+block ck016_87, 11 checks: 21728 ms
+class 0, types 1 6 done: 21728 ms
+block ck017_00, 9 checks: 2415 ms
+block ck017_12, 8 checks: 4744 ms
+block ck017_23, 7 checks: 7299 ms
+block ck017_33, 7 checks: 9650 ms
+block ck017_43, 8 checks: 12183 ms
+block ck017_54, 11 checks: 15525 ms
+block ck017_71, 8 checks: 18489 ms
+block ck017_82, 9 checks: 21271 ms
+block ck017_94, 3 checks: 22263 ms
+class 0, types 1 7 done: 22263 ms
+block ck018_00, 8 checks: 2479 ms
+block ck018_11, 8 checks: 5316 ms
+block ck018_22, 8 checks: 8166 ms
+block ck018_33, 9 checks: 10789 ms
+block ck018_45, 9 checks: 13143 ms
+block ck018_60, 12 checks: 17628 ms
+block ck018_75, 9 checks: 21140 ms
+block ck018_90, 7 checks: 23808 ms
+class 0, types 1 8 done: 23808 ms
+block ck020_00, 8 checks: 23929 ms
+block ck020_08, 8 checks: 28012 ms
+block ck020_17, 8 checks: 32240 ms
+block ck020_26, 7 checks: 36381 ms
+block ck020_34, 6 checks: 38220 ms
+block ck020_41, 8 checks: 40649 ms
+block ck020_50, 9 checks: 43440 ms
+block ck020_60, 11 checks: 46630 ms
+block ck020_72, 8 checks: 50756 ms
+block ck020_81, 8 checks: 53821 ms
+block ck020_90, 8 checks: 56440 ms
+block ck020_98, 1 checks: 56796 ms
+class 0, types 2 0 done: 56798 ms
+block ck021_00, 8 checks: 2558 ms
+block ck021_08, 8 checks: 5246 ms
+block ck021_17, 8 checks: 7988 ms
+block ck021_26, 8 checks: 10260 ms
+block ck021_35, 7 checks: 12097 ms
+block ck021_43, 8 checks: 13985 ms
+block ck021_52, 10 checks: 16251 ms
+block ck021_63, 10 checks: 18583 ms
+block ck021_74, 8 checks: 20902 ms
+block ck021_83, 9 checks: 23374 ms
+block ck021_93, 6 checks: 25044 ms
+class 0, types 2 1 done: 25044 ms
+block ck022_00, 8 checks: 2655 ms
+block ck022_08, 8 checks: 5592 ms
+block ck022_17, 8 checks: 7911 ms
+block ck022_26, 8 checks: 9486 ms
+block ck022_35, 9 checks: 11842 ms
+block ck022_45, 12 checks: 15371 ms
+block ck022_58, 12 checks: 19058 ms
+block ck022_72, 8 checks: 21452 ms
+block ck022_81, 9 checks: 23536 ms
+block ck022_91, 8 checks: 25604 ms
+class 0, types 2 2 done: 25604 ms
+block ck023_00, 7 checks: 1830 ms
+block ck023_07, 7 checks: 3933 ms
+block ck023_15, 8 checks: 6427 ms
+block ck023_24, 8 checks: 8448 ms
+block ck023_33, 9 checks: 10598 ms
+block ck023_43, 15 checks: 13814 ms
+block ck023_60, 13 checks: 17089 ms
+block ck023_75, 9 checks: 19378 ms
+block ck023_85, 10 checks: 21642 ms
+block ck023_96, 3 checks: 22266 ms
+class 0, types 2 3 done: 22266 ms
+block ck024_00, 7 checks: 1356 ms
+block ck024_07, 8 checks: 3748 ms
+block ck024_16, 10 checks: 6589 ms
+block ck024_27, 10 checks: 9743 ms
+block ck024_38, 10 checks: 12309 ms
+block ck024_50, 17 checks: 16668 ms
+block ck024_72, 9 checks: 19475 ms
+block ck024_82, 10 checks: 22560 ms
+block ck024_93, 6 checks: 24455 ms
+class 0, types 2 4 done: 24455 ms
+block ck025_00, 9 checks: 2710 ms
+block ck025_10, 10 checks: 5385 ms
+block ck025_21, 15 checks: 11583 ms
+block ck025_37, 17 checks: 17768 ms
+block ck025_60, 15 checks: 22604 ms
+block ck025_80, 13 checks: 26463 ms
+block ck025_94, 5 checks: 28187 ms
+class 0, types 2 5 done: 28187 ms
+block ck026_00, 11 checks: 3617 ms
+block ck026_12, 16 checks: 8516 ms
+block ck026_30, 27 checks: 14780 ms
+block ck026_71, 17 checks: 18486 ms
+block ck026_90, 9 checks: 20287 ms
+class 0, types 2 6 done: 20287 ms
+block ck027_00, 8 checks: 3547 ms
+block ck027_11, 8 checks: 5931 ms
+block ck027_22, 8 checks: 8286 ms
+block ck027_33, 8 checks: 10332 ms
+block ck027_44, 10 checks: 13092 ms
+block ck027_60, 11 checks: 16148 ms
+block ck027_74, 8 checks: 18485 ms
+block ck027_85, 9 checks: 21205 ms
+class 0, types 2 7 done: 21208 ms
+block ck028_00, 8 checks: 2817 ms
+block ck028_11, 8 checks: 5800 ms
+block ck028_22, 9 checks: 9425 ms
+block ck028_34, 10 checks: 13016 ms
+block ck028_50, 15 checks: 17731 ms
+block ck028_71, 9 checks: 22163 ms
+block ck028_83, 10 checks: 26019 ms
+block ck028_96, 1 checks: 26399 ms
+class 0, types 2 8 done: 26403 ms
+block ck030_00, 7 checks: 27545 ms
+block ck030_07, 7 checks: 29864 ms
+block ck030_15, 6 checks: 31962 ms
+block ck030_22, 7 checks: 34077 ms
+block ck030_30, 8 checks: 36963 ms
+block ck030_38, 6 checks: 39261 ms
+block ck030_45, 6 checks: 41188 ms
+block ck030_52, 8 checks: 43569 ms
+block ck030_61, 11 checks: 47596 ms
+block ck030_73, 7 checks: 50319 ms
+block ck030_81, 8 checks: 54692 ms
+block ck030_90, 8 checks: 57993 ms
+block ck030_98, 1 checks: 58816 ms
+class 0, types 3 0 done: 58821 ms
+block ck031_00, 7 checks: 3654 ms
+block ck031_07, 7 checks: 7655 ms
+block ck031_15, 7 checks: 11842 ms
+block ck031_23, 7 checks: 15010 ms
+block ck031_31, 8 checks: 18288 ms
+block ck031_40, 9 checks: 21225 ms
+block ck031_50, 11 checks: 24393 ms
+block ck031_62, 11 checks: 27846 ms
+block ck031_74, 7 checks: 30186 ms
+block ck031_82, 8 checks: 33242 ms
+block ck031_91, 8 checks: 35886 ms
+class 0, types 3 1 done: 35890 ms
+block ck032_00, 7 checks: 3232 ms
+block ck032_07, 7 checks: 5908 ms
+block ck032_15, 7 checks: 8878 ms
+block ck032_23, 8 checks: 11924 ms
+block ck032_32, 8 checks: 14528 ms
+block ck032_41, 10 checks: 17576 ms
+block ck032_52, 16 checks: 22958 ms
+block ck032_71, 8 checks: 26149 ms
+block ck032_80, 9 checks: 30012 ms
+block ck032_90, 9 checks: 35465 ms
+class 0, types 3 2 done: 35465 ms
+block ck033_00, 7 checks: 2505 ms
+block ck033_07, 6 checks: 4747 ms
+block ck033_14, 7 checks: 7408 ms
+block ck033_22, 8 checks: 10965 ms
+block ck033_31, 9 checks: 13744 ms
+block ck033_41, 16 checks: 18620 ms
+block ck033_60, 12 checks: 23020 ms
+block ck033_75, 9 checks: 26116 ms
+block ck033_85, 10 checks: 30276 ms
+block ck033_96, 3 checks: 31512 ms
+class 0, types 3 3 done: 31520 ms
+block ck034_00, 7 checks: 3319 ms
+block ck034_07, 7 checks: 5755 ms
+block ck034_15, 9 checks: 8461 ms
+block ck034_25, 12 checks: 12861 ms
+block ck034_38, 14 checks: 18089 ms
+block ck034_57, 12 checks: 22055 ms
+block ck034_74, 11 checks: 24839 ms
+block ck034_86, 11 checks: 28877 ms
+block ck034_98, 1 checks: 29381 ms
+class 0, types 3 4 done: 29381 ms
+block ck035_00, 9 checks: 2174 ms
+block ck035_10, 10 checks: 4427 ms
+block ck035_21, 16 checks: 8988 ms
+block ck035_40, 21 checks: 14470 ms
+block ck035_73, 15 checks: 18450 ms
+block ck035_90, 9 checks: 20427 ms
+class 0, types 3 5 done: 20427 ms
+block ck036_00, 12 checks: 2867 ms
+block ck036_13, 21 checks: 7897 ms
+block ck036_40, 25 checks: 12892 ms
+block ck036_82, 14 checks: 15565 ms
+class 0, types 3 6 done: 15565 ms
+block ck037_00, 7 checks: 1843 ms
+block ck037_10, 7 checks: 4506 ms
+block ck037_20, 7 checks: 7258 ms
+block ck037_30, 7 checks: 9696 ms
+block ck037_40, 9 checks: 12770 ms
+block ck037_52, 13 checks: 16808 ms
+block ck037_71, 8 checks: 19651 ms
+block ck037_82, 8 checks: 22342 ms
+block ck037_93, 4 checks: 23518 ms
+class 0, types 3 7 done: 23518 ms
+block ck038_00, 7 checks: 2456 ms
+block ck038_10, 8 checks: 5774 ms
+block ck038_21, 8 checks: 8616 ms
+block ck038_32, 12 checks: 12812 ms
+block ck038_50, 15 checks: 19157 ms
+block ck038_72, 9 checks: 23408 ms
+block ck038_84, 10 checks: 27400 ms
+class 0, types 3 8 done: 27400 ms
+values at the end etop00: 7300 ms
+values at the end eBtop00: 5517 ms
+values at the end estop00: 2349 ms
+values at the end ebtop00: 2987 ms
+block ck080_00, 9 checks: 20353 ms
+block ck080_12, 8 checks: 23081 ms
+block ck080_23, 7 checks: 25461 ms
+block ck080_33, 7 checks: 27573 ms
+block ck080_43, 8 checks: 29896 ms
+block ck080_54, 10 checks: 32529 ms
+class 0, types 8 0 done: 32533 ms
+block ck081_00, 8 checks: 2535 ms
+block ck081_11, 8 checks: 5395 ms
+block ck081_22, 8 checks: 8467 ms
+block ck081_33, 9 checks: 11179 ms
+block ck081_45, 9 checks: 13623 ms
+block ck081_60, 7 checks: 15476 ms
+class 0, types 8 1 done: 15476 ms
+block ck082_00, 8 checks: 2471 ms
+block ck082_11, 8 checks: 5333 ms
+block ck082_22, 9 checks: 8480 ms
+block ck082_34, 10 checks: 11483 ms
+block ck082_50, 14 checks: 14839 ms
+class 0, types 8 2 done: 14840 ms
+block ck083_00, 8 checks: 2569 ms
+block ck083_11, 9 checks: 5759 ms
+block ck083_23, 11 checks: 9355 ms
+block ck083_40, 14 checks: 13325 ms
+block ck083_60, 6 checks: 15003 ms
+class 0, types 8 3 done: 15007 ms
+block ck084_00, 8 checks: 2590 ms
+block ck084_11, 10 checks: 6160 ms
+block ck084_24, 12 checks: 9752 ms
+block ck084_42, 16 checks: 14023 ms
+class 0, types 8 4 done: 14023 ms
+block ck085_00, 10 checks: 3003 ms
+block ck085_13, 14 checks: 7140 ms
+block ck085_33, 19 checks: 12684 ms
+class 0, types 8 5 done: 12685 ms
+block ck086_00, 14 checks: 3718 ms
+block ck086_20, 25 checks: 10650 ms
+class 0, types 8 6 done: 10650 ms
+block ck087_00, 9 checks: 2942 ms
+block ck087_12, 8 checks: 5817 ms
+block ck087_23, 9 checks: 9008 ms
+block ck087_35, 9 checks: 11735 ms
+block ck087_50, 14 checks: 15888 ms
+class 0, types 8 7 done: 15889 ms
+block ck088_00, 9 checks: 3294 ms
+block ck088_12, 9 checks: 6702 ms
+block ck088_24, 10 checks: 10133 ms
+block ck088_40, 14 checks: 14128 ms
+block ck088_60, 7 checks: 16151 ms
+class 0, types 8 8 done: 16152 ms
+U6_1 defined: 986 ms
+U6_1 checked: 8654 ms
+L6_1 defined: 8731 ms
+L6_1 checked: 9051 ms
+block ck190_00, 33 checks: 22015 ms
+block ck190_45, 16 checks: 24688 ms
+class 1, types 9 0 done: 24688 ms
+block ck191_00, 33 checks: 5324 ms
+block ck191_45, 16 checks: 8527 ms
+class 1, types 9 1 done: 8527 ms
+block ck192_00, 35 checks: 5972 ms
+block ck192_50, 13 checks: 8450 ms
+class 1, types 9 2 done: 8450 ms
+block ck193_00, 38 checks: 7377 ms
+block ck193_53, 8 checks: 9105 ms
+class 1, types 9 3 done: 9105 ms
+block ck194_00, 43 checks: 9400 ms
+class 1, types 9 4 done: 9401 ms
+block ck195_00, 39 checks: 8143 ms
+class 1, types 9 5 done: 8143 ms
+block ck196_00, 34 checks: 4712 ms
+class 1, types 9 6 done: 4712 ms
+U6_3 defined: 578 ms
+U6_3 checked: 2731 ms
+L6_3 defined: 2763 ms
+L6_3 checked: 2858 ms
+block ck300_00, 49 checks: 17888 ms
+class 3, types 0 0 done: 17889 ms
+block ck301_00, 49 checks: 7956 ms
+class 3, types 0 1 done: 7956 ms
+block ck302_00, 49 checks: 5586 ms
+class 3, types 0 2 done: 5586 ms
+block ck303_00, 48 checks: 4969 ms
+class 3, types 0 3 done: 4969 ms
+block ck304_00, 46 checks: 3681 ms
+class 3, types 0 4 done: 3681 ms
+block ck305_00, 43 checks: 3045 ms
+class 3, types 0 5 done: 3046 ms
+block ck306_00, 39 checks: 3789 ms
+class 3, types 0 6 done: 3789 ms
+block ck040_00, 6 checks: 13571 ms
+block ck040_06, 6 checks: 15157 ms
+block ck040_13, 6 checks: 16426 ms
+block ck040_20, 7 checks: 18505 ms
+block ck040_27, 5 checks: 20425 ms
+block ck040_33, 6 checks: 22173 ms
+block ck040_40, 9 checks: 23949 ms
+block ck040_50, 9 checks: 25642 ms
+block ck040_60, 11 checks: 27932 ms
+block ck040_72, 6 checks: 29474 ms
+block ck040_78, 7 checks: 31312 ms
+block ck040_86, 7 checks: 33148 ms
+block ck040_94, 5 checks: 34420 ms
+class 0, types 4 0 done: 34428 ms
+block ck041_00, 6 checks: 1847 ms
+block ck041_06, 6 checks: 3586 ms
+block ck041_13, 6 checks: 4748 ms
+block ck041_20, 8 checks: 6720 ms
+block ck041_28, 8 checks: 8736 ms
+block ck041_37, 7 checks: 10170 ms
+block ck041_45, 11 checks: 12701 ms
+block ck041_57, 11 checks: 14957 ms
+block ck041_71, 7 checks: 16599 ms
+block ck041_78, 8 checks: 18449 ms
+block ck041_87, 7 checks: 20115 ms
+block ck041_95, 4 checks: 21231 ms
+class 0, types 4 1 done: 21231 ms
+block ck042_00, 7 checks: 1834 ms
+block ck042_07, 6 checks: 3482 ms
+block ck042_14, 7 checks: 5469 ms
+block ck042_22, 8 checks: 7331 ms
+block ck042_31, 8 checks: 9042 ms
+block ck042_40, 12 checks: 11548 ms
+block ck042_53, 14 checks: 14622 ms
+block ck042_72, 8 checks: 16678 ms
+block ck042_81, 9 checks: 18758 ms
+block ck042_91, 8 checks: 20206 ms
+class 0, types 4 2 done: 20207 ms
+block ck043_00, 7 checks: 1359 ms
+block ck043_07, 6 checks: 2835 ms
+block ck043_14, 7 checks: 4277 ms
+block ck043_22, 9 checks: 6262 ms
+block ck043_32, 13 checks: 9004 ms
+block ck043_47, 15 checks: 11599 ms
+block ck043_70, 8 checks: 13324 ms
+block ck043_78, 10 checks: 15977 ms
+block ck043_90, 9 checks: 18475 ms
+class 0, types 4 3 done: 18476 ms
+block ck044_00, 7 checks: 2035 ms
+block ck044_07, 7 checks: 4419 ms
+block ck044_15, 11 checks: 7708 ms
+block ck044_27, 10 checks: 9771 ms
+block ck044_40, 19 checks: 13079 ms
+block ck044_71, 9 checks: 15384 ms
+block ck044_81, 12 checks: 18060 ms
+block ck044_94, 5 checks: 19223 ms
+class 0, types 4 4 done: 19223 ms
+block ck045_00, 9 checks: 2000 ms
+block ck045_10, 13 checks: 5004 ms
+block ck045_24, 25 checks: 11060 ms
+block ck045_70, 15 checks: 14332 ms
+block ck045_87, 10 checks: 15865 ms
+class 0, types 4 5 done: 15865 ms
+block ck046_00, 17 checks: 2782 ms
+block ck046_20, 29 checks: 8497 ms
+block ck046_78, 15 checks: 11875 ms
+class 0, types 4 6 done: 11875 ms
+block ck047_00, 7 checks: 2174 ms
+block ck047_10, 7 checks: 4565 ms
+block ck047_20, 7 checks: 6769 ms
+block ck047_30, 8 checks: 8818 ms
+block ck047_41, 13 checks: 11570 ms
+block ck047_60, 10 checks: 14040 ms
+block ck047_74, 8 checks: 16471 ms
+block ck047_85, 9 checks: 19227 ms
+class 0, types 4 7 done: 19230 ms
+block ck048_00, 7 checks: 1480 ms
+block ck048_10, 8 checks: 3867 ms
+block ck048_21, 9 checks: 7305 ms
+block ck048_33, 12 checks: 9793 ms
+block ck048_51, 13 checks: 12291 ms
+block ck048_73, 11 checks: 14919 ms
+block ck048_90, 7 checks: 17095 ms
+class 0, types 4 8 done: 17096 ms
+block ck050_00, 6 checks: 16331 ms
+block ck050_06, 6 checks: 17432 ms
+block ck050_13, 6 checks: 18358 ms
+block ck050_20, 8 checks: 19663 ms
+block ck050_28, 8 checks: 21280 ms
+block ck050_37, 7 checks: 22487 ms
+block ck050_45, 11 checks: 24338 ms
+block ck050_57, 11 checks: 25893 ms
+block ck050_71, 7 checks: 26908 ms
+block ck050_78, 8 checks: 28183 ms
+block ck050_87, 7 checks: 29532 ms
+block ck050_95, 4 checks: 30209 ms
+class 0, types 5 0 done: 30217 ms
+block ck051_00, 7 checks: 1109 ms
+block ck051_07, 6 checks: 2705 ms
+block ck051_14, 7 checks: 4053 ms
+block ck051_22, 8 checks: 5510 ms
+block ck051_31, 9 checks: 7095 ms
+block ck051_41, 15 checks: 8972 ms
+block ck051_58, 11 checks: 11063 ms
+block ck051_73, 8 checks: 11942 ms
+block ck051_82, 9 checks: 12920 ms
+block ck051_92, 7 checks: 14150 ms
+class 0, types 5 1 done: 14151 ms
+block ck052_00, 7 checks: 1515 ms
+block ck052_07, 7 checks: 3339 ms
+block ck052_15, 11 checks: 5509 ms
+block ck052_27, 11 checks: 7250 ms
+block ck052_40, 21 checks: 10894 ms
+block ck052_70, 9 checks: 12315 ms
+block ck052_80, 11 checks: 13855 ms
+block ck052_92, 7 checks: 15208 ms
+class 0, types 5 2 done: 15208 ms
+block ck053_00, 8 checks: 1237 ms
+block ck053_08, 9 checks: 2624 ms
+block ck053_18, 10 checks: 4064 ms
+block ck053_30, 16 checks: 5705 ms
+block ck053_51, 17 checks: 7549 ms
+block ck053_77, 11 checks: 9036 ms
+block ck053_90, 9 checks: 9909 ms
+class 0, types 5 3 done: 9910 ms
+block ck054_00, 9 checks: 868 ms
+block ck054_10, 12 checks: 2348 ms
+block ck054_23, 23 checks: 4923 ms
+block ck054_60, 16 checks: 6933 ms
+block ck054_84, 12 checks: 8239 ms
+class 0, types 5 4 done: 8239 ms
+block ck055_00, 16 checks: 2011 ms
+block ck055_18, 26 checks: 4838 ms
+block ck055_73, 19 checks: 7139 ms
+class 0, types 5 5 done: 7139 ms
+block ck056_00, 31 checks: 3892 ms
+block ck056_71, 18 checks: 5850 ms
+class 0, types 5 6 done: 5850 ms
+block ck057_00, 7 checks: 1299 ms
+block ck057_10, 8 checks: 2693 ms
+block ck057_21, 9 checks: 4166 ms
+block ck057_33, 11 checks: 5713 ms
+block ck057_50, 14 checks: 7732 ms
+block ck057_73, 11 checks: 10178 ms
+block ck057_90, 7 checks: 11257 ms
+class 0, types 5 7 done: 11257 ms
+block ck058_00, 8 checks: 1392 ms
+block ck058_11, 10 checks: 2927 ms
+block ck058_24, 16 checks: 5357 ms
+block ck058_50, 16 checks: 7590 ms
+block ck058_80, 14 checks: 9428 ms
+class 0, types 5 8 done: 9428 ms
+block ck060_00, 7 checks: 15821 ms
+block ck060_07, 7 checks: 17041 ms
+block ck060_15, 8 checks: 18070 ms
+block ck060_24, 9 checks: 19227 ms
+block ck060_34, 13 checks: 20836 ms
+block ck060_48, 16 checks: 23034 ms
+block ck060_70, 9 checks: 24355 ms
+block ck060_80, 10 checks: 25550 ms
+block ck060_91, 8 checks: 26896 ms
+class 0, types 6 0 done: 26906 ms
+block ck061_00, 8 checks: 1044 ms
+block ck061_08, 9 checks: 2298 ms
+block ck061_18, 10 checks: 3843 ms
+block ck061_30, 16 checks: 6086 ms
+block ck061_48, 16 checks: 8167 ms
+block ck061_72, 10 checks: 9765 ms
+block ck061_83, 14 checks: 11759 ms
+block ck061_98, 1 checks: 12094 ms
+class 0, types 6 1 done: 12095 ms
+block ck062_00, 9 checks: 1920 ms
+block ck062_10, 11 checks: 3267 ms
+block ck062_22, 16 checks: 5844 ms
+block ck062_41, 21 checks: 8667 ms
+block ck062_74, 15 checks: 10648 ms
+block ck062_91, 8 checks: 11801 ms
+class 0, types 6 2 done: 11801 ms
+block ck063_00, 10 checks: 1332 ms
+block ck063_11, 16 checks: 3388 ms
+block ck063_30, 24 checks: 6331 ms
+block ck063_73, 20 checks: 8911 ms
+block ck063_97, 2 checks: 9287 ms
+class 0, types 6 3 done: 9288 ms
+block ck064_00, 17 checks: 1604 ms
+block ck064_20, 29 checks: 4946 ms
+block ck064_78, 15 checks: 6689 ms
+class 0, types 6 4 done: 6689 ms
+block ck065_00, 31 checks: 3861 ms
+block ck065_71, 18 checks: 6851 ms
+class 0, types 6 5 done: 6851 ms
+block ck066_00, 38 checks: 3610 ms
+class 0, types 6 6 done: 3610 ms
+block ck067_00, 8 checks: 1127 ms
+block ck067_11, 11 checks: 2608 ms
+block ck067_25, 15 checks: 4764 ms
+block ck067_50, 16 checks: 6984 ms
+block ck067_80, 14 checks: 8922 ms
+class 0, types 6 7 done: 8922 ms
+block ck068_00, 11 checks: 1746 ms
+block ck068_14, 17 checks: 4466 ms
+block ck068_41, 19 checks: 7149 ms
+block ck068_81, 13 checks: 8742 ms
+class 0, types 6 8 done: 8742 ms
+block ck070_00, 9 checks: 8773 ms
+block ck070_12, 8 checks: 9867 ms
+block ck070_23, 7 checks: 10785 ms
+block ck070_33, 7 checks: 11717 ms
+block ck070_43, 7 checks: 12797 ms
+block ck070_53, 8 checks: 13715 ms
+block ck070_64, 3 checks: 14085 ms
+class 0, types 7 0 done: 14085 ms
+block ck071_00, 9 checks: 1165 ms
+block ck071_12, 8 checks: 2189 ms
+block ck071_23, 8 checks: 3441 ms
+block ck071_34, 8 checks: 4349 ms
+block ck071_45, 9 checks: 5223 ms
+block ck071_60, 7 checks: 5867 ms
+class 0, types 7 1 done: 5867 ms
+block ck072_00, 8 checks: 1216 ms
+block ck072_11, 8 checks: 2296 ms
+block ck072_22, 8 checks: 3312 ms
+block ck072_33, 9 checks: 4326 ms
+block ck072_45, 9 checks: 5164 ms
+block ck072_60, 7 checks: 5816 ms
+class 0, types 7 2 done: 5816 ms
+block ck073_00, 8 checks: 1037 ms
+block ck073_11, 8 checks: 2114 ms
+block ck073_22, 8 checks: 3197 ms
+block ck073_33, 11 checks: 4382 ms
+block ck073_50, 14 checks: 5822 ms
+class 0, types 7 3 done: 5822 ms
+block ck074_00, 7 checks: 744 ms
+block ck074_10, 8 checks: 1616 ms
+block ck074_21, 9 checks: 2595 ms
+block ck074_33, 11 checks: 3644 ms
+block ck074_50, 13 checks: 4796 ms
+class 0, types 7 4 done: 4796 ms
+block ck075_00, 8 checks: 844 ms
+block ck075_11, 10 checks: 1995 ms
+block ck075_24, 12 checks: 3284 ms
+block ck075_42, 16 checks: 4780 ms
+class 0, types 7 5 done: 4780 ms
+block ck076_00, 10 checks: 1078 ms
+block ck076_13, 15 checks: 3331 ms
+block ck076_34, 18 checks: 6186 ms
+class 0, types 7 6 done: 6186 ms
+block ck077_00, 9 checks: 1389 ms
+block ck077_12, 8 checks: 2346 ms
+block ck077_23, 8 checks: 3364 ms
+block ck077_34, 8 checks: 4309 ms
+block ck077_45, 9 checks: 5215 ms
+block ck077_60, 7 checks: 5860 ms
+class 0, types 7 7 done: 5860 ms
+block ck078_00, 9 checks: 974 ms
+block ck078_12, 9 checks: 2121 ms
+block ck078_24, 10 checks: 3375 ms
+block ck078_40, 10 checks: 4481 ms
+block ck078_53, 11 checks: 5752 ms
+class 0, types 7 8 done: 5752 ms
+block ck090_00, 9 checks: 11331 ms
+block ck090_12, 8 checks: 12856 ms
+block ck090_23, 7 checks: 14222 ms
+block ck090_33, 7 checks: 15548 ms
+block ck090_43, 8 checks: 16953 ms
+block ck090_54, 10 checks: 18477 ms
+class 0, types 9 0 done: 18478 ms
+block ck091_00, 8 checks: 1428 ms
+block ck091_11, 8 checks: 3106 ms
+block ck091_22, 8 checks: 4715 ms
+block ck091_33, 9 checks: 6301 ms
+block ck091_45, 9 checks: 7620 ms
+block ck091_60, 7 checks: 8555 ms
+class 0, types 9 1 done: 8555 ms
+block ck092_00, 8 checks: 1366 ms
+block ck092_11, 8 checks: 2838 ms
+block ck092_22, 9 checks: 4443 ms
+block ck092_34, 10 checks: 5943 ms
+block ck092_50, 14 checks: 8022 ms
+class 0, types 9 2 done: 8022 ms
+block ck093_00, 8 checks: 1412 ms
+block ck093_11, 9 checks: 3204 ms
+block ck093_23, 11 checks: 5014 ms
+block ck093_40, 14 checks: 7249 ms
+block ck093_60, 6 checks: 8081 ms
+class 0, types 9 3 done: 8081 ms
+block ck094_00, 8 checks: 1366 ms
+block ck094_11, 10 checks: 3121 ms
+block ck094_24, 12 checks: 5232 ms
+block ck094_42, 16 checks: 7431 ms
+class 0, types 9 4 done: 7431 ms
+block ck095_00, 10 checks: 1647 ms
+block ck095_13, 14 checks: 4104 ms
+block ck095_33, 19 checks: 6936 ms
+class 0, types 9 5 done: 6936 ms
+block ck096_00, 14 checks: 2178 ms
+block ck096_20, 25 checks: 6229 ms
+class 0, types 9 6 done: 6229 ms
+block ck097_00, 9 checks: 1596 ms
+block ck097_12, 8 checks: 3222 ms
+block ck097_23, 9 checks: 4904 ms
+block ck097_35, 9 checks: 6376 ms
+block ck097_50, 14 checks: 8644 ms
+class 0, types 9 7 done: 8644 ms
+block ck098_00, 9 checks: 1618 ms
+block ck098_12, 9 checks: 3371 ms
+block ck098_24, 10 checks: 5219 ms
+block ck098_40, 14 checks: 7500 ms
+block ck098_60, 7 checks: 8548 ms
+class 0, types 9 8 done: 8548 ms
+block ck100_00, 33 checks: 7749 ms
+block ck100_45, 16 checks: 8794 ms
+class 1, types 0 0 done: 8794 ms
+block ck101_00, 32 checks: 1783 ms
+block ck101_44, 17 checks: 2883 ms
+class 1, types 0 1 done: 2883 ms
+block ck102_00, 32 checks: 1975 ms
+block ck102_44, 17 checks: 3203 ms
+class 1, types 0 2 done: 3203 ms
+block ck103_00, 32 checks: 2732 ms
+block ck103_44, 17 checks: 4317 ms
+class 1, types 0 3 done: 4317 ms
+block ck104_00, 33 checks: 2063 ms
+block ck104_45, 15 checks: 2962 ms
+class 1, types 0 4 done: 2962 ms
+block ck105_00, 36 checks: 2429 ms
+block ck105_51, 10 checks: 3090 ms
+class 1, types 0 5 done: 3090 ms
+block ck106_00, 43 checks: 3006 ms
+class 1, types 0 6 done: 3006 ms
+block ck110_00, 32 checks: 7680 ms
+block ck110_44, 17 checks: 8718 ms
+class 1, types 1 0 done: 8718 ms
+block ck111_00, 32 checks: 1881 ms
+block ck111_44, 17 checks: 2915 ms
+class 1, types 1 1 done: 2915 ms
+block ck112_00, 33 checks: 1990 ms
+block ck112_45, 16 checks: 2978 ms
+class 1, types 1 2 done: 2978 ms
+block ck113_00, 35 checks: 2127 ms
+block ck113_50, 13 checks: 2911 ms
+class 1, types 1 3 done: 2911 ms
+block ck114_00, 36 checks: 2338 ms
+block ck114_51, 10 checks: 2943 ms
+class 1, types 1 4 done: 2943 ms
+block ck115_00, 43 checks: 2934 ms
+class 1, types 1 5 done: 2934 ms
+block ck116_00, 39 checks: 2818 ms
+class 1, types 1 6 done: 2818 ms
+block ck120_00, 32 checks: 9370 ms
+block ck120_44, 17 checks: 10914 ms
+class 1, types 2 0 done: 10914 ms
+block ck121_00, 32 checks: 2593 ms
+block ck121_44, 17 checks: 4316 ms
+class 1, types 2 1 done: 4316 ms
+block ck122_00, 35 checks: 3108 ms
+block ck122_50, 13 checks: 13740 ms
+class 1, types 2 2 done: 13740 ms
+block ck123_00, 36 checks: 80939 ms
+block ck123_51, 10 checks: 82214 ms
+class 1, types 2 3 done: 82214 ms
+block ck124_00, 43 checks: 325195 ms
+class 1, types 2 4 done: 325386 ms
+block ck125_00, 39 checks: 385376 ms
+class 1, types 2 5 done: 385476 ms
+block ck126_00, 34 checks: 172674 ms
+class 1, types 2 6 done: 172824 ms
+block ck130_00, 31 checks: 709092 ms
+block ck130_43, 18 checks: 713060 ms
+class 1, types 3 0 done: 713060 ms
+block ck131_00, 33 checks: 5278 ms
+block ck131_45, 15 checks: 6614 ms
+class 1, types 3 1 done: 6614 ms
+block ck132_00, 36 checks: 67377 ms
+block ck132_51, 10 checks: 70485 ms
+class 1, types 3 2 done: 70486 ms
+block ck133_00, 43 checks: 11283 ms
+class 1, types 3 3 done: 11283 ms
+block ck134_00, 39 checks: 7313 ms
+class 1, types 3 4 done: 7313 ms
+block ck135_00, 34 checks: 9333 ms
+class 1, types 3 5 done: 9333 ms
+block ck136_00, 28 checks: 19843 ms
+class 1, types 3 6 done: 19843 ms
+block ck140_00, 32 checks: 160540 ms
+block ck140_44, 16 checks: 164547 ms
+class 1, types 4 0 done: 164547 ms
+block ck141_00, 35 checks: 8361 ms
+block ck141_50, 11 checks: 10820 ms
+class 1, types 4 1 done: 10820 ms
+block ck142_00, 43 checks: 60615 ms
+class 1, types 4 2 done: 60620 ms
+block ck143_00, 39 checks: 9857 ms
+class 1, types 4 3 done: 9857 ms
+block ck144_00, 34 checks: 7034 ms
+class 1, types 4 4 done: 7034 ms
+block ck145_00, 28 checks: 17581 ms
+class 1, types 4 5 done: 17585 ms
+block ck146_00, 21 checks: 7693 ms
+class 1, types 4 6 done: 7693 ms
+block ck150_00, 35 checks: 100358 ms
+block ck150_50, 11 checks: 102747 ms
+class 1, types 5 0 done: 102747 ms
+block ck151_00, 43 checks: 11049 ms
+class 1, types 5 1 done: 11049 ms
+block ck152_00, 39 checks: 43403 ms
+class 1, types 5 2 done: 43407 ms
+block ck153_00, 34 checks: 10182 ms
+class 1, types 5 3 done: 10183 ms
+block ck154_00, 28 checks: 8215 ms
+class 1, types 5 4 done: 8215 ms
+block ck155_00, 21 checks: 5672 ms
+class 1, types 5 5 done: 5672 ms
+block ck156_00, 15 checks: 4514 ms
+class 1, types 5 6 done: 4514 ms
+block ck160_00, 43 checks: 47524 ms
+class 1, types 6 0 done: 47527 ms
+block ck161_00, 39 checks: 10005 ms
+class 1, types 6 1 done: 10005 ms
+block ck162_00, 34 checks: 95960 ms
+class 1, types 6 2 done: 95963 ms
+block ck163_00, 28 checks: 29769 ms
+class 1, types 6 3 done: 29769 ms
+block ck164_00, 21 checks: 46979 ms
+class 1, types 6 4 done: 46983 ms
+block ck165_00, 15 checks: 4549 ms
+class 1, types 6 5 done: 4549 ms
+block ck166_00, 10 checks: 3159 ms
+class 1, types 6 6 done: 3159 ms
+values at the end etop01: 10235 ms
+values at the end eBtop01: 10282 ms
+values at the end estop01: 3543 ms
+values at the end ebtop01: 5164 ms
+block ck170_00, 33 checks: 34233 ms
+block ck170_45, 16 checks: 38885 ms
+class 1, types 7 0 done: 38885 ms
+block ck171_00, 33 checks: 9372 ms
+block ck171_45, 16 checks: 14277 ms
+class 1, types 7 1 done: 14277 ms
+block ck172_00, 33 checks: 9047 ms
+block ck172_45, 16 checks: 12791 ms
+class 1, types 7 2 done: 12791 ms
+block ck173_00, 35 checks: 23423 ms
+block ck173_50, 13 checks: 27414 ms
+class 1, types 7 3 done: 27414 ms
+block ck174_00, 37 checks: 14892 ms
+block ck174_52, 9 checks: 17654 ms
+class 1, types 7 4 done: 17654 ms
+block ck175_00, 43 checks: 14185 ms
+class 1, types 7 5 done: 14185 ms
+block ck176_00, 39 checks: 13584 ms
+class 1, types 7 6 done: 13587 ms
+block ck180_00, 33 checks: 61088 ms
+block ck180_45, 16 checks: 65996 ms
+class 1, types 8 0 done: 65996 ms
+block ck181_00, 33 checks: 10701 ms
+block ck181_45, 16 checks: 16572 ms
+class 1, types 8 1 done: 16572 ms
+block ck182_00, 35 checks: 13108 ms
+block ck182_50, 13 checks: 17449 ms
+class 1, types 8 2 done: 17449 ms
+block ck183_00, 38 checks: 12956 ms
+block ck183_53, 8 checks: 16363 ms
+class 1, types 8 3 done: 16363 ms
+block ck184_00, 43 checks: 19073 ms
+class 1, types 8 4 done: 19074 ms
+block ck185_00, 39 checks: 14650 ms
+class 1, types 8 5 done: 14651 ms
+block ck186_00, 34 checks: 14776 ms
+class 1, types 8 6 done: 14776 ms
+U6_2 defined: 1626 ms
+U6_2 checked: 30189 ms
+L6_2 defined: 30301 ms
+L6_2 checked: 31133 ms
+automaton 02: cut 2, inner states 92, blocks 17: 171823315 ms
+automaton 03: cut 2, inner states 117, blocks 19: 171832781 ms
+tables: 279 ms
+values at the end: 15319 ms
+sizes: 556592 ms
+constants: 120694 ms
+machine step 7: 1205 ms
+machine step 6: 1639 ms
+machine step 5: 1508 ms
+machine step 4: 1693 ms
+machine step 3: 1235 ms
+machine step 2: 844 ms
+comparison defined: 56 ms
+comparison: 243 ms
+tables: 239 ms
+values at the end: 20771 ms
+sizes: 109720 ms
+constants: 92748 ms
+machine step 7: 1219 ms
+machine step 6: 1336 ms
+machine step 5: 1432 ms
+machine step 4: 1466 ms
+machine step 3: 1410 ms
+machine step 2: 784 ms
+comparison defined: 73 ms
+comparison: 251 ms
+F2, table 7, arguments: 1270 ms
+F2, table 7: 3454 ms
+F2, table 6, arguments: 1347 ms
+F2, table 6: 5788 ms
+F2, table 5, arguments: 1567 ms
+F2, table 5: 6119 ms
+F2, table 4, arguments: 1005 ms
+F2, table 4: 4673 ms
+F2, table 3, arguments: 917 ms
+F2, table 3: 3372 ms
+F2, table 2, arguments: 547 ms
+F2, table 2: 2605 ms
+F2, table 1, arguments: 482 ms
+F2, table 1: 1814 ms
+F2, table 0, arguments: 36 ms
+F2, table 0: 80 ms
+values at the end gtop22: 9852 ms
+values at the end htop22: 9551 ms
+values at the end utop22: 4055 ms
+values at the end vtop22: 5091 ms
+automaton 04: cut 2, inner states 117, blocks 19: 173161889 ms
+automaton 05: cut 2, inner states 106, blocks 18: 173184732 ms
+automaton 20: cut 3, inner states 112, blocks 19: 173205040 ms
+automaton 27: cut 3, inner states 139, blocks 22: 173270197 ms
+automaton 30: cut 4, inner states 147, blocks 22: 173306753 ms
+automaton 37: cut 4, inner states 174, blocks 26: 173451265 ms
+X44_02 file 7, evaluations 1: 173458565 ms
+X44_02 file 6, evaluations 1: 173458722 ms
+X44_02 file 5, evaluations 1: 173458937 ms
+X44_02 file 4, evaluations 5, stored: 173460863 ms
+X44_02 file 3, evaluations 9, stored: 173463368 ms
+X44_02 file 2, evaluations 27, stored: 173468916 ms
+X44_02 file 1, evaluations 8: 173472205 ms
+X44_02 file 0, evaluations 2: 173472414 ms
+X44_02: ms for numbers, packing, functions, tables, checks #[3987, 0, 2280, 68, 4713, 0]: 173472414 ms
+U44_02 file 4, evaluations 2: 173476807 ms
+U44_02 file 3, evaluations 2, stored: 173477688 ms
+U44_02 file 2, evaluations 2: 173477822 ms
+U44_02 file 1, evaluations 1: 173477993 ms
+U44_02 file 0, evaluations 1: 173478047 ms
+U44_02: ms for numbers, packing, functions, tables, checks #[286, 0, 225, 7, 1506, 0]: 173478047 ms
+s8_44_02 2225007548234373299773807287849337518818 larger factor for all shapes; old term 1202 ppm, z 6: 173478822 ms
+X44_03 file 7, evaluations 1: 173482833 ms
+X44_03 file 6, evaluations 1: 173482923 ms
+X44_03 file 5, evaluations 1: 173483103 ms
+X44_03 file 4, evaluations 5, stored: 173485223 ms
+X44_03 file 3, evaluations 11, stored: 173488807 ms
+X44_03 file 2, evaluations 34, stored: 173500024 ms
+X44_03 file 1, evaluations 10: 173509477 ms
+X44_03 file 0, evaluations 2: 173510314 ms
+X44_03: ms for numbers, packing, functions, tables, checks #[7606, 0, 4180, 98, 9487, 0]: 173510314 ms
+U44_03 file 4, evaluations 2: 173522138 ms
+U44_03 file 3, evaluations 2, stored: 173523280 ms
+U44_03 file 2, evaluations 2: 173523489 ms
+U44_03 file 1, evaluations 1: 173523701 ms
+U44_03 file 0, evaluations 1: 173523794 ms
+U44_03: ms for numbers, packing, functions, tables, checks #[444, 0, 338, 8, 3496, 0]: 173523794 ms
+Y1_44_03 file 7, evaluations 1: 173531037 ms
+Y1_44_03 file 6, evaluations 1: 173531352 ms
+Y1_44_03 file 5, evaluations 1: 173531578 ms
+Y1_44_03 file 4, evaluations 3: 173531882 ms
+Y1_44_03 file 3, evaluations 7, stored: 173535398 ms
+Y1_44_03 file 2, evaluations 20, stored: 173541689 ms
+Y1_44_03 file 1, evaluations 9: 173544313 ms
+Y1_44_03 file 0, evaluations 1: 173544622 ms
+Y1_44_03: ms for numbers, packing, functions, tables, checks #[2779, 0, 2686, 50, 6121, 0]: 173544622 ms
+Y0_44_03 file 7, evaluations 1: 173555561 ms
+Y0_44_03 file 6, evaluations 1: 173555733 ms
+Y0_44_03 file 5, evaluations 1: 173555935 ms
+Y0_44_03 file 4, evaluations 3: 173556306 ms
+Y0_44_03 file 3, evaluations 7, stored: 173560064 ms
+Y0_44_03 file 2, evaluations 20, stored: 173565832 ms
+Y0_44_03 file 1, evaluations 9: 173568451 ms
+Y0_44_03 file 0, evaluations 1: 173568857 ms
+Y0_44_03: ms for numbers, packing, functions, tables, checks #[2610, 0, 2486, 52, 6750, 0]: 173568857 ms
+s8_44_03 2939914025298518695911246200914394921042 surplus 2860 ppm, 4/1; old term 1309 ppm, z 6: 173585548 ms
+X44_04 file 7, evaluations 1: 173592287 ms
+X44_04 file 6, evaluations 1: 173592533 ms
+X44_04 file 5, evaluations 1: 173592822 ms
+X44_04 file 4, evaluations 5, stored: 173595424 ms
+X44_04 file 3, evaluations 11, stored: 173602133 ms
+X44_04 file 2, evaluations 34, stored: 173614853 ms
+X44_04 file 1, evaluations 10: 173623753 ms
+X44_04 file 0, evaluations 2: 173624517 ms
+X44_04: ms for numbers, packing, functions, tables, checks #[9176, 0, 5092, 112, 11809, 0]: 173624517 ms
+U44_04 file 4, evaluations 2: 173635793 ms
+U44_04 file 3, evaluations 2, stored: 173637317 ms
+U44_04 file 2, evaluations 2: 173637514 ms
+U44_04 file 1, evaluations 1: 173637706 ms
+U44_04 file 0, evaluations 1: 173637809 ms
+U44_04: ms for numbers, packing, functions, tables, checks #[468, 0, 314, 14, 3421, 0]: 173637809 ms
+Y1_44_04 file 7, evaluations 1: 173643729 ms
+Y1_44_04 file 6, evaluations 1: 173643866 ms
+Y1_44_04 file 5, evaluations 1: 173644073 ms
+Y1_44_04 file 4, evaluations 3: 173644329 ms
+Y1_44_04 file 3, evaluations 7, stored: 173647385 ms
+Y1_44_04 file 2, evaluations 20, stored: 173652913 ms
+Y1_44_04 file 1, evaluations 9: 173655391 ms
+Y1_44_04 file 0, evaluations 1: 173655704 ms
+Y1_44_04: ms for numbers, packing, functions, tables, checks #[2263, 0, 2626, 76, 4943, 0]: 173655704 ms
+Y0_44_04 file 7, evaluations 1: 173665305 ms
+Y0_44_04 file 6, evaluations 1: 173665569 ms
+Y0_44_04 file 5, evaluations 1: 173665745 ms
+Y0_44_04 file 4, evaluations 3: 173665896 ms
+Y0_44_04 file 3, evaluations 7, stored: 173668007 ms
+Y0_44_04 file 2, evaluations 20, stored: 173672008 ms
+Y0_44_04 file 1, evaluations 9: 173674915 ms
+Y0_44_04 file 0, evaluations 1: 173678066 ms
+Y0_44_04: ms for numbers, packing, functions, tables, checks #[2063, 0, 3932, 26, 4824, 0]: 173678066 ms
+s8_44_04 2377691015700959359710403683691951732818 surplus 3987 ppm, 4/1; old term 2321 ppm, z 6: 173712404 ms
+X44_05 file 7, evaluations 1: 173719838 ms
+X44_05 file 6, evaluations 1: 173720166 ms
+X44_05 file 5, evaluations 1: 173720546 ms
+X44_05 file 4, evaluations 5, stored: 173724625 ms
+X44_05 file 3, evaluations 9, stored: 173730213 ms
+X44_05 file 2, evaluations 27, stored: 173741884 ms
+X44_05 file 1, evaluations 9: 173750977 ms
+X44_05 file 0, evaluations 2: 173751665 ms
+X44_05: ms for numbers, packing, functions, tables, checks #[8992, 0, 4608, 134, 31906, 0]: 173751665 ms
+U44_05 file 4, evaluations 2: 173823266 ms
+U44_05 file 3, evaluations 2, stored: 173854354 ms
+U44_05 file 2, evaluations 2: 173856306 ms
+U44_05 file 1, evaluations 1: 173861947 ms
+U44_05 file 0, evaluations 1: 173864059 ms
+U44_05: ms for numbers, packing, functions, tables, checks #[8808, 0, 5397, 550, 24120, 0]: 173864059 ms
+Y1_44_05 file 7, evaluations 1: 173970182 ms
+Y1_44_05 file 6, evaluations 1: 173972838 ms
+Y1_44_05 file 5, evaluations 1: 173974596 ms
+Y1_44_05 file 4, evaluations 3: 173979387 ms
+Y1_44_05 file 3, evaluations 6, stored: 173984148 ms
+Y1_44_05 file 2, evaluations 16: 173985535 ms
+Y1_44_05 file 1, evaluations 8, stored: 173998369 ms
+Y1_44_05 file 0, evaluations 1: 173998669 ms
+Y1_44_05: ms for numbers, packing, functions, tables, checks #[10158, 0, 7041, 33, 13246, 0]: 173998670 ms
+Y0_44_05 file 7, evaluations 1: 174006090 ms
+Y0_44_05 file 6, evaluations 1: 174006258 ms
+Y0_44_05 file 5, evaluations 1: 174006467 ms
+Y0_44_05 file 4, evaluations 3: 174006781 ms
+Y0_44_05 file 3, evaluations 6, stored: 174009016 ms
+Y0_44_05 file 2, evaluations 16: 174009932 ms
+Y0_44_05 file 1, evaluations 8, stored: 174019381 ms
+Y0_44_05 file 0, evaluations 1: 174019682 ms
+Y0_44_05: ms for numbers, packing, functions, tables, checks #[2152, 0, 1619, 25, 6596, 0]: 174019683 ms
+s8_44_05 3231627314522549384250906119545830475039 surplus 2585 ppm, 4/1; old term 1446 ppm, z 6: 174034381 ms
+X44_20 file 7, evaluations 1: 174040016 ms
+X44_20 file 6, evaluations 5, stored: 174042053 ms
+X44_20 file 5, evaluations 9, stored: 174081296 ms
+X44_20 file 4, evaluations 17, stored: 174097593 ms
+X44_20 file 3, evaluations 19, stored: 174189497 ms
+X44_20 file 2, evaluations 14, stored: 174201693 ms
+X44_20 file 1, evaluations 6: 174211682 ms
+X44_20 file 0, evaluations 1: 174212266 ms
+X44_20: ms for numbers, packing, functions, tables, checks #[15428, 0, 28913, 1395, 94635, 0]: 174212266 ms
+U44_20 file 6, evaluations 2: 174219967 ms
+U44_20 file 5, evaluations 2, stored: 174222069 ms
+U44_20 file 4, evaluations 2: 174222441 ms
+U44_20 file 3, evaluations 1, stored: 174224436 ms
+U44_20 file 2, evaluations 2: 174224637 ms
+U44_20 file 1, evaluations 2, stored: 174226032 ms
+U44_20 file 0, evaluations 1: 174226192 ms
+U44_20: ms for numbers, packing, functions, tables, checks #[1029, 0, 653, 38, 5186, 0]: 174226192 ms
+s8_44_20 2407326700615714634370348659920475846083 larger factor for all shapes; old term 2446 ppm, z 6: 174227020 ms
+X44_27 file 7, evaluations 1: 174237021 ms
+X44_27 file 6, evaluations 5, stored: 174240708 ms
+X44_27 file 5, evaluations 9, stored: 174250016 ms
+X44_27 file 4, evaluations 18, stored: 174271021 ms
+X44_27 file 3, evaluations 22, stored: 174302955 ms
+X44_27 file 2, evaluations 20, stored: 174317730 ms
+X44_27 file 1, evaluations 10: 174320140 ms
+X44_27 file 0, evaluations 1: 174320662 ms
+X44_27: ms for numbers, packing, functions, tables, checks #[15085, 0, 6487, 466, 35462, 0]: 174320668 ms
+U44_27 file 6, evaluations 2: 174335684 ms
+U44_27 file 5, evaluations 2, stored: 174336565 ms
+U44_27 file 4, evaluations 2: 174336742 ms
+U44_27 file 3, evaluations 1, stored: 174337636 ms
+U44_27 file 2, evaluations 2: 174337755 ms
+U44_27 file 1, evaluations 2, stored: 174338469 ms
+U44_27 file 0, evaluations 1: 174338517 ms
+U44_27: ms for numbers, packing, functions, tables, checks #[543, 0, 299, 17, 4044, 0]: 174338517 ms
+Y1_44_27 file 7, evaluations 1: 174346990 ms
+Y1_44_27 file 6, evaluations 3: 174347549 ms
+Y1_44_27 file 5, evaluations 6: 174349089 ms
+Y1_44_27 file 4, evaluations 12, stored: 174359845 ms
+Y1_44_27 file 3, evaluations 22, stored: 174437439 ms
+Y1_44_27 file 2, evaluations 9: 174439251 ms
+Y1_44_27 file 1, evaluations 4: 174440303 ms
+Y1_44_27 file 0, evaluations 1: 174440508 ms
+Y1_44_27: ms for numbers, packing, functions, tables, checks #[5011, 0, 5628, 143, 64344, 0]: 174440509 ms
+Y0_44_27 file 7, evaluations 1: 174454097 ms
+Y0_44_27 file 6, evaluations 3: 174454437 ms
+Y0_44_27 file 5, evaluations 6: 174455277 ms
+Y0_44_27 file 4, evaluations 12, stored: 174462488 ms
+Y0_44_27 file 3, evaluations 22, stored: 174477231 ms
+Y0_44_27 file 2, evaluations 9: 174479748 ms
+Y0_44_27 file 1, evaluations 4: 174481247 ms
+Y0_44_27 file 0, evaluations 1: 174481477 ms
+Y0_44_27: ms for numbers, packing, functions, tables, checks #[5123, 0, 4373, 138, 16017, 0]: 174481477 ms
+s8_44_27 5193261622688136314372473885770851528213 surplus 2941 ppm, 4/1; old term 5021 ppm, z 6: 174506430 ms
+X44_30 file 7, evaluations 5, stored: 174516056 ms
+X44_30 file 6, evaluations 9, stored: 174526088 ms
+X44_30 file 5, evaluations 17, stored: 174550134 ms
+X44_30 file 4, evaluations 19, stored: 174580777 ms
+X44_30 file 3, evaluations 24, stored: 174677070 ms
+X44_30 file 2, evaluations 12, stored: 174690673 ms
+X44_30 file 1, evaluations 6: 174693162 ms
+X44_30 file 0, evaluations 1: 174693782 ms
+X44_30: ms for numbers, packing, functions, tables, checks #[29425, 0, 27483, 1678, 95756, 0]: 174693782 ms
+U44_30 file 7, evaluations 2: 174704056 ms
+U44_30 file 6, evaluations 2, stored: 174705964 ms
+U44_30 file 5, evaluations 2: 174706525 ms
+U44_30 file 4, evaluations 1, stored: 174708844 ms
+U44_30 file 3, evaluations 2: 174709142 ms
+U44_30 file 2, evaluations 2, stored: 174710708 ms
+U44_30 file 1, evaluations 2: 174711084 ms
+U44_30 file 0, evaluations 1: 174711229 ms
+U44_30: ms for numbers, packing, functions, tables, checks #[1409, 0, 896, 31, 6004, 0]: 174711229 ms
+Y1_44_30 file 7, evaluations 3: 174719689 ms
+Y1_44_30 file 6, evaluations 6: 174720531 ms
+Y1_44_30 file 5, evaluations 11, stored: 174727484 ms
+Y1_44_30 file 4, evaluations 19, stored: 174735297 ms
+Y1_44_30 file 3, evaluations 11: 174738305 ms
+Y1_44_30 file 2, evaluations 6: 174739347 ms
+Y1_44_30 file 1, evaluations 3: 174739981 ms
+Y1_44_30 file 0, evaluations 1: 174740148 ms
+Y1_44_30: ms for numbers, packing, functions, tables, checks #[5177, 0, 4025, 128, 8287, 0]: 174740148 ms
+X44_02 file 7, evaluations 1: 174823549 ms
+X44_02 file 6, evaluations 1: 174823953 ms
+X44_02 file 5, evaluations 1: 174824111 ms
+X44_02 file 4, evaluations 5, stored: 174829720 ms
+X44_02 file 3, evaluations 9, stored: 174837148 ms
+J2, table 7, arguments: 250 ms
+J2, table 7: 674 ms
+J2, table 6, arguments: 262 ms
+J2, table 6: 1216 ms
+J2, table 5, arguments: 259 ms
+J2, table 5: 1270 ms
+J2, table 4, arguments: 224 ms
+J2, table 4: 982 ms
+J2, table 3, arguments: 189 ms
+J2, table 3: 818 ms
+J2, table 2, arguments: 105 ms
+J2, table 2: 496 ms
+J2, table 1, arguments: 89 ms
+J2, table 1: 387 ms
+J2, table 0, arguments: 7 ms
+J2, table 0: 16 ms
+block ck200_00, 22 checks: 292222 ms
+block ck200_31, 19 checks: 454889 ms
+block ck200_56, 8 checks: 521649 ms
+class 2, types 0 0 done: 521657 ms
+block ck201_00, 21 checks: 137288 ms
+block ck201_30, 19 checks: 344658 ms
+block ck201_55, 9 checks: 450368 ms
+class 2, types 0 1 done: 450368 ms
+block ck202_00, 21 checks: 152240 ms
+block ck202_30, 21 checks: 199770 ms
+block ck202_60, 7 checks: 209152 ms
+class 2, types 0 2 done: 209152 ms
+block ck203_00, 21 checks: 87785 ms
+block ck203_30, 21 checks: 92991 ms
+block ck203_60, 7 checks: 94654 ms
+class 2, types 0 3 done: 94654 ms
+block ck204_00, 21 checks: 46233 ms
+block ck204_30, 23 checks: 174050 ms
+block ck204_62, 4 checks: 192602 ms
+class 2, types 0 4 done: 192602 ms
+block ck205_00, 21 checks: 92988 ms
+block ck205_30, 25 checks: 183613 ms
+class 2, types 0 5 done: 183748 ms
+block ck206_00, 24 checks: 139253 ms
+block ck206_33, 19 checks: 207328 ms
+class 2, types 0 6 done: 207328 ms
+block ck210_00, 21 checks: 58346 ms
+block ck210_30, 19 checks: 71990 ms
+block ck210_55, 9 checks: 78253 ms
+class 2, types 1 0 done: 78255 ms
+block ck211_00, 21 checks: 13878 ms
+block ck211_30, 21 checks: 29258 ms
+block ck211_60, 7 checks: 34046 ms
+class 2, types 1 1 done: 34046 ms
+block ck212_00, 21 checks: 12936 ms
+block ck212_30, 21 checks: 27756 ms
+block ck212_60, 7 checks: 33360 ms
+class 2, types 1 2 done: 33360 ms
+block ck213_00, 21 checks: 15957 ms
+block ck213_30, 24 checks: 34561 ms
+block ck213_63, 3 checks: 36540 ms
+class 2, types 1 3 done: 36540 ms
+block ck214_00, 21 checks: 15353 ms
+block ck214_30, 25 checks: 31268 ms
+class 2, types 1 4 done: 31268 ms
+block ck215_00, 24 checks: 12106 ms
+block ck215_33, 19 checks: 22353 ms
+class 2, types 1 5 done: 22353 ms
+block ck216_00, 29 checks: 20167 ms
+block ck216_42, 10 checks: 29131 ms
+class 2, types 1 6 done: 29139 ms
+block ck220_00, 21 checks: 83926 ms
+block ck220_30, 20 checks: 104496 ms
+block ck220_56, 8 checks: 112851 ms
+class 2, types 2 0 done: 112851 ms
+block ck221_00, 21 checks: 19264 ms
+block ck221_30, 21 checks: 42558 ms
+block ck221_60, 7 checks: 48339 ms
+class 2, types 2 1 done: 48339 ms
+block ck222_00, 21 checks: 23064 ms
+block ck222_30, 24 checks: 49075 ms
+block ck222_63, 3 checks: 52040 ms
+class 2, types 2 2 done: 52040 ms
+block ck223_00, 21 checks: 20700 ms
+block ck223_30, 25 checks: 44152 ms
+class 2, types 2 3 done: 44156 ms
+block ck224_00, 23 checks: 21924 ms
+block ck224_32, 20 checks: 45496 ms
+class 2, types 2 4 done: 45496 ms
+block ck225_00, 28 checks: 33937 ms
+block ck225_41, 11 checks: 47092 ms
+class 2, types 2 5 done: 47092 ms
+block ck226_00, 34 checks: 38068 ms
+class 2, types 2 6 done: 38068 ms
+block ck230_00, 20 checks: 79307 ms
+block ck230_26, 19 checks: 100163 ms
+block ck230_54, 10 checks: 108311 ms
+class 2, types 3 0 done: 108311 ms
+block ck231_00, 21 checks: 22218 ms
+block ck231_30, 23 checks: 47116 ms
+block ck231_62, 4 checks: 50896 ms
+class 2, types 3 1 done: 50896 ms
+block ck232_00, 21 checks: 21397 ms
+block ck232_30, 25 checks: 50932 ms
+class 2, types 3 2 done: 50940 ms
+block ck233_00, 22 checks: 22088 ms
+block ck233_31, 21 checks: 45552 ms
+class 2, types 3 3 done: 45552 ms
+block ck234_00, 27 checks: 30557 ms
+block ck234_40, 12 checks: 44664 ms
+class 2, types 3 4 done: 44664 ms
+block ck235_00, 34 checks: 38697 ms
+class 2, types 3 5 done: 38708 ms
+block ck236_00, 28 checks: 33376 ms
+class 2, types 3 6 done: 33376 ms
+block ck240_00, 20 checks: 83608 ms
+block ck240_26, 22 checks: 103406 ms
+block ck240_60, 6 checks: 107053 ms
+class 2, types 4 0 done: 107053 ms
+block ck241_00, 21 checks: 16668 ms
+block ck241_30, 25 checks: 41640 ms
+class 2, types 4 1 done: 41640 ms
+block ck242_00, 22 checks: 17368 ms
+block ck242_31, 21 checks: 30213 ms
+class 2, types 4 2 done: 30213 ms
+block ck243_00, 27 checks: 21047 ms
+block ck243_40, 12 checks: 28000 ms
+class 2, types 4 3 done: 28000 ms
+block ck244_00, 34 checks: 29623 ms
+class 2, types 4 4 done: 29623 ms
+block ck245_00, 28 checks: 26216 ms
+class 2, types 4 5 done: 26216 ms
+block ck246_00, 21 checks: 20436 ms
+class 2, types 4 6 done: 20436 ms
+block ck250_00, 21 checks: 42291 ms
+block ck250_30, 25 checks: 57514 ms
+class 2, types 5 0 done: 57515 ms
+block ck251_00, 22 checks: 13144 ms
+block ck251_31, 21 checks: 26181 ms
+class 2, types 5 1 done: 26181 ms
+block ck252_00, 27 checks: 13625 ms
+block ck252_40, 12 checks: 18145 ms
+class 2, types 5 2 done: 18145 ms
+block ck253_00, 34 checks: 24176 ms
+class 2, types 5 3 done: 24176 ms
+block ck254_00, 28 checks: 29812 ms
+class 2, types 5 4 done: 29812 ms
+block ck255_00, 21 checks: 12672 ms
+class 2, types 5 5 done: 12672 ms
+block ck256_00, 15 checks: 8644 ms
+class 2, types 5 6 done: 8644 ms
+block ck260_00, 22 checks: 46329 ms
+block ck260_31, 21 checks: 57960 ms
+class 2, types 6 0 done: 57960 ms
+block ck261_00, 27 checks: 28544 ms
+block ck261_40, 12 checks: 41948 ms
+class 2, types 6 1 done: 41949 ms
+block ck262_00, 34 checks: 39171 ms
+class 2, types 6 2 done: 39171 ms
+block ck263_00, 28 checks: 32316 ms
+class 2, types 6 3 done: 32316 ms
+block ck264_00, 21 checks: 23152 ms
+class 2, types 6 4 done: 23152 ms
+block ck265_00, 15 checks: 13256 ms
+class 2, types 6 5 done: 13256 ms
+block ck266_00, 10 checks: 8890 ms
+class 2, types 6 6 done: 8890 ms
+block ck310_00, 49 checks: 65040 ms
+class 3, types 1 0 done: 65040 ms
+block ck311_00, 49 checks: 20912 ms
+class 3, types 1 1 done: 20912 ms
+block ck312_00, 48 checks: 27814 ms
+class 3, types 1 2 done: 27815 ms
+block ck313_00, 46 checks: 32204 ms
+class 3, types 1 3 done: 32204 ms
+block ck314_00, 43 checks: 31031 ms
+class 3, types 1 4 done: 31043 ms
+block ck315_00, 39 checks: 27794 ms
+class 3, types 1 5 done: 27794 ms
+block ck316_00, 34 checks: 30148 ms
+class 3, types 1 6 done: 30148 ms
+block ck320_00, 49 checks: 70696 ms
+class 3, types 2 0 done: 70696 ms
+block ck321_00, 48 checks: 22803 ms
+class 3, types 2 1 done: 22803 ms
+block ck322_00, 46 checks: 22189 ms
+class 3, types 2 2 done: 22189 ms
+block ck323_00, 43 checks: 13332 ms
+class 3, types 2 3 done: 13332 ms
+block ck324_00, 39 checks: 11571 ms
+class 3, types 2 4 done: 11572 ms
+block ck325_00, 34 checks: 10251 ms
+class 3, types 2 5 done: 10251 ms
+block ck326_00, 28 checks: 10220 ms
+class 3, types 2 6 done: 10220 ms
+block ck330_00, 48 checks: 94609 ms
+class 3, types 3 0 done: 94609 ms
+block ck331_00, 46 checks: 21063 ms
+class 3, types 3 1 done: 21063 ms
+block ck332_00, 43 checks: 21628 ms
+class 3, types 3 2 done: 21631 ms
+block ck333_00, 39 checks: 20579 ms
+class 3, types 3 3 done: 20579 ms
+block ck334_00, 34 checks: 20250 ms
+class 3, types 3 4 done: 20250 ms
+block ck335_00, 28 checks: 10923 ms
+class 3, types 3 5 done: 10923 ms
+block ck336_00, 21 checks: 7856 ms
+class 3, types 3 6 done: 7856 ms

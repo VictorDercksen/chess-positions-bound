@@ -1,0 +1,12 @@
+# S1, at kd, by type: line weight, knight weight, limits for orthogonal, diagonal, knight flags
+S1 kd 0 0.92 0.96 2 1 2
+S1 kd 1 0.905 0.945 3 2 3
+S1 kd 2 0.89 0.945 3 2 4
+S1 kd 3 0.875 0.93 4 4 4
+S1 kd 4 0.86 0.923 4 4 6
+S1 kd 5 0.86 0.93 4 4 8
+S1 km all 0.75 0.875
+S2 kd all 0.765625 0.875
+S2 km all 0.75 0.875
+# castling table: kd 0.875 0.9375, km 0.75 0.875, adjacent squares only
+# en passant: weights of S1

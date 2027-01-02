@@ -1,0 +1,82 @@
+start 2026-12-29 02:06:58 432 modules
+E7CPNum: 179 s, peak 1.44 GB, own 0.50 GB, rc 0, 0.8 MB
+E7CPL: 10 s, peak 1.46 GB, own 0.09 GB, rc 0, 4.5 MB
+E7CPU6: 98 s, peak 1.48 GB, own 0.16 GB, rc 0, 4.7 MB
+E7CPU7: 79 s, peak 1.53 GB, own 0.14 GB, rc 0, 4.0 MB
+E7CPT0: 79 s, peak 1.58 GB, own 0.58 GB, rc 0, 40.4 MB
+E7CPU2: 45 s, peak 1.42 GB, own 0.13 GB, rc 0, 1.0 MB
+E7CPU3: 51 s, peak 1.44 GB, own 0.13 GB, rc 0, 2.7 MB
+E7CPU4: 77 s, peak 1.47 GB, own 0.14 GB, rc 0, 3.9 MB
+E7CPU5: 77 s, peak 1.47 GB, own 0.13 GB, rc 0, 4.5 MB
+E7CPB00: 211 s, peak 1.77 GB, own 0.75 GB, rc 0, 1.8 MB
+E7CPB01: 296 s, peak 1.63 GB, own 0.75 GB, rc 0, 1.8 MB
+E7CPB02: 310 s, peak 1.49 GB, own 0.73 GB, rc 0, 1.8 MB
+E7CPB03: 339 s, peak 1.52 GB, own 0.66 GB, rc 0, 1.7 MB
+E7Top00: 36 s, peak 1.04 GB, own 0.28 GB, rc 0, 13.4 MB
+stopped by e7.stop
+done 2026-12-29 02:42:49, not compiled: none
+start 2026-12-29 02:52:30 418 modules
+E7CPB08: 196 s, peak 1.49 GB, own 0.77 GB, rc 0, 1.1 MB
+E7CPT1: 71 s, peak 1.50 GB, own 0.27 GB, rc 0, 8.7 MB
+E7CPB19: 122 s, peak 1.37 GB, own 0.84 GB, rc 0, 0.8 MB
+E7CPT3: 52 s, peak 1.45 GB, own 0.21 GB, rc 0, 4.0 MB
+E7CPB30: 82 s, peak 1.47 GB, own 0.63 GB, rc 0, 0.7 MB
+E7CPB04: 216 s, peak 1.49 GB, own 0.62 GB, rc 0, 1.7 MB
+E7CPB05: 155 s, peak 1.36 GB, own 0.59 GB, rc 0, 1.6 MB
+E7CPB06: 133 s, peak 1.43 GB, own 0.60 GB, rc 0, 1.4 MB
+stopped by e7.stop
+done 2026-12-29 03:09:46, not compiled: none
+start 2026-12-29 03:11:30 410 modules
+E7CPB07: 78 s, peak 1.99 GB, own 0.73 GB, rc 0, 1.1 MB
+E7CPB09: 108 s, peak 1.81 GB, own 0.79 GB, rc 0, 1.1 MB
+E7CPB10: 50 s, peak 2.27 GB, own 0.91 GB, rc 0, 0.8 MB
+E7CPB11: 44 s, peak 2.26 GB, own 0.87 GB, rc 0, 0.8 MB
+E7CPB12: 1057 s, peak 1.74 GB, own 0.85 GB, rc 0, 0.8 MB
+E7CPB13: 2335 s, peak 1.27 GB, own 0.80 GB, rc 0, 0.7 MB
+E7CPB14: 425 s, peak 1.91 GB, own 0.77 GB, rc 0, 0.7 MB
+E7CPB15: 319 s, peak 1.45 GB, own 0.72 GB, rc 0, 0.6 MB
+E7CPB16: 309 s, peak 1.49 GB, own 0.70 GB, rc 0, 0.5 MB
+E7Top01: 47 s, peak 1.67 GB, own 0.28 GB, rc 0, 13.4 MB
+E7CPB17: 442 s, peak 1.58 GB, own 0.87 GB, rc 0, 0.8 MB
+E7CPB18: 434 s, peak 1.45 GB, own 0.84 GB, rc 0, 0.8 MB
+stopped by e7.stop
+done 2026-12-29 04:48:51, not compiled: none
+start 2026-12-29 04:49:06 979 modules
+E7CPT2: 60 s, peak 1.67 GB, own 0.35 GB, rc 0, 20.3 MB
+stopped by e7.stop
+done 2026-12-29 04:50:06, not compiled: none
+start 2026-12-29 04:50:15 978 modules
+R8BtF2: 2 s, peak 1.47 GB, own 0.08 GB, rc 0, 3.5 MB
+R8BtJ2: 1 s, peak 1.46 GB, own 0.07 GB, rc 0, 3.4 MB
+R8Au02: 6 s, peak 1.85 GB, own 0.45 GB, rc 0, 0.0 MB
+R8Au03: 10 s, peak 1.83 GB, own 0.65 GB, rc 0, 0.0 MB
+R8CF2Num: 865 s, peak 1.47 GB, own 0.50 GB, rc 0, 0.8 MB
+R8CF2L: 19 s, peak 1.45 GB, own 0.09 GB, rc 0, 4.1 MB
+R8CJ2Num: 313 s, peak 1.87 GB, own 0.50 GB, rc 0, 0.8 MB
+R8CJ2L: 13 s, peak 1.45 GB, own 0.09 GB, rc 0, 4.1 MB
+R8NumF2: 33 s, peak 1.54 GB, own 0.18 GB, rc 0, 4.8 MB
+R8Top22: 33 s, peak 1.65 GB, own 0.29 GB, rc 0, 13.0 MB
+R8Au04: 54 s, peak 1.92 GB, own 0.56 GB, rc 0, 0.0 MB
+R8Au05: 23 s, peak 1.98 GB, own 0.62 GB, rc 0, 0.0 MB
+R8Au20: 20 s, peak 1.85 GB, own 0.48 GB, rc 0, 0.0 MB
+R8Au27: 65 s, peak 1.93 GB, own 0.74 GB, rc 0, 0.0 MB
+R8Au30: 37 s, peak 1.98 GB, own 0.61 GB, rc 0, 0.0 MB
+R8Au37: 144 s, peak 2.32 GB, own 0.95 GB, rc 0, 0.1 MB
+R8P44t2: 1295 s, peak 2.29 GB, own 1.40 GB, rc -9, 0.0 MB
+R8P44t2 killed (memory), queued again
+stopped by a signal
+start 2026-12-29 06:25:13 1110 modules
+R8NumJ2: 7 s, peak 1.57 GB, own 0.18 GB, rc 0, 4.8 MB
+E7CPB20: 1881 s, peak 1.86 GB, own 0.84 GB, rc 0, 0.8 MB
+stopped by e7.stop
+done 2026-12-29 06:56:40, not compiled: none
+start 2026-12-29 06:57:10 1108 modules
+E7CPB21: 390 s, peak 2.12 GB, own 0.82 GB, rc 0, 0.8 MB
+E7CPB22: 549 s, peak 2.03 GB, own 0.83 GB, rc 0, 0.8 MB
+E7CPB23: 581 s, peak 2.00 GB, own 0.79 GB, rc 0, 0.7 MB
+E7CPB24: 493 s, peak 1.46 GB, own 0.75 GB, rc 0, 0.7 MB
+E7CPB25: 243 s, peak 2.14 GB, own 0.71 GB, rc 0, 0.6 MB
+E7CPB26: 387 s, peak 2.11 GB, own 0.69 GB, rc 0, 0.5 MB
+E7CPB31: 413 s, peak 2.04 GB, own 0.62 GB, rc 0, 0.6 MB
+E7CPB32: 357 s, peak 2.01 GB, own 0.59 GB, rc 0, 0.6 MB
+E7CPB33: 402 s, peak 1.98 GB, own 0.57 GB, rc 0, 0.6 MB
