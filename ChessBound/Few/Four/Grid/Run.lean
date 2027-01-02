@@ -146,7 +146,7 @@ noncomputable def bases (r : Castling) (C : List Claim) (S : List Nat) (M : Mat)
   List.rec (motive := fun _ => Nat → Nat) (fun v => v) (fun e _ ih v =>
     cond (placed M e.p fun D => cond (apart' D)
       (settle ⟨r,⟨M,v⟩ :: C,S⟩ e D fun x y =>
-        cond (force (base D .white) fun s => below s x) (force (base D .black) fun s => below s y) false) false)
+        cond (force (basis r D .white) fun s => below s x) (force (basis r D .black) fun s => below s y) false) false)
       (force (Nat.lor v (Nat.shiftLeft 1 e.p)) ih) 0) l
 
 theorem holds_zero {M : Mat} : Claim.Holds r ⟨M,0⟩ := by
@@ -160,7 +160,7 @@ theorem bases_good {C : List Claim} {S : List Nat} {M : Mat} (hM : solid M = tru
     change Claim.Holds r ⟨M,cond _ (force (Nat.lor v (Nat.shiftLeft 1 e.p)) (bases r C S M l)) 0⟩
     generalize q : (placed M e.p fun D => cond (apart' D)
       (settle ⟨r,⟨M,v⟩ :: C,S⟩ e D fun x y =>
-        cond (force (base D .white) fun s => below s x) (force (base D .black) fun s => below s y) false) false) = z
+        cond (force (basis r D .white) fun s => below s x) (force (basis r D .black) fun s => below s y) false) false) = z
     cases z
     · exact holds_zero
     rw [Bool.cond_true,force_eq]
@@ -173,8 +173,8 @@ theorem bases_good {C : List Claim} {S : List Nat} {M : Mat} (hM : solid M = tru
       rcases List.mem_cons.mp ha with rfl|ha
       · exact h
       · exact hC a ha,hS⟩
-    have g : ∀ t, Good r (place M e.p) t (base (place M e.p) t) := by
-      refine settle_good (Q := fun z : Bool => z = true → ∀ t, Good r (place M e.p) t (base (place M e.p) t))
+    have g : ∀ t, Good r (place M e.p) t (basis r (place M e.p) t) := by
+      refine settle_good (Q := fun z : Bool => z = true → ∀ t, Good r (place M e.p) t (basis r (place M e.p) t))
         hE wf e ?_ q
       intro x y hx hy z
       obtain ⟨z1,z2⟩ := cond_and z
@@ -205,11 +205,6 @@ def Real (r : Castling) (D : List Man) (t : Color) (w b : Sq) : Prop :=
 open Classical in
 noncomputable def size (r : Castling) (D : List Man) (t : Color) : Nat :=
   (List.range 4096).countP fun i => decide (Real r D t (Fin.ofNat 64 i) (Fin.ofNat 64 (i / 64)))
-
-/-- Kings with a right are at home. -/
-noncomputable def stay (r : Castling) (m : Nat) : Nat :=
-  force (cond (r.wk || r.wq) (Nat.land m (line true 4)) m) fun m =>
-    cond (r.bk || r.bq) (Nat.land m (line false 60)) m
 
 theorem stay_has {m : Nat} (hr : Reachable ⟨brd D w b,t,r,none⟩) (h : WF D) (f : Fit D w b)
     (g : Has m w b) : Has (stay r m) w b := by

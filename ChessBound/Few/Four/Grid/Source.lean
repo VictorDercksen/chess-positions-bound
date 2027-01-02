@@ -54,8 +54,17 @@ theorem bit_iff {x i : Nat} : bit x i = true ↔ x.testBit i = true := by
   change (x >>> i) &&& 1 = 1 ↔ _
   rw [Nat.and_one_is_mod,Nat.shiftRight_eq_div_pow]
 
+/-- Kings with a right are at home. -/
+noncomputable def stay (r : Castling) (m : Nat) : Nat :=
+  force (cond (r.wk || r.wq) (Nat.land m (line true 4)) m) fun m =>
+    cond (r.bk || r.bq) (Nat.land m (line false 60)) m
+
+/-- The pairs that a claim is about: the last move can have been a step of a king without rights. -/
+noncomputable def basis (r : Castling) (D : List Man) (t : Color) : Nat :=
+  cond (match t with | .white => r.bk || r.bq | .black => r.wk || r.wq) 0 (stay r (base D t))
+
 def Claim.Holds (r : Castling) (a : Claim) : Prop :=
-  ∀ p, a.vis.testBit p = true → ∀ t, Good r (place a.mat p) t (base (place a.mat p) t)
+  ∀ p, a.vis.testBit p = true → ∀ t, Good r (place a.mat p) t (basis r (place a.mat p) t)
 
 structure Env where
   rights : Castling
@@ -140,9 +149,9 @@ def matEq : Mat → Mat → Bool
   | a :: l, b :: k => same a.1 b.1 && a.2 == b.2 && matEq l k
   | _, _ => false
 
-noncomputable def claimed (D : List Man) (t : Color) : Option Claim → Nat
+noncomputable def claimed (r : Castling) (D : List Man) (t : Color) : Option Claim → Nat
   | none => 0
-  | some a => cond (matEq (kinds D) a.mat) (cond (force (index D) fun i => bit a.vis i) (base D t) 0) 0
+  | some a => cond (matEq (kinds D) a.mat) (cond (force (index D) fun i => bit a.vis i) (basis r D t) 0) 0
 
 def seeded (r : Castling) (D : List Man) (t : Color) (w b : Nat) : Option Nat → Nat
   | none => 0
@@ -156,7 +165,7 @@ noncomputable def ask (D : List Man) (t : Color) (x : Nat) : Nat :=
 
 noncomputable def raw (E : Env) (a : Src) : List Man → Color → Nat :=
   Src.rec (motive := fun _ => List Man → Color → Nat)
-    (fun j q D t => claimed (perm q D) t E.claims[j]?)
+    (fun j q D t => claimed E.rights (perm q D) t E.claims[j]?)
     (fun j w b D t => seeded E.rights D t w b E.seeds[j]?)
     (fun _ _ x y D t => force (x D t) fun x => force (y D t) fun y => Nat.lor x y)
     (fun _ x D t => ask D t (force (off E.rights t.opp (x D t.opp)) fun m =>
@@ -253,11 +262,11 @@ theorem grow_good {α : Type} {f : Nat → Nat → α} {Q : α → Prop} (h : WF
     exact k
 
 theorem claimed_good {a : Option Claim} (h : WF D)
-    (g : ∀ c, a = some c → c.Holds r) : Good r D t (claimed D t a) := by
+    (g : ∀ c, a = some c → c.Holds r) : Good r D t (claimed r D t a) := by
   cases a with
   | none => exact .zero
   | some a =>
-    change Good r D t (cond (matEq (kinds D) a.mat) (cond (force (index D) fun i => bit a.vis i) (base D t) 0) 0)
+    change Good r D t (cond (matEq (kinds D) a.mat) (cond (force (index D) fun i => bit a.vis i) (basis r D t) 0) 0)
     cases e : matEq (kinds D) a.mat
     · exact .zero
     rw [force_eq]
