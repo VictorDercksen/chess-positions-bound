@@ -32,6 +32,46 @@ theorem keep_rights {m : Move} (h : m.src.val ∉ touch r ∧ m.dst.val ∉ touc
   cases a <;> cases b <;> cases c <;> cases d <;>
     simp [touch,newCastling] at h ⊢ <;> omega
 
+theorem touch_lt (r : Castling) : ∀ n ∈ touch r, n < 64 := by
+  obtain ⟨a,b,c,d⟩ := r
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+/-- Surviving rights were there before, and the move did not touch their squares. -/
+theorem touch_new {r : Castling} {m : Move} {n : Nat} (h : n ∈ touch (newCastling r m)) :
+    n ∈ touch r ∧ m.src.val ≠ n ∧ m.dst.val ≠ n := by
+  obtain ⟨a,b,c,d⟩ := r
+  obtain ⟨s,t,p⟩ := m
+  revert h
+  cases a <;> cases b <;> cases c <;> cases d <;>
+    simp only [touch,newCastling,Bool.true_and,Bool.false_and,Bool.cond_false,List.nil_append,
+      List.append_nil,List.mem_append,List.not_mem_nil,false_implies] <;> intro h
+  all_goals
+    have g : ∀ (b : Bool) (l : List Nat), n ∈ cond b l [] → b = true ∧ n ∈ l := by
+      intro b l h; cases b
+      · cases h
+      · exact ⟨rfl,h⟩
+    simp only [Bool.cond_true]
+    (repeat' rcases h with h|h) <;> have h' := g _ _ h <;>
+      simp at h' ⊢ <;> omega
+
+/-- Keep the king of colour c off the listed squares. -/
+noncomputable def offT (T : List Nat) (c : Color) (m : Nat) : Nat :=
+  match T with
+  | [] => m
+  | T => force m fun m => force (cup (line (isW c)) T) fun x => less m x
+
+noncomputable def off (r : Castling) (c : Color) (m : Nat) : Nat := offT (touch r) c m
+
+theorem has_offT {T : List Nat} (h : ∀ n ∈ T, n < 64) {m : Nat} :
+    Has (offT T c m) w b ↔ Has m w b ∧ (at' (isW c) w b).val ∉ T := by
+  unfold offT
+  split
+  · simp
+  · rw [force_eq,force_eq,has_less,has_lines h]
+
+theorem has_off {m : Nat} : Has (off r c m) w b ↔ Has m w b ∧ (at' (isW c) w b).val ∉ touch r :=
+  has_offT (touch_lt r)
+
 theorem reach_step {B B' : Board} {m : Move} (hr : Reachable ⟨B,c,r,none⟩)
     (pl : pseudoLegal ⟨B,c,r,none⟩ m = true) (eq : moveBoard ⟨B,c,r,none⟩ m = B')
     (safe : kingSafe B' c = true) (hc : newCastling r m = r)

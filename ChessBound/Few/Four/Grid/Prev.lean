@@ -5,7 +5,7 @@ import ChessBound.Few.Placement
 namespace Chess.Few.Four.Grid
 open Chess.Few.Three
 
-variable {D E R : List Man} {w b w' b' : Sq} {c t : Color} {m : Man} {f g : Board}
+variable {T : List Nat} {D E R : List Man} {w b w' b' : Sq} {c t : Color} {m : Man} {f g : Board}
 
 theorem Final.dst {q : Position} {s d : Sq} (h : Final q g c s d) : ∃ k, g d = some ⟨c,k⟩ := by
   cases h with
@@ -44,7 +44,8 @@ theorem shift_inj {x y z : Sq} {d : Int × Int} (h : shift x d = some z) (h' : s
 theorem before_target {q : Position} {d home cap : Sq} (rq : Reachable q) (ep : q.ep = some d)
     (h1 : shift home (0,fwd q.turn.opp) = some d) (h2 : shift home (0,2*fwd q.turn.opp) = some cap) :
     ∃ u, Reachable u ∧ u.turn = q.turn.opp ∧ u.board home = some ⟨q.turn.opp,.pawn⟩ ∧
-      u.board cap = none ∧ q.board = mv u.board home cap ⟨q.turn.opp,.pawn⟩ := by
+      u.board cap = none ∧ q.board = mv u.board home cap ⟨q.turn.opp,.pawn⟩ ∧
+      ∀ n ∈ touch q.castling, n ∈ touch u.castling := by
   cases rq with
   | start => cases ep
   | @step u m ru leg =>
@@ -64,40 +65,46 @@ theorem before_target {q : Position} {d home cap : Sq} (rq : Reachable q) (ep : 
       have hs := g.1.1
       rw [es] at hs fin
       rw [ed] at fin
+      have keep : ∀ n ∈ touch (apply u m).castling, n ∈ touch u.castling :=
+        fun n hn => (touch_new hn).1
       refine ⟨u,ru,rfl,hs,?_⟩
-      change _ ∧ moveBoard u m = _
+      change _ ∧ moveBoard u m = _ ∧ _
       have fw : fwd u.turn = 1 ∨ fwd u.turn = -1 := by cases u.turn <;> simp [fwd]
       cases fin with
       | walk g _ _ | castle _ _ _ _ g _ _ _ _ _ => rw [hs] at g; cases g
       | piece k _ _ np g _ _ => rw [hs] at g; cases g; exact (np rfl).elim
       | push _ _ _ a _ _ => rw [shift_eq] at a h2; simp only at a h2; omega
-      | double _ _ hd _ _ _ _ e => exact ⟨hd,e⟩
+      | double _ _ hd _ _ _ _ e => exact ⟨hd,e,keep⟩
       | capture _ _ _ _ a _ _ | passant _ _ _ _ _ _ _ a _ _ _ =>
         rcases a with a|a <;> rw [shift_eq] at a h2 <;> simp only at a h2 <;> omega
     · cases ep
 
 /-! ## The predecessor -/
 
-def Pre (c : Color) (E : List Man) (w b : Sq) : Prop :=
-  WF E ∧ Fit E w b ∧ ∃ r e, Reachable ⟨brd E w b,c,r,e⟩
+/-- A board from a game, with c to move and the rights on the squares T still intact. -/
+def Pre (T : List Nat) (c : Color) (E : List Man) (w b : Sq) : Prop :=
+  WF E ∧ Fit E w b ∧ ∃ r e, (∀ n ∈ T, n ∈ touch r) ∧ Reachable ⟨brd E w b,c,r,e⟩
 
 /-- Everything that the last move, made by c, can have been. -/
-inductive Back (D : List Man) (w b : Sq) (c : Color) (e : Option Sq) : Prop
+inductive Back (T : List Nat) (D : List Man) (w b : Sq) (c : Color) (e : Option Sq) : Prop
   | king (z : Sq) (V : Option Kind) (st : step z (at' (isW c) w b) = true)
-      (pre : Pre c (withCap c.opp V (at' (isW c) w b).val D) (putK (isW c) z w b).1 (putK (isW c) z w b).2)
+      (kept : z.val ∉ T ∧ (at' (isW c) w b).val ∉ T)
+      (pre : Pre T c (withCap c.opp V (at' (isW c) w b).val D) (putK (isW c) z w b).1 (putK (isW c) z w b).2)
   | man (k kk : Kind) (y x : Sq) (R : List Man) (code : Nat) (V : Option Kind)
       (pick : ((⟨c,k,y.val⟩ : Man),R) ∈ picks D) (org : (x.val,kk,code) ∈ origins c k y.val)
       (keep : code = 0 ∨ ((code = 1 ∨ code = 2) ∧ V = none) ∨ (code = 3 ∧ V ≠ none))
       (clear : ∀ i : Sq, i.val ∈ btw x.val y.val → i.val ∉ sqs R ∧ i ≠ w ∧ i ≠ b)
       (nb : code = 2 → e = none → beside c y.val R = false)
-      (pre : Pre c (withCap c.opp V y.val (⟨c,kk,x.val⟩ :: R)) w b)
+      (kept : x.val ∉ T ∧ y.val ∉ T)
+      (pre : Pre T c (withCap c.opp V y.val (⟨c,kk,x.val⟩ :: R)) w b)
   | passant (y x : Sq) (R : List Man) (pick : ((⟨c,.pawn,y.val⟩ : Man),R) ∈ picks D)
       (org : x.val ∈ diags c y.val) (hr : Nat.beq (Nat.div y.val 8) (cond (isW c) 5 2) = true)
-      (pre : Pre c (⟨c.opp,.pawn,(passed c y.val).1⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
-      (pre2 : Pre c.opp (⟨c.opp,.pawn,(passed c y.val).2⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
+      (pre : Pre T c (⟨c.opp,.pawn,(passed c y.val).1⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
+      (pre2 : Pre T c.opp (⟨c.opp,.pawn,(passed c y.val).2⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
   | castle (y h kg : Sq) (R : List Man) (pick : ((⟨c,.rook,y.val⟩ : Man),R) ∈ picks D)
       (mem : (kg,y,h) ∈ castles c) (at_ : at' (isW c) w b = kg)
-      (pre : Pre c (⟨c,.rook,h.val⟩ :: R) (putK (isW c) (homeK c) w b).1 (putK (isW c) (homeK c) w b).2)
+      (kept : (homeK c).val ∉ T)
+      (pre : Pre T c (⟨c,.rook,h.val⟩ :: R) (putK (isW c) (homeK c) w b).1 (putK (isW c) (homeK c) w b).2)
       (safe : attacked (brd (⟨c,.rook,h.val⟩ :: R) (putK (isW c) (homeK c) w b).1
         (putK (isW c) (homeK c) w b).2) c.opp y = false)
 
@@ -118,7 +125,8 @@ theorem not_initial (h : WF D) (len : D.length ≤ 3) : brd D w b ≠ initial.bo
   rcases L with _|⟨x,_|⟨y,_|⟨z,_|⟨u,L⟩⟩⟩⟩ <;> simp at h1 h2 h3 h4 l <;> omega
 
 theorem back {r : Castling} {e : Option Sq} (hr : Reachable ⟨brd D w b,c.opp,r,e⟩) (h : WF D)
-    (ft : Fit D w b) (len : D.length ≤ 3) : Back D w b c e := by
+    (ft : Fit D w b) (len : D.length ≤ 3)
+    (hT : ∀ n ∈ T, n ∈ touch r) : Back T D w b c e := by
   generalize hu : (⟨brd D w b,c.opp,r,e⟩ : Position) = u at hr
   cases hr with
   | start => exact (not_initial h len (congrArg Position.board hu)).elim
@@ -131,12 +139,18 @@ theorem back {r : Castling} {e : Option Sq} (hr : Reachable ⟨brd D w b,c.opp,r
       change c.opp = q.turn.opp at this
       rw [← opp_opp c,this,opp_opp]
     have he : e = newEp q m := congrArg Position.ep hu
+    have hT' : ∀ n ∈ T, n ∈ touch q.castling ∧ m.src.val ≠ n ∧ m.dst.val ≠ n := by
+      intro n hn
+      have hr : r = newCastling q.castling m := congrArg Position.castling hu
+      exact touch_new (hr ▸ hT n hn)
+    have keptS : m.src.val ∉ T := fun h => (hT' _ h).2.1 rfl
+    have keptD : m.dst.val ∉ T := fun h => (hT' _ h).2.2 rfl
     rw [← hb,← ht] at fin
     rw [← ht] at own
     have sf : kingSafe q.board c.opp = true := ht ▸ inv.safe
     have pos : (⟨q.board,c,q.castling,q.ep⟩ : Position) = q := by rw [ht]
     have reach {E : List Man} {w' b' : Sq} (x : WF E ∧ Fit E w' b' ∧ q.board = brd E w' b') :
-        Pre c E w' b' := ⟨x.1,x.2.1,q.castling,q.ep,by rw [← x.2.2,pos]; exact rq⟩
+        Pre T c E w' b' := ⟨x.1,x.2.1,q.castling,q.ep,fun n hn => (hT' n hn).1,by rw [← x.2.2,pos]; exact rq⟩
     have kat {i : Sq} (hi : brd D w b i = some ⟨c,.king⟩) : i = at' (isW c) w b := ft.kings h hi
     have cap : ∃ V : Option Kind, q.board m.dst = V.map fun k => ⟨c.opp,k⟩ := by
       cases hd : q.board m.dst with
@@ -165,13 +179,13 @@ theorem back {r : Castling} {e : Option Sq} (hr : Reachable ⟨brd D w b,c.opp,r
         (emp : ∀ i : Sq, i.val ∈ btw m.src.val m.dst.val → q.board i = none)
         (nb : code = 2 → e = none → ∀ i : Sq, q.board i = some ⟨c.opp,.pawn⟩ →
           ((i.val = m.dst.val+1 ∨ m.dst.val = i.val+1) ∧ i.val/8 = m.dst.val/8) → False) :
-        Back D w b c e := by
+        Back T D w b c e := by
       obtain ⟨R,pick,wf,fit,bd⟩ := unman (t := c.opp) h ft (by rwa [opp_opp]) ne nk nkk (ncap hV)
         (by rwa [opp_opp]) hV
       rw [opp_opp] at pick wf fit bd
       have sub : ∀ n ∈ R, n ∈ withCap c.opp V m.dst.val (⟨c,kk,m.src.val⟩ :: R) := by
         intro n hn; cases V <;> simp [withCap,hn]
-      refine .man k kk m.dst m.src R code V pick org keep ?_ ?_ (reach ⟨wf,fit,bd⟩)
+      refine .man k kk m.dst m.src R code V pick org keep ?_ ?_ ⟨keptS,keptD⟩ (reach ⟨wf,fit,bd⟩)
       · intro i hi
         have n := emp i hi
         rw [bd] at n
@@ -199,7 +213,7 @@ theorem back {r : Castling} {e : Option Sq} (hr : Reachable ⟨brd D w b,c.opp,r
       obtain ⟨V,hV⟩ := cap
       have dy : m.dst = at' (isW c) w b := kat (by rw [eq,mv_dst])
       rw [dy] at hV eq st
-      refine .king m.src V st (reach (unking h ft eq ?_ (ncap (dy ▸ hV)) hs hV sf))
+      refine .king m.src V st ⟨keptS,dy ▸ keptD⟩ (reach (unking h ft eq ?_ (ncap (dy ▸ hV)) hs hV sf))
       simp [step] at st; exact st.1
     | piece k ne nk np hs geo eq =>
       obtain ⟨V,hV⟩ := cap
@@ -265,7 +279,7 @@ theorem back {r : Castling} {e : Option Sq} (hr : Reachable ⟨brd D w b,c.opp,r
         · exact fun e => z (Fin.ext e)
         · exact fit.fb n hn
       have cn : brd (⟨c,.pawn,m.src.val⟩ :: R) w b cp = none := by rw [← bd,setSq_same]
-      obtain ⟨u,ru,ut,uh,uc,ue⟩ := before_target rq ep (ht ▸ h1) (ht ▸ h2)
+      obtain ⟨u,ru,ut,uh,uc,ue,ur⟩ := before_target rq ep (ht ▸ h1) (ht ▸ h2)
       rw [← ht] at ut uh ue
       have hc' : home ≠ cp := by intro a; rw [a,uc] at uh; cases uh
       have fh : q.board home = none := by rw [ue,mv_src _ _ hc']
@@ -288,7 +302,7 @@ theorem back {r : Castling} {e : Option Sq} (hr : Reachable ⟨brd D w b,c.opp,r
         · rw [a,ite_eq_left rfl]; exact hc
         · rw [ite_eq_right (fun x => a (Fin.ext x.symm)),← bd,setSq_ne _ _ a]
       · rw [← po.1]
-        refine ⟨p2.1,p2.2,u.castling,u.ep,?_⟩
+        refine ⟨p2.1,p2.2,u.castling,u.ep,fun n hn => ur n (hT' n hn).1,?_⟩
         have ub : u.board = brd (⟨c.opp,.pawn,home.val⟩ :: ⟨c,.pawn,m.src.val⟩ :: R) w b := by
           funext i
           rw [brd_cons]
@@ -315,7 +329,7 @@ theorem back {r : Castling} {e : Option Sq} (hr : Reachable ⟨brd D w b,c.opp,r
         rw [eq,mv_ne _ _ n3.symm n5.symm,mv_dst])
       rw [dy] at bd hd
       have k := unking (V := none) wf fit bd.symm (dy ▸ n1) (by decide) hs hd sf
-      refine .castle t h' m.dst R pick mem dy.symm (reach k) ?_
+      refine .castle t h' m.dst R pick mem dy.symm (src ▸ keptS) (reach k) ?_
       rw [← show q.board = brd (⟨c,.rook,h'.val⟩ :: R) _ _ from k.2.2]
       exact safe
 

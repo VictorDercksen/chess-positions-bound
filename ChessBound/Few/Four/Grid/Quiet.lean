@@ -5,7 +5,7 @@ namespace Chess.Few.Four.Grid
 open Chess.Few.Three
 open Chess.Low (force force_eq)
 
-variable {D E R A : List Man} {w b x y z : Sq} {c t : Color} {m : Man} {L : List Nat} {Z F : Nat}
+variable {D E R A : List Man} {w b x y z : Sq} {c t : Color} {m : Man} {T L : List Nat} {Z F : Nat}
 
 noncomputable def every {α : Type} (f : α → Bool) (l : List α) : Bool :=
   List.rec (motive := fun _ => Bool) true (fun a _ ih => cond (f a) ih false) l
@@ -51,8 +51,8 @@ noncomputable def sealedD (D : List Man) : Bool :=
   some' (fun n => cond (isB n.k) (force (partner n.c n.s) fun p => cond (Nat.ble 64 p) false
     (some' (fun m => cond (isP m.k) (cond (same m.c n.c) (Nat.beq m.s p) false) false) D)) false) D
 
-theorem Pre.notSealed (h : Pre c E w b) (sub : ∀ m ∈ A, m ∈ E) : sealedD A = false := by
-  obtain ⟨wf,_,r,e,hr⟩ := h
+theorem Pre.notSealed (h : Pre T c E w b) (sub : ∀ m ∈ A, m ∈ E) : sealedD A = false := by
+  obtain ⟨wf,_,r,e,_,hr⟩ := h
   rw [Bool.eq_false_iff]
   intro s
   obtain ⟨n,hn,g⟩ := some_iff.mp s
@@ -123,18 +123,18 @@ theorem silent_spec : ∀ {A : List Man} {Z : Nat}, silent c L A Z = true → Ha
       · obtain ⟨n,hn,q⟩ := silent_spec h (has_less.mpr ⟨g,a⟩)
         exact ⟨n,List.mem_cons_of_mem _ hn,q⟩
 
-theorem Pre.safe (h : Pre c E w b) : kingSafe (brd E w b) c.opp = true := by
-  obtain ⟨_,_,r,e,hr⟩ := h
+theorem Pre.safe (h : Pre T c E w b) : kingSafe (brd E w b) c.opp = true := by
+  obtain ⟨_,_,r,e,_,hr⟩ := h
   exact (reachable_inv hr).safe
 
-theorem Pre.noAttack (h : Pre c E w b) (hm : m ∈ E) (mc : m.c = c) :
+theorem Pre.noAttack (h : Pre T c E w b) (hm : m ∈ E) (mc : m.c = c) :
     ¬Has (att m.c m.k m.s (sqs E)) w b := by
   intro a
   have s := (safe_iff h.1 h.2.1 c.opp).mp h.safe
   rw [opp_opp] at s
   exact s (has_attAll.mpr ⟨m,hm,mc,a⟩)
 
-theorem Pre.silent (h : Pre c E w b) (sub : ∀ m ∈ A, m ∈ E) (lt : ∀ n ∈ L, n < 64)
+theorem Pre.silent (h : Pre T c E w b) (sub : ∀ m ∈ A, m ∈ E) (lt : ∀ n ∈ L, n < 64)
     (cover : ∀ n ∈ sqs E, n ∈ L) (g : Has Z w b) : silent c L A Z ≠ true := by
   intro s
   obtain ⟨m,hm,mc,a⟩ := silent_spec s g
@@ -194,13 +194,14 @@ theorem cap_sqs {V : Option Kind} {s n : Nat} (h : n ∈ sqs (withCap t V s A)) 
   | none => exact .inr h
   | some k => simpa [withCap,sqs] using h
 
-theorem king_out {V : Option Kind} (h : WF D)
+theorem king_out {V : Option Kind} (h : WF D) (lt : ∀ n ∈ T, n < 64)
+    (kept : z.val ∉ T ∧ (at' (isW c) w b).val ∉ T)
     (st : step z (at' (isW c) w b) = true)
-    (pre : Pre c (withCap c.opp V (at' (isW c) w b).val D) (putK (isW c) z w b).1 (putK (isW c) z w b).2)
-    (q : quietK c (sqs D) D (free D) Z = true) (g : Has Z w b) : False := by
-  have hf : Has (free D) (putK (isW c) z w b).1 (putK (isW c) z w b).2 :=
-    (has_free h.lt).mpr pre.2.1.uncap
-  obtain ⟨m,hm,mc,a,a'⟩ := quietK_spec st q g hf
+    (pre : Pre T c (withCap c.opp V (at' (isW c) w b).val D) (putK (isW c) z w b).1 (putK (isW c) z w b).2)
+    (q : quietK c (sqs D) D (offT T c (free D)) (offT T c Z) = true) (g : Has Z w b) : False := by
+  have hf : Has (offT T c (free D)) (putK (isW c) z w b).1 (putK (isW c) z w b).2 :=
+    (has_offT lt).mpr ⟨(has_free h.lt).mpr pre.2.1.uncap,by rw [(king_at (isW c) z w b).1]; exact kept.1⟩
+  obtain ⟨m,hm,mc,a,a'⟩ := quietK_spec st q ((has_offT lt).mpr ⟨g,kept.2⟩) hf
   have k := king_at (isW c) z w b
   apply pre.noAttack (mem_cap hm) mc
   have x := (has_att (s := ⟨m.s,h.lt m hm⟩) (h.nk m hm) (sqs_lt h.lt)).mp a
@@ -226,13 +227,13 @@ theorem has_strip {l : List Nat} (lt : ∀ n ∈ l, n < 64) (g : Has Z w b)
   · exact (h n hn).2 (congrArg Fin.val a).symm
 
 /-- One origin, described by its square, kind and code. -/
-noncomputable def manOk (c : Color) (any : Bool) (y : Nat) (R : List Man) (Z : Nat)
+noncomputable def manOk (T : List Nat) (c : Color) (any : Bool) (y : Nat) (R : List Man) (Z : Nat)
     (o : Nat × Kind × Nat) : Bool :=
-  cond (clash R o.1) true (cond (some' (clash R) (btw o.1 y)) true
+  cond (some' (fun n => cond (Nat.beq n o.1) true (Nat.beq n y)) T) true (cond (clash R o.1) true (cond (some' (clash R) (btw o.1 y)) true
     (cond (Nat.beq o.2.2 2) (cond any false (beside c y R)) false |> fun q => cond q true
       (cond (sealedD (⟨c,o.2.1,o.1⟩ :: R)) true (force (strip Z (o.1 :: btw o.1 y)) fun Y =>
         silent c (cond (Nat.beq o.2.2 1 || Nat.beq o.2.2 2) (o.1 :: sqs R) (y :: o.1 :: sqs R))
-          (⟨c,o.2.1,o.1⟩ :: R) Y))))
+          (⟨c,o.2.1,o.1⟩ :: R) Y)))))
 
 noncomputable def passantOk (c : Color) (y : Nat) (R : List Man) (Z : Nat) : Bool :=
   cond (Nat.beq (Nat.div y 8) (cond (isW c) 5 2))
@@ -274,20 +275,20 @@ theorem has_moveK (g : Has Z w b) :
       refine ⟨decide_eq_true (by change 64*(60-_) ≤ 64*60+_; omega),?_⟩
       rw [show (64*(60:Sq).val+w.val)-64*(60-b.val) = 64*b.val+w.val by change (64*60+_)-_ = _; omega]; exact x
 
-noncomputable def castleOk (c : Color) (y : Nat) (R : List Man) (Z : Nat) : Bool :=
+noncomputable def castleOk (T : List Nat) (c : Color) (y : Nat) (R : List Man) (Z : Nat) : Bool :=
   every (fun q => cond (Nat.beq q.2.1.val y) (force q.2.2.val fun h => force (homeK c).val fun o =>
-    cond (clash R h || clash R o) true (force (moveK c q.1.val Z) fun X => force (Nat.land X sep) fun X =>
-      force (strip X [h]) fun X => silent c (h :: sqs R) (⟨c,.rook,h⟩ :: R) X)) true) (castles c)
+    cond (some' (fun n => Nat.beq n o) T) true (cond (clash R h || clash R o) true (force (moveK c q.1.val Z) fun X => force (Nat.land X sep) fun X =>
+      force (strip X [h]) fun X => silent c (h :: sqs R) (⟨c,.rook,h⟩ :: R) X))) true) (castles c)
 
 def isR : Kind → Bool
   | .rook => true
   | _ => false
 
 /-- No last move by c leads to any pair of Z. With any, the position may have a target. -/
-noncomputable def quiet (c : Color) (any : Bool) (D : List Man) (Z : Nat) : Bool :=
-  cond (Nat.beq Z 0) true (cond (sealedD D) true (cond (quietK c (sqs D) D (free D) Z)
-    (every (fun q => cond (same q.1.c c) (cond (every (manOk c any q.1.s q.2 Z) (origins c q.1.k q.1.s))
-      (cond (isP q.1.k) (passantOk c q.1.s q.2 Z) (cond (isR q.1.k) (castleOk c q.1.s q.2 Z) true)) false)
+noncomputable def quiet (T : List Nat) (c : Color) (any : Bool) (D : List Man) (Z : Nat) : Bool :=
+  cond (Nat.beq Z 0) true (cond (sealedD D) true (cond (quietK c (sqs D) D (offT T c (free D)) (offT T c Z))
+    (every (fun q => cond (same q.1.c c) (cond (every (manOk T c any q.1.s q.2 Z) (origins c q.1.k q.1.s))
+      (cond (isP q.1.k) (passantOk c q.1.s q.2 Z) (cond (isR q.1.k) (castleOk T c q.1.s q.2 Z) true)) false)
         true) (picks D)) false))
 
 theorem cond_true_or {a b : Bool} (h : cond a true b = true) (n : a = false) : b = true := by
@@ -302,7 +303,7 @@ theorem hits_bound {k : Kind} (nk : k ≠ .king) {n : Nat} (h : n ∈ hits c k y
   nat_lt (hits_lt c (by cases c <;> decide) k (by cases k <;> simp_all) y) h
 
 theorem castle_clash {h : Nat} {R : List Man}
-    (pre : Pre c (⟨c,.rook,h⟩ :: R) (putK (isW c) (homeK c) w b).1 (putK (isW c) (homeK c) w b).2) :
+    (pre : Pre T c (⟨c,.rook,h⟩ :: R) (putK (isW c) (homeK c) w b).1 (putK (isW c) (homeK c) w b).2) :
     (clash R h || clash R (homeK c).val) = false := by
   have f := pre.2.1
   have hR : h ∉ sqs R := (List.nodup_cons.mp pre.1.nd).1
@@ -316,14 +317,30 @@ theorem castle_clash {h : Nat} {R : List Man}
   exact ⟨Bool.eq_false_iff.mpr (fun e => hR (clash_iff.mp e)),
     Bool.eq_false_iff.mpr (fun e => oR (clash_iff.mp e))⟩
 
+theorem not_kept {n : Nat} (h : n ∉ T) : some' (fun m => Nat.beq m n) T = false := by
+  rw [Bool.eq_false_iff]
+  intro e
+  obtain ⟨m,hm,e⟩ := some_iff.mp e
+  exact h (Nat.beq_eq.mp e ▸ hm)
+
+theorem not_kept2 {n k : Nat} (h : n ∉ T ∧ k ∉ T) :
+    some' (fun m => cond (Nat.beq m n) true (Nat.beq m k)) T = false := by
+  rw [Bool.eq_false_iff]
+  intro e
+  obtain ⟨m,hm,e⟩ := some_iff.mp e
+  cases q : Nat.beq m n
+  · rw [q] at e; exact h.2 (Nat.beq_eq.mp e ▸ hm)
+  · exact h.1 (Nat.beq_eq.mp q ▸ hm)
+
 theorem castle_out (R : List Man) {h kg : Sq}
     (mem : (kg,y,h) ∈ castles c) (at_ : at' (isW c) w b = kg)
-    (pre : Pre c (⟨c,.rook,h.val⟩ :: R) (putK (isW c) (homeK c) w b).1 (putK (isW c) (homeK c) w b).2)
-    (q : castleOk c y.val R Z = true) (g : Has Z w b) : False := by
+    (pre : Pre T c (⟨c,.rook,h.val⟩ :: R) (putK (isW c) (homeK c) w b).1 (putK (isW c) (homeK c) w b).2)
+    (kept : (homeK c).val ∉ T) (q : castleOk T c y.val R Z = true) (g : Has Z w b) : False := by
   have q := every_iff.mp q _ mem
   simp only at q
   rw [show Nat.beq y.val y.val = true from Nat.beq_refl _,Bool.cond_true,force_eq,force_eq,force_eq,force_eq,force_eq] at q
   have f := pre.2.1
+  have q := cond_true_or q (not_kept kept)
   have q := cond_true_or q (castle_clash pre)
   refine pre.silent (fun _ h => h) ?_ (fun _ h => h) ?_ q
   · exact sqs_lt pre.1.lt
@@ -334,8 +351,8 @@ theorem castle_out (R : List Man) {h kg : Sq}
       exact ⟨f.fw _ List.mem_cons_self,f.fb _ List.mem_cons_self⟩
 
 theorem passant_facts {R : List Man} {p h : Nat} 
-    (pre : Pre c (⟨c.opp,.pawn,p⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
-    (pre2 : Pre c.opp (⟨c.opp,.pawn,h⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b) (g : Has Z w b) :
+    (pre : Pre T c (⟨c.opp,.pawn,p⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
+    (pre2 : Pre T c.opp (⟨c.opp,.pawn,h⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b) (g : Has Z w b) :
     some' (clash R) [x.val,p,h] = false ∧
       silent c (p :: x.val :: sqs R) (⟨c,.pawn,x.val⟩ :: R) (strip Z [x.val,p,h]) ≠ true := by
   have n1 := pre.1.nd
@@ -366,8 +383,8 @@ theorem passant_facts {R : List Man} {p h : Nat}
 
 theorem passant_out {R : List Man} (org : x.val ∈ diags c y.val)
     (hr : Nat.beq (Nat.div y.val 8) (cond (isW c) 5 2) = true)
-    (pre : Pre c (⟨c.opp,.pawn,(passed c y.val).1⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
-    (pre2 : Pre c.opp (⟨c.opp,.pawn,(passed c y.val).2⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
+    (pre : Pre T c (⟨c.opp,.pawn,(passed c y.val).1⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
+    (pre2 : Pre T c.opp (⟨c.opp,.pawn,(passed c y.val).2⟩ :: ⟨c,.pawn,x.val⟩ :: R) w b)
     (q : passantOk c y.val R Z = true) (g : Has Z w b) : False := by
   rw [passantOk,hr,Bool.cond_true] at q
   have q := every_iff.mp q _ org
@@ -381,7 +398,7 @@ theorem passant_out {R : List Man} (org : x.val ∈ diags c y.val)
 theorem man_facts {kk : Kind} {code : Nat} {V : Option Kind} {R : List Man}
     (keep : code = 0 ∨ ((code = 1 ∨ code = 2) ∧ V = none) ∨ (code = 3 ∧ V ≠ none))
     (clear : ∀ i : Sq, i.val ∈ btw x.val y.val → i.val ∉ sqs R ∧ i ≠ w ∧ i ≠ b)
-    (pre : Pre c (withCap c.opp V y.val (⟨c,kk,x.val⟩ :: R)) w b) (g : Has Z w b) :
+    (pre : Pre T c (withCap c.opp V y.val (⟨c,kk,x.val⟩ :: R)) w b) (g : Has Z w b) :
     clash R x.val = false ∧ some' (clash R) (btw x.val y.val) = false ∧
     sealedD (⟨c,kk,x.val⟩ :: R) = false ∧
     Has (strip Z (x.val :: btw x.val y.val)) w b ∧
@@ -432,20 +449,21 @@ theorem man_facts {kk : Kind} {code : Nat} {V : Option Kind} {R : List Man}
 
 theorem quiet_sound {any : Bool} {r : Castling} {e : Option Sq}
     (hr : Reachable ⟨brd D w b,c.opp,r,e⟩) (h : WF D) (ft : Fit D w b) (len : D.length ≤ 3)
-    (ha : any = true ∨ e = none) (q : quiet c any D Z = true) (g : Has Z w b) : False := by
+    (ha : any = true ∨ e = none)
+    (hT : ∀ n ∈ T, n ∈ touch r) (q : quiet T c any D Z = true) (g : Has Z w b) : False := by
   have q := cond_true_or q (not_zero g)
-  have self : Pre c.opp D w b := ⟨h,ft,r,e,hr⟩
+  have self : Pre T c.opp D w b := ⟨h,ft,r,e,hT,hr⟩
   have q := cond_true_or q (Pre.notSealed (E := D) (A := D) self (fun _ h => h))
   obtain ⟨qk,q⟩ := cond_and q
   have q := every_iff.mp q
-  cases back hr h ft len with
-  | king z V st pre => exact king_out h st pre qk g
-  | man k kk y x R code V pick org keep clear nb pre =>
+  cases back hr h ft len hT with
+  | king z V st kept pre => exact king_out h (fun n hn => touch_lt r n (hT n hn)) kept st pre qk g
+  | man k kk y x R code V pick org keep clear nb kept pre =>
     have q := q _ pick
     rw [show same c c = true from same_iff.mpr rfl,Bool.cond_true] at q
     have q := every_iff.mp (cond_and q).1 _ org
     obtain ⟨a1,a2,a3,a4,a5⟩ := man_facts keep clear pre g
-    have q := cond_true_or (cond_true_or q a1) a2
+    have q := cond_true_or (cond_true_or (cond_true_or q (not_kept2 kept)) a1) a2
     have b : cond (Nat.beq code 2) (cond any false (beside c y.val R)) false = false := by
       cases e1 : Nat.beq code 2
       · rfl
@@ -459,9 +477,9 @@ theorem quiet_sound {any : Bool} {r : Castling} {e : Option Sq}
     have q := q _ pick
     rw [show same c c = true from same_iff.mpr rfl,Bool.cond_true] at q
     exact passant_out org hk pre pre2 (cond_and q).2 g
-  | castle y h' kg R pick mem at_ pre safe =>
+  | castle y h' kg R pick mem at_ kept pre safe =>
     have q := q _ pick
     rw [show same c c = true from same_iff.mpr rfl,Bool.cond_true] at q
-    exact castle_out R mem at_ pre (cond_and q).2 g
+    exact castle_out R mem at_ pre kept (cond_and q).2 g
 
 end Chess.Few.Four.Grid

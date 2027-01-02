@@ -44,21 +44,26 @@ theorem place_index (h : ∀ m ∈ D, m.s < 64) : place (kinds D) (index D) = D 
 /-- A family of rows already settled: those whose index is a set bit. -/
 structure Claim where
   mat : Mat
-  full : Bool
   vis : Nat
 
-abbrev Value := Bool → List Man → Color → Nat
+/-- Test one bit of a long number. -/
+def bit (x i : Nat) : Bool := Nat.beq (Nat.land (Nat.shiftRight x i) 1) 1
 
-def Claim.Holds (val : Value) (r : Castling) (a : Claim) : Prop :=
-  ∀ p, a.vis.testBit p = true → ∀ t, Good r (place a.mat p) t (val a.full (place a.mat p) t)
+theorem bit_iff {x i : Nat} : bit x i = true ↔ x.testBit i = true := by
+  rw [bit,Nat.beq_eq,Nat.testBit_eq_decide_div_mod_eq,decide_eq_true_eq]
+  change (x >>> i) &&& 1 = 1 ↔ _
+  rw [Nat.and_one_is_mod,Nat.shiftRight_eq_div_pow]
+
+def Claim.Holds (r : Castling) (a : Claim) : Prop :=
+  ∀ p, a.vis.testBit p = true → ∀ t, Good r (place a.mat p) t (base (place a.mat p) t)
 
 structure Env where
   rights : Castling
   claims : List Claim
   seeds : List Nat
 
-structure Env.Holds (val : Value) (E : Env) : Prop where
-  claims : ∀ a ∈ E.claims, a.Holds val E.rights
+structure Env.Holds (E : Env) : Prop where
+  claims : ∀ a ∈ E.claims, a.Holds E.rights
   seeds : ∀ n ∈ E.seeds, Reachable (Low.dec n)
 
 /-- Reorder up to three men. -/
@@ -122,12 +127,6 @@ inductive Src
   /-- alternate the two kings, from a with White to move and b with Black to move -/
   | sweep (n : Nat) (a b : Src)
 
-/-- Keep the king of colour c off the squares that carry rights. -/
-noncomputable def off (r : Castling) (c : Color) (m : Nat) : Nat :=
-  match touch r with
-  | [] => m
-  | T => force m fun m => force (cup (line (isW c)) T) fun x => less m x
-
 /-- Alternate both kings inside u (White to move) and v (Black to move). -/
 noncomputable def grow {α : Type} (r : Castling) (u v : Nat) (f : Nat → Nat → α) (n : Nat) : Nat → Nat → α :=
   Nat.rec (motive := fun _ => Nat → Nat → α) f (fun _ ih x y =>
@@ -141,9 +140,9 @@ def matEq : Mat → Mat → Bool
   | a :: l, b :: k => same a.1 b.1 && a.2 == b.2 && matEq l k
   | _, _ => false
 
-noncomputable def claimed (val : Value) (D : List Man) (t : Color) : Option Claim → Nat
+noncomputable def claimed (D : List Man) (t : Color) : Option Claim → Nat
   | none => 0
-  | some a => cond (matEq (kinds D) a.mat) (cond (Nat.testBit a.vis (index D)) (val a.full D t) 0) 0
+  | some a => cond (matEq (kinds D) a.mat) (cond (force (index D) fun i => bit a.vis i) (base D t) 0) 0
 
 def seeded (r : Castling) (D : List Man) (t : Color) (w b : Nat) : Option Nat → Nat
   | none => 0
@@ -155,9 +154,9 @@ def seeded (r : Castling) (D : List Man) (t : Color) (w b : Nat) : Option Nat �
 noncomputable def ask (D : List Man) (t : Color) (x : Nat) : Nat :=
   force (allow D t) fun u => force x fun x => Nat.land u x
 
-noncomputable def raw (val : Value) (E : Env) (a : Src) : List Man → Color → Nat :=
+noncomputable def raw (E : Env) (a : Src) : List Man → Color → Nat :=
   Src.rec (motive := fun _ => List Man → Color → Nat)
-    (fun j q D t => claimed val (perm q D) t E.claims[j]?)
+    (fun j q D t => claimed (perm q D) t E.claims[j]?)
     (fun j w b D t => seeded E.rights D t w b E.seeds[j]?)
     (fun _ _ x y D t => force (x D t) fun x => force (y D t) fun y => Nat.lor x y)
     (fun _ x D t => ask D t (force (off E.rights t.opp (x D t.opp)) fun m =>
@@ -181,18 +180,6 @@ noncomputable def raw (val : Value) (E : Env) (a : Src) : List Man → Color →
     a
 
 /-! ## Soundness -/
-
-theorem touch_lt (r : Castling) : ∀ n ∈ touch r, n < 64 := by
-  obtain ⟨a,b,c,d⟩ := r
-  cases a <;> cases b <;> cases c <;> cases d <;> decide
-
-theorem has_off : Has (off r c m) w b ↔ Has m w b ∧ (at' (isW c) w b).val ∉ touch r := by
-  have h := touch_lt r
-  unfold off
-  split
-  · rename_i e; rw [e]; simp
-  · rename_i T _
-    rw [force_eq,force_eq,has_less,has_lines h]
 
 theorem has_ask (h : WF D) : Has (ask D t m) w b ↔
     (Fit D w b ∧ kingSafe (brd D w b) t.opp = true) ∧ Has m w b := by
@@ -265,15 +252,16 @@ theorem grow_good {α : Type} {f : Nat → Nat → α} {Q : α → Prop} (h : WF
     rw [ite_eq_left rfl] at k
     exact k
 
-theorem claimed_good {val : Value} {a : Option Claim} (h : WF D)
-    (g : ∀ c, a = some c → c.Holds val r) : Good r D t (claimed val D t a) := by
+theorem claimed_good {a : Option Claim} (h : WF D)
+    (g : ∀ c, a = some c → c.Holds r) : Good r D t (claimed D t a) := by
   cases a with
   | none => exact .zero
   | some a =>
-    change Good r D t (cond (matEq (kinds D) a.mat) (cond (Nat.testBit a.vis (index D)) (val a.full D t) 0) 0)
+    change Good r D t (cond (matEq (kinds D) a.mat) (cond (force (index D) fun i => bit a.vis i) (base D t) 0) 0)
     cases e : matEq (kinds D) a.mat
     · exact .zero
-    cases q : Nat.testBit a.vis (index D)
+    rw [force_eq]
+    cases q : bit a.vis (index D)
     · exact .zero
     have eq : ∀ k l : Mat, matEq k l = true → k = l := by
       intro k
@@ -286,7 +274,7 @@ theorem claimed_good {val : Value} {a : Option Claim} (h : WF D)
         | cons y l =>
           simp only [matEq,Bool.and_eq_true,beq_iff_eq] at h
           rw [ih l h.2,Prod.ext (same_iff.mp h.1.1) h.1.2]
-    have x := g a rfl _ q t
+    have x := g a rfl _ (bit_iff.mp q) t
     rw [← eq _ _ e,place_index h.lt] at x
     exact x
 
@@ -324,8 +312,8 @@ theorem seeded_good {n : Option Nat} {x y : Nat} (h : ∀ k, n = some k → Reac
 theorem not_mem {l : List Nat} {n : Nat} (h : l.contains n = false) : n ∉ l :=
   fun q => by rw [List.contains_iff_mem.mpr q] at h; cases h
 
-theorem raw_good {val : Value} {E : Env} (hE : E.Holds val) (a : Src) :
-    ∀ D t, WF D → Good E.rights D t (raw val E a D t) := by
+theorem raw_good {E : Env} (hE : E.Holds) (a : Src) :
+    ∀ D t, WF D → Good E.rights D t (raw E a D t) := by
   induction a with
   | claim j q =>
     intro D t h
@@ -339,14 +327,14 @@ theorem raw_good {val : Value} {E : Env} (hE : E.Holds val) (a : Src) :
     exact seeded_good fun k e => hE.seeds k (List.mem_of_getElem? e)
   | join a b x y =>
     intro D t h
-    change Good _ _ _ (force (raw val E a D t) fun x => force (raw val E b D t) fun y => Nat.lor x y)
+    change Good _ _ _ (force (raw E a D t) fun x => force (raw E b D t) fun y => Nat.lor x y)
     rw [force_eq,force_eq]
     exact (x D t h).or (y D t h)
   | king a x =>
     intro D t h
     have k := king_good (t := t) (V := none) (v := 0) (n := 0) h (x D t.opp h) (.inl rfl)
     rw [ite_eq_left rfl] at k
-    change Good _ _ _ (ask D t (force (off E.rights t.opp (raw val E a D t.opp)) fun m =>
+    change Good _ _ _ (ask D t (force (off E.rights t.opp (raw E a D t.opp)) fun m =>
       off E.rights t.opp (spread' (isW t.opp) m)))
     rw [force_eq]
     exact k
@@ -354,7 +342,7 @@ theorem raw_good {val : Value} {E : Env} (hE : E.Holds val) (a : Src) :
     intro D t h
     change Good _ _ _ (force v fun v =>
       cond (Nat.ble (Nat.add v 1) 64 && !(k == .king) && !(sqs D).contains v)
-        (ask D t (Nat.land (line (isW t.opp) v) (force (off E.rights t.opp (raw val E a (⟨t,k,v⟩ :: D) t.opp))
+        (ask D t (Nat.land (line (isW t.opp) v) (force (off E.rights t.opp (raw E a (⟨t,k,v⟩ :: D) t.opp))
           fun m => off E.rights t.opp (spread' (isW t.opp) m)))) 0)
     rw [force_eq,force_eq]
     cases e : (Nat.ble (Nat.add v 1) 64 && !(k == .king) && !(sqs D).contains v)
@@ -378,7 +366,7 @@ theorem raw_good {val : Value} {E : Env} (hE : E.Holds val) (a : Src) :
           !(touch E.rights).contains m.s &&
           arrive m.c k m.k x m.s V R && (btw x m.s).all fun i => !(sqs R).contains i)
         (ask D t (force (cup exc (btw x m.s)) fun p =>
-          force (raw val E a (withCap t V m.s (⟨m.c,k,x⟩ :: R)) t.opp) fun m => less m p)) 0)
+          force (raw E a (withCap t V m.s (⟨m.c,k,x⟩ :: R)) t.opp) fun m => less m p)) 0)
     rw [force_eq]
     generalize perm q D = D1 at p h1
     cases D1 with
@@ -437,7 +425,7 @@ theorem raw_good {val : Value} {E : Env} (hE : E.Holds val) (a : Src) :
   | sweep n a b x y =>
     intro D t h
     change Good _ _ _ (force (allow D .white) fun u => force (allow D .black) fun v =>
-      force (Nat.land u (raw val E a D .white)) fun x => force (Nat.land v (raw val E b D .black)) fun y =>
+      force (Nat.land u (raw E a D .white)) fun x => force (Nat.land v (raw E b D .black)) fun y =>
         grow E.rights u v (fun x y => cond (isW t) x y) n x y)
     simp only [force_eq]
     apply grow_good (Q := fun m => Good E.rights D t m) h n
