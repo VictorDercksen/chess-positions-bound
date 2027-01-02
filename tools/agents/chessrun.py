@@ -86,7 +86,8 @@ def read_codex(e, st, info):
 
 
 def read_agy(e, st, info):
-    kind, p = e.get("event", ""), e.get("payload") if isinstance(e.get("payload"), dict) else e
+    kind = e.get("event", "")
+    p = next((e[k] for k in (kind, "payload") if isinstance(e.get(k), dict)), e)
     info["session"] = p.get("conversation_id") or info["session"]
     if kind == "step_update" and p.get("step_type") == "tool" and p.get("state") == "ACTIVE":
         st.step("Using " + str(p.get("tool_name") or "a tool"))
