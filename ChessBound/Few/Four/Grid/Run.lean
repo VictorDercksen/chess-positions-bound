@@ -349,4 +349,60 @@ theorem counts_sum {M : Mat} (hM : solid M = true) (len : M.length ≤ 2) (hE : 
       omega
     · rw [z] at h; exact (h rfl).elim
 
+/-! ## Statements for the generated modules -/
+
+/-- A long numeral in pieces of 4,096 bits, lowest first. -/
+noncomputable def glue (l : List Nat) : Nat :=
+  List.rec (motive := fun _ => Nat) 0 (fun a _ n => Nat.add a (Nat.shiftLeft n 4096)) l
+
+/-- Add the squares of these rows to a set. -/
+noncomputable def mark (l : List Row) : Nat → Nat :=
+  List.rec (motive := fun _ => Nat → Nat) (fun v => v)
+    (fun e _ ih v => force (Nat.lor v (Nat.shiftLeft 1 e.p)) ih) l
+
+def no : Castling := ⟨false,false,false,false⟩
+
+theorem nil_all {α : Type} {P : α → Prop} : ∀ a ∈ ([] : List α), P a := fun _ h => nomatch h
+
+theorem cons_all {α : Type} {P : α → Prop} {a : α} {l : List α} (h : P a) (g : ∀ b ∈ l, P b) :
+    ∀ b ∈ a :: l, P b := fun _ m => (List.mem_cons.mp m).elim (fun e => e ▸ h) (g _)
+
+theorem holds_step {C : List Claim} {S : List Nat} {M : Mat} {l : List Row} {v x : Nat}
+    (e : bases r C S M l v = x) (h : Claim.Holds r ⟨M,v⟩) (hM : solid M = true)
+    (hC : ∀ a ∈ C, a.Holds r) (hS : ∀ n ∈ S, Reachable (Low.dec n)) : Claim.Holds r ⟨M,x⟩ :=
+  e ▸ bases_good hM hC hS l h
+
+/-- Positions of one row, for both turns. -/
+noncomputable def turns (r : Castling) (M : Mat) (p : Nat) : Nat :=
+  size r (place M p) .white + size r (place M p) .black
+
+theorem counts_step {C : List Claim} {S : List Nat} {M : Mat} {l : List Row} {m : Nat}
+    (e : counts ⟨r,C,S⟩ M l 1 = m + 1) (hM : solid M = true) (len : M.length ≤ 2)
+    (hC : ∀ a ∈ C, a.Holds r) (hS : ∀ n ∈ S, Reachable (Low.dec n)) :
+    ((l.map Row.p).map (turns r M)).sum = m := by
+  have h := counts_sum (E := ⟨r,C,S⟩) hM len ⟨hC,hS⟩ l (v := 1) (by omega)
+  rw [e] at h
+  rw [List.map_map]
+  change m + 1 = 1 + (l.map fun e => turns r M e.p).sum at h
+  change (l.map fun e => turns r M e.p).sum = m
+  omega
+
+def keyOf (m : Man) : Nat :=
+  Nat.add (Nat.mul 64 (Nat.add (cond (same m.c .white) 0 5)
+    (match m.k with | .pawn => 0 | .knight => 1 | .bishop => 2 | .rook => 3 | .queen => 4 | .king => 9))) m.s
+
+/-- Rook squares that the rights need. -/
+def homes (r : Castling) (D : List Man) : Bool :=
+  (!r.wk || D.any fun m => same m.c .white && m.k == .rook && Nat.beq m.s 7) &&
+  (!r.wq || D.any fun m => same m.c .white && m.k == .rook && Nat.beq m.s 0) &&
+  (!r.bk || D.any fun m => same m.c .black && m.k == .rook && Nat.beq m.s 63) &&
+  (!r.bq || D.any fun m => same m.c .black && m.k == .rook && Nat.beq m.s 56)
+
+/-- Rows that count: two men in order, pawns between the ends, rooks at home. -/
+def okRow (r : Castling) (D : List Man) : Bool :=
+  (match D with | [a,b] => Nat.ble (Nat.add (keyOf a) 1) (keyOf b) && !Nat.beq a.s b.s | _ => false) &&
+  D.all (fun m => !(m.k == .pawn) || (Nat.ble 8 m.s && Nat.ble m.s 55)) && homes r D
+
+def rowsOf (r : Castling) (M : Mat) : List Nat := (List.range 4096).filter fun p => okRow r (place M p)
+
 end Chess.Few.Four.Grid
