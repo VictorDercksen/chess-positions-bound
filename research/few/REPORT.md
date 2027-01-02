@@ -284,12 +284,13 @@ safe from both pawn attacks. The first build of the new module failed on
 inequality directions and Boolean simplifications. After correction,
 `lake build ChessBound.Few.Four.Pawns` passed. No K = 4 comparison yet.
 
-### En passant subset
+### En passant subset (G1)
 
 `Chess.Few.Four.ep_card` enumerates 84,732 reachable positions with at
 most four men and an en passant target. The Lean build and axiom check
-passed. The separate comparator for this subset is pending. This does
-not settle M3.
+passed. The clean subset comparator accepted this theorem on the retry
+in 23m33s on four cores, using the default kernel. The separate program
+returned 84,732 as well. This does not settle M3.
 
     python3 research/few/ep.py
     git diff --exit-code -- ChessBound/Few/Four/
@@ -468,3 +469,26 @@ The rules_own.py replays cover 7,837 plies in 66 five-man starts, 3,839
 in 32 six-man starts and 1,977 in the last 22 games. The program checks
 the last 22 against the precise keys left by the graph. No castling
 count from this program has been checked in Lean.
+
+
+### Kernel checks and sealed corners
+
+    lake build ChessBound.Few
+    printf 'import ChessBound.Few\n#print axioms Chess.Few.Four.ep_card\n#print axioms Chess.reachable_men_ep_subtotal\n#print axioms Chess.reachable_four_of_remainder\n#print axioms Chess.Few.Four.corners\n' | lake env lean --stdin
+    python3 tools/reach.py | wc -l
+
+The clean subset comparison above used tree
+`7e7d46d150bfabd94ca993c84ace452bc580c36d`. Regenerating the 36 games
+and the en passant rows gave no differences. The integrated build passed
+320 jobs with the corner lemma. The four axiom checks reported only
+propext, Classical.choice and Quot.sound. The original 580 skipped files
+remain. The 3,980,206 subtotal now uses the actual M2 theorem. The
+no-target premise in reachable_four_of_remainder is still open.
+
+`Chess.Few.Four.corners` (G1, Lean build) excludes a friendly bishop
+on a1 with a pawn on b2, h1 with g2 and the two Black reflections.
+The pawn was there before every move of the game. Promotion cannot put a
+bishop on its own back rank. Even on a board cleared of every other
+obstacle the bishop cannot slide into the corner. Induction from the
+initial board proves the exclusion for any number of men. A bounded
+backward test can miss this because the kings can walk in cycles.
