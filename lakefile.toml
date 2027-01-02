@@ -7,3 +7,10 @@ name = "ChessBound"
 [[lean_exe]]
 name = "perft"
 root = "Perft"
+
+# The programs of ChessBound.R7Native as a compiled library: lean loads it when it compiles the generated modules (faster). It is not trusted,
+# the kernel checks every number. This library must come after ChessBound.
+[[lean_lib]]
+name = "R7Native"
+roots = ["ChessBound.R7Native"]
+precompileModules = true

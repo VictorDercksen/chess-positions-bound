@@ -120,6 +120,7 @@ while True:
         if j.p.poll() is not None:
             run.remove(j)
             if j.end(): todo.remove(j.m)
+            elif j.p.returncode==-9: young=time.time(); log(f'{j.m} killed (memory), queued again')  # by the kernel or by the limit: no fault of the module
             elif not j.again:
                 tries[j.m]=tries.get(j.m,0)+1
                 if tries[j.m]>1: bad.add(j.m); todo.remove(j.m)
