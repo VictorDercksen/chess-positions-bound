@@ -16,7 +16,7 @@ class Row: __slots__=('m','p','lv','n','c','dead','tot','tot_')
 def rows(f,tags):
     for l in open(f):
         if l[0] not in tags: continue
-        v=l.split(); r=Row(); r.m=v[1]; r.p=int(v[2]); r.lv=int(v[3]); r.n=int(v[4]); i=5; r.c=[]; r.dead=[[],[]]
+        v=l.split(); r=Row(); r.m=v[1]; r.p=int(v[2]); r.lv=int(v[3]); r.n=int(v[4]); i=5; r.c=[]; r.dead=[[],[]]; r.tot=None
         for t in range(2):
             k=int(v[i]); r.c.append(v[i+1:i+1+k]); i+=1+k
         if l[0]=='F':
@@ -46,7 +46,12 @@ def code(s):
     v=list(map(int,s.split('.'))); x=(6<<4*v[0])+(12<<4*v[1])+(v[2]<<256)+RIGHT
     for k,q in zip(v[3::2],v[4::2]): x+=(k%5+1+6*(k//5))<<4*q
     return x
-def cost(r): return 2+2*sum(len(c) for c in r.c)+r.n
+ORIGINS=dict(zip('PNBRQ',(2,6,9,14,23)))
+def cost(r):
+    """About 1.4 ms a unit. Complete rows also pay for every origin of the last move."""
+    c=2+2*sum(len(x) for x in r.c)+r.n
+    if r.tot is not None: c+=100*sum(map(len,r.dead))+round(sum(ORIGINS[x.upper()] for x in r.m)*(2 if r.m.isupper() or r.m.islower() else .7))
+    return c
 def split(l,mx):
     o=[[]];s=0
     for r in l:
@@ -214,9 +219,13 @@ theorem {H}{i+1} : Claim.Holds {right} ⟨{M},{W}{i+1}⟩ :=
         put(f'Base{tag}/{nm(m)}{"" if last else f"_{j//per}"}.lean',sorted(imp) or ['Grid.Run'],body); body=''
 def count_modules(m,rs,right,tag,mx,per):
     M=mat(m); rs.sort(key=lambda r:r.p); ch=split(rs,mx); mods=[]; names=[]
-    for j in range(0,len(ch),per):
-        body=''; part=ch[j:j+per]
-        for i,c in enumerate(part,j):
+    parts=[[]]
+    for i,c in enumerate(ch):
+        if parts[-1] and (len(parts[-1])==per or sum(cost(r) for _,d in parts[-1] for r in d)+sum(map(cost,c))>per*mx): parts.append([])
+        parts[-1].append((i,c))
+    for j,part in enumerate(parts):
+        body=''
+        for i,c in part:
             C,S,cl,sd=table(c,None); a,b,hc,hs=context(C,S,tag); N=f'C{nm(m)}{tag}_{i}'; n=sum(r.tot for r in c)
             body+=rowdef(N,c,cl,sd)+f'''theorem run{N} : counts ⟨{right},{a},{b}⟩ {M} rows{N} 1 = {n}+1 := by decide +kernel
 theorem sum{N} : ((rows{N}.map Row.p).map (turns {right} {M})).sum = {n} :=
@@ -224,7 +233,7 @@ theorem sum{N} : ((rows{N}.map Row.p).map (turns {right} {M})).sum = {n} :=
 
 '''
             names.append(N)
-        al=[r for c in part for r in c]; f=f'{nm(m)}_{j//per}'
+        al=[r for _,c in part for r in c]; f=f'{nm(m)}_{j}'
         put(f'Count{tag}/{f}.lean',sorted({f'Base{tag}.{nm(x)}' for x in claims_of(al)}|{seedmod[s] for s in seeds_of(al)}) or ['Grid.Run'],body); mods.append(f'Count{tag}.{f}')
     tot=sum(r.tot for r in rs)
     body=f'''theorem ps{nm(m)}{tag} : {' ++ ('.join(f'rows{n}.map Row.p' for n in names)}{')'*(len(names)-1)} = rowsOf {right} {M} := by decide +kernel
@@ -234,7 +243,7 @@ theorem total{nm(m)}{tag} : ((rowsOf {right} {M}).map (turns {right} {M})).sum =
 '''
     put(f'Count{tag}/{nm(m)}.lean',mods,body); return tot
 PAIRS=[a+b for i,a in enumerate(KN) for b in KN[i:]]
-def run(plan,posfile,files,flag=None,ext=None,mx=6000,per=4):
+def run(plan,posfile,files,flag=None,ext=None,mx=4000,per=6):
     """One set of rights: flag is None or the index of the right in the order wk, wq, bk, bq."""
     global RIGHT
     tag='' if flag is None else ('WK','WQ','BK','BQ')[flag]; RIGHT=0 if flag is None else 1<<257+flag
@@ -248,9 +257,10 @@ def run(plan,posfile,files,flag=None,ext=None,mx=6000,per=4):
     s={m:count_modules(m,F[m],right,tag,mx,per) if F.get(m) else 0 for m in PAIRS}
     zero=[m for m in PAIRS if not F.get(m)]
     print('total',sum(s.values()),'modules',len(made),'bytes',sum(f.stat().st_size for f in made))
+    lines=',\n'.join(f'  ({mat(m)}, {s[m]})' for m in PAIRS)
     put(f'Count{tag or "s"}.lean',['Grid.Enum']+[f'Count{tag}.{nm(m)}' for m in PAIRS if F.get(m)],f'''/-- All rows for the rights {right}, with their totals. -/
 def table{tag} : List (Mat × Nat) := [
-{',\n'.join(f'  ({mat(m)}, {s[m]})' for m in PAIRS)}]
+{lines}]
 
 theorem total{tag} : ∀ q ∈ table{tag}, ((rowsOf {right} q.1).map (turns {right} q.1)).sum = q.2 :=
   {hyp([f'total{nm(m)}{tag}' if F.get(m) else '(no_rows (by decide +kernel))' for m in PAIRS])}
@@ -267,3 +277,5 @@ if __name__=='__main__':
         for f in '0123': sh(work,'./right',f)
     run(work/'plan.txt',work/'games.txt',PLAIN)
     for f in range(4): run(work/f'plan{f}.txt',work/'games_right.txt',RIGHTS,f,work/f'ext{f}.txt')
+    for f in ROOT.glob('*/*.lean'):   # parts left by an earlier plan
+        if f not in made and f.read_text().startswith(HEAD): f.unlink()

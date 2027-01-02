@@ -226,14 +226,15 @@ theorem has_strip {l : List Nat} (lt : ∀ n ∈ l, n < 64) (g : Has Z w b)
   · exact (h n hn).1 (congrArg Fin.val a).symm
   · exact (h n hn).2 (congrArg Fin.val a).symm
 
-/-- One origin, described by its square, kind and code. -/
+/-- One origin, described by its square, kind and code. Most origins fall at once because a
+man that did not move gave check before. -/
 noncomputable def manOk (T : List Nat) (c : Color) (any : Bool) (y : Nat) (R : List Man) (Z : Nat)
     (o : Nat × Kind × Nat) : Bool :=
-  cond (some' (fun n => cond (Nat.beq n o.1) true (Nat.beq n y)) T) true (cond (clash R o.1) true (cond (some' (clash R) (btw o.1 y)) true
+  cond (some' (fun n => cond (Nat.beq n o.1) true (Nat.beq n y)) T) true (cond (silent c (cond (Nat.beq o.2.2 1 || Nat.beq o.2.2 2) (o.1 :: sqs R) (y :: o.1 :: sqs R)) R Z) true (cond (clash R o.1) true (cond (some' (clash R) (btw o.1 y)) true
     (cond (Nat.beq o.2.2 2) (cond any false (beside c y R)) false |> fun q => cond q true
       (cond (sealedD (⟨c,o.2.1,o.1⟩ :: R)) true (force (strip Z (o.1 :: btw o.1 y)) fun Y =>
         silent c (cond (Nat.beq o.2.2 1 || Nat.beq o.2.2 2) (o.1 :: sqs R) (y :: o.1 :: sqs R))
-          (⟨c,o.2.1,o.1⟩ :: R) Y)))))
+          (⟨c,o.2.1,o.1⟩ :: R) Y))))))
 
 noncomputable def passantOk (c : Color) (y : Nat) (R : List Man) (Z : Nat) : Bool :=
   cond (Nat.beq (Nat.div y 8) (cond (isW c) 5 2))
@@ -402,8 +403,9 @@ theorem man_facts {kk : Kind} {code : Nat} {V : Option Kind} {R : List Man}
     clash R x.val = false ∧ some' (clash R) (btw x.val y.val) = false ∧
     sealedD (⟨c,kk,x.val⟩ :: R) = false ∧
     Has (strip Z (x.val :: btw x.val y.val)) w b ∧
-    ∀ Y, Has Y w b → silent c (cond (Nat.beq code 1 || Nat.beq code 2) (x.val :: sqs R)
-      (y.val :: x.val :: sqs R)) (⟨c,kk,x.val⟩ :: R) Y ≠ true := by
+    ∀ A Y, (∀ m ∈ A, m ∈ (⟨c,kk,x.val⟩ :: R : List Man)) → Has Y w b →
+      silent c (cond (Nat.beq code 1 || Nat.beq code 2) (x.val :: sqs R)
+        (y.val :: x.val :: sqs R)) A Y ≠ true := by
   have bl : ∀ n ∈ btw x.val y.val, n < 64 := fun n hn => nat_lt (btw_lt x y) hn
   have xe : (⟨c,kk,x.val⟩ : Man) ∈ withCap c.opp V y.val (⟨c,kk,x.val⟩ :: R) := mem_cap List.mem_cons_self
   have nd : (sqs (⟨c,kk,x.val⟩ :: R)).Nodup := by
@@ -431,8 +433,8 @@ theorem man_facts {kk : Kind} {code : Nat} {V : Option Kind} {R : List Man}
     · exact ⟨pre.2.1.fw _ xe,pre.2.1.fb _ xe⟩
     · have := (clear ⟨n,bl n hn⟩ hn).2
       exact ⟨fun e => this.1 (Fin.ext e),fun e => this.2 (Fin.ext e)⟩
-  · intro Y gY
-    refine pre.silent (fun _ h => mem_cap h) ?_ ?_ gY
+  · intro A Y sub gY
+    refine pre.silent (fun _ h => mem_cap (sub _ h)) ?_ ?_ gY
     · intro n hn
       apply lt n
       generalize (Nat.beq code 1 || Nat.beq code 2) = q at hn
@@ -463,7 +465,9 @@ theorem quiet_sound {any : Bool} {r : Castling} {e : Option Sq}
     rw [show same c c = true from same_iff.mpr rfl,Bool.cond_true] at q
     have q := every_iff.mp (cond_and q).1 _ org
     obtain ⟨a1,a2,a3,a4,a5⟩ := man_facts keep clear pre g
-    have q := cond_true_or (cond_true_or (cond_true_or q (not_kept2 kept)) a1) a2
+    have q := cond_true_or (cond_true_or q (not_kept2 kept))
+      (Bool.eq_false_iff.mpr (a5 R _ (fun _ h => List.mem_cons_of_mem _ h) g))
+    have q := cond_true_or (cond_true_or q a1) a2
     have b : cond (Nat.beq code 2) (cond any false (beside c y.val R)) false = false := by
       cases e1 : Nat.beq code 2
       · rfl
@@ -472,7 +476,7 @@ theorem quiet_sound {any : Bool} {r : Castling} {e : Option Sq}
         · rfl
     have q := cond_true_or (cond_true_or q b) a3
     rw [force_eq] at q
-    exact a5 _ a4 q
+    exact a5 _ _ (fun _ h => h) a4 q
   | passant y x R pick org hk pre pre2 =>
     have q := q _ pick
     rw [show same c c = true from same_iff.mpr rfl,Bool.cond_true] at q

@@ -82,13 +82,14 @@ noncomputable def deadK (T : List Nat) (c : Color) (D : List Man) (y o : Nat) : 
       (every (fun V => refuted T c (withCap c.opp V y D) P) (none :: taken5))))) (kingSteps y)
 
 noncomputable def deadM (T : List Nat) (c : Color) (y : Nat) (R : List Man) (Z : Nat) (o : Nat × Kind × Nat) : Bool :=
-  cond (some' (fun n => cond (Nat.beq n o.1) true (Nat.beq n y)) T) true (cond (clash R o.1) true (cond (some' (clash R) (btw o.1 y)) true
+  cond (some' (fun n => cond (Nat.beq n o.1) true (Nat.beq n y)) T) true (cond
+    (silent c (cond (Nat.beq o.2.2 1 || Nat.beq o.2.2 2) (o.1 :: sqs R) (y :: o.1 :: sqs R)) R Z) true (cond (clash R o.1) true (cond (some' (clash R) (btw o.1 y)) true
     (cond (cond (Nat.beq o.2.2 2) (beside c y R) false) true
       (cond (sealedD (⟨c,o.2.1,o.1⟩ :: R)) true (cond (force (strip Z (o.1 :: btw o.1 y)) fun Y =>
         silent c (cond (Nat.beq o.2.2 1 || Nat.beq o.2.2 2) (o.1 :: sqs R) (y :: o.1 :: sqs R))
           (⟨c,o.2.1,o.1⟩ :: R) Y) true
         (every (fun V => refuted T c (withCap c.opp V y (⟨c,o.2.1,o.1⟩ :: R)) Z)
-          (cond (Nat.beq o.2.2 0) (none :: taken5) (cond (Nat.beq o.2.2 3) taken5 [none]))))))))
+          (cond (Nat.beq o.2.2 0) (none :: taken5) (cond (Nat.beq o.2.2 3) taken5 [none])))))))))
 
 /-- Before the double step that set the target, the pawn was at home. -/
 noncomputable def deadP (T : List Nat) (c : Color) (y : Nat) (R : List Man) (Z : Nat) : Bool :=
@@ -185,14 +186,16 @@ theorem dead_sound {r : Castling} (hr : Reachable ⟨brd D w b,c.opp,r,none⟩) 
     rw [show same c c = true from same_iff.mpr rfl,Bool.cond_true] at q
     have q := every_iff.mp (cond_and q).1 _ org
     obtain ⟨a1,a2,a3,a4,a5⟩ := man_facts keep clear pre g
-    have q := cond_true_or (cond_true_or (cond_true_or q (not_kept2 kept)) a1) a2
+    have q := cond_true_or (cond_true_or q (not_kept2 kept))
+      (Bool.eq_false_iff.mpr (a5 R _ (fun _ h => List.mem_cons_of_mem _ h) g))
+    have q := cond_true_or (cond_true_or q a1) a2
     have b' : cond (Nat.beq code 2) (beside c y.val R) false = false := by
       cases e1 : Nat.beq code 2
       · rfl
       · exact nb (Nat.beq_eq.mp e1) rfl
     have q := cond_true_or (cond_true_or q b') a3
     rw [force_eq] at q
-    have q := cond_true_or q (Bool.eq_false_iff.mpr (a5 _ a4))
+    have q := cond_true_or q (Bool.eq_false_iff.mpr (a5 _ _ (fun _ h => h) a4))
     have l := picks_len pick
     refine refuted_sound pre (Nat.le_trans cap_len (by simp; omega)) g (every_iff.mp q V ?_)
     rcases keep with rfl|⟨rfl|rfl,rfl⟩|⟨rfl,nn⟩

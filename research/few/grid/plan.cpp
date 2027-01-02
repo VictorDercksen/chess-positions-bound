@@ -445,7 +445,7 @@ int main(int ac, char **av) {
   std::vector<RowP> b2;
   std::unordered_set<u32> need;
   for (u32 r : all)
-    if (lv2[r]) {
+    if (lv2[r] && !sealedD(D2(r))) { // a shut-in bishop is never reached
       RowP R;
       R.lv = lv2[r];
       R.D = D2(r);
