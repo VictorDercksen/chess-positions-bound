@@ -1,6 +1,6 @@
 import ChessBound.Few.Combine
 import ChessBound.Few.Table
-import ChessBound.Few.Four.ByRights
+import ChessBound.Few.Four.Single
 import ChessBound.Few.Four.Corner
 
 namespace Chess

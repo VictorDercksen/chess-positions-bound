@@ -9,6 +9,7 @@
 #include <memory>
 #include <map>
 #include <stdexcept>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -180,6 +181,7 @@ struct Board {
 
 #include "forward.hpp"
 #include "rights.hpp"
+#include "layouts.hpp"
 
 struct Count {
     U total=0, possible=0, doubleCheck=0, reached=0;
@@ -265,6 +267,10 @@ int main(int argc,char **argv) {
         fixed[r]|=bit(4+56*(j/2))|bit(rookHome[j]);
     if (argc==2 && std::string(argv[1])=="--rights") {
         Rights::check();
+        return 0;
+    }
+    if (argc==3 && std::string(argv[1])=="--layouts") {
+        layouts(std::stoi(argv[2]));
         return 0;
     }
     int depth=argc>1 ? std::stoi(argv[1]) : 3;

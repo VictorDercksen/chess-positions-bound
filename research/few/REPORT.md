@@ -564,8 +564,10 @@ the four-man limit. This lemma alone does not count the castling rows.
 At most four men and at least two rights give 78 reachable positions
 in Chess.Few.Four.Wings.card. The build passed 334 jobs including the
 integration. Both axiom lists contain only the permitted three. The
-separate clean comparison of this row is pending. The depth-three and
-depth-five programs both found 39 for each colour.
+clean comparison of this row passed in 7m30s on four cores with the
+default kernel. The exported challenge spells out both countP and the
+sum of the four castling bits. The depth-one, depth-three and depth-five
+programs all gave 78. The latter two found 39 for each colour.
 
 The two rights must belong to one side by oneSide. Both home rooks and
 the home king are untouched by the last move. The other king must have
@@ -586,3 +588,60 @@ remaining hypotheses. Each asks for a bijection on four men without a
 target. The program suggests 159,716 for one right and 1,026,864,320 for
 zero rights. Neither bijection has been constructed in Lean. The full
 K = 4 comparator has not been run.
+
+
+### Coordinates for the remaining rows
+
+    lake build ChessBound.Few
+    printf 'import ChessBound.Few\n#print axioms Chess.Few.Four.Layout.countRows\n#print axioms Chess.Few.Four.Single.mobile\n#print axioms Chess.Few.Four.Single.fixed\n' | lake env lean --stdin
+    python3 tools/reach.py | wc -l
+    g++ -O3 -Wall -Wextra -std=c++17 -fopenmp research/few/four.cpp -o /tmp/four
+    export OMP_NUM_THREADS=4
+    /tmp/four 3 > /tmp/back3
+    /tmp/four --layouts 1 | python3 research/few/layouts.py /tmp/back3 1
+    /tmp/four --layouts 0 | python3 research/few/layouts.py /tmp/back3 0
+
+The kernel now gives a way to count the remaining rows by masks (G1,
+conditional). Layout.recover removes the kings and sorts the two other
+pieces by square. Layout.unique reads back the turn, rights, both kings
+and both non-kings. Layout.countRows takes a distinct list of row labels,
+one king mask per label and an exact membership theorem, including
+completeness for omitted labels. It converts a sum of mask populations
+into the required bijection. It does not evaluate any particular list
+or assume that backward candidates are reachable.
+
+For one right, Single.fixed fixes one king coordinate. If the right
+holder just moved, its king and rook could not have moved. The arrival
+must therefore be the other non-king, it belongs to the holder and it
+cannot be a pawn on its initial rank. This leaves 592 possible labels
+per right when the holder is to move (62 squares times eight non-pawn
+choices plus 48 times two pawn choices). In the other direction there
+are 288 (62 times four plus 40). The program finds all 3,520 labels
+nonempty, with 159,716 candidates in total (G5).
+
+The layout mode enumerates by square first. It shares the backward
+predicate with four.cpp. A line gives turn, four-bit rights mask, the
+two squares, the two coloured kinds in PNBRQpnbrq order, then 64 words
+from least to most significant. Word y has bit x for the moving king
+on x and the previous mover's king on y, matching Three.ix. The stream
+checker tests strict label order, overlaps, the held king and rook,
+the last mover's colour restriction, and all material subtotals. Pipe
+the large zero-right output directly to the checker.
+
+The zero-right stream had 363,832 distinct rows and 1,026,864,320
+candidate king pairs (G5). Both streams agreed with every material
+subtotal. The first zero-right pipe started before layouts.py was
+available. The complete rerun took 2m17s. The one-right output was
+byte-identical with and without parallel emission. As negative tests,
+duplicating a row, deleting one or overlapping the kings failed the
+layout check. An illegal extra ply and a changed turn failed the
+continuation replay.
+
+The integrated Lean build passed 338 jobs. The three axiom checks
+above reported only propext, Classical.choice and Quot.sound. There
+are still 580 skipped files, none in Few. The next missing step is the
+membership equivalence in Layout.countRows. For the single-right case,
+use Single.fixed to store just the opposing king's 64 bits per label.
+The search needs only one backward ply on that row. Its forward proof
+must also handle the temporary five- and six-man positions. A raw mask
+or a sum of its bits gives neither implication of the equivalence.
