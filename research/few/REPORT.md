@@ -35,7 +35,7 @@ research/EXACT_PLAN.md.
 ### Reproduction
 
 For the M1 challenge use commit `ff5bf48` with Lean 4.37.1. The current
-check targets M2. Run from the repository root. The check archives the Git
+check targets M3. Run from the repository root. The check archives the Git
 index and the base independently. Stage the intended files first if editing.
 
     python3 research/few/tree.py
@@ -197,7 +197,9 @@ search share geometry code. Neither is used as a premise in Lean.
 
 ### Reproduce M2
 
-From the repository root with Python 3, g++ and Lean 4.37.1, run
+Use commit 614cbe6, where `check.sh` still targets three men. The theorem is
+now called `Chess.reachable_three_card`. From the repository root with
+Python 3, g++ and Lean 4.37.1, run
 
     export LEAN_NUM_THREADS=3
     python3 research/few/proof.py
@@ -256,10 +258,18 @@ For K = 4 the one-man layer no longer determines a unique owner. A
 candidate extension would need to handle en passant, pairs of checking
 men and interacting pawn paths. No count for K = 4 is claimed here.
 
-## M3. At most four men, in progress
+## M3. At most four men
 
-Base `47cccc073789a9423bbabf03ba04e57ce823b5e7`. Codex (GPT-6), run by
-Victor Dercksen. The M2 statement and its check still target three men.
+**G1.** Exactly 1,031,004,320 reachable positions have at most four men,
+kings included. Lean's kernel accepts `Chess.reachable_men_card` with
+the three permitted axioms, and a separate program gives the same number.
+The comparator run on this commit was still going when this was written.
+
+Base `47cccc073789a9423bbabf03ba04e57ce823b5e7`. The searches, games, en
+passant, two rights and row coordinates are by Codex (GPT-6). The rows
+with one right and with none, in the last section, are by Claude
+(Opus 5.6). Both were run by Victor Dercksen. The sections in between
+were written as the work went on and keep their original wording.
 
 ### Independent backward search (G5)
 
@@ -645,3 +655,101 @@ use Single.fixed to store just the opposing king's 64 bits per label.
 The search needs only one backward ply on that row. Its forward proof
 must also handle the temporary five- and six-man positions. A raw mask
 or a sum of its bits gives neither implication of the equivalence.
+
+### Every row in Lean (G1)
+
+Work by Claude (Opus 5.6), continuing from 614cbe6, run by Victor
+Dercksen. All four remaining counts are now theorems. The rows use the
+plan of M2, with masks over the 4,096 king pairs (bit 64b + w for White
+king w and Black king b). A row is a list of the other men and a turn.
+
+* *Reachable.* A certificate builds a mask from games and from rows that
+  are already settled, by king steps, a move of a man, a capture or a
+  promotion, and joins them (`Grid/Source.lean`). `Src` describes the
+  steps and the kernel evaluates them on whole masks. The roots are 2,303
+  positions after Codex's games, 80,953 plies after sharing prefixes.
+  `Grid/Play.lean` replays a ply in 25 to 35 ms.
+* *Not reachable.* `Grid/Prev.lean` lists everything the last move can have
+  been, for any reachable four-man position without a target. `Quiet`
+  tests all of these on masks, including captured men, promotions,
+  castling, en passant, standing checks and corners sealed by pawns.
+  `Dead` goes further back for the 9,546 single positions left over.
+* *Complete.* `counts` accepts a row only if every one of the 4,096 pairs
+  is either in the reachable mask or refuted. It adds the set bits.
+  `Grid/Enum.lean` proves that the rows of the 55 pairs of men list every
+  position once. `Men.lean` adds the totals and `Few.lean` joins them to
+  M2, en passant and two rights.
+
+The Lean build gives these totals.
+
+| Rights, no target | Rows | Positions |
+|---|---:|---:|
+| None | 181,920 | 1,026,864,320 |
+| White short, Black short | 600 each | 40,331 each |
+| White long, Black long | 600 each | 39,527 each |
+
+With 3,895,474 from M2, 84,732 with a target and 78 with two rights this
+gives **1,031,004,320**. Codex's forward and backward programs had found
+the same totals, and both figures 1,026,864,320 and 159,716, before any of
+these rows existed. The Lean files and the C++ planner were written by a
+different agent, but the planner starts from Codex's games and shares the
+idea of masks. `four.cpp` and `four.py` share no code with the Lean files.
+
+The certificates come from a planner in C++ (`grid/`). `closure.cpp`
+settles rows with three men besides the kings by quiet moves from games,
+`plan.cpp` picks a source for each row, and `right.cpp` does the same for
+one right, where the king and rook stay at home. There a row is moved on
+by shuffling the other man, and the rest by a breadth-first search with
+up to six men. Nothing in these programs is trusted. An error would make a
+module fail.
+
+    python3 research/few/grid.py /tmp/rows
+    git diff --exit-code -- ChessBound/Few/Four/
+    lake build ChessBound.Few
+    printf 'import ChessBound.Few\n#print axioms Chess.reachable_men_card\n' | lake env lean --stdin
+    python3 tools/reach.py | wc -l
+    research/few/check.sh
+
+The Lean build passed all 2,764 jobs. The 1,193 generated modules took
+2h06m on four cores of a cloud machine with 16 GB, and no module used
+more than 3.3 GB. They hold 78 MB of text. The axiom printout for
+`Chess.reachable_men_card` lists only propext, Classical.choice and
+Quot.sound. The import audit still lists 580 skipped files, none in Few.
+Planning takes about 10 minutes and writing the modules 15 seconds.
+
+I ran Codex's programs again after the build. `four.cpp` at depth three
+gave 1,031,004,320 in 60 s, `four.py` and `reconcile.py` reached all
+1,026,864,320 positions without rights, and `rights.py` gave 40,331 and
+39,527 for each colour. All agree with the Lean totals.
+
+`check.sh` exports the challenge from main, builds the solution and hands
+both to the comparator. The comparator replays every declaration in one
+thread, so expect five to seven hours besides the build. The full library
+build and the paranoid kernels were not run. In the full build of the
+workflow, which uses three threads, these modules add close to three
+hours, and its limit is 355 minutes.
+
+### What went wrong on the way
+
+* Replaying each game as in M2 took 70 ms a ply. `Play.lean` forces every
+  numeral and works on the position code.
+* Single modules first needed up to 6.2 GB, above the limit of 4.4 GB, and
+  one build ran out of memory. The kernel keeps what it has computed until
+  a declaration ends, so the rows are now split into smaller theorems by
+  estimated cost.
+* Lean rejected four rows with a bishop shut in behind its own unmoved
+  pawn. The planner had written an empty certificate for them. No other
+  row used them. The planner now skips them and the totals stayed the same.
+* Ruling out one position with a queen took up to 3 s. Most origins of the
+  last move fall at once, since a man that did not move had already given
+  check. Testing that first made this about ten times faster.
+* Long hexadecimal literals were slow to elaborate. Masks of settled rows
+  are now built from pieces of 4,096 bits.
+* A first claim about base rows was false when the last mover still had a
+  right, since a king with a right has not stepped. Claims now carry the
+  rights.
+* With one right, quiet moves from the games did not reach all rows. The
+  planner also needed two-step sources, promotions with check and a
+  shuffle of the spare man to change the turn.
+* The planner gives a different but equally valid choice when the games
+  are read in another order. `grid.py` fixes the order.
