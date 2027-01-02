@@ -492,3 +492,55 @@ bishop on its own back rank. Even on a board cleared of every other
 obstacle the bishop cannot slide into the corner. Induction from the
 initial board proves the exclusion for any number of men. A bounded
 backward test can miss this because the kings can walk in cycles.
+
+### Corrected search and the last 1,417 paths (G5)
+
+To reproduce the earlier unfiltered search use commit 9604a27 without
+the experimental promotion option. The current program applies the
+corner rule on every backward ply, including restored positions. Depth
+zero still counts all static boards. In the old depth-three table 26,164
+boards already violated the rule at the root. A further 1,712 required
+a predecessor violating it. The only changed rows are White and Black
+pawn with a friendly bishop. The new standalone totals agree at depths
+three and five, giving **1,031,004,320** including M2 (G5).
+
+    g++ -O3 -Wall -Wextra -std=c++17 -fopenmp research/few/four.cpp -o /tmp/four
+    export OMP_NUM_THREADS=4
+    /tmp/four 3 > /tmp/back3
+    /tmp/four 5 > /tmp/back5
+    diff /tmp/back3 /tmp/back5
+    python3 research/few/four.py 3 --promote > /tmp/paths 2> /tmp/missing
+    python3 research/few/reconcile.py /tmp/back3 /tmp/paths /tmp/missing
+    python3 research/few/rights.py
+
+The spare knight can now survive one or two promotions. The first test
+disagreed with the standalone backward search. When a slider took the
+knight, its ray was tested against the other extra man but a king
+between the two squares did not stop it. The corrected transfer masks
+both kings off that segment. Each stage now takes one seed per pair
+of destination and stationary squares. The forward union and backward
+counts agreed before adding the corner exclusions. Of the 29,293 gaps
+then left, 27,876 failed the corrected backward test. The 152 pawn games
+and another 1,265 games replayed to precisely the residual 1,417 keys.
+A full rerun with the exclusions in both programs is pending.
+
+I undid moves, including captures, until both kings were safe and the
+pawns were home. Where two bishops used the same square colour I undid a
+promotion. I generated openings with that material using rules.py, then
+joined them to the backward paths by favouring moves that shortened the
+distance to those openings. Four cases needed a knight underpromotion
+and seven men in the search. For 40 other cases I traced the predecessors
+in the rights graph, then castled. All games are supplied, so these search
+choices need not be reproduced. The 209 lines of starts.txt store shared
+prefixes. In finish.txt the first seven integers are coloured kind,
+square, coloured kind, square, White king, Black king, turn. Kinds use the
+zero-based order PNBRQpnbrq. Then come a zero-based prefix index and the
+remaining moves. A move is 64 times source plus destination, plus 4096
+times the promotion index (N=1 through Q=4). The 1,265 paths expand to
+168,308 plies. The replay uses rules_own.py and checks all position fields.
+
+The Lean build also passed 322 jobs with Chess.Few.Four.oneSide (G1).
+Its axiom check reported only the permitted three. When each side has
+a right, the two home pairs are occupied. The last destination is
+occupied too, and all four home squares were untouched. This contradicts
+the four-man limit. This lemma alone does not count the castling rows.

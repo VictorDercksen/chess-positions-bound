@@ -90,6 +90,12 @@ struct Board {
     // Only the enumerated root must have an exact absent target. Earlier
     // plies may have had an unused target. An undone ep capture forces one.
     bool back(int c, int depth, bool exactField=false) {
+        // A surviving home pawn has blocked the corner throughout the
+        // game. Test restored pieces too, even on the final search ply.
+        for (int i=2;i<n;++i) if (m[i].kind==B) {
+            int side=m[i].color, x=m[i].sq^(56*side);
+            if ((x==0 || x==7) && has({(x==0 ? 9 : 14)^(56*side),side,P})) return false;
+        }
         if (!depth) return true;
         if (ep != -1) {
             int t = ep, d = t+forward(c), s = t-forward(c);
@@ -181,7 +187,7 @@ struct Count {
         ++total;
         U before=b.occ;
         if (witness) ++reached;
-        bool ok=witness || b.back(c,depth,true);
+        bool ok=witness || !depth || b.back(c,depth,true);
         if (ok) {
             ++possible;
             int victim=b.m[1-c].sq, checks=0;
@@ -228,6 +234,11 @@ Row count(int a,int z,int depth,const Forward *fw,bool gaps) {
                         if (gaps && !r && !known && ok && a%5==P && z%5==P) {
                             #pragma omp critical
                             std::cerr<<"gap "<<a/5<<' '<<p<<' '<<z/5<<' '<<q<<' '
+                                     <<w<<' '<<k<<' '<<1-c<<'\n';
+                        }
+                        if (fw && fw->promoteKnight && !r && !known && ok) {
+                            #pragma omp critical
+                            std::cerr<<"rest "<<a<<' '<<p<<' '<<z<<' '<<q<<' '
                                      <<w<<' '<<k<<' '<<1-c<<'\n';
                         }
                         if (!r) break;

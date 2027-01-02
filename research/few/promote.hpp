@@ -14,13 +14,12 @@ void launch(int s,int mover,int other,int c,int n,const Layer::Mask &from) {
     int p=s+forward(mover), q=other%64;
     if (p==q || p==n) return;
     int b=other/64;
-    // Retain a representative for each bishop complex and for each
-    // stationary pawn square. Discarding starts can only lose paths.
-    auto shade=[](int x) { return (rank(x)+file(x))%2; };
+    // Retain a representative for each promotion square and each
+    // stationary piece square. Discarding starts can only lose paths.
     for (int k=N;k<=Q;++k) {
         int a=5*mover+k;
         if (b%5!=P && a>b) continue;
-        int group=(k==B ? shade(p):0)*64 + (b%5==P ? q : b%5==B ? shade(q) : 0);
+        int group=p*64+q;
         auto &set=starts[(10*a+b)*2+c];
         if (set.count(group)) continue;
         for (int w=0;w<64;++w) if (p!=w && (from[w]&~bit(p))) {
@@ -99,12 +98,18 @@ void stage(int a,int b,int c,const Starts &seeds) {
             int other=atom[1-slot]+o;
             auto capture=[&](int promoted) {
                 int z=64*(5*mover+promoted)+n;
-                if (send(layers[index(z,other)],l.seen[mover],mover,0)) queue(z,other);
+                if (send(layers[index(z,other)],l.seen[mover],mover,between[s][n])) {
+                    #pragma omp critical(stage_queue)
+                    queue(z,other);
+                }
             };
             U dest=reach[mover][kind][s]&~bit(o);
             if (mover!=c && (dest&bit(n)) && !(between[s][n]&bit(o))) {
                 if (kind==P && !pawnSquare(n)) {
-                    for (int k=N;k<=Q;++k) capture(k);
+                    #pragma omp critical(promoted_capture)
+                    {
+                        for (int k=N;k<=Q;++k) capture(k);
+                    }
                 } else capture(kind);
             }
             if (kind==P) {
@@ -139,14 +144,29 @@ void stage(int a,int b,int c,const Starts &seeds) {
                 to.seen[0][w]|=added;
             }
         }
-        if (changed) queue(atom[0]+p,atom[1]+q);
+        if (changed) {
+            #pragma omp critical(stage_queue)
+            queue(atom[0]+p,atom[1]+q);
+        }
     }
+    #pragma omp critical(stage_log)
     std::cerr<<"Stage "<<a<<' '<<b<<' '<<c<<" visits "<<work.size()<<'\n';
 }
 
 void promoted() {
-    for (int pass=0;pass<=1;++pass) for (int i=0;i<200;++i) {
-        if (starts[i].empty() || ((i/2)%5!=P)!=pass) continue;
-        stage(i/20,(i/2)%10,i%2,starts[i]);
+    // One worker owns both knight colours for each material pair.
+    // Pass 0 (piece + pawn) also writes the next pass's starts. The
+    // stationary piece and the promoting colour determine their sole
+    // writer. Only captures promoting the pawn share destination layers
+    // across workers. The common four-man queue is locked separately.
+    for (int pass=0;pass<=1;++pass) {
+        #pragma omp parallel for schedule(dynamic)
+        for (int i=0;i<100;++i) {
+            if ((i%5!=P)!=pass) continue;
+            for (int c=0;c<2;++c) {
+                auto &seeds=starts[2*i+c];
+                if (!seeds.empty()) stage(i/10,i%10,c,seeds);
+            }
+        }
     }
 }
