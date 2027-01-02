@@ -35,9 +35,9 @@ The merged tree has not been compiled as a whole. At the tip of low2 `RegOne` an
 Projected bounds: stage B about 7.93e44, stage C about 7.75e44. Not proved.
 
 ## How to resume
-1. Lean 4.37.1 in /home/claude/toolchain. The scripts contain fixed paths under /home/claude: make one worktree for each line of work (the archives `links` and `base-*` also expect wt-r3 at branch r5 and wt-dc at 08c31db), for example
+1. Lean 4.37.1 in /home/claude/toolchain. The scripts contain fixed paths under /home/claude: make one worktree for each line of work (the list of links and the archives `base-*` also expect wt-r3 at branch r5 and wt-dc at 08c31db), for example
    `git worktree add /home/claude/wt-r6 adc2819`, `wt-r6e 02bb5ca`, `wt-r6j a71c3c5`, `wt-r6t 51532c4`, `wt-r7t b2281b5`, `wt-low2 7aae704`.
-2. `rescue/restore.sh /home/claude` unpacks compiled results into these worktrees and the research data into /home/claude/r3 and /home/claude/work. Single parts: `rescue/restore.sh /home/claude r6-S1-row3`.
+2. `rescue/restore.sh /home/claude` unpacks compiled results into these worktrees and the research data into /home/claude/r3 and /home/claude/work. Single parts: `rescue/restore.sh /home/claude r6-S1-row3 links`.
    Copy `rescue/logs/r6/*` (after `xz -d r7.steps.xz`) to wt-r6/.lake/build and `rescue/logs/r6e/*` to wt-r6e/.lake/build: r7.json and e7.json hold the checksums with which the drivers decide what is done.
    Copy rescue/reports/*.md, rescue/data/* to /home/claude/r3.
 3. Programs: compile again from the sources beside them (list in `archives/not-included-programs.txt`). Third-party sources are not included: nanoda_lib (commit 3a3b9bb), lean4export, and the repositories in /home/claude/ref.
