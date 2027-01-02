@@ -1,0 +1,4 @@
+checkpoint: 7668899 moves
+455s budget 2000 root kqbnr/ppppp/3P1/PPP1P/KQBNR b settled asked 0 work 867 nodes 2615310 lost 0 fails 828 hinted 838811 depth 0 max 78
+460s pass 0: reached 2614991, repaired 1, still open 0 asked 0 work 878 nodes 2615409 lost 0 fails 828 hinted 838838 depth 0 max 78
+465s pass 1: reached 2614991, repaired 0, still open 0 asked 0 work 878 nodes 2615409 lost 0 fails 828 hinted 838838 depth 0 max 78

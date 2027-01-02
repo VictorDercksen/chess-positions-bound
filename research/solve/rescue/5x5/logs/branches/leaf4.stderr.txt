@@ -1,0 +1,6 @@
+checkpoint: 13971481 moves
+322s budget 20000 root k3r/pbp1p/pqN1P/1P1B1/KQ2R w open asked 4513 work 19757 nodes 141250 lost 0 fails 3838 hinted 30356 depth 0 max 51
+saved, work 44288 nodes 222438 widened 252 lost 0
+792s budget 40000 root k3r/pbp1p/pqN1P/1P1B1/KQ2R w open asked 11263 work 59568 nodes 268218 lost 0 fails 13005 hinted 41975 depth 0 max 51
+saved, work 97792 nodes 416357 widened 625 lost 0
+1608s budget 80000 root k3r/pbp1p/pqN1P/1P1B1/KQ2R w open asked 22380 work 134938 nodes 514992 lost 0 fails 31786 hinted 64822 depth 0 max 162

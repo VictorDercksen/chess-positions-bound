@@ -1,0 +1,6 @@
+# reruns with nanoda_bin and leanexport of the 4.37.1 toolchain, 28 Dec 2026 (compiled files of branch solve)
+Wins.length_lt WinsD.wins holds_iff draw_iff not_both: Checked 2352 declarations with no typechecker errors
+queen_mate corners: Checked 2580 declarations with no typechecker errors
+box_sound lost_sound Entry.sound: Checked 3210 declarations with no typechecker errors
+corner_draw mate_possible Bare.not_wins: Checked 2564 declarations with no typechecker errors
+solve_sound accept_sound: Checked 2784 declarations with no typechecker errors   (29 Dec 2026, commit 8377369)

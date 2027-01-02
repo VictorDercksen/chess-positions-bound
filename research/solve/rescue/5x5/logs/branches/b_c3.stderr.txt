@@ -1,0 +1,29 @@
+checkpoint: 28687192 moves
+saved, work 151296 nodes 535495 widened 1101 lost 3
+saved, work 399616 nodes 1129900 widened 3691 lost 22
+saved, work 536832 nodes 1445515 widened 5634 lost 45
+saved, work 736000 nodes 1937374 widened 8213 lost 84
+saved, work 865024 nodes 2273177 widened 8739 lost 84
+saved, work 938496 nodes 2534398 widened 9757 lost 84
+3858s budget 1000000 root rnbqk/ppppp/2P2/PP1PP/RNBQK b open asked 10076 work 997017 nodes 2662109 lost 133 fails 385658 hinted 211603 depth 0 max 142
+saved, work 1025536 nodes 2718853 widened 12152 lost 139
+saved, work 1242112 nodes 3179618 widened 18678 lost 263
+saved, work 1279744 nodes 3261475 widened 19194 lost 268
+saved, work 1352960 nodes 3442095 widened 19964 lost 272
+saved, work 1552640 nodes 3878886 widened 22627 lost 280
+saved, work 1770752 nodes 4369584 widened 27016 lost 308
+saved, work 2082048 nodes 5043330 widened 32806 lost 336
+saved, work 2377472 nodes 5635954 widened 38872 lost 380
+saved, work 2849536 nodes 6570015 widened 56483 lost 857
+9309s budget 2000000 root rnbqk/ppppp/2P2/PP1PP/RNBQK b open asked 17432 work 2995032 nodes 6873793 lost 858 fails 1276863 hinted 394101 depth 0 max 142
+saved, work 3143424 nodes 7187653 widened 60357 lost 878
+saved, work 3577856 nodes 8029824 widened 76704 lost 1331
+saved, work 3835136 nodes 8470589 widened 87906 lost 1471
+saved, work 4138496 nodes 9001438 widened 97854 lost 1702
+saved, work 4501248 nodes 9731787 widened 107333 lost 1806
+saved, work 5005056 nodes 10733691 widened 124509 lost 2294
+saved, work 5373952 nodes 11466007 widened 143993 lost 2680
+saved, work 5917696 nodes 12433888 widened 181505 lost 3636
+saved, work 6625280 nodes 13561561 widened 246392 lost 6218
+saved, work 6947072 nodes 14225795 widened 257378 lost 6541
+15061s budget 4000000 root rnbqk/ppppp/2P2/PP1PP/RNBQK b open asked 21714 work 6989447 nodes 14325885 lost 6543 fails 3076993 hinted 540131 depth 0 max 142

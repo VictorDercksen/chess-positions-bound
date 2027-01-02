@@ -1,0 +1,4 @@
+# reruns 28 Dec 2026: check2 set w tb.bin t5 sub_w.txt "r1bqk/ppppp/P1n2/1PPPP/RNBQK w"; ffcheck.py sub_w.txt w 20000
+set 164792 positions, 224082 replies, 4 stalemates; start position covered: yes
+VERIFIED: this side never loses from this position
+20000 positions agree; 2524 moves straight into the tables; 27289 replies, 230 into the tables, the rest in the set

@@ -1,0 +1,13 @@
+checkpoint: 28687192 moves
+saved, work 19968 nodes 5626939 widened 2458 lost 116
+saved, work 40960 nodes 8523198 widened 2926 lost 117
+saved, work 122368 nodes 11546234 widened 9195 lost 247
+saved, work 518400 nodes 12783645 widened 40988 lost 1708
+3235s budget 1000000 root rnbqk/ppppp/P4/1PPPP/RNBQK b open asked 2141 work 999940 nodes 13577838 lost 3647 fails 545353 hinted 3948008 depth 0 max 256
+saved, work 1046528 nodes 13657756 widened 91297 lost 3661
+saved, work 1616128 nodes 14741777 widened 128746 lost 4840
+saved, work 2134016 nodes 15869282 widened 142400 lost 5146
+4857s budget 2000000 root rnbqk/ppppp/P4/1PPPP/RNBQK b open asked 4116 work 2999752 nodes 17490893 lost 8323 fails 1433549 hinted 4030114 depth 0 max 256
+saved, work 3491840 nodes 18214592 widened 282244 lost 11169
+saved, work 5162752 nodes 20466634 widened 550867 lost 23994
+6072s budget 4000000 root rnbqk/ppppp/P4/1PPPP/RNBQK b open asked 4668 work 6746699 nodes 22045034 lost 46835 fails 3466135 hinted 4076182 depth 0 max 256

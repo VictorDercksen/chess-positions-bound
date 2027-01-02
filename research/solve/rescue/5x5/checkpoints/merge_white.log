@@ -1,0 +1,40 @@
+cp_w.bin records 2099539 new 2099539 total 2099539 | st1:2094497 st2:5042
+lad_w.bin records 3539261 new 3531703 total 5631242 | st1:3535568 st2:3693
+six_w.bin records 9109429 new 8849176 total 14480418 | st1:9109429
+eight_w.bin records 8034871 new 7359365 total 21839783 | st1:8034871
+w6of7.bin records 8034871 new 0 total 21839783 | st1:8034871
+fort.bin records 1489073 new 1385207 total 23224990 | st1:1489073
+bak_w.bin records 7541586 new 3186968 total 26411958 | st1:7541586
+/tmp/live_w.bin records 9988038 new 2118511 total 28530469 | st1:9988038
+live_w.bin records 9988038 new 0 total 28530469 | st1:9988038
+live2_w.bin records 9988038 new 0 total 28530469 | st1:9988038
+/tmp/liv3_w.bin records 1499715 new 386630 total 28917099 | st1:1499715
+live3_w.bin records 1499715 new 0 total 28917099 | st1:1499715
+/tmp/liv4_w.bin records 2117026 new 556808 total 29473907 | st1:2117026
+live4_w.bin records 2117026 new 0 total 29473907 | st1:2117026
+/tmp/liv5_w.bin records 12099700 new 6404453 total 35878360 | st1:12099700
+live5_w.bin records 12099700 new 0 total 35878360 | st1:12099700
+fi_w.bin records 12527748 new 3567152 total 39445512 | st1:12527748
+live6_w.bin records 12527748 new 0 total 39445512 | st1:12527748
+br/w_3pP.cp records 4127525 new 2114977 total 41560489 | st1:4127525
+si_w.bin records 9769628 new 2875614 total 44436103 | st1:9769628
+/tmp/liv7_w.bin records 10583689 new 333108 total 44769211 | st1:10583689
+live7_w.bin records 10583689 new 0 total 44769211 | st1:10583689
+se_w.bin records 13537274 new 3107408 total 47876619 | st1:13537274
+/tmp/liv8_w.bin records 14772920 new 3885 total 47880504 | st1:14772920
+live8_w.bin records 14772920 new 0 total 47880504 | st1:14772920
+ne_w.bin records 16495264 new 3812103 total 51692607 | st1:16495264
+/tmp/lvv_w.bin records 16764137 new 193349 total 51885956 | st1:16764137
+base_w.bin records 16764137 new 0 total 51885956 | st1:16764137
+run_w.bin records 22023033 new 5444068 total 57330024 | st1:22023033
+base2_w.bin records 22023033 new 0 total 57330024 | st1:22023033
+br/leaf3.cp records 452901 new 134646 total 57464670 | st1:452901
+br/leaf2.cp records 15080844 new 2694410 total 60159080 | st1:15080844
+br/leaf1.cp records 476323 new 245977 total 60405057 | st1:476323
+/tmp/wm.bin records 69117257 new 0 total 60405057 | st1:69117257
+br/w_bxa3_keep.bin records 13971481 new 2149800 total 62554857 | st1:13971481
+br/leaf4.cp records 498476 new 287968 total 62842825 | st1:498476
+br/w_bxa3_set.bin records 15282424 new 1167538 total 64010363 | st1:15282424
+/tmp/ws.bin records 25063912 new 4757 total 64015120 | st1:25063912
+w_bxa3_state.bin records 15673702 new 4252982 total 68268102 | st1:15278850 st2:394852
+br/w_bxa3.cp records 11690695 new 70120 total 68338222 | st1:11689453 st2:1242

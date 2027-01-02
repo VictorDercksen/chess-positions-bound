@@ -1,0 +1,2 @@
+checkpoint: 7541586 moves
+76s budget 2000 root kqbnr/1pppp/p3P/PPPP1/KQBNR w open asked 0 work 1996 nodes 457870 lost 0 fails 2747 hinted 148714 depth 0 max 123

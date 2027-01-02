@@ -1,0 +1,10 @@
+refuted: 394852
+checkpoint: 15278850 moves
+saved, work 41984 nodes 7118007 widened 9806 lost 116
+3360s budget 300000 root rnbqk/p1ppp/p4/1PPPP/RNBQK w settled asked 0 work 46250 nodes 11306588 lost 117 fails 31843 hinted 3614550 depth 0 max 198
+  open 3r1/p1k2/P1B2/2K2/5 w
+  open 5/pBk2/P2r1/2K2/5 w
+  open 5/pB1k1/Pr3/2K2/5 w
+saved, work 46336 nodes 11306606 widened 11617 lost 120
+saved, work 60160 nodes 11501607 widened 14545 lost 156
+saved, work 89344 nodes 11708886 widened 20015 lost 177

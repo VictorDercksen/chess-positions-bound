@@ -1,0 +1,34 @@
+checkpoint: 14739125 moves
+7s budget 20000 root rnb1k/p3p/P1N2/2Pq1/R1B1K w open asked 0 work 19995 nodes 110944 lost 0 fails 15752 hinted 36045 depth 0 max 223
+24s budget 40000 root rnb1k/p3p/P1N2/2Pq1/R1B1K w open asked 0 work 52170 nodes 353514 lost 0 fails 39176 hinted 114078 depth 0 max 344
+25s budget 80000 root rnb1k/p3p/P1N2/2Pq1/R1B1K w settled asked 0 work 52171 nodes 355685 lost 0 fails 39176 hinted 114760 depth 0 max 344
+26s pass 0: reached 351350, repaired 114, still open 72 asked 0 work 60304 nodes 357267 lost 0 fails 46174 hinted 114940 depth 0 max 344
+26s budget 160000 root rnb1k/p3p/P1N2/2Pq1/R1B1K w settled asked 0 work 60304 nodes 357267 lost 0 fails 46174 hinted 114940 depth 0 max 344
+28s pass 0: reached 351411, repaired 70, still open 66 asked 0 work 61867 nodes 357294 lost 0 fails 47705 hinted 114942 depth 0 max 344
+28s budget 320000 root rnb1k/p3p/P1N2/2Pq1/R1B1K w settled asked 0 work 61867 nodes 357294 lost 0 fails 47705 hinted 114942 depth 0 max 344
+29s pass 0: reached 352029, repaired 336, still open 125 asked 0 work 63383 nodes 357616 lost 62 fails 48973 hinted 114976 depth 0 max 344
+30s pass 1: reached 351609, repaired 758, still open 244 asked 0 work 64236 nodes 357942 lost 252 fails 49627 hinted 115000 depth 0 max 344
+30s pass 2: reached 350341, repaired 643, still open 231 asked 0 work 64728 nodes 358070 lost 426 fails 49987 hinted 115007 depth 0 max 344
+31s pass 3: reached 349122, repaired 216, still open 69 asked 0 work 64917 nodes 358172 lost 471 fails 50108 hinted 115010 depth 0 max 344
+32s pass 4: reached 349376, repaired 520, still open 171 asked 0 work 66068 nodes 358481 lost 598 fails 50922 hinted 115033 depth 0 max 344
+33s pass 5: reached 348450, repaired 362, still open 101 asked 0 work 66316 nodes 358566 lost 674 fails 51074 hinted 115040 depth 0 max 344
+34s pass 6: reached 348433, repaired 622, still open 189 asked 0 work 66826 nodes 358799 lost 795 fails 51317 hinted 115050 depth 0 max 344
+35s pass 7: reached 348959, repaired 1105, still open 333 asked 0 work 67835 nodes 359092 lost 1037 fails 51840 hinted 115061 depth 0 max 344
+36s pass 8: reached 347957, repaired 833, still open 247 asked 0 work 69504 nodes 359846 lost 1213 fails 52829 hinted 115121 depth 0 max 344
+37s pass 9: reached 347029, repaired 647, still open 208 asked 0 work 70760 nodes 360106 lost 1340 fails 53525 hinted 115131 depth 0 max 344
+38s pass 10: reached 347225, repaired 784, still open 254 asked 0 work 73067 nodes 360670 lost 1485 fails 54858 hinted 115185 depth 0 max 344
+39s pass 11: reached 345924, repaired 379, still open 118 asked 0 work 73488 nodes 360903 lost 1549 fails 55025 hinted 115198 depth 0 max 344
+40s pass 12: reached 346944, repaired 678, still open 194 asked 0 work 74838 nodes 361428 lost 1654 fails 55769 hinted 115258 depth 0 max 344
+62s pass 13: reached 352637, repaired 350, still open 110 asked 0 work 115356 nodes 465433 lost 1729 fails 84170 hinted 132035 depth 0 max 344
+63s pass 14: reached 358307, repaired 368, still open 96 asked 0 work 115689 nodes 465895 lost 1787 fails 84298 hinted 132067 depth 0 max 344
+64s pass 15: reached 360887, repaired 214, still open 40 asked 0 work 115801 nodes 466182 lost 1813 fails 84330 hinted 132108 depth 0 max 344
+65s pass 16: reached 361410, repaired 148, still open 27 asked 0 work 115851 nodes 466297 lost 1834 fails 84341 hinted 132112 depth 0 max 344
+65s pass 17: reached 361204, repaired 84, still open 14 asked 0 work 115894 nodes 466395 lost 1843 fails 84350 hinted 132112 depth 0 max 344
+66s pass 18: reached 361035, repaired 30, still open 8 asked 0 work 116007 nodes 466417 lost 1848 fails 84420 hinted 132112 depth 0 max 344
+68s pass 19: reached 360911, repaired 22, still open 7 asked 0 work 116058 nodes 466442 lost 1852 fails 84445 hinted 132112 depth 0 max 344
+69s pass 20: reached 360772, repaired 14, still open 3 asked 0 work 116086 nodes 466445 lost 1852 fails 84460 hinted 132112 depth 0 max 344
+70s pass 21: reached 360752, repaired 8, still open 2 asked 0 work 116099 nodes 466446 lost 1853 fails 84465 hinted 132112 depth 0 max 344
+71s pass 22: reached 360673, repaired 2, still open 1 asked 0 work 116099 nodes 466446 lost 1854 fails 84465 hinted 132112 depth 0 max 344
+72s pass 23: reached 360671, repaired 2, still open 1 asked 0 work 116099 nodes 466446 lost 1855 fails 84465 hinted 132112 depth 0 max 344
+73s pass 24: reached 360630, repaired 2, still open 0 asked 0 work 116099 nodes 466447 lost 1855 fails 84465 hinted 132113 depth 0 max 344
+74s pass 25: reached 360630, repaired 0, still open 0 asked 0 work 116099 nodes 466447 lost 1855 fails 84465 hinted 132113 depth 0 max 344

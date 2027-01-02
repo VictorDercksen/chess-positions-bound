@@ -1,0 +1,3 @@
+start position: rnb1k/p3p/P1Pp1/5/RNB1K w
+set 183641 positions, 387853 replies, 14 stalemates; start position covered: yes
+VERIFIED: this side never loses from this position

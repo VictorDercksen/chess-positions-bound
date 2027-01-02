@@ -1,0 +1,4 @@
+checkpoint: 28687192 moves
+saved, work 57088 nodes 928062 widened 370 lost 1
+saved, work 192768 nodes 1326208 widened 2247 lost 14
+saved, work 333824 nodes 1692118 widened 3279 lost 14

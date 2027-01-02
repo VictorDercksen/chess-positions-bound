@@ -1,0 +1,34 @@
+cp_b.bin records 4033945 new 4033945 total 4033945 | st1:4030959 st2:2986
+lad_b.bin records 1287811 new 1234941 total 5268886 | st1:1285711 st2:2100
+six_b.bin records 1583349 new 1541822 total 6810708 | st1:1583349
+six_b0.bin records 1583349 new 0 total 6810708 | st1:1583349
+eight_b.bin records 19049782 new 18319517 total 25130225 | st1:19049782
+bak_b.bin records 7668899 new 2257666 total 27387891 | st1:7668899
+/tmp/live_b.bin records 10160468 new 2229902 total 29617793 | st1:10160468
+live_b.bin records 10160468 new 0 total 29617793 | st1:10160468
+live2_b.bin records 10160468 new 0 total 29617793 | st1:10160468
+/tmp/liv3_b.bin records 3518149 new 260822 total 29878615 | st1:3518149
+live3_b.bin records 3518149 new 0 total 29878615 | st1:3518149
+/tmp/liv4_b.bin records 3267016 new 469319 total 30347934 | st1:3267016
+live4_b.bin records 3267016 new 0 total 30347934 | st1:3267016
+/tmp/liv5_b.bin records 7900323 new 3158900 total 33506834 | st1:7900323
+live5_b.bin records 7900323 new 0 total 33506834 | st1:7900323
+fi_b.bin records 12593016 new 4837878 total 38344712 | st1:12593016
+live6_b.bin records 12593016 new 0 total 38344712 | st1:12593016
+si_b.bin records 7914406 new 2573444 total 40918156 | st1:7914406
+/tmp/liv7_b.bin records 8373213 new 409173 total 41327329 | st1:8373213
+live7_b.bin records 8373213 new 0 total 41327329 | st1:8373213
+se_b.bin records 10323317 new 1068572 total 42395901 | st1:10323317
+/tmp/liv8_b.bin records 10781043 new 372811 total 42768712 | st1:10781043
+live8_b.bin records 10781043 new 0 total 42768712 | st1:10781043
+ne_b.bin records 13370073 new 3164773 total 45933485 | st1:13370073
+/tmp/lvv_b.bin records 13578913 new 184801 total 46118286 | st1:13578913
+base_b.bin records 13578913 new 0 total 46118286 | st1:13578913
+run_b.bin records 24680419 new 11930472 total 58048758 | st1:24680419
+run2_b.bin records 14481153 new 1217090 total 59265848 | st1:14481153
+run2_b_keep.bin records 14481153 new 0 total 59265848 | st1:14481153
+bm.bin records 63521528 new 0 total 59265848 | st1:63521528
+br/b_e3.cp records 1623499 new 580569 total 59846417 | st1:1623499
+b_c3_state.bin records 80540 new 41635 total 59888052 | st1:80540
+br/b_a3.cp records 20848938 new 7535371 total 67423423 | st1:20848938
+br/b_c3.cp records 13057168 new 8912087 total 76335510 | st1:13057168

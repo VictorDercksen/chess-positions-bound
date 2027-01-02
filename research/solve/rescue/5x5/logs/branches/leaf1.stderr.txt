@@ -1,0 +1,5 @@
+checkpoint: 15279942 moves
+61s budget 20000 root rnb1k/p3p/P1Pp1/5/RNB1K w open asked 345 work 20000 nodes 401954 lost 0 fails 11900 hinted 116445 depth 0 max 107
+83s budget 40000 root rnb1k/p3p/P1Pp1/5/RNB1K w open asked 354 work 60000 nodes 486726 lost 0 fails 34857 hinted 127174 depth 0 max 107
+85s budget 80000 root rnb1k/p3p/P1Pp1/5/RNB1K w settled asked 363 work 62052 nodes 490615 lost 0 fails 35634 hinted 127261 depth 0 max 107
+85s pass 0: reached 183641, repaired 0, still open 0 asked 363 work 62052 nodes 490615 lost 0 fails 35634 hinted 127261 depth 0 max 107

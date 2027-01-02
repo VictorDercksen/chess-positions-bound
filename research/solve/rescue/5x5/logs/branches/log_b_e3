@@ -1,0 +1,1 @@
+./ex.sh: line 3: 24948 Floating point exceptionAX=2 FOC=400000 TRUST=1 OM=16 OT=40 LA=200 BM=${BM:-1000000} nice ./solve19 $s 4 250 ${B0:-300000} br/$n.txt br/$n.cp "$3" > br/$n.o 2> br/$n.e

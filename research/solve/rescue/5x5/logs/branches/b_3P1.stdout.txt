@@ -1,0 +1,1 @@
+SAFE set closed: 2614991 positions (of 2615409 visited), work 878, 465s

@@ -1,0 +1,10 @@
+checkpoint: 12527748 moves
+21s budget 30000 root kqbnr/ppp1p/3pP/PPPP1/KQBNR w open asked 0 work 20624 nodes 242678 lost 23 fails 25516 hinted 87674 depth 0 max 430
+67s budget 60000 root kqbnr/ppp1p/3pP/PPPP1/KQBNR w open asked 0 work 20634 nodes 653493 lost 23 fails 25573 hinted 230975 depth 0 max 430
+264s budget 120000 root kqbnr/ppp1p/3pP/PPPP1/KQBNR w open asked 904 work 135607 nodes 994484 lost 23 fails 78384 hinted 279911 depth 0 max 430
+457s budget 240000 root kqbnr/ppp1p/3pP/PPPP1/KQBNR w open asked 1364 work 299114 nodes 1535786 lost 23 fails 157293 hinted 372572 depth 0 max 430
+saved, work 518912 nodes 1911222
+720s budget 480000 root kqbnr/ppp1p/3pP/PPPP1/KQBNR w open asked 1935 work 588808 nodes 2107049 lost 33 fails 295197 hinted 397647 depth 0 max 430
+saved, work 886272 nodes 2898653
+saved, work 1496064 nodes 4250643
+1924s budget 960000 root kqbnr/ppp1p/3pP/PPPP1/KQBNR w open asked 6286 work 1548542 nodes 4377767 lost 60 fails 671063 hinted 524651 depth 0 max 430

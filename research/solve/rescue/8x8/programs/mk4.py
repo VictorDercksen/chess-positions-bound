@@ -1,0 +1,15 @@
+s=open('gp3.cpp').read()
+def R(a,b):
+    global s
+    assert s.count(a)==1,(a,s.count(a)); s=s.replace(a,b)
+R('i>>mv;break;}}','i>>mv;rp.clear();i>>rp;break;}}')
+R('int k=0,sc=0;string mv;','int k=0,sc=0;string mv,rp;')
+R('A.m[k-1]=mv;','A.m[k-1]=mv;A.rp[k-1]=rp;')
+R('string m[3];','string m[3],rp[3];')
+R('ull b=r==0?(k==0?B/2:B/6):B-u;b=min(b,B-u);','ull b=r==0?(k==0?B/2:B/6):B-u;b=min(b,B-u);for(int j=0;j<A.n;j++)if(uci(v[c[k]].m)==A.m[j])RP[v[c[k]].h]=A.rp[j];')
+R('static unordered_map<U,ull> FB;','static unordered_map<U,string> RP;static int BF=getenv("BF")?atoi(getenv("BF")):6;static unordered_map<U,ull> FB;')
+R('vector<Ch*> done1;','vector<Ch*> done1;bool lead=false;if(BF){auto it=RP.find(h);if(it!=RP.end())for(size_t i=0;i<v.size();i++)if(uci(v[i].m)==it->second){swap(v[0],v[i]);lead=true;break;}}')
+R('ull b=min<ull>(part,B-u);if(SIMT)','ull b=min<ull>(lead&&&c==&v[0]?part*BF:part,B-u);if(SIMT)')
+R('else{all=false;','else{all=false;if(lead&&&c==&v[0]){if(FB.count(c.h)&&FB[c.h]>=B*2)dead=true;break;}')
+R('AD.clear();','AD.clear();RP.clear();')
+open('gp4.cpp','w').write(s)

@@ -1,0 +1,5 @@
+# data/cover_images.cpp, test sample leg.95544 (56743 legal positions), 28 Dec 2026
+IM=1 (1 images) lib3000.b: rejected 0; boxes 3000 test 56743 covered 0.00174 +- 0.00035, about 8.41e+41 positions
+IM=1 (1 images) good.b: rejected 0; boxes 24545 test 56743 covered 0.00195 +- 0.00037, about 9.4e+41 positions
+IM=2 (4 images) lib3000.b: rejected 0; boxes 3000 test 56743 covered 0.00572 +- 0.00062, about 2.76e+42 positions
+IM=2 (4 images) good.b: rejected 0; boxes 24545 test 56743 covered 0.00644 +- 0.00066, about 3.11e+42 positions
