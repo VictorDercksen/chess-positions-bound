@@ -125,3 +125,15 @@ K+L1 7.59 | K+C(2) 6.89 | K+C 6.39 | K capped at 4 + L1 7.65
 - V4 PAUSED (28 December, decision of the lead). The frozen class V4(1) has a sampled size of only 1.6e41 (V3a: 1.37e41); over all pawn numbers at most 3.9e41. With tuned rules at most 1.2e42 before further losses (ESTIMATES, tracks/v4 sections 13 to 15).
   Reason: the arrangement encloses both kings with own men, each side needs 7 to 8 own queens, rooks and knights at the same time, against 9 on average. Geometry alone would allow about half of the positions.
   The first estimate (1.3e42 for one pawn) was too high, because it tested the men needed only roughly.
+
+## R6 design (tracks/r6, 28 December; COMPUTED in floating point, no Lean theorem)
+- Chosen combination 8.86e44 for all positions (lines of the king to move to distance 3, exact double check patterns, castling with K, compressed pawn states). Set 6.38e44 (SAMPLED), 0 of 106307 legal positions rejected.
+- New tool: compression of the pawn states, at most 179 functions instead of up to 4388 states, loss about 1 to 2 percent, certificate independent of the kings (paper proof).
+- Kernel time PROJECTED 6.7 to 9.5 h. Not timed: a real pair of kings, the certificate.
+- R6 STEP 1 PROVED IN LEAN (branch r6, 28 December): compression of the pawn states (`VF_le_HC`, one certificate before file 2, 359 states and 79 functions, 1.0 h of kernel time, 2.33 GB) and, as a test on the present design,
+  `reachable_card_lump`: at most 1.0043e45 (weaker than R5 on purpose). All 64 squares take 3317 s instead of 10180 s, .olean files 5.4 MB each instead of 111. Compiled module by module; no complete lake build, no nanoda yet.
+- EXACT DOUBLE CHECKS PROVED IN LEAN (branch dcheck, merged into r6, 28 December): `Chess.DC.reachable_rules DK`: every reachable position satisfies Inv, K and (at most one checker up to distance DK, or one of an explicit finite list of patterns),
+  for every DK. 971 patterns for 32 king squares at DK = 3, 2170 at DK = 5 (the design programs had 19 and 34 degenerate ones too many). 0 of 106307 legal positions rejected.
+- R6 TARGET FROZEN (tracks/r6/final, 28 December): A2 with lines to distance 4, COMPUTED 8.663e44 for all positions (8.602e44 with an own machine for en passant). Two machines by the square of the king to move, one table each, typed weights,
+  exact double check patterns, castling with K. Kernel time PROJECTED 15 to 17 h (S2 alone 7.7 h). 7.7e44 was not reached by any computed combination; exact constants for 30 to 60 tuples would give about 8.2 to 8.3e44 for 8 to 25 more hours.
+- V3a count stopped at 2533 of 4467 parts: 7.99e40. TOTAL on paper V2q + V3a: at least 1.54e41.

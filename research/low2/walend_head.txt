@@ -1,0 +1,87 @@
+import ChessBound.WalFast
+import ChessBound.WalH
+import ChessBound.RegImg
+
+/-!
+# Classes with pawns as walls
+-/
+
+namespace Chess.RegW
+open Chess.Low Chess.Reg
+
+variable {P : Position → Prop} {c m : Nat}
+
+/-- A pawn stands only on squares with a fixed pawn. -/
+def pch (A : Abs) : Bool := allSq.all fun s =>
+  (Nat.beq (A s) 2 || !(A s).testBit 1) && (Nat.beq (A s) 128 || !(A s).testBit 7)
+
+theorem pawn_ccod {A : Abs} {F : Board} (h : Mem A F) (hA : pch A = true) (s : Sq) :
+    (ccod (F s) s = 1 ↔ A s = 2) ∧ (ccod (F s) s = 7 ↔ A s = 128) := by
+  have h1 := List.all_eq_true.mp hA s (mem_all s)
+  simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h1
+  have h2 := h s
+  have p1 : ∀ s, ccod (some ⟨.white, .pawn⟩) s = 1 := fun s => by simp [ccod, cod, isB]
+  have p7 : ∀ s, ccod (some ⟨.black, .pawn⟩) s = 7 := fun s => by simp [ccod, cod, isB]
+  refine ⟨⟨fun e => ?_, fun e => ?_⟩, ⟨fun e => ?_, fun e => ?_⟩⟩
+  · have e1 : F s = some ⟨.white, .pawn⟩ := ccod_inj (s := s) (e.trans (p1 s).symm)
+    rw [e1] at h2
+    rcases h1.1 with h3 | h3
+    · exact Nat.eq_of_beq_eq_true h3
+    · rw [show cod (some ⟨.white, .pawn⟩) = 1 from rfl, h3] at h2; cases h2
+  · rw [mask_eq (p := ⟨.white, .pawn⟩) h (e.trans rfl)]; exact p1 s
+  · have e1 : F s = some ⟨.black, .pawn⟩ := ccod_inj (s := s) (e.trans (p7 s).symm)
+    rw [e1] at h2
+    rcases h1.2 with h3 | h3
+    · exact Nat.eq_of_beq_eq_true h3
+    · rw [show cod (some ⟨.black, .pawn⟩) = 7 from rfl, h3] at h2; cases h2
+  · rw [mask_eq (p := ⟨.black, .pawn⟩) h (e.trans rfl)]; exact p7 s
+
+/-- It is enough to compare men that are no pawns. -/
+theorem tot_ofW {A : Abs} {F F' : Board} (h : Mem A F) (h' : Mem A F') (hA : pch A = true)
+    (hg : ∀ g : Nat → Bool, g 0 = false → g 1 = false → g 7 = false → cg F' g allSq = cg F g allSq) :
+    Tot F F' := by
+  have e0 : ∀ (F : Board), Mem A F → ∀ g : Nat → Bool, g 0 = false → cg F g allSq =
+      cg F (fun j => g j && j != 1 && j != 7) allSq +
+        allSq.countP (fun s => (g 1 && A s == 2) || (g 7 && A s == 128)) := by
+    intro F hF g h0
+    refine countP_disj (fun s => ?_) (fun s h1 h2 => ?_) allSq
+    · have p := pawn_ccod hF hA s
+      by_cases h1 : ccod (F s) s = 1
+      · have := p.1.mp h1; simp [h1, this]
+      · by_cases h7 : ccod (F s) s = 7
+        · have := p.2.mp h7; simp [h7, this]
+        · have n1 : A s ≠ 2 := fun e => h1 (p.1.mpr e)
+          have n7 : A s ≠ 128 := fun e => h7 (p.2.mpr e)
+          have b1 : (ccod (F s) s != 1) = true := bne_iff_ne.mpr h1
+          have b7 : (ccod (F s) s != 7) = true := bne_iff_ne.mpr h7
+          have c1 : (A s == 2) = false := beq_eq_false_iff_ne.mpr n1
+          have c7 : (A s == 128) = false := beq_eq_false_iff_ne.mpr n7
+          show _ = ((g (ccod (F s) s) && ccod (F s) s != 1 && ccod (F s) s != 7) || _)
+          rw [b1, b7, c1, c7]; simp
+    · have p := pawn_ccod hF hA s
+      simp only [Bool.and_eq_true, bne_iff_ne, Bool.or_eq_true, beq_iff_eq] at h1 h2
+      rcases h2 with h2 | h2
+      · exact h1.1.2 (p.1.mpr h2.2)
+      · exact h1.2 (p.2.mpr h2.2)
+  have k1 : ∀ g : Nat → Bool, g 0 = false → cg F' g allSq = cg F g allSq := by
+    intro g h0
+    rw [e0 F h g h0, e0 F' h' g h0, hg _ (by simp [h0]) (by simp) (by simp)]
+  intro g
+  cases h0 : g 0 with
+  | false => exact k1 g h0
+  | true =>
+    have e : ∀ F, cg F g allSq + cg F (fun j => !g j) allSq = allSq.length := by
+      intro F
+      have := len_split (l := allSq) fun s => g (ccod (F s) s)
+      rw [this, cg, cg, List.countP_eq_length_filter, List.countP_eq_length_filter]
+    have h1 := e F
+    have h2 := e F'
+    have h3 := k1 (fun j => !g j) (by simp [h0])
+    omega
+
+/-- The number of squares of a window that may be occupied, without the walls. -/
+noncomputable def cntW (wl : Sq → Bool) (N : Nat) (o : Nat) : Nat := (cw wl o).countP fun s => !Nat.beq (fldN N s.val) 1
+
+/-- The number of pawns. -/
+def npw (A : Abs) : Nat := allSq.countP fun s => A s == 2 || A s == 128
+

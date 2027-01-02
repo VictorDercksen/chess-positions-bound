@@ -1,0 +1,80 @@
+
+
+/-! ## The count -/
+
+theorem mapOn {Q Q' : Board → Prop} {n : Nat} (h : Mny Q n) (φ : Board → Board)
+    (hi : ∀ b b', Q b → Q b' → φ b = φ b' → b = b') (hQ : ∀ b, Q b → Q' (φ b)) : Mny Q' n := by
+  obtain ⟨g, h1, h2⟩ := h
+  exact ⟨fun i => φ (g i), fun i j e => h1 i j (hi _ _ (h2 i) (h2 j) e), fun i => hQ _ (h2 i)⟩
+
+/-- For the count a white king stands on the square `z` instead of the pawn. -/
+theorem toPawn {C C' : Cls} {z : Sq} {co : Color} (hz : C.f.G.A0 z = 64)
+    (hA : ∀ s, C'.f.G.A0 s = if s = z then 2 ^ pc co .pawn else C.f.G.A0 s)
+    (hf : [C'.f.w1, C'.f.w1', C'.f.w2, C'.f.w2', C'.f.b1, C'.f.b1', C'.f.b2, C'.f.b2'] =
+      [C.f.w1, C.f.w1', C.f.w2, C.f.w2', C.f.b1, C.f.b1', C.f.b2, C.f.b2'])
+    (hn : z ∉ [C.f.w1, C.f.w1', C.f.w2, C.f.w2', C.f.b1, C.f.b1', C.f.b2, C.f.b2'])
+    (hp : C'.pm = C.pm) (hW : C'.W = C.W) (hzW : z ∉ C.W) {n : Nat} (h : Mny C.In n) : Mny C'.In n := by
+  refine mapOn h (fun b => setSq b z (some ⟨co, .pawn⟩)) ?_ ?_
+  · intro b b' h1 h2 e
+    funext s
+    by_cases hs : s = z
+    · rw [hs, mask_eq (p := ⟨.white, .king⟩) h1.1 (hz.trans rfl), mask_eq (p := ⟨.white, .king⟩) h2.1 (hz.trans rfl)]
+    · have := congrFun e s
+      simpa [setSq, hs] using this
+  · intro b hb
+    obtain ⟨h1, h2, h3, h4⟩ := hb
+    have hbz : b z = some ⟨.white, .king⟩ := mask_eq h1 (hz.trans rfl)
+    simp only [List.cons.injEq, and_true] at hf
+    obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8⟩ := hf
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hn
+    obtain ⟨n1, n2, n3, n4, n5, n6, n7, n8⟩ := hn
+    have off : ∀ s, z ≠ s → setSq b z (some ⟨co, .pawn⟩) s = b s := fun s h => by simp [setSq, Ne.symm h]
+    have hcg : ∀ g : Nat → Bool, g 6 = false → g 1 = false → g 7 = false →
+        cg (setSq b z (some ⟨co, .pawn⟩)) g allSq = cg b g allSq := by
+      intro g h6 h1 h7
+      apply List.countP_congr
+      intro s _
+      by_cases hs : s = z
+      · rw [hs, hbz]
+        have e1 : ccod (setSq b z (some ⟨co, .pawn⟩) z) z = pc co .pawn := by
+          simp only [setSq, ite_true]; cases co <;> simp [ccod, isB, pc]
+        have e2 : ccod (some ⟨.white, .king⟩) z = 6 := by simp [ccod, isB, cod]
+        rw [e1, e2, h6]; cases co
+        · rw [show pc .white .pawn = 1 from rfl, h1]
+        · rw [show pc .black .pawn = 7 from rfl, h7]
+      · rw [off s (Ne.symm hs)]
+    refine ⟨fun s => ?_, ?_, ?_, ?_⟩
+    · rw [hA]
+      by_cases hs : s = z
+      · rw [ite_eq_left hs, hs]; simp [setSq, pc, Nat.testBit_two_pow_self]
+      · rw [ite_eq_right hs, off s (Ne.symm hs)]; exact h1 s
+    · rw [f1, f2, f3, f4]
+      obtain ⟨u, k, hk, a1, a2⟩ := h2
+      refine ⟨u, k, hk, ?_, ?_⟩ <;> cases u <;> simp only [Bool.false_eq_true, ite_true, ite_false] at a1 a2 ⊢ <;>
+        rw [off _ (by assumption)] <;> assumption
+    · rw [f5, f6, f7, f8]
+      obtain ⟨u, k, hk, a1, a2⟩ := h3
+      refine ⟨u, k, hk, ?_, ?_⟩ <;> cases u <;> simp only [Bool.false_eq_true, ite_true, ite_false] at a1 a2 ⊢ <;>
+        rw [off _ (by assumption)] <;> assumption
+    · rw [hp, hW]
+      obtain ⟨p1, p2, w1, w2, hk, hu⟩ := h4
+      obtain ⟨k1, k2, k3, k4, k5, k6, k7, k8⟩ := hk
+      refine ⟨?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+      · rw [hcg _ rfl rfl rfl, hcg _ rfl rfl rfl]; exact p1
+      · rw [hcg _ rfl rfl rfl, hcg _ rfl rfl rfl]; exact p2
+      · rw [hcg _ rfl rfl rfl]; exact w1
+      · rw [hcg _ rfl rfl rfl]; exact w2
+      · rw [hcg _ rfl rfl rfl]; exact k1
+      · rw [hcg _ rfl rfl rfl]; exact k2
+      · rw [hcg _ rfl rfl rfl]; exact k3
+      · rw [hcg _ rfl rfl rfl]; exact k4
+      · rw [hcg _ rfl rfl rfl]; exact k5
+      · rw [hcg _ rfl rfl rfl]; exact k6
+      · rw [hcg _ rfl rfl rfl, hcg _ rfl rfl rfl]; exact k7
+      · rw [hcg _ rfl rfl rfl, hcg _ rfl rfl rfl]; exact k8
+      · have : men (setSq b z (some ⟨co, .pawn⟩)) C.W = men b C.W := by
+          apply List.countP_congr
+          intro s hs; rw [off s (by rintro rfl; exact hzW hs)]
+        rw [this]; exact hu
+
+end Chess.RegW
