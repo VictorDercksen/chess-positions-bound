@@ -35,13 +35,13 @@ The merged tree has not been compiled as a whole. At the tip of low2 `RegOne` an
 Projected bounds: stage B about 7.93e44, stage C about 7.75e44. Not proved.
 
 ## How to resume
-1. Lean 4.37.1 in /home/claude/toolchain. The scripts contain fixed paths under /home/claude: make one worktree for each line of work, for example
+1. Lean 4.37.1 in /home/claude/toolchain. The scripts contain fixed paths under /home/claude: make one worktree for each line of work (the archives `links` and `base-*` also expect wt-r3 at branch r5 and wt-dc at 08c31db), for example
    `git worktree add /home/claude/wt-r6 adc2819`, `wt-r6e 02bb5ca`, `wt-r6j a71c3c5`, `wt-r6t 51532c4`, `wt-r7t b2281b5`, `wt-low2 7aae704`.
 2. `rescue/restore.sh /home/claude` unpacks compiled results into these worktrees and the research data into /home/claude/r3 and /home/claude/work. Single parts: `rescue/restore.sh /home/claude r6-S1-row3`.
    Copy `rescue/logs/r6/*` (after `xz -d r7.steps.xz`) to wt-r6/.lake/build and `rescue/logs/r6e/*` to wt-r6e/.lake/build: r7.json and e7.json hold the checksums with which the drivers decide what is done.
    Copy rescue/reports/*.md, rescue/data/* to /home/claude/r3.
 3. Programs: compile again from the sources beside them (list in `archives/not-included-programs.txt`). Third-party sources are not included: nanoda_lib (commit 3a3b9bb), lean4export, and the repositories in /home/claude/ref.
-   wt-r6t has no compiled files here (6 GB); build it with lake or its driver research/r6t.
+   **Not included: the compiled files of wt-r6t** (6.0 GB, finished table theorems; the sources are on main). 463 links of wt-r7t and 448 of wt-r6j point to them, so build r6t first (driver in research/r6t, several CPU hours) before the stage B table or the final assembly.
 4. Tables: `tracks/tableT8/restart.sh`. First sum: `LIM=5 research/r6/start.sh` in wt-r6. Stages B and C: `research/r6/super9.sh` in wt-r6e (also handles wt-r6).
    Use one process for the first sum; two Lean jobs of this size do not fit into 8 GB.
 5. Look at progress with `python3 research/r6/prog.py` (wt-r6) and `python3 research/r6/runep.py -n R8All E7All` (lists open modules, starts nothing).
